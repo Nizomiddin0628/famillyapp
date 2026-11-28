@@ -5,7 +5,8 @@ Ota-ona va bola uchun ilova: vazifalar, sovg'alar, ekran vaqti, joylashuv.
 | Papka | Nima | Holat |
 |---|---|---|
 | `backend/` | Server: Django va REST API | 0.2: kirish, oila, bola, ulash, Bepul/Premium |
-| `android/` | Ota-ona ilovasi va bola ilovasi (Kotlin) | Hali boshlanmagan |
+| `android/block-probe/` | Bloklash sinovi: bola telefonida ilovani yopish va fon xizmati tirikligini o'lchash (Kotlin) | 0.1: telefonda sinashga tayyor |
+| `android/` (qolgani) | Ota-ona ilovasi va bola ilovasi | 2-haftadan |
 | `tools/` | Zipni GitHub'ga yuklash skripti | |
 
 Ishga tushirish va API ro'yxati: `backend/README.md`.
