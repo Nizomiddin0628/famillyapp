@@ -1,0 +1,15 @@
+# systemd unit for the API. deploy/server-install.sh copies it to /etc/systemd/system/family-api.service.
+[Unit]
+Description=Family app API (gunicorn)
+After=network.target
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/famillyapp/backend
+ExecStart=/opt/famillyapp/backend/.venv/bin/gunicorn config.wsgi:application --bind 127.0.0.1:8010 --workers 2 --timeout 30 --access-logfile -
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

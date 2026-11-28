@@ -1,0 +1,783 @@
+openapi: 3.0.3
+info:
+  title: Family app API
+  version: 0.1.0
+  description: Backend for the parent app and the child companion app.
+paths:
+  /api/v1/auth/code/:
+    post:
+      operationId: v1_auth_code_create
+      description: 'Step 1 of sign-in: send an SMS code to the phone number.'
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RequestCodeRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RequestCodeResponse'
+          description: ''
+  /api/v1/auth/refresh/:
+    post:
+      operationId: v1_auth_refresh_create
+      description: |-
+        Takes a refresh type JSON web token and returns an access type JSON web
+        token if the refresh token is valid.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenRefresh'
+          description: ''
+  /api/v1/auth/verify/:
+    post:
+      operationId: v1_auth_verify_create
+      description: 'Step 2 of sign-in: exchange the SMS code for tokens. Creates the
+        account on first sign-in.'
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerifyCodeRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+          description: ''
+  /api/v1/children/{child_id}/:
+    get:
+      operationId: v1_children_retrieve
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - family
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Child'
+          description: ''
+    patch:
+      operationId: v1_children_partial_update
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - family
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedChildRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Child'
+          description: ''
+    delete:
+      operationId: v1_children_destroy
+      description: Remove the child and unpair all of the child's phones. Parents
+        only.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - family
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/children/{child_id}/pairing-code/:
+    post:
+      operationId: v1_children_pairing_code_create
+      description: Issue a one-time code for connecting the child's phone. An earlier
+        unused code stops working.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pairing
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PairingCode'
+          description: ''
+  /api/v1/device/heartbeat/:
+    post:
+      operationId: v1_device_heartbeat_create
+      description: Regular "I am alive" signal. Also carries the push token and version
+        when they change.
+      tags:
+      - device
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HeartbeatRequest'
+      security:
+      - deviceToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HeartbeatResponse'
+          description: ''
+  /api/v1/device/me/:
+    get:
+      operationId: v1_device_me_retrieve
+      description: Who this phone belongs to. A 401 here means the phone was unpaired.
+      tags:
+      - device
+      security:
+      - deviceToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceContext'
+          description: ''
+  /api/v1/families/:
+    get:
+      operationId: v1_families_list
+      description: Families the signed-in adult belongs to, with members and children.
+      tags:
+      - family
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Family'
+          description: ''
+    post:
+      operationId: v1_families_create
+      description: Create a family. The creator becomes its first parent.
+      tags:
+      - family
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FamilyRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Family'
+          description: ''
+  /api/v1/families/{family_id}/children/:
+    get:
+      operationId: v1_families_children_list
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - family
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Child'
+          description: ''
+    post:
+      operationId: v1_families_children_create
+      description: Add a child profile. Parents only.
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - family
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChildRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Child'
+          description: ''
+  /api/v1/me/:
+    get:
+      operationId: v1_me_retrieve
+      description: The signed-in adult's own profile.
+      tags:
+      - auth
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+    patch:
+      operationId: v1_me_partial_update
+      description: The signed-in adult's own profile.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedUserRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+  /api/v1/pair/:
+    post:
+      operationId: v1_pair_create
+      description: Called once by the child app with the code from the parent's screen.
+      tags:
+      - pairing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PairRequestRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PairResponse'
+          description: ''
+components:
+  schemas:
+    Child:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 60
+        birth_year:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+        avatar:
+          type: string
+          description: Key of a built-in avatar picture.
+          maxLength: 32
+        is_paired:
+          type: boolean
+          readOnly: true
+          description: True when at least one phone is connected.
+        last_seen_at:
+          type: string
+          nullable: true
+          readOnly: true
+          description: Last contact from any of the child's phones.
+      required:
+      - id
+      - is_paired
+      - last_seen_at
+      - name
+    ChildRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        birth_year:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+        avatar:
+          type: string
+          minLength: 1
+          description: Key of a built-in avatar picture.
+          maxLength: 32
+      required:
+      - name
+    Device:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        platform:
+          $ref: '#/components/schemas/PlatformEnum'
+        manufacturer:
+          type: string
+          maxLength: 40
+        model:
+          type: string
+          maxLength: 60
+        os_version:
+          type: string
+          maxLength: 20
+        app_version:
+          type: string
+          maxLength: 20
+        last_seen_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - id
+    DeviceChild:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 60
+        avatar:
+          type: string
+          description: Key of a built-in avatar picture.
+          maxLength: 32
+      required:
+      - id
+      - name
+    DeviceContext:
+      type: object
+      description: What the child app needs to know about itself.
+      properties:
+        device:
+          $ref: '#/components/schemas/Device'
+        child:
+          $ref: '#/components/schemas/DeviceChild'
+        family:
+          $ref: '#/components/schemas/DeviceFamily'
+        server_time:
+          type: string
+          format: date-time
+      required:
+      - child
+      - device
+      - family
+      - server_time
+    DeviceFamily:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 80
+        timezone:
+          type: string
+          maxLength: 64
+      required:
+      - id
+      - name
+    Family:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 80
+        timezone:
+          type: string
+          maxLength: 64
+        role:
+          type: string
+          readOnly: true
+          description: The signed-in adult's role in this family.
+        members:
+          type: array
+          items:
+            $ref: '#/components/schemas/Member'
+          readOnly: true
+        children:
+          type: array
+          items:
+            $ref: '#/components/schemas/Child'
+          readOnly: true
+      required:
+      - children
+      - id
+      - members
+      - name
+      - role
+    FamilyRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        timezone:
+          type: string
+          minLength: 1
+          maxLength: 64
+      required:
+      - name
+    HeartbeatRequest:
+      type: object
+      properties:
+        fcm_token:
+          type: string
+          maxLength: 255
+        app_version:
+          type: string
+          maxLength: 20
+        os_version:
+          type: string
+          maxLength: 20
+    HeartbeatResponse:
+      type: object
+      properties:
+        server_time:
+          type: string
+          format: date-time
+      required:
+      - server_time
+    LanguageEnum:
+      enum:
+      - uz
+      - ru
+      - en
+      type: string
+      description: |-
+        * `uz` - O'zbekcha
+        * `ru` - Русский
+        * `en` - English
+    Member:
+      type: object
+      properties:
+        user_id:
+          type: string
+          format: uuid
+          readOnly: true
+        full_name:
+          type: string
+          readOnly: true
+        phone:
+          type: string
+          readOnly: true
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+      required:
+      - full_name
+      - phone
+      - user_id
+    MemberRequest:
+      type: object
+      properties:
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+    PairRequestRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          pattern: ^\d{6}$
+        platform:
+          allOf:
+          - $ref: '#/components/schemas/PlatformEnum'
+          default: android
+        manufacturer:
+          type: string
+          default: ''
+          maxLength: 40
+        model:
+          type: string
+          default: ''
+          maxLength: 60
+        os_version:
+          type: string
+          default: ''
+          maxLength: 20
+        app_version:
+          type: string
+          default: ''
+          maxLength: 20
+      required:
+      - code
+    PairResponse:
+      type: object
+      description: What the child app needs to know about itself.
+      properties:
+        device:
+          $ref: '#/components/schemas/Device'
+        child:
+          $ref: '#/components/schemas/DeviceChild'
+        family:
+          $ref: '#/components/schemas/DeviceFamily'
+        server_time:
+          type: string
+          format: date-time
+        device_token:
+          type: string
+          description: Store securely. It is never shown again.
+      required:
+      - child
+      - device
+      - device_token
+      - family
+      - server_time
+    PairingCode:
+      type: object
+      properties:
+        code:
+          type: string
+        expires_at:
+          type: string
+          format: date-time
+        expires_in:
+          type: integer
+          description: Seconds until the code stops working.
+      required:
+      - code
+      - expires_at
+      - expires_in
+    PatchedChildRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        birth_year:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+        avatar:
+          type: string
+          minLength: 1
+          description: Key of a built-in avatar picture.
+          maxLength: 32
+    PatchedUserRequest:
+      type: object
+      properties:
+        full_name:
+          type: string
+          maxLength: 120
+        language:
+          $ref: '#/components/schemas/LanguageEnum'
+    PlatformEnum:
+      enum:
+      - android
+      - ios
+      type: string
+      description: |-
+        * `android` - Android
+        * `ios` - iOS
+    RequestCodeRequest:
+      type: object
+      properties:
+        phone:
+          type: string
+          minLength: 1
+          maxLength: 24
+      required:
+      - phone
+    RequestCodeResponse:
+      type: object
+      properties:
+        expires_in:
+          type: integer
+          description: Seconds until the code stops working.
+        resend_in:
+          type: integer
+          description: Seconds before another code may be requested.
+        debug_code:
+          type: string
+          description: Only present when OTP_DEBUG_ECHO is on.
+      required:
+      - expires_in
+      - resend_in
+    RoleEnum:
+      enum:
+      - parent
+      - guardian
+      type: string
+      description: |-
+        * `parent` - Parent
+        * `guardian` - Guardian (view only)
+    Session:
+      type: object
+      properties:
+        access:
+          type: string
+        refresh:
+          type: string
+        is_new:
+          type: boolean
+          description: True when this sign-in created the account.
+        user:
+          $ref: '#/components/schemas/User'
+      required:
+      - access
+      - is_new
+      - refresh
+      - user
+    TokenRefresh:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+      required:
+      - access
+    TokenRefreshRequest:
+      type: object
+      properties:
+        refresh:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - refresh
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        phone:
+          type: string
+          readOnly: true
+        full_name:
+          type: string
+          maxLength: 120
+        language:
+          $ref: '#/components/schemas/LanguageEnum'
+      required:
+      - id
+      - phone
+    VerifyCodeRequest:
+      type: object
+      properties:
+        phone:
+          type: string
+          minLength: 1
+          maxLength: 24
+        code:
+          type: string
+          minLength: 1
+          pattern: ^\d{4,8}$
+        full_name:
+          type: string
+          default: ''
+          maxLength: 120
+        language:
+          $ref: '#/components/schemas/LanguageEnum'
+      required:
+      - code
+      - phone
+  securitySchemes:
+    deviceToken:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: Device token from POST /pair/, sent as "Device <token>".
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

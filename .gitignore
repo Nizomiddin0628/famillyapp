@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Local settings and data: never commit these
+.env
+db.sqlite3
+staticfiles/
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Android (added when the apps arrive)
+*.iml
+.gradle/
+build/
+local.properties
+*.keystore
+*.jks
