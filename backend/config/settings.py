@@ -135,7 +135,7 @@ REST_FRAMEWORK = {
         "pair": env("THROTTLE_PAIR", "10/min"),  # per IP, so 6-digit pairing codes cannot be guessed
     },
     "EXCEPTION_HANDLER": "config.errors.exception_handler",
-    # nginx sits in front and appends the real client address to X-Forwarded-For. With 1 proxy the
+    # Caddy sits in front and sets X-Forwarded-For to the real client address. With 1 proxy the
     # throttles count that address, and a client cannot dodge them by sending its own header.
     "NUM_PROXIES": env_int("NUM_PROXIES", 1),
 }

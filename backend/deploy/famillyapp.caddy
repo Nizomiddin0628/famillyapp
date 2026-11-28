@@ -1,0 +1,20 @@
+# Family app API -> 127.0.0.1:8020
+# Written by /opt/famillyapp/backend/deploy/server-install.sh, which fills in the host name
+# on the next line. The main /etc/caddy/Caddyfile only imports this file.
+SITE_NAME {
+    encode gzip zstd
+
+    request_body {
+        max_size 2MB
+    }
+
+    handle_path /static/* {
+        root * /opt/famillyapp/backend/staticfiles
+        header Cache-Control "public, max-age=604800"
+        file_server
+    }
+
+    handle {
+        reverse_proxy 127.0.0.1:8020
+    }
+}

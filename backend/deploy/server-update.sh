@@ -26,4 +26,4 @@ systemctl daemon-reload
 systemctl restart family-api
 
 sleep 3
-echo "Health: $(curl -fsS http://127.0.0.1:8010/health/)"
+echo "Health: $(curl -fsS http://127.0.0.1:8020/health/)"

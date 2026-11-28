@@ -68,17 +68,19 @@ Ikki xil token bor:
 
 Xatolar doim bir xil ko'rinishda keladi: `{"code": "invalid_code", "detail": "..."}`. Ilova `code` bo'yicha o'z tilidagi matnni ko'rsatadi.
 
-## Serverga qo'yish (Ubuntu 22.04 yoki 24.04)
+## Serverga qo'yish (Ubuntu 24.04, Caddy bor umumiy server)
+
+Server boshqa saytlar bilan umumiy: ular Caddy orqali ishlaydi. API ularga tegmaydi: o'z porti (8020), o'z xizmati (`family-api`), o'z baza papkasi (`/var/lib/famillyapp`) va o'z Caddy fayli (`/etc/caddy/famillyapp.caddy`) bor. Asosiy Caddyfile'ga faqat bitta `import` qatori qo'shiladi; undan oldin zaxira nusxa olinadi va yangi sozlama tekshiriladi.
 
 Birinchi marta, serverda root sifatida:
 
 ```bash
 git clone https://github.com/Nizomiddin0628/famillyapp.git /opt/famillyapp
-bash /opt/famillyapp/backend/deploy/server-install.sh <server-ip>
+bash /opt/famillyapp/backend/deploy/server-install.sh famillyapp.<ip-chiziqcha-bilan>.sslip.io
 cd /opt/famillyapp/backend && runuser -u www-data -- .venv/bin/python manage.py createsuperuser
 ```
 
-`server-install.sh` nimalar qiladi: python3-venv va nginx o'rnatadi, `.env` ni o'zi yaratadi (yangi `SECRET_KEY` bilan), bazani `/var/lib/famillyapp/` ga qo'yadi, `family-api` xizmatini va nginx saytini yoqadi. Qayta ishga tushirsa ham xavfsiz: bor `.env` va bazaga tegmaydi.
+`sslip.io` manzili domen sotib olmasdan HTTPS beradi: Caddy sertifikatni o'zi oladi. Domen olingach, xuddi shu skriptni yangi domen bilan qayta ishga tushirish va `.env` dagi `ALLOWED_HOSTS` hamda `CSRF_TRUSTED_ORIGINS` ni yangilash kifoya.
 
 Keyingi har yangilanishda:
 
@@ -92,11 +94,11 @@ Foydali buyruqlar:
 |---|---|
 | `systemctl status family-api` | Xizmat ishlayaptimi |
 | `journalctl -u family-api -n 50` | Oxirgi 50 qator jurnal (SMS kodlar ham shu yerda) |
-| `curl http://127.0.0.1:8010/health/` | Server ichidan tekshirish |
+| `curl http://127.0.0.1:8020/health/` | Server ichidan tekshirish |
 
 ## Ma'lum cheklovlar
 
 - SMS xizmati ulanmagan: kod server jurnaliga yoziladi (`journalctl -u family-api`). `accounts/sms.py` ga yangi sinf qo'shib, `.env` da `SMS_BACKEND` ni almashtirish kifoya.
 - So'rovlar soni cheklovi har gunicorn ishchisida alohida sanaladi. Redis ulanganda umumiy bo'ladi.
 - Faqat SQLite'da sinalgan. PostgreSQL'ga o'tish uchun `.env` da `DATABASE_URL` yoziladi; o'tishdan oldin testlarni PostgreSQL'da ham yurgizish kerak.
-- HTTPS yo'q paytda `check --deploy` ikki ogohlantirish beradi (HSTS va HTTPS'ga yo'naltirish). Domen va sertifikat qo'yilganda yoqiladi.
+- `check --deploy` ikki ogohlantirish beradi (HSTS va HTTPS'ga yo'naltirish). HTTPS'ga yo'naltirishni Caddy o'zi qiladi; HSTS domen olingach yoqiladi.
