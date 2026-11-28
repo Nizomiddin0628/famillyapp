@@ -1,10 +1,13 @@
 from django.conf import settings
 from django.db import models
+from django.db.models import Q
 
 from common.models import BaseModel
 
 
 class Family(BaseModel):
+    """The unit everything belongs to, and the unit a plan (Free, Premium) is given to."""
+
     name = models.CharField(max_length=80)
     timezone = models.CharField(max_length=64, default="Asia/Tashkent")
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="created_families")
@@ -39,6 +42,9 @@ class Child(BaseModel):
     name = models.CharField(max_length=60)
     birth_year = models.PositiveSmallIntegerField(null=True, blank=True)
     avatar = models.CharField(max_length=32, default="avatar_1", help_text="Key of a built-in avatar picture.")
+    # Running total of the points ledger (rewards.PointEntry). Kept here so reading a balance is one
+    # row, not a sum over years of entries; it changes only together with a ledger entry.
+    points_balance = models.IntegerField(default=0)
 
     class Meta:
         verbose_name_plural = "children"
@@ -49,13 +55,23 @@ class Child(BaseModel):
 
 
 class Device(BaseModel):
-    """A child's phone with the companion app installed. It signs requests with its own token."""
+    """A child's phone with the companion app. It signs requests with its own token.
+
+    A phone that used a pairing code stays "pending" until a parent approves it in the parent app,
+    so a guessed code alone never gives access to a family.
+    """
 
     class Platform(models.TextChoices):
         ANDROID = "android", "Android"
         IOS = "ios", "iOS"
 
+    class Status(models.TextChoices):
+        PENDING = "pending", "Waiting for a parent"
+        ACTIVE = "active", "Connected"
+        REVOKED = "revoked", "Disconnected"
+
     child = models.ForeignKey(Child, on_delete=models.CASCADE, related_name="devices")
+    status = models.CharField(max_length=8, choices=Status.choices, default=Status.PENDING)
     platform = models.CharField(max_length=10, choices=Platform.choices, default=Platform.ANDROID)
     manufacturer = models.CharField(max_length=40, blank=True)
     model = models.CharField(max_length=60, blank=True)
@@ -63,22 +79,39 @@ class Device(BaseModel):
     app_version = models.CharField(max_length=20, blank=True)
     fcm_token = models.CharField(max_length=255, blank=True)
     token_hash = models.CharField(max_length=64, unique=True)
-    is_active = models.BooleanField(default=True)
+    approved_at = models.DateTimeField(null=True, blank=True)
+    approved_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    revoked_at = models.DateTimeField(null=True, blank=True)
     last_seen_at = models.DateTimeField(null=True, blank=True)
+    # The phone sends its app list now and then; one JSON value per phone instead of a row per app.
+    installed_apps = models.JSONField(default=list, blank=True, help_text='[{"package": "...", "label": "..."}]')
+    installed_apps_updated_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["child", "status"], name="device_child_status")]
 
     def __str__(self):
         return f"{self.manufacturer} {self.model}".strip() or str(self.id)
 
 
 class PairingCode(BaseModel):
-    """One-time 6-digit code a parent shows so the child's phone can join the family."""
+    """One-time 6-digit code a parent shows so the child's phone can ask to join the family.
+
+    A code is "open" until it is used, replaced or expired. Two open codes never share digits, which
+    the database enforces, so a code always points at exactly one child.
+    """
 
     child = models.ForeignKey(Child, on_delete=models.CASCADE, related_name="pairing_codes")
-    code = models.CharField(max_length=6, db_index=True)
+    code = models.CharField(max_length=6)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
     expires_at = models.DateTimeField()
-    used_at = models.DateTimeField(null=True, blank=True)
+    closed_at = models.DateTimeField(null=True, blank=True)
     device = models.OneToOneField(Device, on_delete=models.SET_NULL, null=True, blank=True, related_name="pairing_code")
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["code"], condition=Q(closed_at__isnull=True), name="one_open_code_per_value")
+        ]
 
     def __str__(self):
         return f"{self.code} for {self.child}"

@@ -6,7 +6,7 @@ from django.test import TestCase, override_settings
 from django.utils import timezone
 from rest_framework.test import APIClient
 
-from .models import PhoneCode, User
+from .models import AuthSession, PhoneCode, User
 from .phone import normalize_phone
 from .sms import MemorySmsBackend
 
@@ -149,6 +149,49 @@ class SessionTests(ApiTestCase):
         self.assertEqual(response.status_code, 200)
         self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {response.data['access']}")
         self.assertEqual(self.client.get("/api/v1/me/").status_code, 200)
+
+    def refresh(self, refresh_token):
+        return APIClient().post("/api/v1/auth/refresh/", {"refresh": refresh_token}, format="json")
+
+    def test_each_sign_in_is_its_own_session(self):
+        first = self.sign_in()
+        PhoneCode.objects.update(created_at=timezone.now() - timedelta(minutes=2))
+        second = self.sign_in()
+        self.assertEqual(AuthSession.objects.filter(revoked_at__isnull=True).count(), 2)
+        # Logging out of the second phone leaves the first one signed in.
+        self.assertEqual(self.client.post("/api/v1/auth/logout/").status_code, 204)
+        self.assertEqual(self.refresh(second["refresh"]).data["code"], "session_ended")
+        self.assertEqual(self.refresh(first["refresh"]).status_code, 200)
+
+    def test_logout_ends_the_refresh_token(self):
+        session = self.sign_in()
+        self.client.post("/api/v1/auth/logout/")
+        response = self.refresh(session["refresh"])
+        self.assertEqual(response.status_code, 401)
+        self.assertEqual(response.data["code"], "session_ended")
+
+    def test_disabled_account_cannot_refresh(self):
+        session = self.sign_in()
+        User.objects.update(is_active=False)
+        self.assertEqual(self.refresh(session["refresh"]).data["code"], "session_ended")
+
+    def test_signing_out_everywhere_ends_all_sessions(self):
+        from . import services
+
+        session = self.sign_in()
+        self.assertEqual(services.end_all_sessions(User.objects.get()), 1)
+        self.assertEqual(self.refresh(session["refresh"]).status_code, 401)
+
+    def test_garbage_refresh_token_is_rejected(self):
+        response = self.refresh("not-a-token")
+        self.assertEqual(response.status_code, 401)
+        self.assertEqual(response.data["code"], "session_ended")
+
+    def test_refresh_token_without_session_is_rejected(self):
+        from rest_framework_simplejwt.tokens import RefreshToken
+
+        bare = RefreshToken.for_user(User.objects.create_user(PHONE))
+        self.assertEqual(self.refresh(str(bare)).data["code"], "session_ended")
 
     def test_staff_can_sign_in_to_admin_with_any_spelling_of_the_number(self):
         User.objects.create_superuser("90 123 45 67", "a-long-staff-password")

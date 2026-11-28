@@ -1,8 +1,8 @@
-import uuid
-
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
 from django.db import models
 from django.utils import timezone
+
+from common.ids import uuid7
 
 from .phone import normalize_phone
 
@@ -46,7 +46,7 @@ class User(AbstractBaseUser, PermissionsMixin):
         RUSSIAN = "ru", "Русский"
         ENGLISH = "en", "English"
 
-    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    id = models.UUIDField(primary_key=True, default=uuid7, editable=False)
     phone = models.CharField(max_length=16, unique=True)
     full_name = models.CharField(max_length=120, blank=True)
     language = models.CharField(max_length=2, choices=Language.choices, default=Language.UZBEK)
@@ -65,14 +65,38 @@ class User(AbstractBaseUser, PermissionsMixin):
 
 
 class PhoneCode(models.Model):
-    """One SMS sign-in code. Only a hash of the code is stored."""
+    """One SMS sign-in code. Only a hash of the code is stored; rows older than a day are deleted."""
 
-    phone = models.CharField(max_length=16, db_index=True)
+    phone = models.CharField(max_length=16)
     code_hash = models.CharField(max_length=64)
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
     expires_at = models.DateTimeField()
     attempts = models.PositiveSmallIntegerField(default=0)
     consumed_at = models.DateTimeField(null=True, blank=True)
 
+    class Meta:
+        indexes = [models.Index(fields=["phone", "-created_at"], name="phonecode_phone_recent")]
+
     def __str__(self):
         return f"{self.phone} @ {self.created_at:%Y-%m-%d %H:%M}"
+
+
+class AuthSession(models.Model):
+    """One signed-in parent app. Its id travels inside the tokens, so it can be ended on its own.
+
+    Ending a session (logout, lost phone, admin action) stops its refresh token at once; an access
+    token already issued keeps working until it expires (ACCESS_TOKEN_MINUTES).
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid7, editable=False)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="auth_sessions")
+    created_at = models.DateTimeField(auto_now_add=True)
+    last_used_at = models.DateTimeField(default=timezone.now)
+    revoked_at = models.DateTimeField(null=True, blank=True)
+    user_agent = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["user", "revoked_at"], name="authsession_user_open")]
+
+    def __str__(self):
+        return f"{self.user} since {self.created_at:%Y-%m-%d}"

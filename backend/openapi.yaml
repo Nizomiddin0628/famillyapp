@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Family app API
-  version: 0.1.0
+  version: 0.2.0
   description: Backend for the parent app and the child companion app.
 paths:
   /api/v1/auth/code/:
@@ -25,26 +25,38 @@ paths:
               schema:
                 $ref: '#/components/schemas/RequestCodeResponse'
           description: ''
+  /api/v1/auth/logout/:
+    post:
+      operationId: v1_auth_logout_create
+      description: End this sign-in. Its refresh token stops working at once.
+      tags:
+      - auth
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/auth/refresh/:
     post:
       operationId: v1_auth_refresh_create
-      description: |-
-        Takes a refresh type JSON web token and returns an access type JSON web
-        token if the refresh token is valid.
+      description: New access token. Answers 401 session_ended after logout or when
+        the account is disabled.
       tags:
       - auth
       requestBody:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/TokenRefreshRequest'
+              $ref: '#/components/schemas/RefreshRequest'
         required: true
+      security:
+      - {}
       responses:
         '200':
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TokenRefresh'
+                $ref: '#/components/schemas/Access'
           description: ''
   /api/v1/auth/verify/:
     post:
@@ -116,7 +128,7 @@ paths:
           description: ''
     delete:
       operationId: v1_children_destroy
-      description: Remove the child and unpair all of the child's phones. Parents
+      description: Remove the child and disconnect all of the child's phones. Parents
         only.
       parameters:
       - in: path
@@ -132,11 +144,39 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/children/{child_id}/devices/:
+    get:
+      operationId: v1_children_devices_list
+      description: |-
+        The child's phones: connected ones and ones waiting for approval.
+
+        The code screen polls this after showing a code; when a "pending" phone appears, the parent
+        approves it.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pairing
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ParentDevice'
+          description: ''
   /api/v1/children/{child_id}/pairing-code/:
     post:
       operationId: v1_children_pairing_code_create
       description: Issue a one-time code for connecting the child's phone. An earlier
-        unused code stops working.
+        open code stops working.
       parameters:
       - in: path
         name: child_id
@@ -179,7 +219,8 @@ paths:
   /api/v1/device/me/:
     get:
       operationId: v1_device_me_retrieve
-      description: Who this phone belongs to. A 401 here means the phone was unpaired.
+      description: Who this phone belongs to. While "pending", child and family are
+        null. 401 = not paired any more.
       tags:
       - device
       security:
@@ -189,12 +230,54 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/DeviceContext'
+                $ref: '#/components/schemas/DeviceMe'
+          description: ''
+  /api/v1/devices/{device_id}/:
+    delete:
+      operationId: v1_devices_destroy
+      description: Disconnect a phone, or refuse one that is waiting. Parents only.
+      parameters:
+      - in: path
+        name: device_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pairing
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/devices/{device_id}/approve/:
+    post:
+      operationId: v1_devices_approve_create
+      description: Let a waiting phone in. Parents only. Answers 403 plan_limit when
+        the plan has no room.
+      parameters:
+      - in: path
+        name: device_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pairing
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ParentDevice'
           description: ''
   /api/v1/families/:
     get:
       operationId: v1_families_list
-      description: Families the signed-in adult belongs to, with members and children.
+      description: Families the signed-in adult belongs to, with plan, members and
+        children.
       tags:
       - family
       security:
@@ -210,7 +293,8 @@ paths:
           description: ''
     post:
       operationId: v1_families_create
-      description: Create a family. The creator becomes its first parent.
+      description: Create a family. The creator becomes its first parent. A new family
+        starts on the free plan.
       tags:
       - family
       requestBody:
@@ -253,7 +337,8 @@ paths:
           description: ''
     post:
       operationId: v1_families_children_create
-      description: Add a child profile. Parents only.
+      description: Add a child profile. Parents only. Answers 403 plan_limit when
+        the plan has no room.
       parameters:
       - in: path
         name: family_id
@@ -315,7 +400,8 @@ paths:
   /api/v1/pair/:
     post:
       operationId: v1_pair_create
-      description: Called once by the child app with the code from the parent's screen.
+      description: Use the code. The phone then waits until a parent approves it (GET
+        /device/me/ shows when).
       tags:
       - pairing
       requestBody:
@@ -333,8 +419,32 @@ paths:
               schema:
                 $ref: '#/components/schemas/PairResponse'
           description: ''
+  /api/v1/plans/:
+    get:
+      operationId: v1_plans_list
+      description: Plans with prices and what each includes, for the upgrade screen.
+      tags:
+      - plans
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Plan'
+          description: ''
 components:
   schemas:
+    Access:
+      type: object
+      properties:
+        access:
+          type: string
+      required:
+      - access
     Child:
       type: object
       properties:
@@ -355,10 +465,13 @@ components:
           type: string
           description: Key of a built-in avatar picture.
           maxLength: 32
+        points_balance:
+          type: integer
+          readOnly: true
         is_paired:
           type: boolean
           readOnly: true
-          description: True when at least one phone is connected.
+          description: True when at least one approved phone is connected.
         last_seen_at:
           type: string
           nullable: true
@@ -369,6 +482,7 @@ components:
       - is_paired
       - last_seen_at
       - name
+      - points_balance
     ChildRequest:
       type: object
       properties:
@@ -396,6 +510,8 @@ components:
           type: string
           format: uuid
           readOnly: true
+        status:
+          $ref: '#/components/schemas/StatusEnum'
         platform:
           $ref: '#/components/schemas/PlatformEnum'
         manufacturer:
@@ -433,24 +549,6 @@ components:
       required:
       - id
       - name
-    DeviceContext:
-      type: object
-      description: What the child app needs to know about itself.
-      properties:
-        device:
-          $ref: '#/components/schemas/Device'
-        child:
-          $ref: '#/components/schemas/DeviceChild'
-        family:
-          $ref: '#/components/schemas/DeviceFamily'
-        server_time:
-          type: string
-          format: date-time
-      required:
-      - child
-      - device
-      - family
-      - server_time
     DeviceFamily:
       type: object
       properties:
@@ -467,6 +565,34 @@ components:
       required:
       - id
       - name
+    DeviceMe:
+      type: object
+      description: What the child app knows about itself. Child and family stay hidden
+        until a parent approves.
+      properties:
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+        device:
+          allOf:
+          - $ref: '#/components/schemas/Device'
+          nullable: true
+        child:
+          allOf:
+          - $ref: '#/components/schemas/DeviceChild'
+          nullable: true
+        family:
+          allOf:
+          - $ref: '#/components/schemas/DeviceFamily'
+          nullable: true
+        server_time:
+          type: string
+          format: date-time
+      required:
+      - child
+      - device
+      - family
+      - server_time
+      - status
     Family:
       type: object
       properties:
@@ -484,6 +610,10 @@ components:
           type: string
           readOnly: true
           description: The signed-in adult's role in this family.
+        plan:
+          allOf:
+          - $ref: '#/components/schemas/FamilyPlan'
+          readOnly: true
         members:
           type: array
           items:
@@ -499,7 +629,34 @@ components:
       - id
       - members
       - name
+      - plan
       - role
+    FamilyPlan:
+      type: object
+      description: The plan the family has now. The app shows or hides features by
+        these values.
+      properties:
+        code:
+          type: string
+          description: '"free" or "premium". The app should switch on this, not on
+            name.'
+        name:
+          type: string
+        ends_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: null = no end date (or the free plan).
+        limits:
+          $ref: '#/components/schemas/Limits'
+        features:
+          $ref: '#/components/schemas/Features'
+      required:
+      - code
+      - ends_at
+      - features
+      - limits
+      - name
     FamilyRequest:
       type: object
       properties:
@@ -513,6 +670,25 @@ components:
           maxLength: 64
       required:
       - name
+    Features:
+      type: object
+      properties:
+        per_app_limits:
+          type: boolean
+        youtube_whitelist:
+          type: boolean
+        geofences:
+          type: boolean
+        ai_photo_check:
+          type: boolean
+        all_parent_lessons:
+          type: boolean
+      required:
+      - ai_photo_check
+      - all_parent_lessons
+      - geofences
+      - per_app_limits
+      - youtube_whitelist
     HeartbeatRequest:
       type: object
       properties:
@@ -543,6 +719,26 @@ components:
         * `uz` - O'zbekcha
         * `ru` - Русский
         * `en` - English
+    Limits:
+      type: object
+      description: Numbers the family may use. null = no limit.
+      properties:
+        children:
+          type: integer
+          nullable: true
+        adults:
+          type: integer
+          nullable: true
+        devices_per_child:
+          type: integer
+          nullable: true
+        location_history_days:
+          type: integer
+      required:
+      - adults
+      - children
+      - devices_per_child
+      - location_history_days
     Member:
       type: object
       properties:
@@ -598,26 +794,26 @@ components:
       - code
     PairResponse:
       type: object
-      description: What the child app needs to know about itself.
       properties:
-        device:
-          $ref: '#/components/schemas/Device'
-        child:
-          $ref: '#/components/schemas/DeviceChild'
-        family:
-          $ref: '#/components/schemas/DeviceFamily'
-        server_time:
-          type: string
-          format: date-time
         device_token:
           type: string
           description: Store securely. It is never shown again.
+        status:
+          allOf:
+          - $ref: '#/components/schemas/StatusEnum'
+          description: |-
+            Always "pending" here.
+
+            * `pending` - Waiting for a parent
+            * `active` - Connected
+            * `revoked` - Disconnected
+        server_time:
+          type: string
+          format: date-time
       required:
-      - child
-      - device
       - device_token
-      - family
       - server_time
+      - status
     PairingCode:
       type: object
       properties:
@@ -633,6 +829,46 @@ components:
       - code
       - expires_at
       - expires_in
+    ParentDevice:
+      type: object
+      description: A child's phone as the parent sees it, including phones waiting
+        for approval.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+        platform:
+          $ref: '#/components/schemas/PlatformEnum'
+        manufacturer:
+          type: string
+          maxLength: 40
+        model:
+          type: string
+          maxLength: 60
+        os_version:
+          type: string
+          maxLength: 20
+        app_version:
+          type: string
+          maxLength: 20
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        approved_at:
+          type: string
+          format: date-time
+          nullable: true
+        last_seen_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - created_at
+      - id
     PatchedChildRequest:
       type: object
       properties:
@@ -659,6 +895,38 @@ components:
           maxLength: 120
         language:
           $ref: '#/components/schemas/LanguageEnum'
+    Plan:
+      type: object
+      description: A plan as offered on the upgrade screen.
+      properties:
+        code:
+          type: string
+          maxLength: 30
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          maxLength: 60
+        price_month_uzs:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+        price_year_uzs:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+        limits:
+          $ref: '#/components/schemas/Limits'
+        features:
+          $ref: '#/components/schemas/Features'
+      required:
+      - code
+      - features
+      - limits
+      - name
     PlatformEnum:
       enum:
       - android
@@ -667,6 +935,14 @@ components:
       description: |-
         * `android` - Android
         * `ios` - iOS
+    RefreshRequest:
+      type: object
+      properties:
+        refresh:
+          type: string
+          minLength: 1
+      required:
+      - refresh
     RequestCodeRequest:
       type: object
       properties:
@@ -716,23 +992,16 @@ components:
       - is_new
       - refresh
       - user
-    TokenRefresh:
-      type: object
-      properties:
-        access:
-          type: string
-          readOnly: true
-      required:
-      - access
-    TokenRefreshRequest:
-      type: object
-      properties:
-        refresh:
-          type: string
-          writeOnly: true
-          minLength: 1
-      required:
-      - refresh
+    StatusEnum:
+      enum:
+      - pending
+      - active
+      - revoked
+      type: string
+      description: |-
+        * `pending` - Waiting for a parent
+        * `active` - Connected
+        * `revoked` - Disconnected
     User:
       type: object
       properties:

@@ -1,0 +1,12 @@
+# Deletes sign-in codes, old locations, old usage days and ended sign-ins; closes expired pairing codes.
+# Started every hour by family-cleanup.timer. Run by hand: systemctl start family-cleanup
+[Unit]
+Description=Family app API: delete records that are no longer needed
+After=postgresql.service
+
+[Service]
+Type=oneshot
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/famillyapp/backend
+ExecStart=/opt/famillyapp/backend/.venv/bin/python manage.py cleanup

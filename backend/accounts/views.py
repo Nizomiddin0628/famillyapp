@@ -4,12 +4,13 @@ from rest_framework import generics, status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from rest_framework_simplejwt.tokens import RefreshToken
 
 from config.errors import ApiError
 
 from . import services
 from .serializers import (
+    AccessSerializer,
+    RefreshSerializer,
     RequestCodeResponseSerializer,
     RequestCodeSerializer,
     SessionSerializer,
@@ -52,15 +53,33 @@ class VerifyCodeView(APIView):
         user, is_new = services.get_or_create_user(data["phone"], data["full_name"], data.get("language", ""))
         if not user.is_active:
             raise ApiError("account_disabled", "This account is disabled.", status.HTTP_403_FORBIDDEN)
-        refresh = RefreshToken.for_user(user)
-        return Response(
-            {
-                "access": str(refresh.access_token),
-                "refresh": str(refresh),
-                "is_new": is_new,
-                "user": UserSerializer(user).data,
-            }
-        )
+        tokens = services.start_session(user, request.headers.get("User-Agent", ""))
+        return Response({**tokens, "is_new": is_new, "user": UserSerializer(user).data})
+
+
+class RefreshView(APIView):
+    """New access token. Answers 401 session_ended after logout or when the account is disabled."""
+
+    permission_classes = [AllowAny]
+    authentication_classes = []
+    throttle_scope = "auth"
+
+    @extend_schema(request=RefreshSerializer, responses=AccessSerializer, tags=["auth"])
+    def post(self, request):
+        serializer = RefreshSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        return Response({"access": services.refresh_access(serializer.validated_data["refresh"])})
+
+
+class LogoutView(APIView):
+    """End this sign-in. Its refresh token stops working at once."""
+
+    @extend_schema(request=None, responses={204: None}, tags=["auth"])
+    def post(self, request):
+        session_id = request.auth.get("sid") if request.auth is not None else None
+        if session_id:
+            services.end_session(session_id)
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 @extend_schema(tags=["auth"])

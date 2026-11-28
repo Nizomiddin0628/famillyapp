@@ -9,6 +9,25 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        database: [sqlite, postgres]
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: family
+          POSTGRES_PASSWORD: family
+          POSTGRES_DB: family
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U family" --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 10
     defaults:
       run:
         working-directory: backend
@@ -24,9 +43,17 @@ jobs:
         run: python manage.py makemigrations --check --dry-run
         env:
           DEBUG: "true"
-      - name: Tests
+      - name: Tests on SQLite
+        if: matrix.database == 'sqlite'
         run: python manage.py test
+      - name: Tests on PostgreSQL with Redis
+        if: matrix.database == 'postgres'
+        run: python manage.py test --noinput
+        env:
+          DATABASE_URL: postgres://family:family@localhost:5432/family
+          REDIS_URL: redis://localhost:6379/0
       - name: API document is current
+        if: matrix.database == 'sqlite'
         run: |
           python manage.py spectacular --file /tmp/openapi.yaml --validate
           diff -u openapi.yaml /tmp/openapi.yaml

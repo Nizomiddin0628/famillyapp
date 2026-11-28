@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     "rewards",
     "rules",
     "activity",
+    "billing",
 ]
 
 MIDDLEWARE = [
@@ -94,11 +95,29 @@ def database_from_url(url: str) -> dict:
         "PASSWORD": unquote(parsed.password or ""),
         "HOST": parsed.hostname or "",
         "PORT": str(parsed.port or ""),
+        # Keep connections open between requests; check them before reuse after a restart of PostgreSQL.
         "CONN_MAX_AGE": 60,
+        "CONN_HEALTH_CHECKS": True,
+        "OPTIONS": {"connect_timeout": 5},
     }
 
 
 DATABASES = {"default": database_from_url(env("DATABASE_URL"))}
+
+# Redis keeps rate-limit counters and cached plans shared between all workers and servers.
+# Without it each worker counts on its own, which is fine for development only.
+REDIS_URL = env("REDIS_URL")
+if REDIS_URL:
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.redis.RedisCache",
+            "LOCATION": REDIS_URL,
+            "KEY_PREFIX": "famillyapp",
+            "TIMEOUT": 300,
+        }
+    }
+else:
+    CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 AUTH_USER_MODEL = "accounts.User"
 
@@ -121,6 +140,7 @@ SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 COOKIE_SECURE = env_bool("COOKIE_SECURE", not DEBUG)  # set to false only while the server has no HTTPS yet
 SESSION_COOKIE_SECURE = COOKIE_SECURE
 CSRF_COOKIE_SECURE = COOKIE_SECURE
+SECURE_HSTS_SECONDS = env_int("HSTS_SECONDS", 0)  # turn on once the final domain has HTTPS
 
 # --- API ----------------------------------------------------------------------
 REST_FRAMEWORK = {
@@ -130,9 +150,11 @@ REST_FRAMEWORK = {
     "DEFAULT_PARSER_CLASSES": ["rest_framework.parsers.JSONParser"],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "DEFAULT_THROTTLE_CLASSES": ["rest_framework.throttling.ScopedRateThrottle"],
+    # Per IP address. Mobile operators put many customers behind one address (CGNAT), so these
+    # stay generous; the real protection is per phone (SMS limits) and the parent's approval (pairing).
     "DEFAULT_THROTTLE_RATES": {
-        "auth": env("THROTTLE_AUTH", "20/min"),  # per IP, on top of the per-phone limits below
-        "pair": env("THROTTLE_PAIR", "10/min"),  # per IP, so 6-digit pairing codes cannot be guessed
+        "auth": env("THROTTLE_AUTH", "60/min"),
+        "pair": env("THROTTLE_PAIR", "30/min"),
     },
     "EXCEPTION_HANDLER": "config.errors.exception_handler",
     # Caddy sits in front and sets X-Forwarded-For to the real client address. With 1 proxy the
@@ -150,7 +172,7 @@ DOCS_PUBLIC = env_bool("DOCS_PUBLIC", DEBUG)
 SPECTACULAR_SETTINGS = {
     "TITLE": "Family app API",
     "DESCRIPTION": "Backend for the parent app and the child companion app.",
-    "VERSION": "0.1.0",
+    "VERSION": "0.2.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
     "SERVE_PERMISSIONS": [
@@ -172,7 +194,19 @@ OTP_DEBUG_ECHO = env_bool("OTP_DEBUG_ECHO", False)
 
 # --- Pairing a child's phone ----------------------------------------------------
 PAIRING_CODE_TTL_SECONDS = env_int("PAIRING_CODE_TTL_SECONDS", 600)
+# A phone that used a code waits this long for a parent to approve it, then it has to pair again.
+PENDING_DEVICE_TTL_SECONDS = env_int("PENDING_DEVICE_TTL_SECONDS", 900)
+# A heartbeat writes to the database at most this often unless something changed.
+HEARTBEAT_WRITE_SECONDS = env_int("HEARTBEAT_WRITE_SECONDS", 120)
+
+# Safety caps that hold even for a plan without a limit (abuse protection).
 MAX_CHILDREN_PER_FAMILY = 10
+MAX_ADULTS_PER_FAMILY = 10
+MAX_DEVICES_PER_CHILD = 5
+
+# --- Keeping data ---------------------------------------------------------------
+LOCATION_RETENTION_DAYS = env_int("LOCATION_RETENTION_DAYS", 30)
+USAGE_RETENTION_DAYS = env_int("USAGE_RETENTION_DAYS", 180)
 
 LOGGING = {
     "version": 1,

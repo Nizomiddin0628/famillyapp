@@ -1,14 +1,18 @@
-import uuid
-
 from django.db import models
+
+from .ids import uuid7
 
 
 class BaseModel(models.Model):
-    """UUID keys let the apps create records offline; updated_at drives "changed since" sync."""
+    """Time-ordered UUID keys let the apps create records offline and keep the index compact.
 
-    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    updated_at is not indexed on its own: sync queries filter by family or child first, and those
+    tables get composite indexes where sync needs them.
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid7, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True, db_index=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         abstract = True

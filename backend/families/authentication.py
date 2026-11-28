@@ -5,13 +5,14 @@ from rest_framework.exceptions import AuthenticationFailed
 from rest_framework.permissions import BasePermission
 
 from .models import Device
-from .services import hash_token
+from .services import hash_token, pending_cutoff
 
 
 class DeviceAuthentication(BaseAuthentication):
     """`Authorization: Device <token>` for the child companion app.
 
-    A child has no user account. The paired device is placed in `request.auth`.
+    A child has no user account. The device is placed in `request.auth`. Disconnected phones and
+    phones that waited too long for approval are refused.
     """
 
     keyword = b"device"
@@ -28,10 +29,10 @@ class DeviceAuthentication(BaseAuthentication):
             raise AuthenticationFailed("Malformed device token header.") from exc
         device = (
             Device.objects.select_related("child__family")
-            .filter(token_hash=hash_token(token), is_active=True)
+            .filter(token_hash=hash_token(token), status__in=[Device.Status.PENDING, Device.Status.ACTIVE])
             .first()
         )
-        if device is None:
+        if device is None or (device.status == Device.Status.PENDING and device.created_at < pending_cutoff()):
             raise AuthenticationFailed("This device is not paired.", code="device_not_paired")
         return AnonymousUser(), device
 
@@ -39,9 +40,19 @@ class DeviceAuthentication(BaseAuthentication):
         return "Device"
 
 
-class IsPairedDevice(BasePermission):
+class IsDevice(BasePermission):
+    """Any paired phone, approved or still waiting."""
+
     def has_permission(self, request, view):
         return isinstance(request.auth, Device)
+
+
+class IsApprovedDevice(BasePermission):
+    message = "A parent has not approved this phone yet."
+    code = "device_pending"
+
+    def has_permission(self, request, view):
+        return isinstance(request.auth, Device) and request.auth.status == Device.Status.ACTIVE
 
 
 class DeviceAuthenticationScheme(OpenApiAuthenticationExtension):

@@ -4,7 +4,7 @@ Ota-ona va bola uchun ilova: vazifalar, sovg'alar, ekran vaqti, joylashuv.
 
 | Papka | Nima | Holat |
 |---|---|---|
-| `backend/` | Server: Django va REST API | 0.1: kirish, oila, bola, ulash |
+| `backend/` | Server: Django va REST API | 0.2: kirish, oila, bola, ulash, Bepul/Premium |
 | `android/` | Ota-ona ilovasi va bola ilovasi (Kotlin) | Hali boshlanmagan |
 | `tools/` | Zipni GitHub'ga yuklash skripti | |
 

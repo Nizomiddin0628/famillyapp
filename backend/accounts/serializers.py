@@ -43,6 +43,14 @@ class UserSerializer(serializers.ModelSerializer):
         read_only_fields = ["id", "phone"]
 
 
+class RefreshSerializer(serializers.Serializer):
+    refresh = serializers.CharField()
+
+
+class AccessSerializer(serializers.Serializer):
+    access = serializers.CharField()
+
+
 class SessionSerializer(serializers.Serializer):
     access = serializers.CharField()
     refresh = serializers.CharField()

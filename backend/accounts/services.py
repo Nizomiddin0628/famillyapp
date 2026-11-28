@@ -1,4 +1,5 @@
 import secrets
+import uuid
 from datetime import timedelta
 
 from django.conf import settings
@@ -6,11 +7,16 @@ from django.db.models import F
 from django.utils import timezone
 from django.utils.crypto import constant_time_compare, salted_hmac
 from rest_framework import status
+from rest_framework_simplejwt.exceptions import TokenError
+from rest_framework_simplejwt.settings import api_settings as jwt_settings
+from rest_framework_simplejwt.tokens import RefreshToken
 
 from config.errors import ApiError
 
-from .models import PhoneCode, User
+from .models import AuthSession, PhoneCode, User
 from .sms import get_sms_backend
+
+SESSION_TOUCH_SECONDS = 3600  # how often a refresh may write last_used_at
 
 
 def _hash(phone: str, code: str) -> str:
@@ -68,3 +74,47 @@ def get_or_create_user(phone: str, full_name: str = "", language: str = "") -> t
     if language:
         extra["language"] = language
     return User.objects.create_user(phone, **extra), True
+
+
+# --- Sessions and tokens ----------------------------------------------------------------
+
+
+def start_session(user: User, user_agent: str = "") -> dict:
+    """Open a session and return its tokens. Both tokens carry the session id as "sid"."""
+    session = AuthSession.objects.create(user=user, user_agent=user_agent[:200])
+    refresh = RefreshToken.for_user(user)
+    refresh["sid"] = str(session.id)
+    return {"access": str(refresh.access_token), "refresh": str(refresh)}
+
+
+def _session_ended() -> ApiError:
+    return ApiError("session_ended", "This sign-in has ended. Sign in again.", status.HTTP_401_UNAUTHORIZED)
+
+
+def refresh_access(raw_refresh: str) -> str:
+    """New access token for a refresh token whose session is still open and whose user is active."""
+    try:
+        refresh = RefreshToken(raw_refresh)
+        session_id = uuid.UUID(str(refresh.get("sid")))
+    except (TokenError, ValueError) as exc:
+        raise _session_ended() from exc
+    session = AuthSession.objects.select_related("user").filter(pk=session_id).first()
+    if (
+        session is None
+        or session.revoked_at is not None
+        or not session.user.is_active
+        or str(session.user_id) != str(refresh.get(jwt_settings.USER_ID_CLAIM))
+    ):
+        raise _session_ended()
+    now = timezone.now()
+    if now - session.last_used_at > timedelta(seconds=SESSION_TOUCH_SECONDS):
+        AuthSession.objects.filter(pk=session.pk).update(last_used_at=now)
+    return str(refresh.access_token)
+
+
+def end_session(session_id) -> None:
+    AuthSession.objects.filter(pk=session_id, revoked_at__isnull=True).update(revoked_at=timezone.now())
+
+
+def end_all_sessions(user: User) -> int:
+    return AuthSession.objects.filter(user=user, revoked_at__isnull=True).update(revoked_at=timezone.now())

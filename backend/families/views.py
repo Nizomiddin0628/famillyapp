@@ -6,19 +6,18 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from config.errors import ApiError
-
 from . import services
-from .access import get_child, get_membership, require_parent
-from .authentication import DeviceAuthentication, IsPairedDevice
-from .models import Family
+from .access import get_child, get_device, get_membership, require_parent
+from .authentication import DeviceAuthentication, IsApprovedDevice, IsDevice
+from .models import Device, Family
 from .serializers import (
     ChildSerializer,
-    DeviceContextSerializer,
+    DeviceMeSerializer,
     FamilySerializer,
     HeartbeatResponseSerializer,
     HeartbeatSerializer,
     PairingCodeSerializer,
+    ParentDeviceSerializer,
     PairRequestSerializer,
     PairResponseSerializer,
 )
@@ -28,27 +27,18 @@ def _families_of(user):
     return Family.objects.filter(memberships__user=user).prefetch_related("memberships__user", "children__devices")
 
 
-def _device_context(device) -> dict:
-    return {
-        "device": device,
-        "child": device.child,
-        "family": device.child.family,
-        "server_time": timezone.now(),
-    }
-
-
 # --- Parent app -----------------------------------------------------------------
 
 
 class FamilyListCreateView(APIView):
     @extend_schema(responses=FamilySerializer(many=True), tags=["family"])
     def get(self, request):
-        """Families the signed-in adult belongs to, with members and children."""
+        """Families the signed-in adult belongs to, with plan, members and children."""
         return Response(FamilySerializer(_families_of(request.user), many=True, context={"request": request}).data)
 
     @extend_schema(request=FamilySerializer, responses={201: FamilySerializer}, tags=["family"])
     def post(self, request):
-        """Create a family. The creator becomes its first parent."""
+        """Create a family. The creator becomes its first parent. A new family starts on the free plan."""
         serializer = FamilySerializer(data=request.data, context={"request": request})
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
@@ -66,14 +56,12 @@ class ChildListCreateView(APIView):
 
     @extend_schema(request=ChildSerializer, responses={201: ChildSerializer}, tags=["family"])
     def post(self, request, family_id):
-        """Add a child profile. Parents only."""
+        """Add a child profile. Parents only. Answers 403 plan_limit when the plan has no room."""
         membership = get_membership(request.user, family_id)
         require_parent(membership)
-        if membership.family.children.count() >= settings.MAX_CHILDREN_PER_FAMILY:
-            raise ApiError("too_many_children", "This family already has the maximum number of children.")
         serializer = ChildSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        child = serializer.save(family=membership.family)
+        child = services.add_child(membership.family, **serializer.validated_data)
         return Response(ChildSerializer(child).data, status=status.HTTP_201_CREATED)
 
 
@@ -91,7 +79,7 @@ class ChildDetailView(APIView):
 
     @extend_schema(responses={204: None}, tags=["family"])
     def delete(self, request, child_id):
-        """Remove the child and unpair all of the child's phones. Parents only."""
+        """Remove the child and disconnect all of the child's phones. Parents only."""
         get_child(request.user, child_id, write=True).delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
@@ -99,7 +87,7 @@ class ChildDetailView(APIView):
 class PairingCodeView(APIView):
     @extend_schema(request=None, responses={201: PairingCodeSerializer}, tags=["pairing"])
     def post(self, request, child_id):
-        """Issue a one-time code for connecting the child's phone. An earlier unused code stops working."""
+        """Issue a one-time code for connecting the child's phone. An earlier open code stops working."""
         child = get_child(request.user, child_id, write=True)
         pairing = services.create_pairing_code(child, request.user)
         body = {
@@ -108,6 +96,37 @@ class PairingCodeView(APIView):
             "expires_in": settings.PAIRING_CODE_TTL_SECONDS,
         }
         return Response(PairingCodeSerializer(body).data, status=status.HTTP_201_CREATED)
+
+
+class ChildDeviceListView(APIView):
+    @extend_schema(responses=ParentDeviceSerializer(many=True), tags=["pairing"])
+    def get(self, request, child_id):
+        """The child's phones: connected ones and ones waiting for approval.
+
+        The code screen polls this after showing a code; when a "pending" phone appears, the parent
+        approves it.
+        """
+        child = get_child(request.user, child_id)
+        devices = child.devices.filter(status=Device.Status.ACTIVE) | child.devices.filter(
+            status=Device.Status.PENDING, created_at__gte=services.pending_cutoff()
+        )
+        return Response(ParentDeviceSerializer(devices.order_by("created_at"), many=True).data)
+
+
+class DeviceApproveView(APIView):
+    @extend_schema(request=None, responses=ParentDeviceSerializer, tags=["pairing"])
+    def post(self, request, device_id):
+        """Let a waiting phone in. Parents only. Answers 403 plan_limit when the plan has no room."""
+        device = services.approve_device(get_device(request.user, device_id, write=True), request.user)
+        return Response(ParentDeviceSerializer(device).data)
+
+
+class DeviceDetailView(APIView):
+    @extend_schema(responses={204: None}, tags=["pairing"])
+    def delete(self, request, device_id):
+        """Disconnect a phone, or refuse one that is waiting. Parents only."""
+        services.revoke_device(get_device(request.user, device_id, write=True))
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 # --- Child app ------------------------------------------------------------------
@@ -122,36 +141,43 @@ class PairView(APIView):
 
     @extend_schema(request=PairRequestSerializer, responses={201: PairResponseSerializer}, tags=["pairing"])
     def post(self, request):
+        """Use the code. The phone then waits until a parent approves it (GET /device/me/ shows when)."""
         serializer = PairRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         info = dict(serializer.validated_data)
         code = info.pop("code")
         device, token = services.pair_device(code, info)
-        body = {**_device_context(device), "device_token": token}
+        body = {"device_token": token, "status": device.status, "server_time": timezone.now()}
         return Response(PairResponseSerializer(body).data, status=status.HTTP_201_CREATED)
 
 
-class DeviceView(APIView):
+class DeviceMeView(APIView):
     authentication_classes = [DeviceAuthentication]
-    permission_classes = [IsPairedDevice]
+    permission_classes = [IsDevice]
 
-
-class DeviceMeView(DeviceView):
-    @extend_schema(responses=DeviceContextSerializer, tags=["device"])
+    @extend_schema(responses=DeviceMeSerializer, tags=["device"])
     def get(self, request):
-        """Who this phone belongs to. A 401 here means the phone was unpaired."""
-        return Response(DeviceContextSerializer(_device_context(request.auth)).data)
+        """Who this phone belongs to. While "pending", child and family are null. 401 = not paired any more."""
+        device = request.auth
+        approved = device.status == Device.Status.ACTIVE
+        body = {
+            "status": device.status,
+            "device": device if approved else None,
+            "child": device.child if approved else None,
+            "family": device.child.family if approved else None,
+            "server_time": timezone.now(),
+        }
+        return Response(DeviceMeSerializer(body).data)
 
 
-class DeviceHeartbeatView(DeviceView):
+class DeviceHeartbeatView(APIView):
+    authentication_classes = [DeviceAuthentication]
+    permission_classes = [IsApprovedDevice]
+
     @extend_schema(request=HeartbeatSerializer, responses=HeartbeatResponseSerializer, tags=["device"])
     def post(self, request):
         """Regular "I am alive" signal. Also carries the push token and version when they change."""
         serializer = HeartbeatSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        device = request.auth
-        for field, value in serializer.validated_data.items():
-            setattr(device, field, value)
-        device.last_seen_at = timezone.now()
-        device.save(update_fields=[*serializer.validated_data, "last_seen_at", "updated_at"])
-        return Response({"server_time": device.last_seen_at})
+        services.record_heartbeat(request.auth, serializer.validated_data)
+        return Response({"server_time": timezone.now()})
