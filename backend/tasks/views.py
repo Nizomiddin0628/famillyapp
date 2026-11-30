@@ -1,7 +1,4 @@
-from datetime import timedelta
-
 from django.core.files.storage import default_storage
-from django.db.models import Sum
 from django.http import FileResponse
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
@@ -297,23 +294,8 @@ class FamilyWeekView(APIView):
     def get(self, request, family_id):
         """The weekly goal: how many tasks each adult and each child did this week (Monday to Sunday)."""
         membership = get_membership(request.user, family_id)
-        family = membership.family
-        monday = services.week_start(_day_param(request, family))
-        tasks = list(Task.objects.filter(family=family, is_active=True))
-        adults = []
-        for member in Membership.objects.filter(family=family).select_related("user").order_by("created_at"):
-            due, done = services.week_summary([t for t in tasks if t.assignee_id == member.user_id], monday)
-            adults.append({"user_id": member.user_id, "full_name": member.user.full_name, "due": due, "done": done})
-        children = []
-        for child in family.children.all():
-            due, done = services.week_summary([t for t in tasks if t.child_id == child.pk], monday)
-            earned = TaskSubmission.objects.filter(
-                task__child=child,
-                status=TaskSubmission.Status.APPROVED,
-                for_date__range=(monday, monday + timedelta(days=6)),
-            ).aggregate(total=Sum("points_awarded"))["total"]
-            children.append({"child_id": child.pk, "name": child.name, "due": due, "done": done, "points_earned": earned or 0})
-        return Response(WeekSerializer({"week_start": monday, "adults": adults, "children": children}).data)
+        monday = services.week_start(_day_param(request, membership.family))
+        return Response(WeekSerializer(services.family_week(membership.family, monday)).data)
 
 
 # --- Child app ------------------------------------------------------------------------------

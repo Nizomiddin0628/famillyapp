@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Family app API
-  version: 0.4.0
+  version: 0.5.0
   description: Backend for the parent app and the child companion app.
 paths:
   /api/v1/auth/code/:
@@ -727,6 +727,28 @@ paths:
       responses:
         '201':
           description: No response body
+  /api/v1/device/support/:
+    post:
+      operationId: v1_device_support_create
+      description: A message to the team from the child's phone (for example, "the
+        app does not open").
+      tags:
+      - device
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupportRequestRequest'
+        required: true
+      security:
+      - deviceToken: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportRequest'
+          description: ''
   /api/v1/device/tasks/:
     get:
       operationId: v1_device_tasks_retrieve
@@ -1401,6 +1423,65 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/me/telegram/:
+    get:
+      operationId: v1_me_telegram_retrieve
+      description: Whether this parent's Telegram is linked for the weekly report.
+      tags:
+      - telegram
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TelegramStatus'
+          description: ''
+    post:
+      operationId: v1_me_telegram_create
+      description: A link that opens the bot. Pressing Start there links this account;
+        503 telegram_not_configured if no bot yet.
+      tags:
+      - telegram
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TelegramLink'
+          description: ''
+    patch:
+      operationId: v1_me_telegram_partial_update
+      description: Turn the weekly report on or off.
+      tags:
+      - telegram
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTelegramSettingsRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TelegramStatus'
+          description: ''
+    delete:
+      operationId: v1_me_telegram_destroy
+      description: Unlink Telegram.
+      tags:
+      - telegram
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/pair/:
     post:
       operationId: v1_pair_create
@@ -1587,6 +1668,28 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Submission'
+          description: ''
+  /api/v1/support/:
+    post:
+      operationId: v1_support_create
+      description: Send a question, a problem or an idea to the team. It shows up
+        in the admin and the team's chat.
+      tags:
+      - support
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupportRequestRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportRequest'
           description: ''
   /api/v1/task-templates/:
     get:
@@ -2100,11 +2203,19 @@ components:
           nullable: true
       required:
       - id
+    DeviceAlertKindEnum:
+      enum:
+      - protection_off
+      - uninstall_attempt
+      type: string
+      description: |-
+        * `protection_off` - protection_off
+        * `uninstall_attempt` - uninstall_attempt
     DeviceAlertRequest:
       type: object
       properties:
         kind:
-          $ref: '#/components/schemas/KindEnum'
+          $ref: '#/components/schemas/DeviceAlertKindEnum'
         detail:
           type: string
           default: ''
@@ -2438,14 +2549,6 @@ components:
           allOf:
           - $ref: '#/components/schemas/RoleEnum'
           default: parent
-    KindEnum:
-      enum:
-      - protection_off
-      - uninstall_attempt
-      type: string
-      description: |-
-        * `protection_off` - protection_off
-        * `uninstall_attempt` - uninstall_attempt
     LanguageEnum:
       enum:
       - uz
@@ -2847,6 +2950,11 @@ components:
           type: string
           format: time
           nullable: true
+    PatchedTelegramSettingsRequest:
+      type: object
+      properties:
+        weekly_report:
+          type: boolean
     PatchedUserRequest:
       type: object
       properties:
@@ -3332,6 +3440,94 @@ components:
           maxLength: 255
       required:
       - for_date
+    SupportKindEnum:
+      enum:
+      - question
+      - problem
+      - idea
+      - other
+      type: string
+      description: |-
+        * `question` - Question
+        * `problem` - Something does not work
+        * `idea` - Idea
+        * `other` - Other
+    SupportRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/SupportKindEnum'
+        message:
+          type: string
+          maxLength: 2000
+        contact:
+          type: string
+          description: 'How to answer: phone or Telegram, if not the account''s.'
+          maxLength: 100
+        app_version:
+          type: string
+          maxLength: 20
+        phone_model:
+          type: string
+          maxLength: 80
+        family:
+          type: string
+          format: uuid
+          nullable: true
+          description: The family it is about, if any.
+        status:
+          allOf:
+          - $ref: '#/components/schemas/SupportStatusEnum'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - message
+      - status
+    SupportRequestRequest:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/SupportKindEnum'
+        message:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        contact:
+          type: string
+          description: 'How to answer: phone or Telegram, if not the account''s.'
+          maxLength: 100
+        app_version:
+          type: string
+          maxLength: 20
+        phone_model:
+          type: string
+          maxLength: 80
+        family:
+          type: string
+          format: uuid
+          nullable: true
+          description: The family it is about, if any.
+      required:
+      - message
+    SupportStatusEnum:
+      enum:
+      - new
+      - answered
+      - closed
+      type: string
+      description: |-
+        * `new` - New
+        * `answered` - Answered
+        * `closed` - Closed
     Task:
       type: object
       description: A task as the parent sees and edits it. Either child (a child's
@@ -3487,6 +3683,33 @@ components:
       - category
       - id
       - title_uz
+    TelegramLink:
+      type: object
+      properties:
+        link:
+          type: string
+          format: uri
+          description: Open it (Telegram starts) and press Start. Works once, for
+            10 minutes.
+        expires_in:
+          type: integer
+      required:
+      - expires_in
+      - link
+    TelegramStatus:
+      type: object
+      properties:
+        linked:
+          type: boolean
+        username:
+          type: string
+          description: The Telegram @name, when it has one.
+        weekly_report:
+          type: boolean
+      required:
+      - linked
+      - username
+      - weekly_report
     UsageUploadRequest:
       type: object
       description: The phone's own totals for one day so far. Sending again replaces

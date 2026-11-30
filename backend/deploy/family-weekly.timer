@@ -1,0 +1,9 @@
+[Unit]
+Description=Weekly family reports, Sunday 20:00 in Tashkent
+
+[Timer]
+OnCalendar=Sun *-*-* 15:00:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target

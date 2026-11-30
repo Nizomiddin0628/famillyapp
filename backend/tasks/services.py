@@ -143,6 +143,31 @@ def week_summary(tasks: list[Task], monday: date) -> tuple[int, int]:
     return due, done
 
 
+def family_week(family, monday: date) -> dict:
+    """The weekly goal of every adult and every child of a family (the week starting on monday)."""
+    from django.db.models import Sum
+
+    from families.models import Membership
+
+    tasks = list(Task.objects.filter(family=family, is_active=True))
+    adults = []
+    for member in Membership.objects.filter(family=family).select_related("user").order_by("created_at"):
+        due, done = week_summary([t for t in tasks if t.assignee_id == member.user_id], monday)
+        adults.append({"user_id": member.user_id, "full_name": member.user.full_name, "due": due, "done": done})
+    children = []
+    for child in family.children.all():
+        due, done = week_summary([t for t in tasks if t.child_id == child.pk], monday)
+        earned = TaskSubmission.objects.filter(
+            task__child=child,
+            status=TaskSubmission.Status.APPROVED,
+            for_date__range=(monday, monday + timedelta(days=6)),
+        ).aggregate(total=Sum("points_awarded"))["total"]
+        children.append(
+            {"child_id": child.pk, "name": child.name, "due": due, "done": done, "points_earned": earned or 0, "child": child}
+        )
+    return {"week_start": monday, "adults": adults, "children": children}
+
+
 # --- Parent: creating and changing tasks ----------------------------------------------------
 
 

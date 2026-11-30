@@ -1,4 +1,4 @@
-# Oilaviy ilova: backend (0.4)
+# Oilaviy ilova: backend (0.5)
 
 Ota-ona ilovasi va bola telefonidagi ilova uchun server. Django 5.2, Django REST Framework, PostgreSQL, Redis.
 
@@ -23,7 +23,11 @@ Ota-ona ilovasi va bola telefonidagi ilova uchun server. Django 5.2, Django REST
 | Ota-onaning o'z vazifalari (10 ta shablon) va oilaning haftalik maqsadi | API tayyor (0.4) |
 | Hisobni o'chirish (Google Play talabi) | API tayyor (0.4) |
 | Eski yozuvlarni tozalash (har soat), vazifa rasmlari 7 kunda o'chadi | Tayyor |
-| Telegram bot va haftalik hisobot, Eskiz SMS, server xatolari Telegram'ga | Keyingi zip (0.6.0) |
+| Telegram bot: ota-ona hisobini ulash, har yakshanba 20:00 da haftalik hisobot | Tayyor (0.5). Bot tokeni qo'yilgach ishlaydi |
+| Eskiz SMS | Tayyor (0.5). Eskiz hisobi va tasdiqlangan shablon kerak |
+| Server xatolari va yangi murojaatlar jamoa Telegram guruhiga | Tayyor (0.5) |
+| Murojaatlar (ota-ona va bola ilovasidan), admin'da ko'rish | API tayyor (0.5) |
+| Pilot ko'rsatkichlari: `manage.py pilot_metrics` | Tayyor (0.5) |
 | Payme/Click, rasmlar uchun Cloudflare R2 | Keyin (qaror bo'yicha) |
 
 ## Bepul va Premium
@@ -84,7 +88,7 @@ python manage.py runserver
 python manage.py test
 ```
 
-174 ta test. Ular GitHub'da har push'da ikki marta yuradi: SQLite'da, hamda PostgreSQL va Redis bilan.
+193 ta test. Ular GitHub'da har push'da ikki marta yuradi: SQLite'da, hamda PostgreSQL va Redis bilan.
 
 ## API (hammasi `/api/v1/` ostida)
 
@@ -147,6 +151,9 @@ python manage.py test
 | `POST device/locations/` | Bola ilovasi | Joylashuvlar (bir yuborishda 100 tagacha) |
 | `POST device/sos/` | Bola ilovasi | SOS tugmasi: hamma kattalarga shoshilinch xabar |
 | `POST device/alerts/` | Bola ilovasi | Himoya kuchsizlandi: ruxsat olib tashlandi yoki ilovani o'chirishga urinish |
+| `GET, POST, PATCH, DELETE me/telegram/` | Ota-ona ilovasi | Telegram holati; ulash havolasi; haftalik hisobotni yoqish/o'chirish; uzish |
+| `POST support/` | Ota-ona ilovasi | Jamoaga murojaat: savol, muammo yoki g'oya |
+| `POST device/support/` | Bola ilovasi | Bola telefonidan murojaat |
 
 To'liq shartnoma `openapi.yaml` faylida. Ilovalar shu fayl bo'yicha yoziladi.
 
@@ -209,7 +216,7 @@ Xatolar doim bir xil ko'rinishda keladi: `{"code": "invalid_code", "detail": "..
 
 Server boshqa saytlar bilan umumiy, ular Caddy orqali ishlaydi. API ularga tegmaydi, uning hammasi o'ziniki:
 - port: 8020
-- xizmatlar: `family-api`, `family-cleanup` (har soat) va `family-watch` (har 5 daqiqa)
+- xizmatlar: `family-api`, `family-cleanup` (har soat), `family-watch` (har 5 daqiqa) va `family-weekly` (yakshanba 20:00)
 - baza: `famillyapp` (PostgreSQL)
 - Redis bazasi: 7
 - papka: `/var/lib/famillyapp`
@@ -246,11 +253,13 @@ Foydali buyruqlar:
 | `journalctl -u family-api -n 50` | Oxirgi 50 qator jurnal (SMS kodlar ham shu yerda) |
 | `journalctl -u family-cleanup -n 20` | Oxirgi tozalash nima o'chirgani |
 | `journalctl -u family-watch -n 20` | Jim telefonlar tekshiruvi |
+| `journalctl -u family-weekly -n 20` | Haftalik hisobotlar yuborilgani |
+| `cd /opt/famillyapp/backend && runuser -u www-data -- .venv/bin/python manage.py pilot_metrics --days 7` | Pilot ko'rsatkichlari: faol oilalar va tirik telefonlar ulushi |
 | `curl http://127.0.0.1:8020/health/` | Server ichidan tekshirish |
 
 ## Ma'lum cheklovlar
 
-- SMS xizmati ulanmagan: kod server jurnaliga yoziladi. `accounts/sms.py` ga yangi sinf qo'shib, `.env` da `SMS_BACKEND` ni almashtirish kifoya.
+- Eskiz ulanmaguncha SMS kod server jurnaliga yoziladi (`journalctl -u family-api`).
 - Chiqilgandan keyin ham allaqachon berilgan access token o'z muddatigacha (30 daqiqagacha) ishlaydi. Refresh token esa darhol to'xtaydi.
 - Bitta kichik server (1 GB xotira) sinov va pilot uchun yetadi. Millionlab foydalanuvchida API bir nechta serverda yuradi, PostgreSQL alohida serverga o'tadi va joylashuv hamda foydalanish jadvallari oylarga bo'linadi (partitioning). Kod bunga tayyor: holat serverda emas, baza va Redis'da saqlanadi.
 - `check --deploy` HSTS haqida ogohlantiradi: u yakuniy domen bilan yoqiladi.
@@ -266,3 +275,28 @@ Foydali buyruqlar:
 5. `server-update.sh` ni qayta ishga tushiring.
 
 Firebase "bu token endi yo'q" desa, server o'sha tokenni o'zi o'chiradi.
+
+## Telegram botni yoqish
+
+1. Telegram'da **@BotFather** ga `/newbot` yozing, nom va `_bot` bilan tugaydigan username bering. U token beradi.
+2. Jamoa uchun guruh oching va botni unga qo'shing. Server xatolari va yangi murojaatlar shu guruhga keladi. Guruh raqamini bilish uchun guruhga biror xabar yozing va brauzerda `https://api.telegram.org/bot<TOKEN>/getUpdates` ni oching: `"chat":{"id":-100...` qatoridagi raqam kerak.
+3. Serverdagi `.env` ga yozing:
+   - `TELEGRAM_BOT_TOKEN`;
+   - `TELEGRAM_BOT_USERNAME` (`@` belgisisiz);
+   - `TELEGRAM_WEBHOOK_SECRET` (istalgan uzun tasodifiy matn);
+   - `TELEGRAM_ALERT_CHAT_ID`.
+4. `server-update.sh` ni ishga tushiring, keyin bir marta: `cd /opt/famillyapp/backend && runuser -u www-data -- .venv/bin/python manage.py telegram_setup`
+
+Ota-ona ilovada "Telegram'ni ulash" tugmasini bosadi, bot ochiladi, **Start** bosiladi va hisob ulanadi. Hisobot har yakshanba 20:00 da (Toshkent) keladi: har bola bo'yicha vazifalar, ball, sovg'a, o'rtacha ekran vaqti, SOS; kattalarning o'z vazifalari. Botda `/stop` yozilsa, hisobot to'xtaydi.
+
+## Eskiz SMS'ni yoqish
+
+1. eskiz.uz da hisob oching va shartnoma tuzing.
+2. Kabinetda SMS shablonini tasdiqlating, masalan: `Tasdiqlash kodi: 123456`.
+3. Serverdagi `.env` ga yozing:
+   - `SMS_BACKEND=accounts.sms.EskizSmsBackend`;
+   - `ESKIZ_EMAIL`, `ESKIZ_PASSWORD`;
+   - `SMS_CODE_TEXT` (tasdiqlangan matnning aynan o'zi, raqam o'rnida `{code}`).
+4. `server-update.sh` ni ishga tushiring.
+
+Eskiz SMS yubora olmasa, ilova `503 sms_failed` oladi va xato jamoa guruhiga ham keladi.

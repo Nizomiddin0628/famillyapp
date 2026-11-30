@@ -1,0 +1,11 @@
+# Sends the weekly family reports on Telegram. Started by family-weekly.timer.
+[Unit]
+Description=Family app: weekly Telegram reports
+After=network.target postgresql.service
+
+[Service]
+Type=oneshot
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/famillyapp/backend
+ExecStart=/opt/famillyapp/backend/.venv/bin/python manage.py send_weekly_reports

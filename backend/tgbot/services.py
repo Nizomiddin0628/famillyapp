@@ -1,0 +1,135 @@
+"""Linking a parent's Telegram, the bot's answers, and the weekly report."""
+import html
+import secrets
+from datetime import date, timedelta
+
+from django.conf import settings
+from django.core.cache import cache
+from django.db.models import Sum
+from rest_framework import status
+
+from accounts.models import User
+from common.dates import day_bounds, family_today
+from config.errors import ApiError
+from families.models import Family
+
+from . import client
+from .models import TelegramLink
+from .texts import t
+
+LINK_SECONDS = 600
+
+
+def link_url(user) -> str:
+    """A t.me link with a one-time code. Opening it and pressing Start links the chat to this user."""
+    if not settings.TELEGRAM_BOT_USERNAME:
+        raise ApiError("telegram_not_configured", "The Telegram bot is not set up yet.", status.HTTP_503_SERVICE_UNAVAILABLE)
+    code = secrets.token_urlsafe(16)
+    cache.set(f"tg-link:{code}", str(user.pk), LINK_SECONDS)
+    return f"https://t.me/{settings.TELEGRAM_BOT_USERNAME}?start={code}"
+
+
+def handle_update(update: dict) -> None:
+    """One update from the webhook. Only private text messages matter: /start <code> and /stop."""
+    message = update.get("message") or {}
+    chat = message.get("chat") or {}
+    text = (message.get("text") or "").strip()
+    if chat.get("type") != "private" or not text.startswith("/"):
+        return
+    chat_id = chat["id"]
+    sender = message.get("from") or {}
+    lang = (sender.get("language_code") or "uz")[:2]
+    command, _, argument = text.partition(" ")
+    command = command.split("@")[0].lower()
+
+    if command == "/start" and argument:
+        user_id = cache.get(f"tg-link:{argument.strip()}")
+        user = User.objects.filter(pk=user_id, is_active=True).first() if user_id else None
+        if user is None:
+            client.send_message(chat_id, t("bad_code", lang))
+            return
+        cache.delete(f"tg-link:{argument.strip()}")
+        TelegramLink.objects.filter(chat_id=chat_id).exclude(user=user).delete()  # this chat belonged to another account
+        TelegramLink.objects.update_or_create(
+            user=user, defaults={"chat_id": chat_id, "username": (sender.get("username") or "")[:64], "weekly_report": True}
+        )
+        client.send_message(chat_id, t("linked", user.language))
+    elif command == "/start":
+        client.send_message(chat_id, t("hello", lang))
+    elif command == "/stop":
+        link = TelegramLink.objects.filter(chat_id=chat_id).select_related("user").first()
+        if link is not None:
+            link.weekly_report = False
+            link.save(update_fields=["weekly_report", "updated_at"])
+            lang = link.user.language
+        client.send_message(chat_id, t("stopped", lang))
+
+
+# --- Weekly report ---------------------------------------------------------------------------
+
+
+def _duration(seconds: int, lang: str) -> str:
+    minutes = seconds // 60
+    if minutes >= 60:
+        return t("hours", lang).format(h=minutes // 60, m=minutes % 60)
+    return t("minutes", lang).format(m=minutes)
+
+
+def family_report(family: Family, lang: str, today: date | None = None) -> str:
+    from activity.models import Alert, DeviceDailyUsage
+    from rewards.models import Reward
+    from tasks import services as tasks
+
+    today = today or family_today(family)
+    monday = tasks.week_start(today)
+    sunday = monday + timedelta(days=6)
+    start, _ = day_bounds(family, monday)
+    _, end = day_bounds(family, sunday)
+    week = tasks.family_week(family, monday)
+    e = html.escape
+    lines = [f"<b>{t('report_title', lang)}: {e(family.name)}</b>", f"{monday:%d.%m} – {sunday:%d.%m.%Y}"]
+
+    for row in week["children"]:
+        child = row["child"]
+        lines += ["", f"<b>{e(child.name)}</b>"]
+        tasks_line = f"{row['done']} / {row['due']}" if row["due"] else t("no_tasks", lang)
+        lines.append(f"✅ {t('tasks', lang)}: {tasks_line}")
+        lines.append(f"⭐ {t('points', lang)}: +{row['points_earned']} ({t('total', lang)} {child.points_balance})")
+        reached = Reward.objects.filter(child=child, reached_at__gte=start, reached_at__lt=end).values_list("title", flat=True)
+        if reached:
+            lines.append(f"🎁 {t('rewards', lang)}: {e(', '.join(reached))}")
+        per_day = (
+            DeviceDailyUsage.objects.filter(child=child, date__range=(monday, sunday))
+            .values("date")
+            .annotate(total=Sum("total_seconds"))
+        )
+        days = [d["total"] for d in per_day]
+        if days:
+            lines.append(f"📱 {t('screen', lang)} {_duration(sum(days) // len(days), lang)}")
+        sos = Alert.objects.filter(child=child, kind=Alert.Kind.SOS, created_at__gte=start, created_at__lt=end).count()
+        if sos:
+            lines.append(f"🆘 {t('sos', lang)}: {sos} {t('times', lang)}")
+
+    adults = [a for a in week["adults"] if a["due"]]
+    if adults:
+        lines += ["", f"<b>{t('adults', lang)}</b>"]
+        lines += [f"{e(a['full_name'] or '—')}: {a['done']} / {a['due']}" for a in adults]
+    return "\n".join(lines)
+
+
+def send_weekly_reports() -> tuple[int, int]:
+    """Send every linked parent the report of each of their families. Returns (sent, chats gone)."""
+    sent = gone = 0
+    links = TelegramLink.objects.filter(weekly_report=True, user__is_active=True).select_related("user")
+    for link in links.iterator():
+        families = Family.objects.filter(memberships__user=link.user).prefetch_related("children")
+        for family in families:
+            if not family.children.exists():
+                continue
+            if client.send_message(link.chat_id, family_report(family, link.user.language)):
+                sent += 1
+            else:
+                gone += 1
+                link.delete()  # the parent blocked the bot
+                break
+    return sent, gone

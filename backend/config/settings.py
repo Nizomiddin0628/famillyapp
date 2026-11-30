@@ -41,6 +41,8 @@ INSTALLED_APPS = [
     "activity",
     "billing",
     "push",
+    "tgbot",
+    "support",
 ]
 
 MIDDLEWARE = [
@@ -156,6 +158,7 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "auth": env("THROTTLE_AUTH", "60/min"),
         "pair": env("THROTTLE_PAIR", "30/min"),
+        "support": env("THROTTLE_SUPPORT", "20/hour"),
     },
     "EXCEPTION_HANDLER": "config.errors.exception_handler",
     # Caddy sits in front and sets X-Forwarded-For to the real client address. With 1 proxy the
@@ -173,7 +176,7 @@ DOCS_PUBLIC = env_bool("DOCS_PUBLIC", DEBUG)
 SPECTACULAR_SETTINGS = {
     "TITLE": "Family app API",
     "DESCRIPTION": "Backend for the parent app and the child companion app.",
-    "VERSION": "0.4.0",
+    "VERSION": "0.5.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
     "SERVE_PERMISSIONS": [
@@ -185,11 +188,19 @@ SPECTACULAR_SETTINGS = {
         "DeviceStatusEnum": "families.models.Device.Status",
         "SubmissionStatusEnum": "tasks.models.TaskSubmission.Status",
         "RewardStatusEnum": "rewards.models.Reward.Status",
+        "SupportKindEnum": "support.models.SupportRequest.Kind",
+        "DeviceAlertKindEnum": ["protection_off", "uninstall_attempt"],
     },
 }
 
 # --- Sign-in by SMS code --------------------------------------------------------
 SMS_BACKEND = env("SMS_BACKEND", "accounts.sms.ConsoleSmsBackend")
+# Must be exactly the template approved by the SMS provider; {code} is replaced by the digits.
+SMS_CODE_TEXT = env("SMS_CODE_TEXT", "Tasdiqlash kodi: {code}")
+# Eskiz.uz (SMS_BACKEND=accounts.sms.EskizSmsBackend). 4546 is Eskiz's shared sender name.
+ESKIZ_EMAIL = env("ESKIZ_EMAIL")
+ESKIZ_PASSWORD = env("ESKIZ_PASSWORD")
+ESKIZ_FROM = env("ESKIZ_FROM", "4546")
 DEFAULT_PHONE_COUNTRY_CODE = env("DEFAULT_PHONE_COUNTRY_CODE", "998")
 OTP_LENGTH = 6
 OTP_TTL_SECONDS = env_int("OTP_TTL_SECONDS", 300)
@@ -206,6 +217,16 @@ PUSH_BACKEND = env("PUSH_BACKEND", "push.backends.ConsoleBackend")
 FCM_CREDENTIALS_FILE = env("FCM_CREDENTIALS_FILE")
 # Send in the request thread instead of a background pool (tests).
 PUSH_SYNC = env_bool("PUSH_SYNC", RUNNING_TESTS)
+
+# --- Telegram --------------------------------------------------------------------
+# The bot sends weekly reports to parents; the same bot sends server errors and new support
+# requests to the team's chat. Empty token = messages only go to the server log.
+TELEGRAM_BOT_TOKEN = env("TELEGRAM_BOT_TOKEN")
+TELEGRAM_BOT_USERNAME = env("TELEGRAM_BOT_USERNAME")  # without @
+TELEGRAM_WEBHOOK_SECRET = env("TELEGRAM_WEBHOOK_SECRET")
+TELEGRAM_ALERT_CHAT_ID = env("TELEGRAM_ALERT_CHAT_ID")  # the team's chat (a group id starts with -100)
+# This server's address as the world sees it, for the bot's webhook.
+PUBLIC_URL = env("PUBLIC_URL") or (f"https://{ALLOWED_HOSTS[0]}" if ALLOWED_HOSTS and ALLOWED_HOSTS[0] not in ("localhost", "127.0.0.1") else "")
 
 # --- Pairing a child's phone ----------------------------------------------------
 PAIRING_CODE_TTL_SECONDS = env_int("PAIRING_CODE_TTL_SECONDS", 600)
@@ -252,6 +273,10 @@ LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
     "formatters": {"plain": {"format": "%(asctime)s %(levelname)s %(name)s: %(message)s"}},
-    "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "plain"}},
-    "root": {"handlers": ["console"], "level": env("LOG_LEVEL", "INFO")},
+    "handlers": {
+        "console": {"class": "logging.StreamHandler", "formatter": "plain"},
+        # Errors also go to the team's Telegram chat when TELEGRAM_ALERT_CHAT_ID is set.
+        "telegram": {"class": "config.logging.TelegramErrorHandler", "level": "ERROR"},
+    },
+    "root": {"handlers": ["console", "telegram"], "level": env("LOG_LEVEL", "INFO")},
 }

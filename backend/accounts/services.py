@@ -44,7 +44,7 @@ def request_code(phone: str) -> str:
         code_hash=_hash(phone, code),
         expires_at=now + timedelta(seconds=settings.OTP_TTL_SECONDS),
     )
-    get_sms_backend().send(phone, f"Tasdiqlash kodi: {code}")
+    get_sms_backend().send(phone, settings.SMS_CODE_TEXT.format(code=code))
     return code
 
 
@@ -151,6 +151,9 @@ def delete_account(user: User) -> None:
     Family.objects.filter(pk__in=doomed).delete()
     transaction.on_commit(lambda: [photos.delete(key) for key in keys])
 
+    from tgbot.models import TelegramLink
+
+    TelegramLink.objects.filter(user=user).delete()
     PhoneCode.objects.filter(phone=user.phone).delete()
     AuthSession.objects.filter(user=user).update(revoked_at=timezone.now(), fcm_token="")
     user.phone = f"x{user.pk.hex[:15]}"  # not a phone number: nobody can sign in with it
