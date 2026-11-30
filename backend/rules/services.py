@@ -10,6 +10,7 @@ from rest_framework import status
 from common.dates import family_today
 from config.errors import ApiError
 from families.models import Child
+from push import services as push
 
 from .models import AppRule, ScreenRule
 
@@ -37,6 +38,7 @@ def update_rule(rule: ScreenRule, fields: dict) -> ScreenRule:
     if changed:
         rule.version += 1
         rule.save()
+        push.sync_child(rule.child_id, "rules")
     return rule
 
 
@@ -66,6 +68,7 @@ def replace_app_rules(child: Child, items: list[dict]) -> list[AppRule]:
     if changed:
         rule.version += 1
         rule.save(update_fields=["version", "updated_at"])
+        push.sync_child(child.pk, "rules")
     return list(AppRule.objects.filter(child=child).order_by("label", "package_name"))
 
 

@@ -344,3 +344,72 @@ class ApproveTests(TaskTestCase):
         approved = self.client.get(url, {"status": "approved", "child": self.child_id}).data
         self.assertEqual([(s["task_title"], s["child_name"]) for s in approved], [("A", "Amir")])
         self.assertEqual(self.client.get(url, {"status": "lost"}).data["code"], "invalid_status")
+
+
+class AdultTaskTests(TaskTestCase):
+    def setUp(self):
+        super().setUp()
+        self.me = User.objects.get(phone="+998901234567")
+
+    def own_task(self, client=None, **fields):
+        body = {"assignee": str(self.me.pk), "title": "Telefonsiz kechki ovqat", "repeat": "daily", **fields}
+        response = (client or self.client).post(f"/api/v1/families/{self.family_id}/tasks/", body, format="json")
+        self.assertEqual(response.status_code, 201, response.data)
+        return response.data
+
+    def test_parent_templates(self):
+        templates = self.client.get("/api/v1/task-templates/", {"audience": "parent"}).data
+        self.assertEqual(len(templates), 10)
+        template = TaskTemplate.objects.get(title_en="Tell a bedtime story")
+        body = {"assignee": str(self.me.pk), "template": str(template.pk)}
+        task = self.client.post(f"/api/v1/families/{self.family_id}/tasks/", body, format="json").data
+        self.assertEqual((task["title"], task["points"], task["requires_photo"]), ("Uxlashdan oldin ertak aytib berish", 0, False))
+        child_template = TaskTemplate.objects.get(title_en="Tidy your room")
+        body = {"assignee": str(self.me.pk), "template": str(child_template.pk)}
+        self.assertEqual(self.client.post(f"/api/v1/families/{self.family_id}/tasks/", body, format="json").status_code, 400)
+
+    def test_child_or_assignee_not_both(self):
+        body = {"assignee": str(self.me.pk), "child": self.child_id, "title": "X"}
+        self.assertEqual(self.client.post(f"/api/v1/families/{self.family_id}/tasks/", body, format="json").status_code, 400)
+
+    def test_guardian_adds_own_task_but_not_for_others(self):
+        guardian = self.guardian()
+        grandma = User.objects.get(phone="+998935550000")
+        body = {"assignee": str(grandma.pk), "title": "Nevaraga ertak"}
+        self.assertEqual(guardian.post(f"/api/v1/families/{self.family_id}/tasks/", body, format="json").status_code, 201)
+        body = {"assignee": str(self.me.pk), "title": "X"}
+        self.assertEqual(guardian.post(f"/api/v1/families/{self.family_id}/tasks/", body, format="json").status_code, 403)
+
+    def test_mark_done_and_undo(self):
+        task = self.own_task()
+        url = f"/api/v1/tasks/{task['id']}/done/"
+        done = self.client.post(url, {"for_date": self.today.isoformat()}, format="json")
+        self.assertEqual((done.status_code, done.data["status"]), (200, "approved"))
+        day = self.client.get(f"/api/v1/families/{self.family_id}/my-day/").data
+        self.assertEqual(day["tasks"][0]["submission"]["status"], "approved")
+        self.assertEqual(self.client.delete(url + f"?date={self.today.isoformat()}").status_code, 204)
+        day = self.client.get(f"/api/v1/families/{self.family_id}/my-day/").data
+        self.assertIsNone(day["tasks"][0]["submission"])
+        too_old = self.client.post(url, {"for_date": (self.today - timedelta(days=7)).isoformat()}, format="json")
+        self.assertEqual(too_old.data["code"], "invalid_date")
+        self.assertEqual(self.guardian().post(url, {"for_date": self.today.isoformat()}, format="json").status_code, 403)
+
+    def test_own_tasks_are_listed_apart_from_childrens(self):
+        self.own_task()
+        self.give_task(title="Child task")
+        url = f"/api/v1/families/{self.family_id}/tasks/"
+        self.assertEqual([t["title"] for t in self.client.get(url).data], ["Child task"])
+        mine = self.client.get(url, {"assignee": "me"}).data
+        self.assertEqual([(t["title"], t["assignee"]) for t in mine], [("Telefonsiz kechki ovqat", str(self.me.pk))])
+        self.assertEqual(self.phone.get("/api/v1/device/tasks/").data["tasks"][0]["title"], "Child task")
+
+    def test_weekly_goal(self):
+        monday = self.today - timedelta(days=self.today.weekday())
+        own = self.own_task(repeat="daily", start_date=monday.isoformat())
+        child_task = self.give_task(title="Kitob", points=5, repeat="daily", start_date=monday.isoformat())
+        self.client.post(f"/api/v1/tasks/{own['id']}/done/", {"for_date": self.today.isoformat()}, format="json")
+        self.approve(self.hand_in(child_task["id"]))
+        week = self.client.get(f"/api/v1/families/{self.family_id}/week/").data
+        self.assertEqual(week["week_start"], monday.isoformat())
+        self.assertEqual([(a["full_name"], a["due"], a["done"]) for a in week["adults"]], [("Dilnoza", 7, 1)])
+        self.assertEqual([(c["name"], c["due"], c["done"], c["points_earned"]) for c in week["children"]], [("Amir", 7, 1, 5)])

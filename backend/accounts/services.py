@@ -3,6 +3,7 @@ import uuid
 from datetime import timedelta
 
 from django.conf import settings
+from django.db import transaction
 from django.db.models import F
 from django.utils import timezone
 from django.utils.crypto import constant_time_compare, salted_hmac
@@ -113,7 +114,50 @@ def refresh_access(raw_refresh: str) -> str:
 
 
 def end_session(session_id) -> None:
-    AuthSession.objects.filter(pk=session_id, revoked_at__isnull=True).update(revoked_at=timezone.now())
+    AuthSession.objects.filter(pk=session_id, revoked_at__isnull=True).update(revoked_at=timezone.now(), fcm_token="")
+
+
+def set_push_token(session_id, token: str) -> None:
+    """Remember where to send this phone's notifications. A token moves with the phone, so it is
+    taken away from any older sign-in that still had it (no double notifications)."""
+    if token:
+        AuthSession.objects.filter(fcm_token=token).exclude(pk=session_id).update(fcm_token="")
+    AuthSession.objects.filter(pk=session_id).update(fcm_token=token)
+
+
+@transaction.atomic
+def delete_account(user: User) -> None:
+    """Delete an account (the stores require this to be possible from the app).
+
+    A family where this adult is the only parent is deleted with everything in it: children,
+    phones, tasks, photos, locations. In a family with another parent, only the membership goes.
+    The user row stays as an empty, disabled record because tasks and rewards elsewhere name their
+    author; the phone number is freed, so the person can sign up again later.
+    """
+    from families.models import Family, Membership
+    from tasks import photos
+    from tasks.models import TaskSubmission
+
+    doomed = []
+    for membership in Membership.objects.filter(user=user):
+        others = Membership.objects.filter(family_id=membership.family_id, role=Membership.Role.PARENT).exclude(user=user)
+        if membership.role == Membership.Role.PARENT and not others.exists():
+            doomed.append(membership.family_id)
+        else:
+            membership.delete()
+    keys = list(
+        TaskSubmission.objects.filter(task__family_id__in=doomed).exclude(photo_key="").values_list("photo_key", flat=True)
+    )
+    Family.objects.filter(pk__in=doomed).delete()
+    transaction.on_commit(lambda: [photos.delete(key) for key in keys])
+
+    PhoneCode.objects.filter(phone=user.phone).delete()
+    AuthSession.objects.filter(user=user).update(revoked_at=timezone.now(), fcm_token="")
+    user.phone = f"x{user.pk.hex[:15]}"  # not a phone number: nobody can sign in with it
+    user.full_name = ""
+    user.is_active = False
+    user.set_unusable_password()
+    user.save()
 
 
 def end_all_sessions(user: User) -> int:

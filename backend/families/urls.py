@@ -8,7 +8,12 @@ from .views import (
     DeviceDetailView,
     DeviceHeartbeatView,
     DeviceMeView,
+    FamilyDetailView,
+    FamilyInviteListView,
     FamilyListCreateView,
+    InviteAcceptView,
+    InviteDetailView,
+    MemberDetailView,
     PairingCodeView,
     PairView,
 )
@@ -16,7 +21,14 @@ from .views import (
 urlpatterns = [
     # Parent app
     path("families/", FamilyListCreateView.as_view(), name="family-list"),
+    path("families/<uuid:family_id>/", FamilyDetailView.as_view(), name="family-detail"),
     path("families/<uuid:family_id>/children/", ChildListCreateView.as_view(), name="child-list"),
+    path("families/<uuid:family_id>/invites/", FamilyInviteListView.as_view(), name="family-invites"),
+    path("invites/<uuid:invite_id>/", InviteDetailView.as_view(), name="invite-detail"),
+    path("invites/accept/", InviteAcceptView.as_view(), name="invite-accept"),
+    path(
+        "families/<uuid:family_id>/members/<uuid:user_id>/", MemberDetailView.as_view(), name="family-member"
+    ),
     path("children/<uuid:child_id>/", ChildDetailView.as_view(), name="child-detail"),
     path("children/<uuid:child_id>/pairing-code/", PairingCodeView.as_view(), name="pairing-code"),
     path("children/<uuid:child_id>/devices/", ChildDeviceListView.as_view(), name="child-devices"),

@@ -1,0 +1,11 @@
+# Alerts parents about children's phones that went silent. Started by family-watch.timer.
+[Unit]
+Description=Family app: silent phone watch
+After=network.target postgresql.service
+
+[Service]
+Type=oneshot
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/famillyapp/backend
+ExecStart=/opt/famillyapp/backend/.venv/bin/python manage.py watch_devices

@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     "rules",
     "activity",
     "billing",
+    "push",
 ]
 
 MIDDLEWARE = [
@@ -172,7 +173,7 @@ DOCS_PUBLIC = env_bool("DOCS_PUBLIC", DEBUG)
 SPECTACULAR_SETTINGS = {
     "TITLE": "Family app API",
     "DESCRIPTION": "Backend for the parent app and the child companion app.",
-    "VERSION": "0.3.0",
+    "VERSION": "0.4.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
     "SERVE_PERMISSIONS": [
@@ -198,12 +199,25 @@ OTP_MAX_ATTEMPTS = env_int("OTP_MAX_ATTEMPTS", 5)
 # Development only: return the code in the API response so the apps can be tested before an SMS provider is connected.
 OTP_DEBUG_ECHO = env_bool("OTP_DEBUG_ECHO", False)
 
+# --- Push notifications -----------------------------------------------------------
+# Console = write to the server log. Firebase: push.backends.FcmBackend and FCM_CREDENTIALS_FILE,
+# the JSON key of a service account (Firebase console > Project settings > Service accounts).
+PUSH_BACKEND = env("PUSH_BACKEND", "push.backends.ConsoleBackend")
+FCM_CREDENTIALS_FILE = env("FCM_CREDENTIALS_FILE")
+# Send in the request thread instead of a background pool (tests).
+PUSH_SYNC = env_bool("PUSH_SYNC", RUNNING_TESTS)
+
 # --- Pairing a child's phone ----------------------------------------------------
 PAIRING_CODE_TTL_SECONDS = env_int("PAIRING_CODE_TTL_SECONDS", 600)
 # A phone that used a code waits this long for a parent to approve it, then it has to pair again.
 PENDING_DEVICE_TTL_SECONDS = env_int("PENDING_DEVICE_TTL_SECONDS", 900)
 # A heartbeat writes to the database at most this often unless something changed.
 HEARTBEAT_WRITE_SECONDS = env_int("HEARTBEAT_WRITE_SECONDS", 120)
+# Parents are told when a connected phone has not checked in for this long (and was not switched off).
+DEVICE_SILENT_MINUTES = env_int("DEVICE_SILENT_MINUTES", 30)
+
+# Code for another adult to join a family.
+INVITE_TTL_SECONDS = env_int("INVITE_TTL_SECONDS", 7 * 24 * 3600)
 
 # Safety caps that hold even for a plan without a limit (abuse protection).
 MAX_CHILDREN_PER_FAMILY = 10
@@ -232,6 +246,7 @@ USAGE_DAYS_BACK = 7
 # --- Keeping data ---------------------------------------------------------------
 LOCATION_RETENTION_DAYS = env_int("LOCATION_RETENTION_DAYS", 30)
 USAGE_RETENTION_DAYS = env_int("USAGE_RETENTION_DAYS", 180)
+ALERT_RETENTION_DAYS = env_int("ALERT_RETENTION_DAYS", 90)
 
 LOGGING = {
     "version": 1,

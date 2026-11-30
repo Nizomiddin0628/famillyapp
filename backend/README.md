@@ -1,4 +1,4 @@
-# Oilaviy ilova: backend (0.3)
+# Oilaviy ilova: backend (0.4)
 
 Ota-ona ilovasi va bola telefonidagi ilova uchun server. Django 5.2, Django REST Framework, PostgreSQL, Redis.
 
@@ -16,8 +16,15 @@ Ota-ona ilovasi va bola telefonidagi ilova uchun server. Django 5.2, Django REST
 | Ball va sovg'alar: balans, tarix, sovg'aga yetish, sovg'ani berish, qo'lda ball qo'shish | API tayyor (0.3) |
 | Ekran vaqti qoidalari: kunlik limit, vazifa evaziga bonus daqiqa, "hozir qulfla", bloklangan va doim ruxsat ilovalar | API tayyor (0.3) |
 | Bola telefonidagi ilovalar ro'yxati va kunlik foydalanish vaqti | API tayyor (0.3) |
+| Push (Firebase): ota-onaga o'z tilida xabar, bola telefoniga "yangila" signali | Tayyor (0.4). Firebase kaliti qo'yilguncha xabarlar server jurnaliga yoziladi |
+| Joylashuv: oxirgi joy (Bepul), kunlik yo'l (Premium, 30 kun), "hozir yangila" | API tayyor (0.4) |
+| SOS tugmasi, "telefon jim qoldi" (30 daqiqa), himoya o'chirilganda ogohlantirish, ogohlantirishlar lentasi | API tayyor (0.4) |
+| Ikkinchi ota-ona va buvi-boboni kod bilan taklif qilish, rollar, a'zoni chiqarish, oila sozlamalari | API tayyor (0.4) |
+| Ota-onaning o'z vazifalari (10 ta shablon) va oilaning haftalik maqsadi | API tayyor (0.4) |
+| Hisobni o'chirish (Google Play talabi) | API tayyor (0.4) |
 | Eski yozuvlarni tozalash (har soat), vazifa rasmlari 7 kunda o'chadi | Tayyor |
-| Joylashuv va SOS (6-hafta), push (FCM), ota-ona vazifalari (7-hafta), rasmlar uchun Cloudflare R2 | Hali yo'q |
+| Telegram bot va haftalik hisobot, Eskiz SMS, server xatolari Telegram'ga | Keyingi zip (0.6.0) |
+| Payme/Click, rasmlar uchun Cloudflare R2 | Keyin (qaror bo'yicha) |
 
 ## Bepul va Premium
 
@@ -77,7 +84,7 @@ python manage.py runserver
 python manage.py test
 ```
 
-134 ta test. Ular GitHub'da har push'da ikki marta yuradi: SQLite'da, hamda PostgreSQL va Redis bilan.
+174 ta test. Ular GitHub'da har push'da ikki marta yuradi: SQLite'da, hamda PostgreSQL va Redis bilan.
 
 ## API (hammasi `/api/v1/` ostida)
 
@@ -112,6 +119,21 @@ python manage.py test
 | `GET, PUT children/{id}/app-rules/` | Ota-ona ilovasi | Bloklangan va doim ruxsat ilovalar (ro'yxat butunligicha almashtiriladi) |
 | `GET children/{id}/apps/` | Ota-ona ilovasi | Bola telefonidagi ilovalar va har biriga qoida |
 | `GET children/{id}/usage/` | Ota-ona ilovasi | Bir kunlik foydalanish vaqti, ilovalar bo'yicha |
+| `PUT me/push-token/` | Ota-ona ilovasi | Firebase tokeni (kirgandan keyin va token yangilanganda) |
+| `POST me/delete/` | Ota-ona ilovasi | Hisobni o'chirish (`{"confirm": true}`) |
+| `PATCH families/{id}/` | Ota-ona ilovasi | Oila nomi va vaqt mintaqasi |
+| `GET, POST families/{id}/invites/` | Ota-ona ilovasi | Taklif kodlari: ikkinchi ota-ona yoki buvi-bobo uchun |
+| `DELETE invites/{id}/` | Ota-ona ilovasi | Taklifni bekor qilish |
+| `POST invites/accept/` | Ota-ona ilovasi | Kod bilan oilaga qo'shilish (kattalar chegarasi tekshiriladi) |
+| `PATCH, DELETE families/{id}/members/{user_id}/` | Ota-ona ilovasi | Rolni o'zgartirish; a'zoni chiqarish yoki o'zi chiqib ketish |
+| `GET families/{id}/my-day/` | Ota-ona ilovasi | Ota-onaning o'z vazifalari (bir kun) |
+| `POST, DELETE tasks/{id}/done/` | Ota-ona ilovasi | O'z vazifasini "bajardim" deb belgilash yoki bekor qilish |
+| `GET families/{id}/week/` | Ota-ona ilovasi | Haftalik maqsad: har katta va har bola nechta vazifa bajargani |
+| `GET children/{id}/location/` | Ota-ona ilovasi | Oxirgi joylashuv |
+| `GET children/{id}/locations/` | Ota-ona ilovasi | Kunlik yo'l (Premium) |
+| `POST children/{id}/locate/` | Ota-ona ilovasi | "Hozir yangila": telefon darhol joylashuv yuboradi |
+| `GET families/{id}/alerts/` | Ota-ona ilovasi | SOS, jim telefon, himoya ogohlantirishlari (`?unseen=true`) |
+| `POST families/{id}/alerts/seen/` | Ota-ona ilovasi | Hammasini ko'rildi deb belgilash |
 | `POST pair/` | Bola ilovasi | Kod bilan ulanadi, token oladi va tasdiq kutadi |
 | `GET device/me/` | Bola ilovasi | Holati; tasdiqlangach bola va oila ma'lumoti |
 | `POST device/heartbeat/` | Bola ilovasi | "Tirikman" signali, push tokeni |
@@ -122,6 +144,9 @@ python manage.py test
 | `GET device/rules/` | Bola ilovasi | Bugungi qoidalar (internetsiz ishlash uchun nusxa); o'zgarmagan bo'lsa `304` |
 | `PUT device/apps/` | Bola ilovasi | Telefondagi ilovalar ro'yxati |
 | `PUT device/usage/` | Bola ilovasi | Kunlik foydalanish vaqti (7 kun orqagacha) |
+| `POST device/locations/` | Bola ilovasi | Joylashuvlar (bir yuborishda 100 tagacha) |
+| `POST device/sos/` | Bola ilovasi | SOS tugmasi: hamma kattalarga shoshilinch xabar |
+| `POST device/alerts/` | Bola ilovasi | Himoya kuchsizlandi: ruxsat olib tashlandi yoki ilovani o'chirishga urinish |
 
 To'liq shartnoma `openapi.yaml` faylida. Ilovalar shu fayl bo'yicha yoziladi.
 
@@ -148,6 +173,13 @@ Shu tasdiq tufayli tasodifan topilgan kod bilan begona oilaga kirib bo'lmaydi. T
 "Bir marta" vazifasi bajarilmaguncha har kuni ro'yxatda turadi, shuning uchun o'tkazib yuborilgan kun uni yo'qotmaydi. Vazifa o'chirilmaydi, arxivga olinadi: berilgan ballar tarixi saqlanadi.
 
 Bola telefoni `device/rules/` ni ishga tushganda va har bir necha daqiqada so'raydi, olgan nusxani saqlaydi va internetsiz ham shu bo'yicha bloklaydi. Javobda `ETag` bor: telefon uni qaytarib yuborsa va hech narsa o'zgarmagan bo'lsa, server bo'sh `304` qaytaradi. Push (FCM) ulangach, o'zgarish bo'lganda telefon darhol so'raydi.
+
+**Push xabarlar:**
+- Ota-ona ilovasi kirgandan keyin Firebase tokenini `PUT me/push-token/` ga yuboradi. Matn ota-onaning tilida keladi (o'zbek, rus, ingliz).
+- Ota-ona quyidagi hollarda xabar oladi: yangi telefon ulanmoqchi, vazifa topshirildi, sovg'aga yetildi, SOS, telefon jim qoldi yoki qaytdi, himoya o'chirildi, oilaga yangi a'zo qo'shildi.
+- Bola telefoni ko'rinmas `sync` signalini oladi (`what` = tasks, rules, rewards): tegishli ro'yxatni qayta so'raydi. `locate_now` kelsa, joylashuvni darhol yuboradi; `unpaired` kelsa, qayta ulanish ekranini ochadi.
+
+**Jim telefon:** bola telefoni "tirikman" signalini yuborib turadi (har 5–15 daqiqada). Server har 5 daqiqada tekshiradi: 30 daqiqadan beri signal bo'lmasa, oiladagi hamma kattalar bir marta xabar oladi, telefon qaytganda yana bir marta. Telefon o'chirilayotganda `event: "shutdown"` yuboradi, shunda o'chiq telefon uchun ogohlantirish chiqmaydi.
 
 **Ikki xil token bor:**
 
@@ -177,7 +209,7 @@ Xatolar doim bir xil ko'rinishda keladi: `{"code": "invalid_code", "detail": "..
 
 Server boshqa saytlar bilan umumiy, ular Caddy orqali ishlaydi. API ularga tegmaydi, uning hammasi o'ziniki:
 - port: 8020
-- xizmatlar: `family-api` va `family-cleanup`
+- xizmatlar: `family-api`, `family-cleanup` (har soat) va `family-watch` (har 5 daqiqa)
 - baza: `famillyapp` (PostgreSQL)
 - Redis bazasi: 7
 - papka: `/var/lib/famillyapp`
@@ -213,6 +245,7 @@ Foydali buyruqlar:
 | `systemctl status family-api` | Xizmat ishlayaptimi |
 | `journalctl -u family-api -n 50` | Oxirgi 50 qator jurnal (SMS kodlar ham shu yerda) |
 | `journalctl -u family-cleanup -n 20` | Oxirgi tozalash nima o'chirgani |
+| `journalctl -u family-watch -n 20` | Jim telefonlar tekshiruvi |
 | `curl http://127.0.0.1:8020/health/` | Server ichidan tekshirish |
 
 ## Ma'lum cheklovlar
@@ -222,4 +255,14 @@ Foydali buyruqlar:
 - Bitta kichik server (1 GB xotira) sinov va pilot uchun yetadi. Millionlab foydalanuvchida API bir nechta serverda yuradi, PostgreSQL alohida serverga o'tadi va joylashuv hamda foydalanish jadvallari oylarga bo'linadi (partitioning). Kod bunga tayyor: holat serverda emas, baza va Redis'da saqlanadi.
 - `check --deploy` HSTS haqida ogohlantiradi: u yakuniy domen bilan yoqiladi.
 - Vazifa rasmlari hozircha serverning o'z diskida (`/var/lib/famillyapp/media`) saqlanadi. Cloudflare R2 ulanganda faqat sozlama o'zgaradi: kod Django storage API orqali ishlaydi.
-- Push (FCM) hali yo'q: bola telefoni qoidalarni o'zi davriy so'raydi, ota-ona ilovasi yangi topshiriqlarni ro'yxatni yangilab ko'radi.
+- Firebase kaliti qo'yilmaguncha push xabarlar faqat server jurnaliga yoziladi (`journalctl -u family-api`). Ulash tartibi pastda.
+
+## Firebase push'ni yoqish (ilovalar Firebase'ga ulangach)
+
+1. Firebase konsolida loyiha oching va ikkala Android ilovani qo'shing.
+2. **Project settings → Service accounts → Generate new private key** ni bosing. JSON kalit fayli yuklab olinadi.
+3. Faylni serverga `/var/lib/famillyapp/fcm.json` qilib qo'ying, egasi `root:www-data`, ruxsat `640`.
+4. `.env` ga ikki qator yozing: `PUSH_BACKEND=push.backends.FcmBackend` va `FCM_CREDENTIALS_FILE=/var/lib/famillyapp/fcm.json`.
+5. `server-update.sh` ni qayta ishga tushiring.
+
+Firebase "bu token endi yo'q" desa, server o'sha tokenni o'zi o'chiradi.

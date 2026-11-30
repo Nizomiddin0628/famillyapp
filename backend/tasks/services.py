@@ -13,6 +13,7 @@ from rest_framework import status
 from common.dates import family_today
 from config.errors import ApiError
 from families.models import Child
+from push import services as push
 from rewards import services as points
 from rewards.models import PointEntry
 from rules import services as rules
@@ -40,9 +41,13 @@ def falls_on(task: Task, day: date) -> bool:
 
 def day_list(child: Child, day: date) -> list[tuple[Task, TaskSubmission | None]]:
     """The child's tasks on a day, each with that day's hand-in (or None)."""
+    return tasks_on(Task.objects.filter(child=child), day)
+
+
+def tasks_on(queryset, day: date) -> list[tuple[Task, TaskSubmission | None]]:
     tasks = [
         t
-        for t in Task.objects.filter(child=child, is_active=True, start_date__lte=day).order_by("due_time", "created_at")
+        for t in queryset.filter(is_active=True, start_date__lte=day).order_by("due_time", "created_at")
         if falls_on(t, day)
     ]
     if not tasks:
@@ -56,6 +61,86 @@ def day_list(child: Child, day: date) -> list[tuple[Task, TaskSubmission | None]
         )
     )
     return [(t, on_day.get(t.pk)) for t in tasks if t.pk not in done_before]
+
+
+# --- Adults' own tasks (self-reported, no points) -------------------------------------------
+
+
+@transaction.atomic
+def create_adult_task(family, assignee, user, data: dict) -> Task:
+    family = type(family).objects.select_for_update().get(pk=family.pk)
+    if Task.objects.filter(assignee=assignee, family=family, is_active=True).count() >= settings.MAX_ACTIVE_TASKS_PER_CHILD:
+        raise ApiError("too_many_tasks", "Archive some tasks first.", status.HTTP_409_CONFLICT)
+    template: TaskTemplate | None = data.get("template")
+    fields = {"bonus_minutes": 0, "points": 0}
+    if template is not None:
+        lang = getattr(user, "language", "uz")
+        fields.update(title=getattr(template, f"title_{lang}", "") or template.title_uz, category=template.category)
+    fields.update({k: v for k, v in data.items() if k not in {"template", "child", "assignee"}})
+    fields["requires_photo"] = False  # adults mark their own tasks done
+    if not fields.get("title"):
+        raise ApiError("title_required", "Give a title or choose a template.")
+    fields.setdefault("start_date", family_today(family))
+    _check_dates(fields["start_date"], fields.get("end_date"))
+    return Task.objects.create(family=family, assignee=assignee, template=template, created_by=user, **fields)
+
+
+@transaction.atomic
+def mark_done(task: Task, user, for_date: date) -> TaskSubmission:
+    today = family_today(task.family)
+    if not today - timedelta(days=6) <= for_date <= today:
+        raise ApiError("invalid_date", "Only this week's days can be marked.")
+    existing = TaskSubmission.objects.select_for_update().filter(task=task, for_date=for_date).first()
+    if existing is not None:
+        return existing
+    if not falls_on(task, for_date) or _once_done_before(task, for_date):
+        raise ApiError("task_not_due", "This task is not due on that day.")
+    now = timezone.now()
+    return TaskSubmission.objects.create(
+        task=task,
+        for_date=for_date,
+        submitted_at=now,
+        status=TaskSubmission.Status.APPROVED,
+        reviewed_by=user,
+        reviewed_at=now,
+    )
+
+
+def unmark_done(task: Task, for_date: date) -> None:
+    TaskSubmission.objects.filter(task=task, for_date=for_date).delete()
+
+
+def week_start(day: date) -> date:
+    return day - timedelta(days=day.weekday())  # Monday
+
+
+def week_summary(tasks: list[Task], monday: date) -> tuple[int, int]:
+    """How many task-days fall in the week and how many of them were done."""
+    days = [monday + timedelta(days=i) for i in range(7)]
+    ids = [t.pk for t in tasks]
+    done_in_week = set(
+        TaskSubmission.objects.filter(
+            task_id__in=ids, for_date__range=(days[0], days[-1]), status=TaskSubmission.Status.APPROVED
+        ).values_list("task_id", "for_date")
+    )
+    done_before = set(
+        TaskSubmission.objects.filter(task_id__in=ids, for_date__lt=monday, status__in=OPEN_STATUSES).values_list(
+            "task_id", flat=True
+        )
+    )
+    due = done = 0
+    for task in tasks:
+        if task.repeat == Task.Repeat.ONCE:
+            if task.pk in done_before or not any(falls_on(task, d) for d in days):
+                continue
+            due += 1
+            done += int(any((task.pk, d) in done_in_week for d in days))
+            continue
+        for d in days:
+            if falls_on(task, d):
+                due += 1
+                done += int((task.pk, d) in done_in_week)
+    return due, done
 
 
 # --- Parent: creating and changing tasks ----------------------------------------------------
@@ -89,7 +174,9 @@ def create_task(child: Child, user, data: dict) -> Task:
         raise ApiError("title_required", "Give a title or choose a template.")
     fields.setdefault("start_date", family_today(child.family))
     _check_dates(fields["start_date"], fields.get("end_date"))
-    return Task.objects.create(family=child.family, child=child, template=template, created_by=user, **fields)
+    task = Task.objects.create(family=child.family, child=child, template=template, created_by=user, **fields)
+    push.sync_child(child.pk, "tasks")
+    return task
 
 
 def update_task(task: Task, data: dict) -> Task:
@@ -97,6 +184,8 @@ def update_task(task: Task, data: dict) -> Task:
         setattr(task, name, value)
     _check_dates(task.start_date, task.end_date)
     task.save()
+    if task.child_id:
+        push.sync_child(task.child_id, "tasks")
     return task
 
 
@@ -105,6 +194,8 @@ def archive_task(task: Task) -> None:
     if task.is_active:
         task.is_active = False
         task.save(update_fields=["is_active", "updated_at"])
+        if task.child_id:
+            push.sync_child(task.child_id, "tasks")
 
 
 # --- Child: handing a task in ---------------------------------------------------------------
@@ -135,6 +226,7 @@ def submit(device, task_id, for_date: date, photo_key: str) -> tuple[TaskSubmiss
     now = timezone.now()
     if existing is None:
         submission = TaskSubmission.objects.create(task=task, for_date=for_date, photo_key=photo_key, submitted_at=now)
+        _tell_parents(child, task, submission)
         return submission, True
     if existing.status == TaskSubmission.Status.APPROVED:
         if existing.photo_key == photo_key:
@@ -152,7 +244,17 @@ def submit(device, task_id, for_date: date, photo_key: str) -> tuple[TaskSubmiss
     existing.reviewed_at = None
     existing.review_note = ""
     existing.save()
+    _tell_parents(child, task, existing)
     return existing, False
+
+
+def _tell_parents(child: Child, task: Task, submission: TaskSubmission) -> None:
+    push.notify_parents(
+        child.family_id,
+        "submission_new",
+        {"child": child.name, "task": task.title},
+        data={"submission": str(submission.pk), "child": str(child.pk)},
+    )
 
 
 def _once_done_before(task: Task, day: date) -> bool:
@@ -189,12 +291,13 @@ def approve(submission: TaskSubmission, user, note: str = "") -> TaskSubmission:
     submission.save()
     if task.points:
         points.change_points(child, task.points, PointEntry.Reason.TASK, submission=submission, note=task.title[:120])
+    push.sync_child(child.pk, "tasks", "rules", "rewards")
     return submission
 
 
 @transaction.atomic
 def reject(submission: TaskSubmission, user, note: str = "") -> TaskSubmission:
-    submission = TaskSubmission.objects.select_for_update().get(pk=submission.pk)
+    submission = TaskSubmission.objects.select_for_update().select_related("task").get(pk=submission.pk)
     if submission.status == TaskSubmission.Status.REJECTED:
         return submission
     if submission.status == TaskSubmission.Status.APPROVED:
@@ -204,4 +307,5 @@ def reject(submission: TaskSubmission, user, note: str = "") -> TaskSubmission:
     submission.reviewed_at = timezone.now()
     submission.review_note = note
     submission.save()
+    push.sync_child(submission.task.child_id, "tasks")
     return submission

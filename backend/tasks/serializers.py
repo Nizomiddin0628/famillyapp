@@ -21,15 +21,17 @@ class TaskTemplateSerializer(serializers.ModelSerializer):
 
 
 class TaskSerializer(serializers.ModelSerializer):
-    """A task as the parent sees and edits it."""
+    """A task as the parent sees and edits it. Either child (a child's task) or assignee (an adult's own) is set."""
 
-    child = serializers.UUIDField(source="child_id", read_only=True)
+    child = serializers.UUIDField(source="child_id", read_only=True, allow_null=True)
+    assignee = serializers.UUIDField(source="assignee_id", read_only=True, allow_null=True)
 
     class Meta:
         model = Task
         fields = [
             "id",
             "child",
+            "assignee",
             "template",
             "title",
             "category",
@@ -53,18 +55,30 @@ class TaskSerializer(serializers.ModelSerializer):
 
 
 class TaskCreateSerializer(TaskSerializer):
-    """Choose a template (its title, points and photo rule are copied) or fill the fields yourself.
+    """For a child: send child. For an adult's own task (parents develop too): send assignee instead.
 
-    Fields sent together with a template override the template's values.
+    Choose a template (its title, points and photo rule are copied) or fill the fields yourself.
+    Fields sent together with a template override the template's values. Adult tasks carry no
+    points or photo: the adult marks them done.
     """
 
-    child = serializers.UUIDField(write_only=True)
+    child = serializers.UUIDField(write_only=True, required=False)
+    assignee = serializers.UUIDField(write_only=True, required=False, help_text="An adult of the family.")
     template = serializers.PrimaryKeyRelatedField(
-        queryset=TaskTemplate.objects.filter(is_active=True, audience="child"), required=False, allow_null=True
+        queryset=TaskTemplate.objects.filter(is_active=True), required=False, allow_null=True
     )
 
     class Meta(TaskSerializer.Meta):
         read_only_fields = ["id", "is_active", "created_at"]
+
+    def validate(self, data):
+        if ("child" in data) == ("assignee" in data):
+            raise serializers.ValidationError("Send either child or assignee.", code="child_or_assignee")
+        template = data.get("template")
+        wanted = "child" if "child" in data else "parent"
+        if template is not None and template.audience != wanted:
+            raise serializers.ValidationError({"template": "This template is for the other kind of task."})
+        return data
 
 
 class TaskUpdateSerializer(TaskSerializer):
@@ -161,3 +175,30 @@ class PhotoUploadSerializer(serializers.Serializer):
 
 class PhotoKeySerializer(serializers.Serializer):
     photo_key = serializers.CharField()
+
+
+class DoneSerializer(serializers.Serializer):
+    for_date = serializers.DateField(help_text="The day it was done (this week), in the family's time zone.")
+
+
+class MemberWeekSerializer(serializers.Serializer):
+    user_id = serializers.UUIDField()
+    full_name = serializers.CharField()
+    due = serializers.IntegerField(help_text="Task-days that fell in the week.")
+    done = serializers.IntegerField()
+
+
+class ChildWeekSerializer(serializers.Serializer):
+    child_id = serializers.UUIDField()
+    name = serializers.CharField()
+    due = serializers.IntegerField()
+    done = serializers.IntegerField(help_text="Approved task-days.")
+    points_earned = serializers.IntegerField()
+
+
+class WeekSerializer(serializers.Serializer):
+    """The family's week (Monday to Sunday): the weekly goal of every adult and every child."""
+
+    week_start = serializers.DateField()
+    adults = MemberWeekSerializer(many=True)
+    children = ChildWeekSerializer(many=True)

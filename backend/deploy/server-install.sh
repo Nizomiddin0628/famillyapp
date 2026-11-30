@@ -136,14 +136,17 @@ fi
 runuser -u www-data -- .venv/bin/python manage.py migrate --noinput
 .venv/bin/python manage.py collectstatic --noinput -v 0
 
-echo "== 6/7 Services: family-api (port $PORT) and the hourly cleanup"
+echo "== 6/7 Services: family-api (port $PORT), the hourly cleanup and the 5-minute phone watch"
 install -m 644 deploy/family-api.service /etc/systemd/system/family-api.service
 install -m 644 deploy/family-cleanup.service /etc/systemd/system/family-cleanup.service
 install -m 644 deploy/family-cleanup.timer /etc/systemd/system/family-cleanup.timer
+install -m 644 deploy/family-watch.service /etc/systemd/system/family-watch.service
+install -m 644 deploy/family-watch.timer /etc/systemd/system/family-watch.timer
 systemctl daemon-reload
 systemctl enable -q family-api
 systemctl restart family-api
 systemctl enable -q --now family-cleanup.timer
+systemctl enable -q --now family-watch.timer
 sleep 3
 echo "   Inside the server: $(curl -fsS "http://127.0.0.1:$PORT/health/")"
 

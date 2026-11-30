@@ -2,6 +2,7 @@ from django.conf import settings
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema
 from rest_framework import status
+from rest_framework.exceptions import NotFound
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -9,13 +10,20 @@ from rest_framework.views import APIView
 from . import services
 from .access import get_child, get_device, get_membership, require_parent
 from .authentication import DeviceAuthentication, IsApprovedDevice, IsDevice
-from .models import Device, Family
+from .models import Device, Family, FamilyInvite, Membership
 from .serializers import (
     ChildSerializer,
     DeviceMeSerializer,
     FamilySerializer,
+    FamilyUpdateSerializer,
     HeartbeatResponseSerializer,
     HeartbeatSerializer,
+    InviteAcceptResponseSerializer,
+    InviteAcceptSerializer,
+    InviteCreateSerializer,
+    InviteSerializer,
+    MemberRoleSerializer,
+    MemberSerializer,
     PairingCodeSerializer,
     ParentDeviceSerializer,
     PairRequestSerializer,
@@ -181,3 +189,95 @@ class DeviceHeartbeatView(APIView):
         serializer.is_valid(raise_exception=True)
         services.record_heartbeat(request.auth, serializer.validated_data)
         return Response({"server_time": timezone.now()})
+
+
+# --- Family settings, invites and members ------------------------------------------------------
+
+
+class FamilyDetailView(APIView):
+    @extend_schema(request=FamilyUpdateSerializer, responses=FamilySerializer, tags=["family"])
+    def patch(self, request, family_id):
+        """Rename the family or change its time zone (tasks and screen time follow it). Parents only."""
+        membership = get_membership(request.user, family_id)
+        require_parent(membership)
+        serializer = FamilyUpdateSerializer(membership.family, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        family = _families_of(request.user).get(pk=family_id)
+        return Response(FamilySerializer(family, context={"request": request}).data)
+
+
+class FamilyInviteListView(APIView):
+    @extend_schema(responses=InviteSerializer(many=True), tags=["family"])
+    def get(self, request, family_id):
+        """Invites not used yet. Parents only."""
+        membership = get_membership(request.user, family_id)
+        require_parent(membership)
+        invites = membership.family.invites.filter(closed_at__isnull=True, expires_at__gt=timezone.now())
+        return Response(InviteSerializer(invites.order_by("-created_at"), many=True).data)
+
+    @extend_schema(request=InviteCreateSerializer, responses={201: InviteSerializer}, tags=["family"])
+    def post(self, request, family_id):
+        """A code for another adult (second parent, grandparent). Share it; it works once for 7 days. Parents only."""
+        membership = get_membership(request.user, family_id)
+        require_parent(membership)
+        serializer = InviteCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        invite = services.create_invite(membership.family, request.user, serializer.validated_data["role"])
+        return Response(InviteSerializer(invite).data, status=status.HTTP_201_CREATED)
+
+
+class InviteDetailView(APIView):
+    @extend_schema(responses={204: None}, tags=["family"])
+    def delete(self, request, invite_id):
+        """Cancel an invite. Parents only."""
+        invite = FamilyInvite.objects.filter(pk=invite_id).first()
+        if invite is None:
+            raise NotFound()
+        require_parent(get_membership(request.user, invite.family_id))
+        if invite.closed_at is None:
+            invite.closed_at = timezone.now()
+            invite.save(update_fields=["closed_at", "updated_at"])
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class InviteAcceptView(APIView):
+    throttle_scope = "pair"
+
+    @extend_schema(request=InviteAcceptSerializer, responses={201: InviteAcceptResponseSerializer}, tags=["family"])
+    def post(self, request):
+        """Join a family with a code. Answers 403 plan_limit when the family has no room for another adult."""
+        serializer = InviteAcceptSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        membership = services.accept_invite(serializer.validated_data["code"], request.user)
+        body = {"family": membership.family_id, "role": membership.role}
+        return Response(InviteAcceptResponseSerializer(body).data, status=status.HTTP_201_CREATED)
+
+
+def _member(request, family_id, user_id) -> Membership:
+    get_membership(request.user, family_id)
+    member = Membership.objects.filter(family_id=family_id, user_id=user_id).first()
+    if member is None:
+        raise NotFound()
+    return member
+
+
+class MemberDetailView(APIView):
+    @extend_schema(request=MemberRoleSerializer, responses=MemberSerializer, tags=["family"])
+    def patch(self, request, family_id, user_id):
+        """Make an adult a parent or a guardian (view only). A family keeps at least one parent. Parents only."""
+        require_parent(get_membership(request.user, family_id))
+        member = _member(request, family_id, user_id)
+        serializer = MemberRoleSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        member = services.change_role(member, serializer.validated_data["role"])
+        return Response(MemberSerializer(member).data)
+
+    @extend_schema(responses={204: None}, tags=["family"])
+    def delete(self, request, family_id, user_id):
+        """Remove an adult from the family. Parents only; anyone may remove themselves (leave)."""
+        own = get_membership(request.user, family_id)
+        if str(user_id) != str(request.user.pk):
+            require_parent(own)
+        services.remove_member(_member(request, family_id, user_id))
+        return Response(status=status.HTTP_204_NO_CONTENT)

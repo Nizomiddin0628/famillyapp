@@ -56,3 +56,16 @@ class SessionSerializer(serializers.Serializer):
     refresh = serializers.CharField()
     is_new = serializers.BooleanField(help_text="True when this sign-in created the account.")
     user = UserSerializer()
+
+
+class PushTokenSerializer(serializers.Serializer):
+    fcm_token = serializers.CharField(max_length=255, allow_blank=True, help_text="Empty = stop notifications here.")
+
+
+class DeleteAccountSerializer(serializers.Serializer):
+    confirm = serializers.BooleanField(help_text="Must be true.")
+
+    def validate_confirm(self, value):
+        if not value:
+            raise serializers.ValidationError("Confirm the deletion.", code="not_confirmed")
+        return value

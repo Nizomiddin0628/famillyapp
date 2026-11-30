@@ -94,9 +94,13 @@ class AuthSession(models.Model):
     last_used_at = models.DateTimeField(default=timezone.now)
     revoked_at = models.DateTimeField(null=True, blank=True)
     user_agent = models.CharField(max_length=200, blank=True)
+    fcm_token = models.CharField(max_length=255, blank=True, help_text="Push token of the parent app on this phone.")
 
     class Meta:
-        indexes = [models.Index(fields=["user", "revoked_at"], name="authsession_user_open")]
+        indexes = [
+            models.Index(fields=["user", "revoked_at"], name="authsession_user_open"),
+            models.Index(fields=["fcm_token"], name="authsession_push_token"),
+        ]
 
     def __str__(self):
         return f"{self.user} since {self.created_at:%Y-%m-%d}"

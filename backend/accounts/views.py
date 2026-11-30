@@ -10,6 +10,8 @@ from config.errors import ApiError
 from . import services
 from .serializers import (
     AccessSerializer,
+    DeleteAccountSerializer,
+    PushTokenSerializer,
     RefreshSerializer,
     RequestCodeResponseSerializer,
     RequestCodeSerializer,
@@ -91,3 +93,26 @@ class MeView(generics.RetrieveUpdateAPIView):
 
     def get_object(self):
         return self.request.user
+
+
+class PushTokenView(APIView):
+    @extend_schema(request=PushTokenSerializer, responses={204: None}, tags=["auth"])
+    def put(self, request):
+        """The parent app's Firebase token for this sign-in. Send after sign-in and whenever Firebase renews it."""
+        serializer = PushTokenSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        session_id = request.auth.get("sid") if request.auth is not None else None
+        if not session_id:
+            raise ApiError("no_session", "This token has no sign-in session.")
+        services.set_push_token(session_id, serializer.validated_data["fcm_token"])
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class DeleteAccountView(APIView):
+    @extend_schema(request=DeleteAccountSerializer, responses={204: None}, tags=["auth"])
+    def post(self, request):
+        """Delete the account. Families where this adult is the only parent are deleted with all their data."""
+        serializer = DeleteAccountSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        services.delete_account(request.user)
+        return Response(status=status.HTTP_204_NO_CONTENT)

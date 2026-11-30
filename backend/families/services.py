@@ -9,8 +9,9 @@ from rest_framework import status
 
 from billing import services as billing
 from config.errors import ApiError
+from push import services as push
 
-from .models import Child, Device, Family, Membership, PairingCode
+from .models import Child, Device, Family, FamilyInvite, Membership, PairingCode
 
 
 def hash_token(token: str) -> str:
@@ -80,6 +81,9 @@ def pair_device(code: str, info: dict) -> tuple[Device, str]:
     pairing.closed_at = now
     pairing.device = device
     pairing.save(update_fields=["closed_at", "device", "updated_at"])
+    child = pairing.child
+    name = f"{device.manufacturer} {device.model}".strip() or "Android"
+    push.notify_parents(child.family_id, "device_pending", {"device": name, "child": child.name}, data={"child": str(child.pk)})
     return device, token
 
 
@@ -107,12 +111,32 @@ def revoke_device(device: Device) -> None:
     if device.status != Device.Status.REVOKED:
         now = timezone.now()
         Device.objects.filter(pk=device.pk).update(status=Device.Status.REVOKED, revoked_at=now, updated_at=now)
+        push.notify_device(device, "unpaired")
 
 
 def record_heartbeat(device: Device, fields: dict) -> None:
     """Note that the phone is alive. Writes only when something changed or the last write is old,
-    so a million phones checking in every few minutes do not become a million writes."""
+    so a million phones checking in every few minutes do not become a million writes.
+
+    event="shutdown" (sent when the phone is switched off) keeps the silent-phone watch quiet.
+    A phone that comes back after its parents were told it went silent tells them it is back.
+    """
+    from activity import alerts
+
+    fields = dict(fields)
+    event = fields.pop("event", "")
+    # The battery changes all the time, so it is saved only together with a write that happens anyway.
+    battery = fields.pop("battery_percent", None)
     now = timezone.now()
+    if event == "shutdown":
+        extra = {"battery_percent": battery} if battery is not None else {}
+        Device.objects.filter(pk=device.pk).update(powered_off_at=now, last_seen_at=now, **fields, **extra)
+        return
+    if device.silent_alerted_at or device.powered_off_at:
+        Device.objects.filter(pk=device.pk).update(silent_alerted_at=None, powered_off_at=None)
+        if device.silent_alerted_at:
+            alerts.raise_alert(device.child, "device_back", device=device)
+        device.last_seen_at = None  # force the write below
     changed = {name: value for name, value in fields.items() if getattr(device, name) != value}
     stale = device.last_seen_at is None or now - device.last_seen_at >= timedelta(seconds=settings.HEARTBEAT_WRITE_SECONDS)
     if not changed and not stale:
@@ -120,4 +144,77 @@ def record_heartbeat(device: Device, fields: dict) -> None:
     update = {"last_seen_at": now, **changed}
     if changed:
         update["updated_at"] = now
+    if battery is not None:
+        update["battery_percent"] = battery
     Device.objects.filter(pk=device.pk).update(**update)
+
+
+# --- Family settings, invites and members ------------------------------------------------------
+
+INVITE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # no 0/O or 1/I: easy to read out and type
+
+
+def create_invite(family: Family, user, role: str) -> FamilyInvite:
+    now = timezone.now()
+    for _ in range(20):
+        code = "".join(secrets.choice(INVITE_ALPHABET) for _ in range(8))
+        try:
+            with transaction.atomic():
+                return FamilyInvite.objects.create(
+                    family=family,
+                    code=code,
+                    role=role,
+                    created_by=user,
+                    expires_at=now + timedelta(seconds=settings.INVITE_TTL_SECONDS),
+                )
+        except IntegrityError:
+            continue
+    raise ApiError("try_again", "Could not issue a code. Try again.", status.HTTP_503_SERVICE_UNAVAILABLE)
+
+
+@transaction.atomic
+def accept_invite(code: str, user) -> Membership:
+    now = timezone.now()
+    invite = (
+        FamilyInvite.objects.select_for_update()
+        .filter(code=code.upper(), closed_at__isnull=True, expires_at__gt=now)
+        .first()
+    )
+    if invite is None:
+        raise ApiError("invalid_invite", "The invite is wrong, already used or expired.")
+    family = Family.objects.select_for_update().get(pk=invite.family_id)
+    if Membership.objects.filter(family=family, user=user).exists():
+        raise ApiError("already_member", "You are already in this family.", status.HTTP_409_CONFLICT)
+    adults = Membership.objects.filter(family=family).count()
+    billing.require_capacity(billing.current_plan(family.pk), "max_adults", adults)
+    membership = Membership.objects.create(family=family, user=user, role=invite.role)
+    invite.closed_at = now
+    invite.used_by = user
+    invite.save(update_fields=["closed_at", "used_by", "updated_at"])
+    push.notify_parents(family.pk, "member_joined", {"name": user.full_name or user.phone}, exclude_user=user)
+    return membership
+
+
+def _parents_left(family_id, without_user) -> int:
+    return Membership.objects.filter(family_id=family_id, role=Membership.Role.PARENT).exclude(user=without_user).count()
+
+
+@transaction.atomic
+def change_role(membership: Membership, role: str) -> Membership:
+    Family.objects.select_for_update().get(pk=membership.family_id)
+    if role != Membership.Role.PARENT and membership.role == Membership.Role.PARENT and not _parents_left(
+        membership.family_id, membership.user_id
+    ):
+        raise ApiError("last_parent", "A family needs at least one parent.", status.HTTP_409_CONFLICT)
+    membership.role = role
+    membership.save(update_fields=["role", "updated_at"])
+    return membership
+
+
+@transaction.atomic
+def remove_member(membership: Membership) -> None:
+    """Remove an adult from a family (or leave it). The last parent cannot leave: delete the account instead."""
+    Family.objects.select_for_update().get(pk=membership.family_id)
+    if membership.role == Membership.Role.PARENT and not _parents_left(membership.family_id, membership.user_id):
+        raise ApiError("last_parent", "A family needs at least one parent.", status.HTTP_409_CONFLICT)
+    membership.delete()

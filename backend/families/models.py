@@ -86,9 +86,17 @@ class Device(BaseModel):
     # The phone sends its app list now and then; one JSON value per phone instead of a row per app.
     installed_apps = models.JSONField(default=list, blank=True, help_text='[{"package": "...", "label": "..."}]')
     installed_apps_updated_at = models.DateTimeField(null=True, blank=True)
+    # "Silent phone" watch: when parents were told the phone went quiet, and when the phone said it
+    # was switching off (then a quiet phone is expected and nobody is alarmed).
+    silent_alerted_at = models.DateTimeField(null=True, blank=True)
+    powered_off_at = models.DateTimeField(null=True, blank=True)
+    battery_percent = models.PositiveSmallIntegerField(null=True, blank=True)
 
     class Meta:
-        indexes = [models.Index(fields=["child", "status"], name="device_child_status")]
+        indexes = [
+            models.Index(fields=["child", "status"], name="device_child_status"),
+            models.Index(fields=["status", "last_seen_at"], name="device_status_seen"),
+        ]
 
     def __str__(self):
         return f"{self.manufacturer} {self.model}".strip() or str(self.id)
@@ -115,3 +123,27 @@ class PairingCode(BaseModel):
 
     def __str__(self):
         return f"{self.code} for {self.child}"
+
+
+class FamilyInvite(BaseModel):
+    """An 8-character code a parent shares (Telegram, SMS) so another adult can join the family.
+
+    It works once, for 7 days, and gives the role the parent chose. The plan's adult limit is
+    checked when the code is used.
+    """
+
+    family = models.ForeignKey(Family, on_delete=models.CASCADE, related_name="invites")
+    code = models.CharField(max_length=8)
+    role = models.CharField(max_length=10, choices=Membership.Role.choices, default=Membership.Role.PARENT)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    expires_at = models.DateTimeField()
+    closed_at = models.DateTimeField(null=True, blank=True)
+    used_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["code"], condition=Q(closed_at__isnull=True), name="one_open_invite_per_code")
+        ]
+
+    def __str__(self):
+        return f"{self.code} to {self.family} as {self.role}"

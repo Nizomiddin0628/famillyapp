@@ -1,0 +1,130 @@
+"""Sending pushes after the database change is saved.
+
+Messages are built inside the request (cheap) and sent after the transaction commits, so a push
+never announces something that was rolled back. Slow network calls run in a small background pool
+and never hold up the answer to the app. Tokens Firebase reports as dead are cleared.
+
+Parents get notifications with text in their own language. Children's phones get silent data
+messages ("tasks_changed", "rules_changed", ...) that tell the app to fetch fresh data.
+"""
+import logging
+import threading
+from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import wait as wait_futures
+
+from django.conf import settings
+from django.db import close_old_connections, transaction
+
+from .backends import Message, get_backend
+from .texts import render
+
+log = logging.getLogger("push")
+_pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="push")
+_pending = []
+_pending_lock = threading.Lock()
+
+PARENTS = ("parent",)
+ALL_ADULTS = ("parent", "guardian")
+
+# Android notification channel per kind; the parent app creates these channels.
+CHANNELS = {"sos": "sos", "submission_new": "tasks", "reward_reached": "tasks"}
+
+
+def _send_now(messages: list[Message]) -> None:
+    from accounts.models import AuthSession
+    from families.models import Device
+
+    try:
+        dead = get_backend().send(messages)
+        if dead:
+            AuthSession.objects.filter(fcm_token__in=dead).update(fcm_token="")
+            Device.objects.filter(fcm_token__in=dead).update(fcm_token="")
+    except Exception:  # a push must never break anything else
+        log.exception("push sending failed")
+
+
+def _send_in_background(messages: list[Message]) -> None:
+    try:
+        _send_now(messages)
+    finally:
+        close_old_connections()
+
+
+def deliver(messages: list[Message]) -> None:
+    if not messages:
+        return
+    if settings.PUSH_SYNC:
+        transaction.on_commit(lambda: _send_now(messages))
+    else:
+        transaction.on_commit(lambda: _submit(messages))
+
+
+def _submit(messages: list[Message]) -> None:
+    future = _pool.submit(_send_in_background, messages)
+    with _pending_lock:
+        _pending[:] = [f for f in _pending if not f.done()]
+        _pending.append(future)
+
+
+def wait_for_sending(timeout: float = 30) -> None:
+    """Commands call this before they exit, so pushes queued in the background are not lost."""
+    with _pending_lock:
+        pending = list(_pending)
+    wait_futures(pending, timeout=timeout)
+
+
+def notify_parents(family_id, kind: str, params: dict, *, roles=PARENTS, data=None, exclude_user=None) -> None:
+    """A notification to every signed-in adult of the family with one of these roles."""
+    from accounts.models import AuthSession
+
+    sessions = (
+        AuthSession.objects.filter(
+            revoked_at__isnull=True,
+            user__is_active=True,
+            user__memberships__family_id=family_id,
+            user__memberships__role__in=roles,
+        )
+        .exclude(fcm_token="")
+        .select_related("user")
+    )
+    if exclude_user is not None:
+        sessions = sessions.exclude(user=exclude_user)
+    messages, seen = [], set()
+    for session in sessions:
+        if session.fcm_token in seen:
+            continue
+        seen.add(session.fcm_token)
+        title, body = render(kind, session.user.language, params)
+        messages.append(
+            Message(
+                token=session.fcm_token,
+                data={"kind": kind, "family": str(family_id), **(data or {})},
+                title=title,
+                body=body,
+                high_priority=kind == "sos",
+                channel=CHANNELS.get(kind, "alerts"),
+            )
+        )
+    deliver(messages)
+
+
+def notify_child(child_id, kind: str, data=None, *, high_priority=False) -> None:
+    """A silent data message to every connected phone of the child."""
+    from families.models import Device
+
+    tokens = (
+        Device.objects.filter(child_id=child_id, status=Device.Status.ACTIVE)
+        .exclude(fcm_token="")
+        .values_list("fcm_token", flat=True)
+    )
+    deliver([Message(token=t, data={"kind": kind, **(data or {})}, high_priority=high_priority) for t in set(tokens)])
+
+
+def notify_device(device, kind: str, data=None) -> None:
+    if device.fcm_token:
+        deliver([Message(token=device.fcm_token, data={"kind": kind, **(data or {})})])
+
+
+def sync_child(child_id, *what: str) -> None:
+    """Tell the child's phones to fetch fresh data: "tasks", "rules" and/or "rewards"."""
+    notify_child(child_id, "sync", {"what": ",".join(what)})

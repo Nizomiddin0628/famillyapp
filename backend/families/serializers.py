@@ -7,7 +7,7 @@ from rest_framework import serializers
 from billing import services as billing
 from billing.serializers import FamilyPlanSerializer
 
-from .models import Child, Device, Family, Membership
+from .models import Child, Device, Family, FamilyInvite, Membership
 
 
 class MemberSerializer(serializers.ModelSerializer):
@@ -142,7 +142,44 @@ class HeartbeatSerializer(serializers.Serializer):
     fcm_token = serializers.CharField(max_length=255, required=False, allow_blank=True)
     app_version = serializers.CharField(max_length=20, required=False, allow_blank=True)
     os_version = serializers.CharField(max_length=20, required=False, allow_blank=True)
+    battery_percent = serializers.IntegerField(min_value=0, max_value=100, required=False)
+    event = serializers.ChoiceField(
+        choices=["shutdown"],
+        required=False,
+        help_text='"shutdown" when the phone is being switched off: no "silent phone" alert follows.',
+    )
 
 
 class HeartbeatResponseSerializer(serializers.Serializer):
     server_time = serializers.DateTimeField()
+
+
+class FamilyUpdateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Family
+        fields = ["name", "timezone"]
+
+    validate_timezone = FamilySerializer.validate_timezone
+
+
+class InviteCreateSerializer(serializers.Serializer):
+    role = serializers.ChoiceField(choices=Membership.Role.choices, default=Membership.Role.PARENT)
+
+
+class InviteSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = FamilyInvite
+        fields = ["id", "code", "role", "expires_at", "created_at"]
+
+
+class InviteAcceptSerializer(serializers.Serializer):
+    code = serializers.RegexField(r"^[A-Za-z0-9]{8}$")
+
+
+class InviteAcceptResponseSerializer(serializers.Serializer):
+    family = serializers.UUIDField()
+    role = serializers.CharField()
+
+
+class MemberRoleSerializer(serializers.Serializer):
+    role = serializers.ChoiceField(choices=Membership.Role.choices)

@@ -5,9 +5,9 @@ from django.core.management.base import BaseCommand
 from django.utils import timezone
 
 from accounts.models import AuthSession, PhoneCode
-from activity.models import DeviceDailyUsage, LocationPoint
+from activity.models import Alert, DeviceDailyUsage, LocationPoint
 from common.batch import delete_in_batches
-from families.models import Device, PairingCode
+from families.models import Device, FamilyInvite, PairingCode
 from families.services import pending_cutoff
 from tasks import photos
 from tasks.models import TaskSubmission
@@ -37,6 +37,13 @@ class Command(BaseCommand):
                 AuthSession.objects.filter(last_used_at__lt=now - settings.SIMPLE_JWT["REFRESH_TOKEN_LIFETIME"])
             ),
             "ended sign-ins deleted": delete_in_batches(AuthSession.objects.filter(revoked_at__lt=now - timedelta(days=30))),
+            "invites closed": FamilyInvite.objects.filter(closed_at__isnull=True, expires_at__lte=now).update(
+                closed_at=now, updated_at=now
+            ),
+            "old invites deleted": delete_in_batches(FamilyInvite.objects.filter(closed_at__lt=now - timedelta(days=30))),
+            "old alerts deleted": delete_in_batches(
+                Alert.objects.filter(created_at__lt=now - timedelta(days=settings.ALERT_RETENTION_DAYS))
+            ),
             "task photos deleted": self.delete_old_photos(now),
             "unused photo files deleted": photos.sweep_old_files(now),
         }

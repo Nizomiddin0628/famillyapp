@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Family app API
-  version: 0.3.0
+  version: 0.4.0
   description: Backend for the parent app and the child companion app.
 paths:
   /api/v1/auth/code/:
@@ -280,6 +280,80 @@ paths:
                 items:
                   $ref: '#/components/schemas/ParentDevice'
           description: ''
+  /api/v1/children/{child_id}/locate/:
+    post:
+      operationId: v1_children_locate_create
+      description: '"Update now": the child''s phones are asked to send a fresh location
+        within seconds.'
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - location
+      security:
+      - jwtAuth: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LocateResponse'
+          description: ''
+  /api/v1/children/{child_id}/location/:
+    get:
+      operationId: v1_children_location_retrieve
+      description: Where the child's phone was last. Free and Premium alike.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - location
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LastLocation'
+          description: ''
+  /api/v1/children/{child_id}/locations/:
+    get:
+      operationId: v1_children_locations_retrieve
+      description: 'The route of a day. Needs a plan with location history (Premium:
+        30 days); else 403 plan_limit.'
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: date
+        schema:
+          type: string
+          format: date
+        description: 'Default: today in the family''s time zone.'
+      tags:
+      - location
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LocationDay'
+          description: ''
   /api/v1/children/{child_id}/pairing-code/:
     post:
       operationId: v1_children_pairing_code_create
@@ -488,6 +562,24 @@ paths:
               schema:
                 $ref: '#/components/schemas/ChildUsage'
           description: ''
+  /api/v1/device/alerts/:
+    post:
+      operationId: v1_device_alerts_create
+      description: 'The phone reports that protection was weakened: a permission removed
+        or an uninstall attempt.'
+      tags:
+      - device
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceAlertRequest'
+        required: true
+      security:
+      - deviceToken: []
+      responses:
+        '201':
+          description: No response body
   /api/v1/device/apps/:
     put:
       operationId: v1_device_apps_update
@@ -529,6 +621,24 @@ paths:
               schema:
                 $ref: '#/components/schemas/HeartbeatResponse'
           description: ''
+  /api/v1/device/locations/:
+    post:
+      operationId: v1_device_locations_create
+      description: Locations taken since the last upload (up to 100 at once, at most
+        7 days old).
+      tags:
+      - device
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LocationUploadRequest'
+        required: true
+      security:
+      - deviceToken: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/device/me/:
     get:
       operationId: v1_device_me_retrieve
@@ -600,6 +710,23 @@ paths:
           description: ''
         '304':
           description: Not changed since the ETag sent.
+  /api/v1/device/sos/:
+    post:
+      operationId: v1_device_sos_create
+      description: The SOS button. Every adult of the family gets an urgent push with
+        the child's location.
+      tags:
+      - device
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SosRequest'
+      security:
+      - deviceToken: []
+      responses:
+        '201':
+          description: No response body
   /api/v1/device/tasks/:
     get:
       operationId: v1_device_tasks_retrieve
@@ -755,6 +882,86 @@ paths:
               schema:
                 $ref: '#/components/schemas/Family'
           description: ''
+  /api/v1/families/{family_id}/:
+    patch:
+      operationId: v1_families_partial_update
+      description: Rename the family or change its time zone (tasks and screen time
+        follow it). Parents only.
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - family
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedFamilyUpdateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Family'
+          description: ''
+  /api/v1/families/{family_id}/alerts/:
+    get:
+      operationId: v1_families_alerts_retrieve
+      description: SOS, silent phones and protection warnings, newest first, 50 at
+        a time.
+      parameters:
+      - in: query
+        name: before
+        schema:
+          type: string
+          format: uuid
+        description: next_before of the previous page.
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: unseen
+        schema:
+          type: boolean
+        description: true = only alerts not marked as seen.
+      tags:
+      - location
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AlertPage'
+          description: ''
+  /api/v1/families/{family_id}/alerts/seen/:
+    post:
+      operationId: v1_families_alerts_seen_create
+      description: Mark every alert of the family as seen (the badge goes to 0).
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - location
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/families/{family_id}/children/:
     get:
       operationId: v1_families_children_list
@@ -806,6 +1013,149 @@ paths:
               schema:
                 $ref: '#/components/schemas/Child'
           description: ''
+  /api/v1/families/{family_id}/invites/:
+    get:
+      operationId: v1_families_invites_list
+      description: Invites not used yet. Parents only.
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - family
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Invite'
+          description: ''
+    post:
+      operationId: v1_families_invites_create
+      description: A code for another adult (second parent, grandparent). Share it;
+        it works once for 7 days. Parents only.
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - family
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InviteCreateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invite'
+          description: ''
+  /api/v1/families/{family_id}/members/{user_id}/:
+    patch:
+      operationId: v1_families_members_partial_update
+      description: Make an adult a parent or a guardian (view only). A family keeps
+        at least one parent. Parents only.
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: user_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - family
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedMemberRoleRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Member'
+          description: ''
+    delete:
+      operationId: v1_families_members_destroy
+      description: Remove an adult from the family. Parents only; anyone may remove
+        themselves (leave).
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: user_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - family
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/families/{family_id}/my-day/:
+    get:
+      operationId: v1_families_my_day_retrieve
+      description: An adult's own tasks on a day, each marked done or not (submission.status
+        = approved).
+      parameters:
+      - in: query
+        name: date
+        schema:
+          type: string
+          format: date
+        description: 'Default: today in the family''s time zone.'
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: user
+        schema:
+          type: string
+        description: An adult's id; default "me".
+      tags:
+      - tasks
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DayList'
+          description: ''
   /api/v1/families/{family_id}/submissions/:
     get:
       operationId: v1_families_submissions_list
@@ -847,13 +1197,19 @@ paths:
   /api/v1/families/{family_id}/tasks/:
     get:
       operationId: v1_families_tasks_list
-      description: The family's tasks (active ones unless archived=true).
+      description: The family's tasks for children (or with assignee=, an adult's
+        own tasks); active unless archived=true.
       parameters:
       - in: query
         name: archived
         schema:
           type: boolean
         description: true = archived tasks instead of active ones.
+      - in: query
+        name: assignee
+        schema:
+          type: string
+        description: 'An adult''s own tasks instead: their id, or "me".'
       - in: query
         name: child
         schema:
@@ -881,7 +1237,8 @@ paths:
           description: ''
     post:
       operationId: v1_families_tasks_create
-      description: Give a child a task. Parents only.
+      description: Give a child a task (parents only), or add an adult's own task
+        (parents for anyone, others for themselves).
       parameters:
       - in: path
         name: family_id
@@ -896,7 +1253,6 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/TaskCreateRequest'
-        required: true
       security:
       - jwtAuth: []
       responses:
@@ -905,6 +1261,75 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Task'
+          description: ''
+  /api/v1/families/{family_id}/week/:
+    get:
+      operationId: v1_families_week_retrieve
+      description: 'The weekly goal: how many tasks each adult and each child did
+        this week (Monday to Sunday).'
+      parameters:
+      - in: query
+        name: date
+        schema:
+          type: string
+          format: date
+        description: Any day of the week; default today.
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - tasks
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Week'
+          description: ''
+  /api/v1/invites/{invite_id}/:
+    delete:
+      operationId: v1_invites_destroy
+      description: Cancel an invite. Parents only.
+      parameters:
+      - in: path
+        name: invite_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - family
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/invites/accept/:
+    post:
+      operationId: v1_invites_accept_create
+      description: Join a family with a code. Answers 403 plan_limit when the family
+        has no room for another adult.
+      tags:
+      - family
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InviteAcceptRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InviteAcceptResponse'
           description: ''
   /api/v1/me/:
     get:
@@ -940,6 +1365,42 @@ paths:
               schema:
                 $ref: '#/components/schemas/User'
           description: ''
+  /api/v1/me/delete/:
+    post:
+      operationId: v1_me_delete_create
+      description: Delete the account. Families where this adult is the only parent
+        are deleted with all their data.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeleteAccountRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/me/push-token/:
+    put:
+      operationId: v1_me_push_token_update
+      description: The parent app's Firebase token for this sign-in. Send after sign-in
+        and whenever Firebase renews it.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PushTokenRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/pair/:
     post:
       operationId: v1_pair_create
@@ -1130,7 +1591,17 @@ paths:
   /api/v1/task-templates/:
     get:
       operationId: v1_task_templates_list
-      description: Ready-made tasks in three languages, for the "give a task" screen.
+      description: 'Ready-made tasks in three languages: for children, or (audience=parent)
+        for the parents themselves.'
+      parameters:
+      - in: query
+        name: audience
+        schema:
+          type: string
+          enum:
+          - child
+          - parent
+        description: 'Default: child.'
       tags:
       - tasks
       security:
@@ -1210,6 +1681,58 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/tasks/{task_id}/done/:
+    post:
+      operationId: v1_tasks_done_create
+      description: Mark your own task done for a day of this week. Marking twice changes
+        nothing.
+      parameters:
+      - in: path
+        name: task_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - tasks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DoneRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubmissionBrief'
+          description: ''
+    delete:
+      operationId: v1_tasks_done_destroy
+      description: Undo a mark.
+      parameters:
+      - in: query
+        name: date
+        schema:
+          type: string
+          format: date
+        required: true
+      - in: path
+        name: task_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - tasks
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
 components:
   schemas:
     Access:
@@ -1219,6 +1742,60 @@ components:
           type: string
       required:
       - access
+    Alert:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+        child:
+          type: string
+          format: uuid
+        child_name:
+          type: string
+        device:
+          type: string
+          format: uuid
+          nullable: true
+        data:
+          type: object
+          additionalProperties: {}
+        created_at:
+          type: string
+          format: date-time
+        seen_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - child
+      - child_name
+      - created_at
+      - data
+      - device
+      - id
+      - kind
+      - seen_at
+    AlertPage:
+      type: object
+      properties:
+        unseen_count:
+          type: integer
+        alerts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Alert'
+        next_before:
+          type: string
+          format: uuid
+          nullable: true
+          description: Pass as ?before= for older alerts; null = no more.
+      required:
+      - alerts
+      - next_before
+      - unseen_count
     AppRule:
       type: object
       description: 'mode: blocked = never allowed, always = allowed and not counted
@@ -1414,6 +1991,27 @@ components:
       - date
       - total_seconds
       - updated_at
+    ChildWeek:
+      type: object
+      properties:
+        child_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        due:
+          type: integer
+        done:
+          type: integer
+          description: Approved task-days.
+        points_earned:
+          type: integer
+      required:
+      - child_id
+      - done
+      - due
+      - name
+      - points_earned
     DayList:
       type: object
       properties:
@@ -1465,6 +2063,14 @@ components:
       - requires_photo
       - submission
       - title
+    DeleteAccountRequest:
+      type: object
+      properties:
+        confirm:
+          type: boolean
+          description: Must be true.
+      required:
+      - confirm
     Device:
       type: object
       properties:
@@ -1494,6 +2100,18 @@ components:
           nullable: true
       required:
       - id
+    DeviceAlertRequest:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/KindEnum'
+        detail:
+          type: string
+          default: ''
+          description: 'For example the permission that was removed: "usage_access".'
+          maxLength: 200
+      required:
+      - kind
     DeviceChild:
       type: object
       properties:
@@ -1615,6 +2233,20 @@ components:
         * `pending` - Waiting for a parent
         * `active` - Connected
         * `revoked` - Disconnected
+    DoneRequest:
+      type: object
+      properties:
+        for_date:
+          type: string
+          format: date
+          description: The day it was done (this week), in the family's time zone.
+      required:
+      - for_date
+    EventEnum:
+      enum:
+      - shutdown
+      type: string
+      description: '* `shutdown` - shutdown'
     Family:
       type: object
       properties:
@@ -1723,6 +2355,17 @@ components:
         os_version:
           type: string
           maxLength: 20
+        battery_percent:
+          type: integer
+          maximum: 100
+          minimum: 0
+        event:
+          allOf:
+          - $ref: '#/components/schemas/EventEnum'
+          description: |-
+            "shutdown" when the phone is being switched off: no "silent phone" alert follows.
+
+            * `shutdown` - shutdown
     HeartbeatResponse:
       type: object
       properties:
@@ -1744,6 +2387,65 @@ components:
           maxLength: 80
       required:
       - package
+    Invite:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          maxLength: 8
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        expires_at:
+          type: string
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - code
+      - created_at
+      - expires_at
+      - id
+    InviteAcceptRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          pattern: ^[A-Za-z0-9]{8}$
+      required:
+      - code
+    InviteAcceptResponse:
+      type: object
+      properties:
+        family:
+          type: string
+          format: uuid
+        role:
+          type: string
+      required:
+      - family
+      - role
+    InviteCreateRequest:
+      type: object
+      properties:
+        role:
+          allOf:
+          - $ref: '#/components/schemas/RoleEnum'
+          default: parent
+    KindEnum:
+      enum:
+      - protection_off
+      - uninstall_attempt
+      type: string
+      description: |-
+        * `protection_off` - protection_off
+        * `uninstall_attempt` - uninstall_attempt
     LanguageEnum:
       enum:
       - uz
@@ -1754,6 +2456,16 @@ components:
         * `uz` - O'zbekcha
         * `ru` - Русский
         * `en` - English
+    LastLocation:
+      type: object
+      properties:
+        location:
+          allOf:
+          - $ref: '#/components/schemas/LocationOut'
+          nullable: true
+          description: null = the phone has not sent a location yet.
+      required:
+      - location
     Limits:
       type: object
       description: Numbers the family may use. null = no limit.
@@ -1774,6 +2486,99 @@ components:
       - children
       - devices_per_child
       - location_history_days
+    LocateResponse:
+      type: object
+      properties:
+        requested:
+          type: boolean
+          description: false = asked less than 30 seconds ago; the phone is already
+            on it.
+      required:
+      - requested
+    LocationDay:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        points:
+          type: array
+          items:
+            $ref: '#/components/schemas/LocationOut'
+      required:
+      - date
+      - points
+    LocationInRequest:
+      type: object
+      properties:
+        latitude:
+          type: number
+          format: double
+          maximum: 90
+          minimum: -90
+        longitude:
+          type: number
+          format: double
+          maximum: 180
+          minimum: -180
+        accuracy_m:
+          type: integer
+          maximum: 100000
+          minimum: 0
+          nullable: true
+        battery_percent:
+          type: integer
+          maximum: 100
+          minimum: 0
+          nullable: true
+        recorded_at:
+          type: string
+          format: date-time
+          description: When the phone took the fix (the phone may send late).
+      required:
+      - latitude
+      - longitude
+      - recorded_at
+    LocationOut:
+      type: object
+      properties:
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+        accuracy_m:
+          type: integer
+          nullable: true
+        battery_percent:
+          type: integer
+          nullable: true
+        is_sos:
+          type: boolean
+        recorded_at:
+          type: string
+          format: date-time
+        device:
+          type: string
+          format: uuid
+      required:
+      - accuracy_m
+      - battery_percent
+      - device
+      - is_sos
+      - latitude
+      - longitude
+      - recorded_at
+    LocationUploadRequest:
+      type: object
+      properties:
+        points:
+          type: array
+          items:
+            $ref: '#/components/schemas/LocationInRequest'
+      required:
+      - points
     Member:
       type: object
       properties:
@@ -1798,6 +2603,24 @@ components:
       properties:
         role:
           $ref: '#/components/schemas/RoleEnum'
+    MemberWeek:
+      type: object
+      properties:
+        user_id:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+        due:
+          type: integer
+          description: Task-days that fell in the week.
+        done:
+          type: integer
+      required:
+      - done
+      - due
+      - full_name
+      - user_id
     ModeEnum:
       enum:
       - blocked
@@ -1933,6 +2756,22 @@ components:
           minLength: 1
           description: Key of a built-in avatar picture.
           maxLength: 32
+    PatchedFamilyUpdateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        timezone:
+          type: string
+          minLength: 1
+          maxLength: 64
+    PatchedMemberRoleRequest:
+      type: object
+      properties:
+        role:
+          $ref: '#/components/schemas/RoleEnum'
     PatchedRewardRequest:
       type: object
       description: 'status: active = collecting, reached = enough points now, given
@@ -1975,7 +2814,8 @@ components:
             locked.'
     PatchedTaskUpdateRequest:
       type: object
-      description: A task as the parent sees and edits it.
+      description: A task as the parent sees and edits it. Either child (a child's
+        task) or assignee (an adult's own) is set.
       properties:
         title:
           type: string
@@ -2141,6 +2981,15 @@ components:
       - entries
       - next_before
       - points_balance
+    PushTokenRequest:
+      type: object
+      properties:
+        fcm_token:
+          type: string
+          description: Empty = stop notifications here.
+          maxLength: 255
+      required:
+      - fcm_token
     ReasonEnum:
       enum:
       - task
@@ -2337,6 +3186,31 @@ components:
       - is_new
       - refresh
       - user
+    SosRequest:
+      type: object
+      description: 'Coordinates are optional: an SOS goes out even when the phone
+        has no location.'
+      properties:
+        latitude:
+          type: number
+          format: double
+          maximum: 90
+          minimum: -90
+        longitude:
+          type: number
+          format: double
+          maximum: 180
+          minimum: -180
+        accuracy_m:
+          type: integer
+          maximum: 100000
+          minimum: 0
+          nullable: true
+        battery_percent:
+          type: integer
+          maximum: 100
+          minimum: 0
+          nullable: true
     Submission:
       type: object
       description: A hand-in as the parent reviews it.
@@ -2460,7 +3334,8 @@ components:
       - for_date
     Task:
       type: object
-      description: A task as the parent sees and edits it.
+      description: A task as the parent sees and edits it. Either child (a child's
+        task) or assignee (an adult's own) is set.
       properties:
         id:
           type: string
@@ -2470,6 +3345,12 @@ components:
           type: string
           format: uuid
           readOnly: true
+          nullable: true
+        assignee:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
         template:
           type: string
           format: uuid
@@ -2512,6 +3393,7 @@ components:
           format: date-time
           readOnly: true
       required:
+      - assignee
       - child
       - created_at
       - id
@@ -2520,14 +3402,21 @@ components:
     TaskCreateRequest:
       type: object
       description: |-
-        Choose a template (its title, points and photo rule are copied) or fill the fields yourself.
+        For a child: send child. For an adult's own task (parents develop too): send assignee instead.
 
-        Fields sent together with a template override the template's values.
+        Choose a template (its title, points and photo rule are copied) or fill the fields yourself.
+        Fields sent together with a template override the template's values. Adult tasks carry no
+        points or photo: the adult marks them done.
       properties:
         child:
           type: string
           format: uuid
           writeOnly: true
+        assignee:
+          type: string
+          format: uuid
+          writeOnly: true
+          description: An adult of the family.
         template:
           type: string
           format: uuid
@@ -2562,8 +3451,6 @@ components:
           type: string
           format: time
           nullable: true
-      required:
-      - child
     TaskTemplate:
       type: object
       properties:
@@ -2663,6 +3550,26 @@ components:
       required:
       - code
       - phone
+    Week:
+      type: object
+      description: 'The family''s week (Monday to Sunday): the weekly goal of every
+        adult and every child.'
+      properties:
+        week_start:
+          type: string
+          format: date
+        adults:
+          type: array
+          items:
+            $ref: '#/components/schemas/MemberWeek'
+        children:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChildWeek'
+      required:
+      - adults
+      - children
+      - week_start
   securitySchemes:
     deviceToken:
       type: apiKey

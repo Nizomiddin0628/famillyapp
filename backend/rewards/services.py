@@ -12,6 +12,7 @@ from rest_framework import status
 
 from config.errors import ApiError
 from families.models import Child
+from push import services as push
 
 from .models import PointEntry, Reward
 
@@ -31,14 +32,24 @@ def change_points(child: Child, amount: int, reason: str, **links) -> PointEntry
 
 
 def refresh_reward_statuses(child: Child) -> None:
-    """A reward is "reached" while the balance covers it, and goes back to "active" if it no longer does."""
+    """A reward is "reached" while the balance covers it, and goes back to "active" if it no longer does.
+
+    Parents hear about each newly reached reward; the child's phones are told to refresh in any case.
+    """
     now = timezone.now()
-    Reward.objects.filter(child=child, status=Reward.Status.ACTIVE, cost_points__lte=child.points_balance).update(
-        status=Reward.Status.REACHED, reached_at=now, updated_at=now
-    )
+    newly = list(Reward.objects.filter(child=child, status=Reward.Status.ACTIVE, cost_points__lte=child.points_balance))
+    Reward.objects.filter(pk__in=[r.pk for r in newly]).update(status=Reward.Status.REACHED, reached_at=now, updated_at=now)
     Reward.objects.filter(child=child, status=Reward.Status.REACHED, cost_points__gt=child.points_balance).update(
         status=Reward.Status.ACTIVE, reached_at=None, updated_at=now
     )
+    for reward in newly:
+        push.notify_parents(
+            child.family_id,
+            "reward_reached",
+            {"child": child.name, "reward": reward.title},
+            data={"reward": str(reward.pk), "child": str(child.pk)},
+        )
+    push.sync_child(child.pk, "rewards")
 
 
 def _not_enough(child: Child, needed: int):
@@ -82,7 +93,9 @@ def delete_reward(reward: Reward) -> None:
     reward = Reward.objects.select_for_update().get(pk=reward.pk)
     if reward.status == Reward.Status.GIVEN:
         raise ApiError("reward_given", "A reward that was given stays in the history.", status.HTTP_409_CONFLICT)
+    child_id = reward.child_id
     reward.delete()
+    push.sync_child(child_id, "rewards")
 
 
 @transaction.atomic

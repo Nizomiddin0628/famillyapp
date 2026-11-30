@@ -45,3 +45,30 @@ class LocationPoint(BaseModel):
 
     def __str__(self):
         return f"{self.child} @ {self.recorded_at:%Y-%m-%d %H:%M}"
+
+
+class Alert(BaseModel):
+    """Something the parents must know about a child's phone. Shown in the app's alert list and pushed."""
+
+    class Kind(models.TextChoices):
+        SOS = "sos", "SOS button"
+        DEVICE_SILENT = "device_silent", "Phone went silent"
+        DEVICE_BACK = "device_back", "Phone is back"
+        PROTECTION_OFF = "protection_off", "A permission was removed"
+        UNINSTALL_ATTEMPT = "uninstall_attempt", "Tried to remove the app"
+
+    family = models.ForeignKey("families.Family", on_delete=models.CASCADE, related_name="alerts")
+    child = models.ForeignKey("families.Child", on_delete=models.CASCADE, related_name="alerts")
+    device = models.ForeignKey("families.Device", on_delete=models.SET_NULL, null=True, blank=True, related_name="alerts")
+    kind = models.CharField(max_length=20, choices=Kind.choices)
+    data = models.JSONField(default=dict, blank=True)
+    seen_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        indexes = [
+            models.Index(fields=["family", "-created_at"], name="alert_family_recent"),
+            models.Index(fields=["created_at"], name="alert_created"),  # for the cleanup job
+        ]
+
+    def __str__(self):
+        return f"{self.kind} for {self.child}"

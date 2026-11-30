@@ -1,8 +1,29 @@
 from django.urls import path
 
-from .views import ChildUsageView, DeviceUsageView
+from .views import (
+    ChildLocateView,
+    ChildLocationDayView,
+    ChildLocationView,
+    ChildUsageView,
+    DeviceAlertView,
+    DeviceLocationView,
+    DeviceSosView,
+    DeviceUsageView,
+    FamilyAlertListView,
+    FamilyAlertSeenView,
+)
 
 urlpatterns = [
+    # Parent app
     path("children/<uuid:child_id>/usage/", ChildUsageView.as_view(), name="child-usage"),
+    path("children/<uuid:child_id>/location/", ChildLocationView.as_view(), name="child-location"),
+    path("children/<uuid:child_id>/locations/", ChildLocationDayView.as_view(), name="child-locations"),
+    path("children/<uuid:child_id>/locate/", ChildLocateView.as_view(), name="child-locate"),
+    path("families/<uuid:family_id>/alerts/", FamilyAlertListView.as_view(), name="family-alerts"),
+    path("families/<uuid:family_id>/alerts/seen/", FamilyAlertSeenView.as_view(), name="family-alerts-seen"),
+    # Child app
     path("device/usage/", DeviceUsageView.as_view(), name="device-usage"),
+    path("device/locations/", DeviceLocationView.as_view(), name="device-locations"),
+    path("device/sos/", DeviceSosView.as_view(), name="device-sos"),
+    path("device/alerts/", DeviceAlertView.as_view(), name="device-alerts"),
 ]

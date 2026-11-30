@@ -1,0 +1,160 @@
+import json
+import re
+from unittest import mock
+
+from django.test import SimpleTestCase, override_settings
+from rest_framework.test import APIClient
+
+from accounts.models import AuthSession
+from accounts.sms import MemorySmsBackend
+from families.models import Device
+from tasks.tests import TaskTestCase
+
+from .backends import FcmBackend, MemoryBackend, Message
+
+SECOND_PHONE = "+998935551111"
+
+
+@override_settings(PUSH_BACKEND="push.backends.MemoryBackend")
+class PushTestCase(TaskTestCase):
+    def setUp(self):
+        super().setUp()
+        MemoryBackend.outbox.clear()
+
+    def pushes(self, kind=None):
+        return [m for m in MemoryBackend.outbox if kind is None or m.data.get("kind") == kind]
+
+    def adult_client(self, phone=SECOND_PHONE, name="Jasur", language="uz") -> APIClient:
+        """Another adult signed in with real tokens (so the sign-in has a session for push)."""
+        client = APIClient()
+        client.post("/api/v1/auth/code/", {"phone": phone}, format="json")
+        code = re.search(r"\d{6}", MemorySmsBackend.outbox[-1][1]).group()
+        body = {"phone": phone, "code": code, "full_name": name, "language": language}
+        data = client.post("/api/v1/auth/verify/", body, format="json").data
+        client.credentials(HTTP_AUTHORIZATION=f"Bearer {data['access']}")
+        return client
+
+    def register_token(self, client=None, token="parent-token"):
+        response = (client or self.client).put("/api/v1/me/push-token/", {"fcm_token": token}, format="json")
+        self.assertEqual(response.status_code, 204, getattr(response, "data", None))
+
+    def phone_token(self, token="child-token"):
+        self.phone.post("/api/v1/device/heartbeat/", {"fcm_token": token}, format="json")
+
+
+class PushTests(PushTestCase):
+    def test_parent_hears_about_a_handed_in_task_in_their_language(self):
+        self.register_token()
+        task = self.give_task(title="Xonani yig'ishtirish")
+        with self.captureOnCommitCallbacks(execute=True):
+            self.hand_in(task["id"])
+        [message] = self.pushes("submission_new")
+        self.assertEqual(message.token, "parent-token")
+        self.assertEqual((message.title, message.body), ("Amir vazifani topshirdi", "Xonani yig'ishtirish"))
+        self.assertEqual(message.channel, "tasks")
+        self.assertEqual(message.data["child"], self.child_id)
+
+    def test_child_phone_is_told_to_refresh(self):
+        self.phone_token()
+        with self.captureOnCommitCallbacks(execute=True):
+            task = self.give_task()
+        self.assertEqual([m.data["what"] for m in self.pushes("sync")], ["tasks"])
+        submission = self.hand_in(task["id"])
+        MemoryBackend.outbox.clear()
+        with self.captureOnCommitCallbacks(execute=True):
+            self.approve(submission)
+        whats = {w for m in self.pushes("sync") for w in m.data["what"].split(",")}
+        self.assertEqual(whats, {"tasks", "rules", "rewards"})
+        self.assertEqual({m.token for m in self.pushes("sync")}, {"child-token"})
+
+    def test_rule_change_reaches_the_phone(self):
+        self.phone_token()
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.patch(f"/api/v1/children/{self.child_id}/screen-rule/", {"daily_limit_minutes": 60}, format="json")
+        self.assertEqual([m.data["what"] for m in self.pushes("sync")], ["rules"])
+
+    def test_reward_reached_tells_the_parents(self):
+        self.register_token()
+        self.client.post(f"/api/v1/children/{self.child_id}/rewards/", {"title": "Velosiped", "cost_points": 10}, format="json")
+        task = self.give_task(points=10)
+        submission = self.hand_in(task["id"])
+        with self.captureOnCommitCallbacks(execute=True):
+            self.approve(submission)
+        [message] = self.pushes("reward_reached")
+        self.assertEqual((message.title, message.body), ("Amir sovg'aga yetdi", "Velosiped"))
+
+    def test_new_phone_waiting_for_approval(self):
+        self.register_token()
+        with self.captureOnCommitCallbacks(execute=True):
+            self.pair(self.pairing_code(self.child_id), manufacturer="Samsung", model="A15")
+        [message] = self.pushes("device_pending")
+        self.assertEqual(message.body, "Samsung A15: Amir uchun. Ilovada tasdiqlang.")
+
+    def test_russian_parent_gets_russian_text(self):
+        self.register_token()
+        other = self.adult_client(language="ru", name="Olga")
+        self.register_token(other, "olga-token")
+        from families.models import Membership
+        from accounts.models import User
+
+        Membership.objects.create(family=self.family, user=User.objects.get(phone=SECOND_PHONE), role="parent")
+        task = self.give_task(title="Homework")
+        with self.captureOnCommitCallbacks(execute=True):
+            self.hand_in(task["id"])
+        titles = {m.token: m.title for m in self.pushes("submission_new")}
+        self.assertEqual(titles, {"parent-token": "Amir vazifani topshirdi", "olga-token": "Amir выполнил(а) задание"})
+
+    def test_token_moves_with_the_phone_and_ends_with_logout(self):
+        self.register_token(token="same-phone")
+        other = self.adult_client()
+        self.register_token(other, "same-phone")
+        self.assertEqual(AuthSession.objects.filter(fcm_token="same-phone").count(), 1)
+        other.post("/api/v1/auth/logout/")
+        self.assertEqual(AuthSession.objects.filter(fcm_token="same-phone").count(), 0)
+
+    def test_dead_tokens_are_forgotten(self):
+        self.register_token(token="invalid-parent")
+        task = self.give_task()
+        with self.captureOnCommitCallbacks(execute=True):
+            self.hand_in(task["id"])
+        self.assertFalse(AuthSession.objects.filter(fcm_token="invalid-parent").exists())
+
+    def test_disconnected_phone_hears_it_once(self):
+        self.phone_token()
+        device = Device.objects.get(status="active")
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.delete(f"/api/v1/devices/{device.pk}/")
+        self.assertEqual([m.token for m in self.pushes("unpaired")], ["child-token"])
+
+
+class FcmBackendTests(SimpleTestCase):
+    def backend(self):
+        backend = FcmBackend.__new__(FcmBackend)
+        backend.key = {"project_id": "famillyapp", "client_email": "x@y", "token_uri": "https://oauth2.example/token"}
+        backend.url = "https://fcm.googleapis.com/v1/projects/famillyapp/messages:send"
+        backend._access_token = lambda: "google-token"
+        return backend
+
+    def test_payload_of_a_parent_notification_and_a_silent_message(self):
+        backend = self.backend()
+        loud = backend._payload(Message("t1", {"kind": "sos", "n": 3}, "SOS: Amir", "Help", True, "sos"))
+        self.assertEqual(loud["message"]["notification"], {"title": "SOS: Amir", "body": "Help"})
+        self.assertEqual(loud["message"]["android"], {"priority": "HIGH", "ttl": "3600s", "notification": {"channel_id": "sos"}})
+        self.assertEqual(loud["message"]["data"], {"kind": "sos", "n": "3"})  # FCM data values must be strings
+        quiet = backend._payload(Message("t2", {"kind": "sync"}))
+        self.assertNotIn("notification", quiet["message"])
+        self.assertEqual(quiet["message"]["android"]["priority"], "NORMAL")
+
+    def test_unregistered_token_is_reported(self):
+        import io
+        import urllib.error
+
+        backend = self.backend()
+        gone = urllib.error.HTTPError(backend.url, 404, "Not Found", {}, io.BytesIO(b'{"error":{"status":"NOT_FOUND"}}'))
+        ok = mock.MagicMock()
+        with mock.patch("urllib.request.urlopen", side_effect=[gone, ok]) as urlopen:
+            dead = backend.send([Message("old", {"kind": "sync"}), Message("new", {"kind": "sync"})])
+        self.assertEqual(dead, ["old"])
+        sent = json.loads(urlopen.call_args_list[1].args[0].data)
+        self.assertEqual(sent["message"]["token"], "new")
+        self.assertEqual(urlopen.call_args_list[1].args[0].headers["Authorization"], "Bearer google-token")

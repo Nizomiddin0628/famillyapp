@@ -1,20 +1,39 @@
 from datetime import timedelta
 
 from django.conf import settings
+from django.utils import timezone
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import serializers, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from common.dates import family_today
+from billing import services as billing
+from common.dates import day_bounds, family_today
 from config.errors import ApiError
-from families.access import get_child
+from families.access import get_child, get_membership
 from families.authentication import DeviceAuthentication, IsApprovedDevice
 from families.models import Device
+from push import services as push
 
-from .models import DeviceDailyUsage
-from .serializers import ChildUsageSerializer, UsageUploadSerializer
+from . import alerts
+from .models import Alert, DeviceDailyUsage, LocationPoint
+from .serializers import (
+    AlertPageSerializer,
+    ChildUsageSerializer,
+    DeviceAlertSerializer,
+    LastLocationSerializer,
+    LocateResponseSerializer,
+    LocationDaySerializer,
+    LocationUploadSerializer,
+    SosSerializer,
+    UsageUploadSerializer,
+)
+
+
+class DeviceView(APIView):
+    authentication_classes = [DeviceAuthentication]
+    permission_classes = [IsApprovedDevice]
 
 
 class ChildUsageView(APIView):
@@ -52,10 +71,7 @@ class ChildUsageView(APIView):
         return Response(ChildUsageSerializer(body).data)
 
 
-class DeviceUsageView(APIView):
-    authentication_classes = [DeviceAuthentication]
-    permission_classes = [IsApprovedDevice]
-
+class DeviceUsageView(DeviceView):
     @extend_schema(request=UsageUploadSerializer, responses={204: None}, tags=["device"])
     def put(self, request):
         """This phone's screen time for a day (up to 7 days back). Send every hour or so."""
@@ -71,4 +87,146 @@ class DeviceUsageView(APIView):
             date=data["date"],
             defaults={"child_id": device.child_id, "total_seconds": data["total_seconds"], "apps": data["apps"]},
         )
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+# --- Location and SOS -------------------------------------------------------------------------
+
+
+class DeviceLocationView(DeviceView):
+    @extend_schema(request=LocationUploadSerializer, responses={204: None}, tags=["device"])
+    def post(self, request):
+        """Locations taken since the last upload (up to 100 at once, at most 7 days old)."""
+        serializer = LocationUploadSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        device: Device = request.auth
+        now = timezone.now()
+        oldest = now - timedelta(days=settings.USAGE_DAYS_BACK)
+        rows = [
+            LocationPoint(device=device, child_id=device.child_id, **point)
+            for point in serializer.validated_data["points"]
+            if oldest <= point["recorded_at"] <= now + timedelta(minutes=5)
+        ]
+        LocationPoint.objects.bulk_create(rows)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class DeviceSosView(DeviceView):
+    @extend_schema(request=SosSerializer, responses={201: None}, tags=["device"])
+    def post(self, request):
+        """The SOS button. Every adult of the family gets an urgent push with the child's location."""
+        serializer = SosSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        device: Device = request.auth
+        child = device.child
+        if "latitude" in data:
+            LocationPoint.objects.create(device=device, child=child, is_sos=True, recorded_at=timezone.now(), **data)
+        # A child pressing the button again and again within half a minute gives one alert.
+        if alerts.first_in(f"sos:{child.pk}", 30):
+            alerts.raise_alert(child, Alert.Kind.SOS, device=device, data={"has_location": "latitude" in data})
+        return Response(status=status.HTTP_201_CREATED)
+
+
+class DeviceAlertView(DeviceView):
+    @extend_schema(request=DeviceAlertSerializer, responses={201: None}, tags=["device"])
+    def post(self, request):
+        """The phone reports that protection was weakened: a permission removed or an uninstall attempt."""
+        serializer = DeviceAlertSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        kind, detail = serializer.validated_data["kind"], serializer.validated_data["detail"]
+        device: Device = request.auth
+        if alerts.first_in(f"{kind}:{device.pk}:{detail}", 600):
+            alerts.raise_alert(device.child, kind, device=device, data={"detail": detail} if detail else {})
+        return Response(status=status.HTTP_201_CREATED)
+
+
+class ChildLocationView(APIView):
+    @extend_schema(responses=LastLocationSerializer, tags=["location"])
+    def get(self, request, child_id):
+        """Where the child's phone was last. Free and Premium alike."""
+        child = get_child(request.user, child_id)
+        point = LocationPoint.objects.filter(child=child).order_by("-recorded_at").first()
+        return Response(LastLocationSerializer({"location": point}).data)
+
+
+class ChildLocationDayView(APIView):
+    @extend_schema(
+        parameters=[OpenApiParameter("date", OpenApiTypes.DATE, description="Default: today in the family's time zone.")],
+        responses=LocationDaySerializer,
+        tags=["location"],
+    )
+    def get(self, request, child_id):
+        """The route of a day. Needs a plan with location history (Premium: 30 days); else 403 plan_limit."""
+        child = get_child(request.user, child_id)
+        plan = billing.current_plan(child.family_id)
+        today = family_today(child.family)
+        raw = request.query_params.get("date")
+        try:
+            day = serializers.DateField().to_internal_value(raw) if raw else today
+        except serializers.ValidationError as exc:
+            raise ApiError("invalid_date", "date must look like 2026-12-01.") from exc
+        if plan.location_history_days <= 0 or day < today - timedelta(days=plan.location_history_days - 1):
+            raise ApiError(
+                "plan_limit",
+                "The family's plan does not keep location history this far back.",
+                status.HTTP_403_FORBIDDEN,
+                limit="location_history_days",
+                allowed=plan.location_history_days,
+                plan=plan.code,
+            )
+        start, end = day_bounds(child.family, day)
+        points = LocationPoint.objects.filter(child=child, recorded_at__gte=start, recorded_at__lt=end).order_by(
+            "recorded_at"
+        )[:2000]
+        return Response(LocationDaySerializer({"date": day, "points": points}).data)
+
+
+class ChildLocateView(APIView):
+    @extend_schema(request=None, responses={202: LocateResponseSerializer}, tags=["location"])
+    def post(self, request, child_id):
+        """ "Update now": the child's phones are asked to send a fresh location within seconds."""
+        child = get_child(request.user, child_id)
+        requested = alerts.first_in(f"locate:{child.pk}", 30)
+        if requested:
+            push.notify_child(child.pk, "locate_now", high_priority=True)
+        return Response({"requested": requested}, status=status.HTTP_202_ACCEPTED)
+
+
+# --- Alerts for the parents -------------------------------------------------------------------
+
+
+class FamilyAlertListView(APIView):
+    @extend_schema(
+        parameters=[
+            OpenApiParameter("before", OpenApiTypes.UUID, description="next_before of the previous page."),
+            OpenApiParameter("unseen", OpenApiTypes.BOOL, description="true = only alerts not marked as seen."),
+        ],
+        responses=AlertPageSerializer,
+        tags=["location"],
+    )
+    def get(self, request, family_id):
+        """SOS, silent phones and protection warnings, newest first, 50 at a time."""
+        membership = get_membership(request.user, family_id)
+        alerts_qs = Alert.objects.filter(family=membership.family).select_related("child")
+        unseen_count = alerts_qs.filter(seen_at__isnull=True).count()
+        if request.query_params.get("unseen", "").lower() in {"1", "true", "yes"}:
+            alerts_qs = alerts_qs.filter(seen_at__isnull=True)
+        before = request.query_params.get("before")
+        if before:
+            try:
+                alerts_qs = alerts_qs.filter(id__lt=serializers.UUIDField().to_internal_value(before))
+            except serializers.ValidationError as exc:
+                raise ApiError("invalid_before", "before must be next_before from the previous page.") from exc
+        page = list(alerts_qs.order_by("-id")[:51])
+        body = {"unseen_count": unseen_count, "alerts": page[:50], "next_before": page[49].id if len(page) > 50 else None}
+        return Response(AlertPageSerializer(body).data)
+
+
+class FamilyAlertSeenView(APIView):
+    @extend_schema(request=None, responses={204: None}, tags=["location"])
+    def post(self, request, family_id):
+        """Mark every alert of the family as seen (the badge goes to 0)."""
+        membership = get_membership(request.user, family_id)
+        Alert.objects.filter(family=membership.family, seen_at__isnull=True).update(seen_at=timezone.now())
         return Response(status=status.HTTP_204_NO_CONTENT)
