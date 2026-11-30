@@ -10,7 +10,9 @@ class ScreenRule(BaseModel):
     """
 
     child = models.OneToOneField("families.Child", on_delete=models.CASCADE, related_name="screen_rule")
-    daily_limit_minutes = models.PositiveSmallIntegerField(default=120)
+    daily_limit_minutes = models.PositiveSmallIntegerField(
+        default=120, null=True, blank=True, help_text="Empty = no daily limit (blocked apps still apply)."
+    )
     task_bonus_enabled = models.BooleanField(default=True)
     bonus_per_task_minutes = models.PositiveSmallIntegerField(default=15)
     bonus_daily_cap_minutes = models.PositiveSmallIntegerField(default=60)
@@ -18,7 +20,8 @@ class ScreenRule(BaseModel):
     version = models.PositiveIntegerField(default=1)
 
     def __str__(self):
-        return f"{self.child}: {self.daily_limit_minutes} min/day"
+        limit = "no limit" if self.daily_limit_minutes is None else f"{self.daily_limit_minutes} min/day"
+        return f"{self.child}: {limit}"
 
 
 class AppRule(BaseModel):

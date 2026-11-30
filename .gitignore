@@ -8,6 +8,7 @@ venv/
 .env
 db.sqlite3
 staticfiles/
+media/
 
 # Editors and OS
 .idea/
@@ -18,6 +19,7 @@ Thumbs.db
 # Android (added when the apps arrive)
 *.iml
 .gradle/
+.kotlin/
 build/
 local.properties
 *.keystore

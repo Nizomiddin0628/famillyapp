@@ -1,4 +1,4 @@
-# Oilaviy ilova: backend (0.2)
+# Oilaviy ilova: backend (0.3)
 
 Ota-ona ilovasi va bola telefonidagi ilova uchun server. Django 5.2, Django REST Framework, PostgreSQL, Redis.
 
@@ -12,8 +12,12 @@ Ota-ona ilovasi va bola telefonidagi ilova uchun server. Django 5.2, Django REST
 | Bola telefonini ulash: 6 raqamli kod, keyin ota-ona tasdig'i | API tayyor |
 | Bepul va Premium: tarif chegaralari, obunalar, admin'dan boshqarish | Tayyor (to'lov keyin) |
 | Bola telefoni uchun "men kimman" va "tirikman" so'rovlari | API tayyor |
-| Eski yozuvlarni tozalash (har soat) | Tayyor |
-| Vazifa, sovg'a, qoida, foydalanish va joylashuv API | Hali yo'q (3-6 haftalar) |
+| Vazifalar: 20 ta tayyor shablon (uch tilda), takrorlanish, rasm bilan topshirish, tasdiqlash yoki qaytarish | API tayyor (0.3) |
+| Ball va sovg'alar: balans, tarix, sovg'aga yetish, sovg'ani berish, qo'lda ball qo'shish | API tayyor (0.3) |
+| Ekran vaqti qoidalari: kunlik limit, vazifa evaziga bonus daqiqa, "hozir qulfla", bloklangan va doim ruxsat ilovalar | API tayyor (0.3) |
+| Bola telefonidagi ilovalar ro'yxati va kunlik foydalanish vaqti | API tayyor (0.3) |
+| Eski yozuvlarni tozalash (har soat), vazifa rasmlari 7 kunda o'chadi | Tayyor |
+| Joylashuv va SOS (6-hafta), push (FCM), ota-ona vazifalari (7-hafta), rasmlar uchun Cloudflare R2 | Hali yo'q |
 
 ## Bepul va Premium
 
@@ -73,7 +77,7 @@ python manage.py runserver
 python manage.py test
 ```
 
-76 ta test. Ular GitHub'da har push'da ikki marta yuradi: SQLite'da, hamda PostgreSQL va Redis bilan.
+134 ta test. Ular GitHub'da har push'da ikki marta yuradi: SQLite'da, hamda PostgreSQL va Redis bilan.
 
 ## API (hammasi `/api/v1/` ostida)
 
@@ -92,9 +96,32 @@ python manage.py test
 | `POST devices/{id}/approve/` | Ota-ona ilovasi | Kutayotgan telefonni tasdiqlaydi |
 | `DELETE devices/{id}/` | Ota-ona ilovasi | Telefonni uzadi yoki rad etadi |
 | `GET plans/` | Ota-ona ilovasi | Tariflar, narxlar va imkoniyatlar (Premium taklifi ekrani uchun) |
+| `GET task-templates/` | Ota-ona ilovasi | 20 ta tayyor vazifa (o'zbek, rus, ingliz) |
+| `GET, POST families/{id}/tasks/` | Ota-ona ilovasi | Vazifalar ro'yxati (`?child=`, `?archived=true`); vazifa berish (shablondan yoki o'zi yozib) |
+| `GET, PATCH, DELETE tasks/{id}/` | Ota-ona ilovasi | Vazifani ko'rish, o'zgartirish, arxivga olish (tarix saqlanadi) |
+| `GET children/{id}/day/` | Ota-ona ilovasi | Bolaning bir kunlik vazifalari va nima topshirgani (`?date=`) |
+| `GET families/{id}/submissions/` | Ota-ona ilovasi | Tekshirish kutayotgan topshiriqlar (`?status=`, `?child=`) |
+| `POST submissions/{id}/approve/` | Ota-ona ilovasi | Tasdiqlash: ball va bonus daqiqa beriladi |
+| `POST submissions/{id}/reject/` | Ota-ona ilovasi | Izoh bilan qaytarish; bola qayta topshira oladi |
+| `GET submissions/{id}/photo/` | Ota-ona ilovasi | Topshiriq rasmi (7 kun saqlanadi) |
+| `GET, POST children/{id}/rewards/` | Ota-ona ilovasi | Ball, sovg'alar va ularga qancha qolgani; sovg'a qo'shish |
+| `PATCH, DELETE rewards/{id}/` | Ota-ona ilovasi | Sovg'ani o'zgartirish yoki o'chirish (berilmagan bo'lsa) |
+| `POST rewards/{id}/give/` | Ota-ona ilovasi | Sovg'ani berish: ball sarflanadi |
+| `GET, POST children/{id}/points/` | Ota-ona ilovasi | Ball tarixi (50 tadan); qo'lda ball qo'shish yoki ayirish |
+| `GET, PATCH children/{id}/screen-rule/` | Ota-ona ilovasi | Kunlik limit, bonus, "hozir qulfla" |
+| `GET, PUT children/{id}/app-rules/` | Ota-ona ilovasi | Bloklangan va doim ruxsat ilovalar (ro'yxat butunligicha almashtiriladi) |
+| `GET children/{id}/apps/` | Ota-ona ilovasi | Bola telefonidagi ilovalar va har biriga qoida |
+| `GET children/{id}/usage/` | Ota-ona ilovasi | Bir kunlik foydalanish vaqti, ilovalar bo'yicha |
 | `POST pair/` | Bola ilovasi | Kod bilan ulanadi, token oladi va tasdiq kutadi |
 | `GET device/me/` | Bola ilovasi | Holati; tasdiqlangach bola va oila ma'lumoti |
 | `POST device/heartbeat/` | Bola ilovasi | "Tirikman" signali, push tokeni |
+| `GET device/tasks/` | Bola ilovasi | Bugungi vazifalar va har birining holati |
+| `POST device/photos/` | Bola ilovasi | Vazifa rasmini yuklash (JPEG, PNG, WebP; 1,5 MB gacha) |
+| `POST device/tasks/{id}/submit/` | Bola ilovasi | Vazifani topshirish; qayta yuborish xavfsiz |
+| `GET device/rewards/` | Bola ilovasi | Ball va "sovg'aga qancha qoldi" |
+| `GET device/rules/` | Bola ilovasi | Bugungi qoidalar (internetsiz ishlash uchun nusxa); o'zgarmagan bo'lsa `304` |
+| `PUT device/apps/` | Bola ilovasi | Telefondagi ilovalar ro'yxati |
+| `PUT device/usage/` | Bola ilovasi | Kunlik foydalanish vaqti (7 kun orqagacha) |
 
 To'liq shartnoma `openapi.yaml` faylida. Ilovalar shu fayl bo'yicha yoziladi.
 
@@ -106,6 +133,21 @@ To'liq shartnoma `openapi.yaml` faylida. Ilovalar shu fayl bo'yicha yoziladi.
 4. Shundan keyin telefon ishlay boshlaydi.
 
 Shu tasdiq tufayli tasodifan topilgan kod bilan begona oilaga kirib bo'lmaydi. Tasdiqlanmagan telefon 15 daqiqadan keyin qaytadan ulanishi kerak.
+
+**Vazifa, ball va bonus daqiqa:**
+
+1. Ota-ona vazifa beradi: shablondan bitta bosish bilan yoki o'zi yozib. Takrorlanish: bir marta, har kuni, dushanba-juma, haftada bir.
+2. Bola telefoni rasmni avval `device/photos/` ga yuklaydi, keyin vazifani `photo_key` bilan topshiradi. Bugungi yoki kechagi vazifani topshirish mumkin: yarim tunda internet bo'lmagan bo'lsa ham yo'qolmaydi.
+3. Ota-ona tasdiqlasa:
+   - bola vazifa ballini oladi;
+   - o'sha kunning limitiga bonus daqiqa qo'shiladi, lekin kunlik bonus chegarasidan oshmaydi (standart 60 daqiqa);
+   - ball yetgan sovg'alar "reached" bo'ladi.
+4. Qaytarsa, bola izohni ko'radi va qayta topshiradi.
+5. Sovg'a berilganda ball sarflanadi. Balans hech qachon noldan pastga tushmaydi, har o'zgarish tarixda qoladi.
+
+"Bir marta" vazifasi bajarilmaguncha har kuni ro'yxatda turadi, shuning uchun o'tkazib yuborilgan kun uni yo'qotmaydi. Vazifa o'chirilmaydi, arxivga olinadi: berilgan ballar tarixi saqlanadi.
+
+Bola telefoni `device/rules/` ni ishga tushganda va har bir necha daqiqada so'raydi, olgan nusxani saqlaydi va internetsiz ham shu bo'yicha bloklaydi. Javobda `ETag` bor: telefon uni qaytarib yuborsa va hech narsa o'zgarmagan bo'lsa, server bo'sh `304` qaytaradi. Push (FCM) ulangach, o'zgarish bo'lganda telefon darhol so'raydi.
 
 **Ikki xil token bor:**
 
@@ -123,7 +165,9 @@ Xatolar doim bir xil ko'rinishda keladi: `{"code": "invalid_code", "detail": "..
 | Bola telefoni signali | Bazaga faqat nimadir o'zgarganda yoki 2 daqiqada bir marta yoziladi |
 | Ekran vaqti | Bir telefonga bir kunda bitta qator (ilovalar JSON ichida), har ilova va soatga emas: taxminan 100 baravar kam qator |
 | Ilovalar ro'yxati | Telefon qatorida bitta JSON, har ilovaga alohida qator emas |
-| Ball balansi | Bolaning qatorida saqlanadi, har safar yillik yozuvlarni qo'shib chiqilmaydi |
+| Ball balansi | Bolaning qatorida saqlanadi, har safar yillik yozuvlarni qo'shib chiqilmaydi. Har o'zgarish bola qatori qulflangan holda tarix yozuvi bilan birga yoziladi: bir vaqtda ikki tasdiq ham ballni yo'qotmaydi |
+| Bola telefoni qoidalari | `ETag` bilan: o'zgarmagan bo'lsa `304`, tana bo'sh. Million telefon har necha daqiqada so'rasa ham trafik kam |
+| Vazifa rasmlari | 7 kunda o'chadi. Tozalash faqat rasmi bor qatorlarni ko'radigan qisman indeks bilan ishlaydi. Rasm hech qachon ochiq manzilda turmaydi: ota-ona uni oila tekshiruvidan o'tgan so'rov bilan oladi |
 | Tarif tekshiruvi | Keshdan o'qiladi (bazaga so'rov yo'q); obuna o'zgarsa o'sha oila keshi, tarif o'zgarsa hammasi yangilanadi |
 | Eski yozuvlar | Har soat: SMS kodlar (1 kun), joylashuv (30 kun), foydalanish (180 kun), eski sessiyalar. Bo'lib-bo'lib o'chiriladi, jadval qulflanib qolmaydi |
 | CGNAT | Mobil operatorlarda ko'p mijoz bitta IP ortida, shuning uchun IP bo'yicha cheklov keng; asosiy himoya telefon raqami (SMS) va ota-ona tasdig'i (ulash) bo'yicha |
@@ -177,3 +221,5 @@ Foydali buyruqlar:
 - Chiqilgandan keyin ham allaqachon berilgan access token o'z muddatigacha (30 daqiqagacha) ishlaydi. Refresh token esa darhol to'xtaydi.
 - Bitta kichik server (1 GB xotira) sinov va pilot uchun yetadi. Millionlab foydalanuvchida API bir nechta serverda yuradi, PostgreSQL alohida serverga o'tadi va joylashuv hamda foydalanish jadvallari oylarga bo'linadi (partitioning). Kod bunga tayyor: holat serverda emas, baza va Redis'da saqlanadi.
 - `check --deploy` HSTS haqida ogohlantiradi: u yakuniy domen bilan yoqiladi.
+- Vazifa rasmlari hozircha serverning o'z diskida (`/var/lib/famillyapp/media`) saqlanadi. Cloudflare R2 ulanganda faqat sozlama o'zgaradi: kod Django storage API orqali ishlaydi.
+- Push (FCM) hali yo'q: bola telefoni qoidalarni o'zi davriy so'raydi, ota-ona ilovasi yangi topshiriqlarni ro'yxatni yangilab ko'radi.

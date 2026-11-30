@@ -97,10 +97,17 @@ class TaskSubmission(BaseModel):
     review_note = models.CharField(max_length=200, blank=True)
     points_awarded = models.PositiveSmallIntegerField(default=0)
     bonus_minutes_awarded = models.PositiveSmallIntegerField(default=0)
+    bonus_date = models.DateField(
+        null=True, blank=True, help_text="The family's day whose screen time the bonus extended (the day of approval)."
+    )
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["task", "for_date"], name="one_submission_per_day")]
-        indexes = [models.Index(fields=["status", "for_date"])]
+        indexes = [
+            models.Index(fields=["status", "for_date"]),
+            # Only rows that still have a photo, so the hourly photo cleanup stays fast at any size.
+            models.Index(fields=["submitted_at"], condition=~Q(photo_key=""), name="submission_photo_age"),
+        ]
 
     def __str__(self):
         return f"{self.task} on {self.for_date} ({self.status})"

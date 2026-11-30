@@ -50,6 +50,7 @@ cd "$APP"
 
 echo "== 1/7 Data folder and Python packages"
 install -d -o www-data -g www-data -m 750 "$DATA"
+install -d -o www-data -g www-data -m 750 "$DATA/media"
 [[ -d .venv ]] || python3 -m venv .venv
 .venv/bin/pip install -q --upgrade pip
 .venv/bin/pip install -q -r requirements.txt
@@ -74,6 +75,10 @@ OTP_DEBUG_ECHO=false
 EOF
     umask 022
     echo "   .env created for $SITE"
+fi
+if [[ -z "$(env_value MEDIA_ROOT)" ]]; then
+    echo "MEDIA_ROOT=$DATA/media" >> .env
+    echo "   task photos will be kept in $DATA/media (7 days)"
 fi
 chown root:www-data .env
 chmod 640 .env

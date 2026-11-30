@@ -1,0 +1,249 @@
+from django.core.files.storage import default_storage
+from django.http import FileResponse
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
+from rest_framework import serializers, status
+from rest_framework.exceptions import NotFound
+from rest_framework.parsers import MultiPartParser
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from common.dates import family_today
+from config.errors import ApiError
+from families.access import get_child, get_membership, require_parent
+from families.authentication import DeviceAuthentication, IsApprovedDevice
+from families.models import Child
+
+from . import photos, services
+from .models import Task, TaskSubmission, TaskTemplate
+from .serializers import (
+    DayListSerializer,
+    PhotoKeySerializer,
+    PhotoUploadSerializer,
+    ReviewSerializer,
+    SubmissionBriefSerializer,
+    SubmissionSerializer,
+    SubmitSerializer,
+    TaskCreateSerializer,
+    TaskSerializer,
+    TaskTemplateSerializer,
+    TaskUpdateSerializer,
+)
+
+DATE_PARAM = OpenApiParameter("date", OpenApiTypes.DATE, description="Default: today in the family's time zone.")
+
+
+def _day_param(request, family):
+    raw = request.query_params.get("date")
+    if not raw:
+        return family_today(family)
+    try:
+        return serializers.DateField().to_internal_value(raw)
+    except serializers.ValidationError as exc:
+        raise ApiError("invalid_date", "date must look like 2026-12-01.") from exc
+
+
+def _get_task(user, task_id, *, write=False) -> Task:
+    task = Task.objects.select_related("child").filter(pk=task_id).first()
+    if task is None:
+        raise NotFound()
+    membership = get_membership(user, task.family_id)
+    if write:
+        require_parent(membership)
+    return task
+
+
+def _get_submission(user, submission_id, *, write=False) -> TaskSubmission:
+    submission = TaskSubmission.objects.select_related("task__child").filter(pk=submission_id).first()
+    if submission is None:
+        raise NotFound()
+    membership = get_membership(user, submission.task.family_id)
+    if write:
+        require_parent(membership)
+    return submission
+
+
+def _day_body(child: Child, day) -> dict:
+    return {"date": day, "tasks": [{"task": t, "submission": s} for t, s in services.day_list(child, day)]}
+
+
+# --- Parent app -----------------------------------------------------------------------------
+
+
+class TaskTemplateListView(APIView):
+    @extend_schema(responses=TaskTemplateSerializer(many=True), tags=["tasks"])
+    def get(self, request):
+        """Ready-made tasks in three languages, for the "give a task" screen."""
+        templates = TaskTemplate.objects.filter(is_active=True, audience="child")
+        return Response(TaskTemplateSerializer(templates, many=True).data)
+
+
+class FamilyTaskListView(APIView):
+    @extend_schema(
+        parameters=[
+            OpenApiParameter("child", OpenApiTypes.UUID, description="Only this child's tasks."),
+            OpenApiParameter("archived", OpenApiTypes.BOOL, description="true = archived tasks instead of active ones."),
+        ],
+        responses=TaskSerializer(many=True),
+        tags=["tasks"],
+    )
+    def get(self, request, family_id):
+        """The family's tasks (active ones unless archived=true)."""
+        membership = get_membership(request.user, family_id)
+        archived = request.query_params.get("archived", "").lower() in {"1", "true", "yes"}
+        tasks = Task.objects.filter(family=membership.family, child__isnull=False, is_active=not archived)
+        child_id = request.query_params.get("child")
+        if child_id:
+            try:
+                tasks = tasks.filter(child_id=serializers.UUIDField().to_internal_value(child_id))
+            except serializers.ValidationError as exc:
+                raise ApiError("invalid_child", "child must be a child id.") from exc
+        return Response(TaskSerializer(tasks.order_by("created_at"), many=True).data)
+
+    @extend_schema(request=TaskCreateSerializer, responses={201: TaskSerializer}, tags=["tasks"])
+    def post(self, request, family_id):
+        """Give a child a task. Parents only."""
+        membership = get_membership(request.user, family_id)
+        require_parent(membership)
+        serializer = TaskCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        child = Child.objects.filter(pk=serializer.validated_data["child"], family=membership.family).first()
+        if child is None:
+            raise ApiError("invalid_child", "No such child in this family.")
+        task = services.create_task(child, request.user, serializer.validated_data)
+        return Response(TaskSerializer(task).data, status=status.HTTP_201_CREATED)
+
+
+class TaskDetailView(APIView):
+    @extend_schema(responses=TaskSerializer, tags=["tasks"])
+    def get(self, request, task_id):
+        return Response(TaskSerializer(_get_task(request.user, task_id)).data)
+
+    @extend_schema(request=TaskUpdateSerializer, responses=TaskSerializer, tags=["tasks"])
+    def patch(self, request, task_id):
+        """Change a task. Hand-ins already made keep the points they got. Parents only."""
+        task = _get_task(request.user, task_id, write=True)
+        serializer = TaskUpdateSerializer(task, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        return Response(TaskSerializer(services.update_task(task, serializer.validated_data)).data)
+
+    @extend_schema(responses={204: None}, tags=["tasks"])
+    def delete(self, request, task_id):
+        """Archive the task: it stops appearing, its history stays. Parents only."""
+        services.archive_task(_get_task(request.user, task_id, write=True))
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class ChildDayView(APIView):
+    @extend_schema(parameters=[DATE_PARAM], responses=DayListSerializer, tags=["tasks"])
+    def get(self, request, child_id):
+        """The child's tasks on a day and what was handed in: the same list the child sees."""
+        child = get_child(request.user, child_id)
+        return Response(DayListSerializer(_day_body(child, _day_param(request, child.family))).data)
+
+
+class SubmissionListView(APIView):
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(
+                "status", OpenApiTypes.STR, enum=["pending", "approved", "rejected"], description="Default: pending."
+            ),
+            OpenApiParameter("child", OpenApiTypes.UUID),
+        ],
+        responses=SubmissionSerializer(many=True),
+        tags=["tasks"],
+    )
+    def get(self, request, family_id):
+        """Hand-ins to review, newest first (at most 100)."""
+        membership = get_membership(request.user, family_id)
+        wanted = request.query_params.get("status") or TaskSubmission.Status.PENDING
+        if wanted not in TaskSubmission.Status.values:
+            raise ApiError("invalid_status", "status must be pending, approved or rejected.")
+        submissions = TaskSubmission.objects.filter(task__family=membership.family, status=wanted)
+        child_id = request.query_params.get("child")
+        if child_id:
+            try:
+                submissions = submissions.filter(task__child_id=serializers.UUIDField().to_internal_value(child_id))
+            except serializers.ValidationError as exc:
+                raise ApiError("invalid_child", "child must be a child id.") from exc
+        submissions = submissions.select_related("task__child").order_by("-submitted_at")[:100]
+        return Response(SubmissionSerializer(submissions, many=True).data)
+
+
+class SubmissionApproveView(APIView):
+    @extend_schema(request=ReviewSerializer, responses=SubmissionSerializer, tags=["tasks"])
+    def post(self, request, submission_id):
+        """Approve: the child gets the points and bonus minutes. Approving twice changes nothing. Parents only."""
+        submission = _get_submission(request.user, submission_id, write=True)
+        serializer = ReviewSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        submission = services.approve(submission, request.user, serializer.validated_data["note"])
+        return Response(SubmissionSerializer(_get_submission(request.user, submission.pk)).data)
+
+
+class SubmissionRejectView(APIView):
+    @extend_schema(request=ReviewSerializer, responses=SubmissionSerializer, tags=["tasks"])
+    def post(self, request, submission_id):
+        """Send the task back with a note; the child may hand it in again. Parents only."""
+        submission = _get_submission(request.user, submission_id, write=True)
+        serializer = ReviewSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        submission = services.reject(submission, request.user, serializer.validated_data["note"])
+        return Response(SubmissionSerializer(_get_submission(request.user, submission.pk)).data)
+
+
+class SubmissionPhotoView(APIView):
+    @extend_schema(
+        responses={(200, "image/*"): OpenApiResponse(OpenApiTypes.BINARY, description="The picture.")},
+        tags=["tasks"],
+    )
+    def get(self, request, submission_id):
+        """The hand-in's photo. 404 photo_gone once it was deleted (photos live 7 days)."""
+        submission = _get_submission(request.user, submission_id)
+        key = submission.photo_key
+        if not key or not default_storage.exists(key):
+            raise ApiError("photo_gone", "The photo is no longer kept.", status.HTTP_404_NOT_FOUND)
+        response = FileResponse(default_storage.open(key, "rb"), content_type=photos.content_type(key))
+        response["Cache-Control"] = "private, max-age=86400"
+        return response
+
+
+# --- Child app ------------------------------------------------------------------------------
+
+
+class DeviceView(APIView):
+    authentication_classes = [DeviceAuthentication]
+    permission_classes = [IsApprovedDevice]
+
+
+class DeviceDayView(DeviceView):
+    @extend_schema(parameters=[DATE_PARAM], responses=DayListSerializer, tags=["device"])
+    def get(self, request):
+        """Today's tasks for this phone's child, each with its hand-in status."""
+        child = request.auth.child
+        return Response(DayListSerializer(_day_body(child, _day_param(request, child.family))).data)
+
+
+class DevicePhotoView(DeviceView):
+    parser_classes = [MultiPartParser]
+
+    @extend_schema(request={"multipart/form-data": PhotoUploadSerializer}, responses={201: PhotoKeySerializer}, tags=["device"])
+    def post(self, request):
+        """Upload a task photo first; then hand the task in with the returned photo_key."""
+        serializer = PhotoUploadSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        key = photos.save_photo(request.auth.child_id, serializer.validated_data["photo"])
+        return Response({"photo_key": key}, status=status.HTTP_201_CREATED)
+
+
+class DeviceSubmitView(DeviceView):
+    @extend_schema(
+        request=SubmitSerializer, responses={201: SubmissionBriefSerializer, 200: SubmissionBriefSerializer}, tags=["device"]
+    )
+    def post(self, request, task_id):
+        """Hand in a task. 201 = new, 200 = already handed in (safe to retry). A rejected task may be sent again."""
+        serializer = SubmitSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        submission, created = services.submit(request.auth, task_id, **serializer.validated_data)
+        code = status.HTTP_201_CREATED if created else status.HTTP_200_OK
+        return Response(SubmissionBriefSerializer(submission).data, status=code)

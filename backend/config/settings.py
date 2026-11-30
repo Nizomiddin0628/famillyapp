@@ -172,13 +172,19 @@ DOCS_PUBLIC = env_bool("DOCS_PUBLIC", DEBUG)
 SPECTACULAR_SETTINGS = {
     "TITLE": "Family app API",
     "DESCRIPTION": "Backend for the parent app and the child companion app.",
-    "VERSION": "0.2.0",
+    "VERSION": "0.3.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
     "SERVE_PERMISSIONS": [
         "rest_framework.permissions.AllowAny" if DOCS_PUBLIC else "rest_framework.permissions.IsAdminUser"
     ],
     "SERVE_AUTHENTICATION": ["rest_framework.authentication.SessionAuthentication"],
+    # Several models have a "status" field; give each set of values its own clear name.
+    "ENUM_NAME_OVERRIDES": {
+        "DeviceStatusEnum": "families.models.Device.Status",
+        "SubmissionStatusEnum": "tasks.models.TaskSubmission.Status",
+        "RewardStatusEnum": "rewards.models.Reward.Status",
+    },
 }
 
 # --- Sign-in by SMS code --------------------------------------------------------
@@ -203,6 +209,25 @@ HEARTBEAT_WRITE_SECONDS = env_int("HEARTBEAT_WRITE_SECONDS", 120)
 MAX_CHILDREN_PER_FAMILY = 10
 MAX_ADULTS_PER_FAMILY = 10
 MAX_DEVICES_PER_CHILD = 5
+
+# --- Tasks, photos and rewards ----------------------------------------------------
+# Task photos. On the server: /var/lib/famillyapp/media (server-install.sh sets it). Cloudflare R2
+# can take over later by changing the default storage; the code only uses Django's storage API.
+MEDIA_ROOT = env("MEDIA_ROOT") or BASE_DIR / "media"
+# The child app shrinks photos to about 200 KB; anything much bigger is refused.
+TASK_PHOTO_MAX_BYTES = env_int("TASK_PHOTO_MAX_BYTES", 1_500_000)
+# Photos are deleted this many days after upload, whatever happened to the task.
+TASK_PHOTO_RETENTION_DAYS = env_int("TASK_PHOTO_RETENTION_DAYS", 7)
+# A late phone may still hand in yesterday's task (it was offline at midnight), but not older ones.
+TASK_SUBMIT_DAYS_BACK = 1
+
+# Safety caps per child (abuse protection, not plan limits).
+MAX_ACTIVE_TASKS_PER_CHILD = 100
+MAX_OPEN_REWARDS_PER_CHILD = 30
+MAX_APP_RULES_PER_CHILD = 500
+MAX_INSTALLED_APPS = 1000
+# Usage a phone may still send for past days (it may have been offline).
+USAGE_DAYS_BACK = 7
 
 # --- Keeping data ---------------------------------------------------------------
 LOCATION_RETENTION_DAYS = env_int("LOCATION_RETENTION_DAYS", 30)

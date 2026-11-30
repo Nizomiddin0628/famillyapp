@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Family app API
-  version: 0.2.0
+  version: 0.3.0
   description: Backend for the parent app and the child companion app.
 paths:
   /api/v1/auth/code/:
@@ -144,6 +144,114 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/children/{child_id}/app-rules/:
+    get:
+      operationId: v1_children_app_rules_list
+      description: 'Apps with their own rule: blocked or always allowed.'
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - rules
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AppRule'
+          description: ''
+    put:
+      operationId: v1_children_app_rules_update
+      description: Replace the whole list. An app left out goes back to the normal
+        daily limit. Parents only.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - rules
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/AppRuleRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AppRule'
+          description: ''
+  /api/v1/children/{child_id}/apps/:
+    get:
+      operationId: v1_children_apps_retrieve
+      description: Apps installed on the child's connected phones, with the rule for
+        each, for the blocking screen.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - rules
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChildApps'
+          description: ''
+  /api/v1/children/{child_id}/day/:
+    get:
+      operationId: v1_children_day_retrieve
+      description: 'The child''s tasks on a day and what was handed in: the same list
+        the child sees.'
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: date
+        schema:
+          type: string
+          format: date
+        description: 'Default: today in the family''s time zone.'
+      tags:
+      - tasks
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DayList'
+          description: ''
   /api/v1/children/{child_id}/devices/:
     get:
       operationId: v1_children_devices_list
@@ -195,6 +303,211 @@ paths:
               schema:
                 $ref: '#/components/schemas/PairingCode'
           description: ''
+  /api/v1/children/{child_id}/points/:
+    get:
+      operationId: v1_children_points_retrieve
+      description: Where the points came from and went to, newest first, 50 at a time.
+      parameters:
+      - in: query
+        name: before
+        schema:
+          type: string
+          format: uuid
+        description: next_before of the previous page.
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - rewards
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PointsPage'
+          description: ''
+    post:
+      operationId: v1_children_points_create
+      description: Add or take away points by hand, with a note. The balance cannot
+        go below 0. Parents only.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - rewards
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PointAdjustRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PointEntry'
+          description: ''
+  /api/v1/children/{child_id}/rewards/:
+    get:
+      operationId: v1_children_rewards_retrieve
+      description: The child's points and rewards (open ones first, then the ones
+        already given).
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - rewards
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChildRewards'
+          description: ''
+    post:
+      operationId: v1_children_rewards_create
+      description: Promise a reward for a number of points. Parents only.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - rewards
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RewardRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reward'
+          description: ''
+  /api/v1/children/{child_id}/screen-rule/:
+    get:
+      operationId: v1_children_screen_rule_retrieve
+      description: The child's daily limit, task bonus and lock. Created with defaults
+        (120 min) on first use.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - rules
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScreenRule'
+          description: ''
+    patch:
+      operationId: v1_children_screen_rule_partial_update
+      description: Change the rule. daily_limit_minutes null = no daily limit. Parents
+        only.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - rules
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedScreenRuleRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScreenRule'
+          description: ''
+  /api/v1/children/{child_id}/usage/:
+    get:
+      operationId: v1_children_usage_retrieve
+      description: How long the child used each app on a day (all the child's phones
+        together).
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: date
+        schema:
+          type: string
+          format: date
+        description: 'Default: today in the family''s time zone.'
+      tags:
+      - rules
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChildUsage'
+          description: ''
+  /api/v1/device/apps/:
+    put:
+      operationId: v1_device_apps_update
+      description: The apps on this phone (only ones with an icon). Send on start
+        and when the list changes.
+      tags:
+      - device
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/InstalledAppRequest'
+        required: true
+      security:
+      - deviceToken: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/device/heartbeat/:
     post:
       operationId: v1_device_heartbeat_create
@@ -232,6 +545,136 @@ paths:
               schema:
                 $ref: '#/components/schemas/DeviceMe'
           description: ''
+  /api/v1/device/photos/:
+    post:
+      operationId: v1_device_photos_create
+      description: Upload a task photo first; then hand the task in with the returned
+        photo_key.
+      tags:
+      - device
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PhotoUploadRequest'
+        required: true
+      security:
+      - deviceToken: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PhotoKey'
+          description: ''
+  /api/v1/device/rewards/:
+    get:
+      operationId: v1_device_rewards_retrieve
+      description: 'The child''s points and rewards: the "how much is left" screen.'
+      tags:
+      - device
+      security:
+      - deviceToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChildRewards'
+          description: ''
+  /api/v1/device/rules/:
+    get:
+      operationId: v1_device_rules_retrieve
+      description: Today's rules for this phone. Fetch after a push, on start and
+        every few minutes; keep a copy.
+      tags:
+      - device
+      security:
+      - deviceToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceRules'
+          description: ''
+        '304':
+          description: Not changed since the ETag sent.
+  /api/v1/device/tasks/:
+    get:
+      operationId: v1_device_tasks_retrieve
+      description: Today's tasks for this phone's child, each with its hand-in status.
+      parameters:
+      - in: query
+        name: date
+        schema:
+          type: string
+          format: date
+        description: 'Default: today in the family''s time zone.'
+      tags:
+      - device
+      security:
+      - deviceToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DayList'
+          description: ''
+  /api/v1/device/tasks/{task_id}/submit/:
+    post:
+      operationId: v1_device_tasks_submit_create
+      description: Hand in a task. 201 = new, 200 = already handed in (safe to retry).
+        A rejected task may be sent again.
+      parameters:
+      - in: path
+        name: task_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - device
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubmitRequest'
+        required: true
+      security:
+      - deviceToken: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubmissionBrief'
+          description: ''
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubmissionBrief'
+          description: ''
+  /api/v1/device/usage/:
+    put:
+      operationId: v1_device_usage_update
+      description: This phone's screen time for a day (up to 7 days back). Send every
+        hour or so.
+      tags:
+      - device
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UsageUploadRequest'
+        required: true
+      security:
+      - deviceToken: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/devices/{device_id}/:
     delete:
       operationId: v1_devices_destroy
@@ -363,6 +806,106 @@ paths:
               schema:
                 $ref: '#/components/schemas/Child'
           description: ''
+  /api/v1/families/{family_id}/submissions/:
+    get:
+      operationId: v1_families_submissions_list
+      description: Hand-ins to review, newest first (at most 100).
+      parameters:
+      - in: query
+        name: child
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - approved
+          - pending
+          - rejected
+        description: 'Default: pending.'
+      tags:
+      - tasks
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Submission'
+          description: ''
+  /api/v1/families/{family_id}/tasks/:
+    get:
+      operationId: v1_families_tasks_list
+      description: The family's tasks (active ones unless archived=true).
+      parameters:
+      - in: query
+        name: archived
+        schema:
+          type: boolean
+        description: true = archived tasks instead of active ones.
+      - in: query
+        name: child
+        schema:
+          type: string
+          format: uuid
+        description: Only this child's tasks.
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - tasks
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Task'
+          description: ''
+    post:
+      operationId: v1_families_tasks_create
+      description: Give a child a task. Parents only.
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - tasks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+          description: ''
   /api/v1/me/:
     get:
       operationId: v1_me_retrieve
@@ -436,6 +979,237 @@ paths:
                 items:
                   $ref: '#/components/schemas/Plan'
           description: ''
+  /api/v1/rewards/{reward_id}/:
+    patch:
+      operationId: v1_rewards_partial_update
+      description: Change the title or the price. Not possible once given. Parents
+        only.
+      parameters:
+      - in: path
+        name: reward_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - rewards
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedRewardRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reward'
+          description: ''
+    delete:
+      operationId: v1_rewards_destroy
+      description: Delete a reward that was not given yet. Parents only.
+      parameters:
+      - in: path
+        name: reward_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - rewards
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/rewards/{reward_id}/give/:
+    post:
+      operationId: v1_rewards_give_create
+      description: 'Hand the reward over: its points are spent. 409 not_enough_points
+        if the child has too few. Parents only.'
+      parameters:
+      - in: path
+        name: reward_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - rewards
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reward'
+          description: ''
+  /api/v1/submissions/{submission_id}/approve/:
+    post:
+      operationId: v1_submissions_approve_create
+      description: 'Approve: the child gets the points and bonus minutes. Approving
+        twice changes nothing. Parents only.'
+      parameters:
+      - in: path
+        name: submission_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - tasks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Submission'
+          description: ''
+  /api/v1/submissions/{submission_id}/photo/:
+    get:
+      operationId: v1_submissions_photo_retrieve
+      description: The hand-in's photo. 404 photo_gone once it was deleted (photos
+        live 7 days).
+      parameters:
+      - in: path
+        name: submission_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - tasks
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            image/*:
+              schema:
+                type: string
+                format: binary
+          description: The picture.
+  /api/v1/submissions/{submission_id}/reject/:
+    post:
+      operationId: v1_submissions_reject_create
+      description: Send the task back with a note; the child may hand it in again.
+        Parents only.
+      parameters:
+      - in: path
+        name: submission_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - tasks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Submission'
+          description: ''
+  /api/v1/task-templates/:
+    get:
+      operationId: v1_task_templates_list
+      description: Ready-made tasks in three languages, for the "give a task" screen.
+      tags:
+      - tasks
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TaskTemplate'
+          description: ''
+  /api/v1/tasks/{task_id}/:
+    get:
+      operationId: v1_tasks_retrieve
+      parameters:
+      - in: path
+        name: task_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - tasks
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+          description: ''
+    patch:
+      operationId: v1_tasks_partial_update
+      description: Change a task. Hand-ins already made keep the points they got.
+        Parents only.
+      parameters:
+      - in: path
+        name: task_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - tasks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTaskUpdateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+          description: ''
+    delete:
+      operationId: v1_tasks_destroy
+      description: 'Archive the task: it stops appearing, its history stays. Parents
+        only.'
+      parameters:
+      - in: path
+        name: task_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - tasks
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
 components:
   schemas:
     Access:
@@ -445,6 +1219,74 @@ components:
           type: string
       required:
       - access
+    AppRule:
+      type: object
+      description: 'mode: blocked = never allowed, always = allowed and not counted
+        against the limit.'
+      properties:
+        package_name:
+          type: string
+          maxLength: 200
+        label:
+          type: string
+          maxLength: 80
+        mode:
+          $ref: '#/components/schemas/ModeEnum'
+      required:
+      - mode
+      - package_name
+    AppRuleRequest:
+      type: object
+      description: 'mode: blocked = never allowed, always = allowed and not counted
+        against the limit.'
+      properties:
+        package_name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        label:
+          type: string
+          maxLength: 80
+        mode:
+          $ref: '#/components/schemas/ModeEnum'
+      required:
+      - mode
+      - package_name
+    AppUsage:
+      type: object
+      properties:
+        package_name:
+          type: string
+        label:
+          type: string
+        seconds:
+          type: integer
+      required:
+      - label
+      - package_name
+      - seconds
+    AudienceEnum:
+      enum:
+      - child
+      - parent
+      type: string
+      description: |-
+        * `child` - Child
+        * `parent` - Parent
+    CategoryEnum:
+      enum:
+      - home
+      - study
+      - sport
+      - hygiene
+      - family
+      type: string
+      description: |-
+        * `home` - Home
+        * `study` - Study
+        * `sport` - Sport
+        * `hygiene` - Hygiene
+        * `family` - Family time
     Child:
       type: object
       properties:
@@ -483,6 +1325,39 @@ components:
       - last_seen_at
       - name
       - points_balance
+    ChildApp:
+      type: object
+      description: An app on any of the child's phones, with the parent's rule for
+        it (null = normal limit).
+      properties:
+        package_name:
+          type: string
+        label:
+          type: string
+        mode:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/ModeEnum'
+          - $ref: '#/components/schemas/NullEnum'
+      required:
+      - label
+      - mode
+      - package_name
+    ChildApps:
+      type: object
+      properties:
+        updated_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: When a phone last sent its app list.
+        apps:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChildApp'
+      required:
+      - apps
+      - updated_at
     ChildRequest:
       type: object
       properties:
@@ -503,6 +1378,93 @@ components:
           maxLength: 32
       required:
       - name
+    ChildRewards:
+      type: object
+      properties:
+        points_balance:
+          type: integer
+        rewards:
+          type: array
+          items:
+            $ref: '#/components/schemas/Reward'
+      required:
+      - points_balance
+      - rewards
+    ChildUsage:
+      type: object
+      description: Screen time of all the child's phones on one day, apps with the
+        most time first.
+      properties:
+        date:
+          type: string
+          format: date
+        total_seconds:
+          type: integer
+        apps:
+          type: array
+          items:
+            $ref: '#/components/schemas/AppUsage'
+        updated_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: When a phone last sent numbers for this day.
+      required:
+      - apps
+      - date
+      - total_seconds
+      - updated_at
+    DayList:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        tasks:
+          type: array
+          items:
+            $ref: '#/components/schemas/DayTask'
+      required:
+      - date
+      - tasks
+    DayTask:
+      type: object
+      description: One task on one day, with that day's hand-in (null = not handed
+        in yet).
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        category:
+          type: string
+        points:
+          type: integer
+        bonus_minutes:
+          type: integer
+        requires_photo:
+          type: boolean
+        repeat:
+          type: string
+        due_time:
+          type: string
+          format: time
+          nullable: true
+        submission:
+          allOf:
+          - $ref: '#/components/schemas/SubmissionBrief'
+          nullable: true
+      required:
+      - bonus_minutes
+      - category
+      - due_time
+      - id
+      - points
+      - repeat
+      - requires_photo
+      - submission
+      - title
     Device:
       type: object
       properties:
@@ -511,7 +1473,7 @@ components:
           format: uuid
           readOnly: true
         status:
-          $ref: '#/components/schemas/StatusEnum'
+          $ref: '#/components/schemas/DeviceStatusEnum'
         platform:
           $ref: '#/components/schemas/PlatformEnum'
         manufacturer:
@@ -571,7 +1533,7 @@ components:
         until a parent approves.
       properties:
         status:
-          $ref: '#/components/schemas/StatusEnum'
+          $ref: '#/components/schemas/DeviceStatusEnum'
         device:
           allOf:
           - $ref: '#/components/schemas/Device'
@@ -593,6 +1555,66 @@ components:
       - family
       - server_time
       - status
+    DeviceRules:
+      type: object
+      description: |-
+        What the phone enforces, also without the internet.
+
+        limit_today_minutes = daily_limit_minutes + bonus_minutes_today (null = no daily limit).
+        Send the ETag back as If-None-Match to get 304 when nothing changed.
+      properties:
+        version:
+          type: integer
+        date:
+          type: string
+          format: date
+          description: Today in the family's time zone.
+        timezone:
+          type: string
+        daily_limit_minutes:
+          type: integer
+          nullable: true
+        bonus_minutes_today:
+          type: integer
+        limit_today_minutes:
+          type: integer
+          nullable: true
+        locked_until:
+          type: string
+          format: date-time
+          nullable: true
+        blocked_apps:
+          type: array
+          items:
+            type: string
+        always_allowed_apps:
+          type: array
+          items:
+            type: string
+        server_time:
+          type: string
+          format: date-time
+      required:
+      - always_allowed_apps
+      - blocked_apps
+      - bonus_minutes_today
+      - daily_limit_minutes
+      - date
+      - limit_today_minutes
+      - locked_until
+      - server_time
+      - timezone
+      - version
+    DeviceStatusEnum:
+      enum:
+      - pending
+      - active
+      - revoked
+      type: string
+      description: |-
+        * `pending` - Waiting for a parent
+        * `active` - Connected
+        * `revoked` - Disconnected
     Family:
       type: object
       properties:
@@ -709,6 +1731,19 @@ components:
           format: date-time
       required:
       - server_time
+    InstalledAppRequest:
+      type: object
+      properties:
+        package:
+          type: string
+          minLength: 1
+          maxLength: 200
+        label:
+          type: string
+          default: ''
+          maxLength: 80
+      required:
+      - package
     LanguageEnum:
       enum:
       - uz
@@ -763,6 +1798,17 @@ components:
       properties:
         role:
           $ref: '#/components/schemas/RoleEnum'
+    ModeEnum:
+      enum:
+      - blocked
+      - always
+      type: string
+      description: |-
+        * `blocked` - Never allowed
+        * `always` - Always allowed, not counted
+    NullEnum:
+      enum:
+      - null
     PairRequestRequest:
       type: object
       properties:
@@ -800,7 +1846,7 @@ components:
           description: Store securely. It is never shown again.
         status:
           allOf:
-          - $ref: '#/components/schemas/StatusEnum'
+          - $ref: '#/components/schemas/DeviceStatusEnum'
           description: |-
             Always "pending" here.
 
@@ -839,7 +1885,7 @@ components:
           format: uuid
           readOnly: true
         status:
-          $ref: '#/components/schemas/StatusEnum'
+          $ref: '#/components/schemas/DeviceStatusEnum'
         platform:
           $ref: '#/components/schemas/PlatformEnum'
         manufacturer:
@@ -887,6 +1933,80 @@ components:
           minLength: 1
           description: Key of a built-in avatar picture.
           maxLength: 32
+    PatchedRewardRequest:
+      type: object
+      description: 'status: active = collecting, reached = enough points now, given
+        = handed over (points spent).'
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 80
+        cost_points:
+          type: integer
+          maximum: 100000
+          minimum: 1
+    PatchedScreenRuleRequest:
+      type: object
+      description: Daily screen time. Every change raises `version`, which tells the
+        phone to fetch the rules again.
+      properties:
+        daily_limit_minutes:
+          type: integer
+          maximum: 1440
+          minimum: 0
+          nullable: true
+          description: Empty = no daily limit (blocked apps still apply).
+        task_bonus_enabled:
+          type: boolean
+        bonus_per_task_minutes:
+          type: integer
+          maximum: 240
+          minimum: 0
+        bonus_daily_cap_minutes:
+          type: integer
+          maximum: 600
+          minimum: 0
+        locked_until:
+          type: string
+          format: date-time
+          nullable: true
+          description: 'The "lock now" button: no apps until this moment. null = not
+            locked.'
+    PatchedTaskUpdateRequest:
+      type: object
+      description: A task as the parent sees and edits it.
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        category:
+          $ref: '#/components/schemas/CategoryEnum'
+        points:
+          type: integer
+          maximum: 1000
+          minimum: 0
+        bonus_minutes:
+          type: integer
+          maximum: 240
+          minimum: 0
+        requires_photo:
+          type: boolean
+        repeat:
+          $ref: '#/components/schemas/RepeatEnum'
+        start_date:
+          type: string
+          format: date
+          description: 'Default: today in the family''s time zone.'
+        end_date:
+          type: string
+          format: date
+          nullable: true
+        due_time:
+          type: string
+          format: time
+          nullable: true
     PatchedUserRequest:
       type: object
       properties:
@@ -895,6 +2015,23 @@ components:
           maxLength: 120
         language:
           $ref: '#/components/schemas/LanguageEnum'
+    PhotoKey:
+      type: object
+      properties:
+        photo_key:
+          type: string
+      required:
+      - photo_key
+    PhotoUploadRequest:
+      type: object
+      properties:
+        photo:
+          type: string
+          format: binary
+          description: JPEG, PNG or WebP, at most 1.5 MB (the app sends about 200
+            KB).
+      required:
+      - photo
     Plan:
       type: object
       description: A plan as offered on the upgrade screen.
@@ -935,6 +2072,85 @@ components:
       description: |-
         * `android` - Android
         * `ios` - iOS
+    PointAdjustRequest:
+      type: object
+      properties:
+        amount:
+          type: integer
+          maximum: 10000
+          minimum: -10000
+          description: Negative takes points away.
+        note:
+          type: string
+          default: ''
+          maxLength: 120
+      required:
+      - amount
+    PointEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        amount:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+          description: Positive when earned, negative when spent.
+        reason:
+          $ref: '#/components/schemas/ReasonEnum'
+        note:
+          type: string
+          maxLength: 120
+        task_title:
+          type: string
+          nullable: true
+          readOnly: true
+        reward_title:
+          type: string
+          nullable: true
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - amount
+      - created_at
+      - id
+      - reason
+      - reward_title
+      - task_title
+    PointsPage:
+      type: object
+      properties:
+        points_balance:
+          type: integer
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/PointEntry'
+        next_before:
+          type: string
+          format: uuid
+          nullable: true
+          description: Pass as ?before= for older entries; null = no more.
+      required:
+      - entries
+      - next_before
+      - points_balance
+    ReasonEnum:
+      enum:
+      - task
+      - reward
+      - adjustment
+      type: string
+      description: |-
+        * `task` - Task approved
+        * `reward` - Spent on a reward
+        * `adjustment` - Changed by a parent
     RefreshRequest:
       type: object
       properties:
@@ -943,6 +2159,18 @@ components:
           minLength: 1
       required:
       - refresh
+    RepeatEnum:
+      enum:
+      - once
+      - daily
+      - weekdays
+      - weekly
+      type: string
+      description: |-
+        * `once` - Once
+        * `daily` - Every day
+        * `weekdays` - Monday to Friday
+        * `weekly` - Once a week
     RequestCodeRequest:
       type: object
       properties:
@@ -967,6 +2195,86 @@ components:
       required:
       - expires_in
       - resend_in
+    ReviewRequest:
+      type: object
+      properties:
+        note:
+          type: string
+          default: ''
+          maxLength: 200
+    Reward:
+      type: object
+      description: 'status: active = collecting, reached = enough points now, given
+        = handed over (points spent).'
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        title:
+          type: string
+          maxLength: 80
+        cost_points:
+          type: integer
+          maximum: 100000
+          minimum: 1
+        status:
+          allOf:
+          - $ref: '#/components/schemas/RewardStatusEnum'
+          readOnly: true
+        points_needed:
+          type: integer
+          readOnly: true
+          description: Points still missing; 0 once reached or given.
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        reached_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        given_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - cost_points
+      - created_at
+      - given_at
+      - id
+      - points_needed
+      - reached_at
+      - status
+      - title
+    RewardRequest:
+      type: object
+      description: 'status: active = collecting, reached = enough points now, given
+        = handed over (points spent).'
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 80
+        cost_points:
+          type: integer
+          maximum: 100000
+          minimum: 1
+      required:
+      - cost_points
+      - title
+    RewardStatusEnum:
+      enum:
+      - active
+      - reached
+      - given
+      type: string
+      description: |-
+        * `active` - Collecting points
+        * `reached` - Points collected
+        * `given` - Given to the child
     RoleEnum:
       enum:
       - parent
@@ -975,6 +2283,43 @@ components:
       description: |-
         * `parent` - Parent
         * `guardian` - Guardian (view only)
+    ScreenRule:
+      type: object
+      description: Daily screen time. Every change raises `version`, which tells the
+        phone to fetch the rules again.
+      properties:
+        daily_limit_minutes:
+          type: integer
+          maximum: 1440
+          minimum: 0
+          nullable: true
+          description: Empty = no daily limit (blocked apps still apply).
+        task_bonus_enabled:
+          type: boolean
+        bonus_per_task_minutes:
+          type: integer
+          maximum: 240
+          minimum: 0
+        bonus_daily_cap_minutes:
+          type: integer
+          maximum: 600
+          minimum: 0
+        locked_until:
+          type: string
+          format: date-time
+          nullable: true
+          description: 'The "lock now" button: no apps until this moment. null = not
+            locked.'
+        version:
+          type: integer
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - updated_at
+      - version
     Session:
       type: object
       properties:
@@ -992,16 +2337,294 @@ components:
       - is_new
       - refresh
       - user
-    StatusEnum:
+    Submission:
+      type: object
+      description: A hand-in as the parent reviews it.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        task:
+          type: string
+          format: uuid
+          readOnly: true
+        task_title:
+          type: string
+          readOnly: true
+        child:
+          type: string
+          format: uuid
+          readOnly: true
+        child_name:
+          type: string
+          readOnly: true
+        for_date:
+          type: string
+          format: date
+        status:
+          $ref: '#/components/schemas/SubmissionStatusEnum'
+        photo_url:
+          type: string
+          nullable: true
+          readOnly: true
+          description: null when there is no photo or it was already deleted (7 days).
+        submitted_at:
+          type: string
+          format: date-time
+        reviewed_at:
+          type: string
+          format: date-time
+          nullable: true
+        review_note:
+          type: string
+          maxLength: 200
+        points_awarded:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        bonus_minutes_awarded:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+      required:
+      - child
+      - child_name
+      - for_date
+      - id
+      - photo_url
+      - submitted_at
+      - task
+      - task_title
+    SubmissionBrief:
+      type: object
+      description: The hand-in of one day, as shown inside a day's task list.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/SubmissionStatusEnum'
+        has_photo:
+          type: boolean
+          readOnly: true
+        submitted_at:
+          type: string
+          format: date-time
+        reviewed_at:
+          type: string
+          format: date-time
+          nullable: true
+        review_note:
+          type: string
+          maxLength: 200
+        points_awarded:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        bonus_minutes_awarded:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+      required:
+      - has_photo
+      - id
+      - submitted_at
+    SubmissionStatusEnum:
       enum:
       - pending
-      - active
-      - revoked
+      - approved
+      - rejected
       type: string
       description: |-
-        * `pending` - Waiting for a parent
-        * `active` - Connected
-        * `revoked` - Disconnected
+        * `pending` - Waiting for review
+        * `approved` - Approved
+        * `rejected` - Rejected
+    SubmitRequest:
+      type: object
+      properties:
+        for_date:
+          type: string
+          format: date
+          description: The day the task was done, in the family's time zone.
+        photo_key:
+          type: string
+          default: ''
+          maxLength: 255
+      required:
+      - for_date
+    Task:
+      type: object
+      description: A task as the parent sees and edits it.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        child:
+          type: string
+          format: uuid
+          readOnly: true
+        template:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        title:
+          type: string
+          maxLength: 120
+        category:
+          $ref: '#/components/schemas/CategoryEnum'
+        points:
+          type: integer
+          maximum: 1000
+          minimum: 0
+        bonus_minutes:
+          type: integer
+          maximum: 240
+          minimum: 0
+        requires_photo:
+          type: boolean
+        repeat:
+          $ref: '#/components/schemas/RepeatEnum'
+        start_date:
+          type: string
+          format: date
+          description: 'Default: today in the family''s time zone.'
+        end_date:
+          type: string
+          format: date
+          nullable: true
+        due_time:
+          type: string
+          format: time
+          nullable: true
+        is_active:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - child
+      - created_at
+      - id
+      - is_active
+      - template
+    TaskCreateRequest:
+      type: object
+      description: |-
+        Choose a template (its title, points and photo rule are copied) or fill the fields yourself.
+
+        Fields sent together with a template override the template's values.
+      properties:
+        child:
+          type: string
+          format: uuid
+          writeOnly: true
+        template:
+          type: string
+          format: uuid
+          nullable: true
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        category:
+          $ref: '#/components/schemas/CategoryEnum'
+        points:
+          type: integer
+          maximum: 1000
+          minimum: 0
+        bonus_minutes:
+          type: integer
+          maximum: 240
+          minimum: 0
+        requires_photo:
+          type: boolean
+        repeat:
+          $ref: '#/components/schemas/RepeatEnum'
+        start_date:
+          type: string
+          format: date
+          description: 'Default: today in the family''s time zone.'
+        end_date:
+          type: string
+          format: date
+          nullable: true
+        due_time:
+          type: string
+          format: time
+          nullable: true
+      required:
+      - child
+    TaskTemplate:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        audience:
+          $ref: '#/components/schemas/AudienceEnum'
+        category:
+          $ref: '#/components/schemas/CategoryEnum'
+        title_uz:
+          type: string
+          maxLength: 120
+        title_ru:
+          type: string
+          maxLength: 120
+        title_en:
+          type: string
+          maxLength: 120
+        points:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        bonus_minutes:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        requires_photo:
+          type: boolean
+      required:
+      - category
+      - id
+      - title_uz
+    UsageUploadRequest:
+      type: object
+      description: The phone's own totals for one day so far. Sending again replaces
+        the earlier numbers.
+      properties:
+        date:
+          type: string
+          format: date
+          description: The day in the family's time zone.
+        total_seconds:
+          type: integer
+          maximum: 86400
+          minimum: 0
+        apps:
+          type: object
+          additionalProperties:
+            type: integer
+            maximum: 86400
+            minimum: 0
+          description: 'Seconds per app: {"com.google.android.youtube": 2100}. At
+            most 500 apps.'
+      required:
+      - apps
+      - date
+      - total_seconds
     User:
       type: object
       properties:
