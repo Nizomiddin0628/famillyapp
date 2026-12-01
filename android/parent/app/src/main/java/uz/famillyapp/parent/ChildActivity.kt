@@ -1,0 +1,253 @@
+package uz.famillyapp.parent
+
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.view.Gravity
+import android.widget.LinearLayout
+import org.json.JSONArray
+import org.json.JSONObject
+import java.time.Instant
+
+/**
+ * One child: the phone, today's screen time with the limit and the lock, where the child is,
+ * today's tasks, and the ways to points, rewards and blocked apps.
+ */
+class ChildActivity : Screen() {
+    private val child by lazy { intent.getStringExtra("child").orEmpty() }
+    private val family by lazy { intent.getStringExtra("family").orEmpty() }
+
+    /** A guardian (grandparent) sees everything but changes nothing: the server refuses it anyway. */
+    private val parent by lazy { intent.getStringExtra("parent") != "0" }
+    private var drawn = false
+
+    private class Data(
+        val child: JSONObject?,
+        val devices: JSONArray,
+        val rule: JSONObject?,
+        val usage: JSONObject?,
+        val location: JSONObject?,
+        val day: JSONObject?,
+        val problem: Reply?,
+    )
+
+    override fun onCreate(savedInstanceState: android.os.Bundle?) {
+        super.onCreate(savedInstanceState)
+        loading("Bola")
+    }
+
+    override fun onResume() {
+        super.onResume()
+        load()
+    }
+
+    private fun load() {
+        work({
+            val info = Api.call(this, "GET", "children/$child/")
+            if (!info.ok) return@work Data(null, JSONArray(), null, null, null, null, info)
+            Data(
+                info.obj,
+                Api.call(this, "GET", "children/$child/devices/").arr,
+                Api.call(this, "GET", "children/$child/screen-rule/").obj,
+                Api.call(this, "GET", "children/$child/usage/").obj,
+                Api.call(this, "GET", "children/$child/location/").obj?.optJSONObject("location"),
+                Api.call(this, "GET", "children/$child/day/").obj,
+                null,
+            )
+        }) { show(it) }
+    }
+
+    private fun show(view: Data) {
+        if (view.problem != null) {
+            if (view.problem.status == 404) {
+                toast("Bu bola oʻchirilgan")
+                finish()
+            } else if (!drawn) {
+                trouble("Bola", view.problem) { load() }
+            } else {
+                toast(Texts.problem(view.problem))
+            }
+            return
+        }
+        val info = view.child ?: return
+        val name = info.optString("name")
+        clear()
+        title(name)
+        drawn = true
+
+        // --- Phone ---
+        val phone = Ui.card(this)
+        var active: JSONObject? = null
+        for (i in 0 until view.devices.length()) {
+            val device = view.devices.getJSONObject(i)
+            if (device.optString("status") == "active") active = device
+        }
+        if (active == null) {
+            phone.addView(text("Telefon ulanmagan", 17f, weight = 700))
+            if (parent) {
+                phone.addView(text("Bola telefoniga Birga ilovasini oʻrnating va shu yerda kod oling.", 14f, R.color.text_second))
+                phone.addView(Ui.gap(this, 12))
+                phone.addView(Ui.button(this, "Telefon ulash") { open(PairActivity::class.java, "child" to child, "name" to name) })
+            }
+        } else {
+            val model = "${active.optString("manufacturer")} ${active.optString("model")}".trim().ifEmpty { "Android" }
+            phone.addView(text(model, 17f, weight = 700))
+            phone.addView(text("Oxirgi aloqa: " + Texts.ago(active.optString("last_seen_at")) + " · ilova " + active.optString("app_version"), 14f, R.color.text_second))
+            if (parent) {
+                phone.addView(Ui.gap(this, 10))
+                val id = active.optString("id")
+                phone.addView(Ui.button(this, "Telefonni uzish", primary = false) {
+                    confirm("$model uzilsinmi? Qoidalar bu telefonda ishlamay qoladi.", "Uzish") {
+                        call("DELETE", "devices/$id/") { reply -> if (!failed(reply)) load() }
+                    }
+                })
+            }
+        }
+        page.addView(phone)
+        gap(12)
+
+        // --- Screen time, limit and lock ---
+        val rule = view.rule
+        val usage = view.usage
+        val time = Ui.card(this, radiusDp = 28)
+        time.addView(text("Bugungi ekran vaqti", 14f, R.color.text_second, 600))
+        time.addView(Ui.label(this, Texts.minutes(usage?.optInt("total_seconds") ?: 0), 30f, heading = true))
+        val apps = usage?.optJSONArray("apps") ?: JSONArray()
+        for (i in 0 until minOf(apps.length(), 4)) {
+            val app = apps.getJSONObject(i)
+            time.addView(text("${Texts.minutes(app.optInt("seconds"))}  ${app.optString("label")}", 14f, R.color.text_second))
+        }
+        time.addView(Ui.gap(this, 12))
+        val limit = if (rule == null || rule.isNull("daily_limit_minutes")) null else rule.optInt("daily_limit_minutes")
+        time.addView(text(if (limit == null) "Kunlik limit: cheklovsiz" else "Kunlik limit: ${Texts.minutes(limit * 60)}", 16f, weight = 600))
+        val lockedUntil = rule?.optString("locked_until").orEmpty()
+        val locked = lockedUntil.isNotEmpty() && lockedUntil != "null" && isFuture(lockedUntil)
+        if (locked) {
+            time.addView(Ui.gap(this, 6))
+            time.addView(text("Telefon ${Texts.time(lockedUntil)} gacha qulflangan", 15f, R.color.danger, 700))
+        }
+        if (parent) {
+            time.addView(Ui.gap(this, 8))
+            if (limit == null) {
+                time.addView(Ui.button(this, "Kunlik limit qoʻyish: 2 soat", primary = false) {
+                    patchRule(JSONObject().put("daily_limit_minutes", 120))
+                })
+            } else {
+                time.addView(choices(listOf("-15" to "−15 daq", "+15" to "+15 daq", "off" to "Cheklovsiz"), "") { pick ->
+                    val next: Any = when (pick) {
+                        "-15" -> (limit - 15).coerceAtLeast(0)
+                        "+15" -> (limit + 15).coerceAtMost(1440)
+                        else -> JSONObject.NULL
+                    }
+                    patchRule(JSONObject().put("daily_limit_minutes", next))
+                })
+            }
+            time.addView(Ui.gap(this, 12))
+            if (locked) {
+                time.addView(Ui.button(this, "Qulfni ochish", primary = false) { patchRule(JSONObject().put("locked_until", JSONObject.NULL)) })
+            } else {
+                time.addView(text("Hozir qulflash", 14f, R.color.text_second, 600))
+                time.addView(Ui.gap(this, 6))
+                time.addView(choices(listOf("30" to "30 daq", "60" to "1 soat", "120" to "2 soat"), "") { pick ->
+                    val until = Instant.now().plusSeconds(pick.toLong() * 60).toString()
+                    patchRule(JSONObject().put("locked_until", until))
+                })
+            }
+            time.addView(Ui.gap(this, 10))
+            time.addView(text("Qoidalar bola telefoniga 2 daqiqa ichida yetadi.", 13f, R.color.text_second))
+        }
+        page.addView(time)
+        gap(12)
+
+        // --- Location ---
+        val place = Ui.card(this)
+        val location = view.location
+        if (location == null) {
+            place.addView(text("Joylashuv hali kelmagan", 16f, weight = 700))
+            place.addView(text("Bola telefonida joylashuvga ruxsat berilsa, har 10 daqiqada keladi.", 14f, R.color.text_second))
+        } else {
+            val lat = location.optDouble("latitude")
+            val lon = location.optDouble("longitude")
+            place.addView(text(if (location.optBoolean("is_sos")) "SOS paytidagi joy" else "Oxirgi joylashuv", 16f, weight = 700))
+            val extra = buildString {
+                append(Texts.ago(location.optString("recorded_at")))
+                if (!location.isNull("accuracy_m")) append(" · aniqlik ${location.optInt("accuracy_m")} m")
+                if (!location.isNull("battery_percent")) append(" · batareya ${location.optInt("battery_percent")}%")
+            }
+            place.addView(text(extra, 14f, R.color.text_second))
+            place.addView(Ui.gap(this, 10))
+            place.addView(Ui.button(this, "Xaritada ochish") { showOnMap(lat, lon, name) })
+        }
+        page.addView(place)
+        gap(12)
+
+        // --- Today's tasks ---
+        section("Bugungi vazifalar")
+        val tasks = view.day?.optJSONArray("tasks") ?: JSONArray()
+        if (tasks.length() == 0) page.addView(text("Bugun vazifa yoʻq.", 15f, R.color.text_second))
+        for (i in 0 until tasks.length()) {
+            val task = tasks.getJSONObject(i)
+            val submission = task.optJSONObject("submission")
+            val (state, color) = when (submission?.optString("status")) {
+                "pending" -> "Tekshirish kutmoqda" to R.color.brand
+                "approved" -> "Tasdiqlangan · +${submission.optInt("points_awarded")} ball" to R.color.text_second
+                "rejected" -> "Qaytarilgan" to R.color.danger
+                else -> "Bajarilmagan" to R.color.text_second
+            }
+            val card = Ui.card(this)
+            card.addView(text(task.optString("title"), 16f, weight = 600))
+            card.addView(text("+${task.optInt("points")} ball · ${Texts.repeat(task.optString("repeat"))} · $state", 14f, color))
+            page.addView(card)
+            gap(8)
+        }
+        gap(4)
+        val role = "parent" to if (parent) "1" else "0"
+        if (parent) {
+            page.addView(Ui.button(this, "Vazifa berish") { open(TaskActivity::class.java, "child" to child, "family" to family, "name" to name) })
+            gap(10)
+        }
+        page.addView(Ui.button(this, "Ball va sovgʻalar · ${info.optInt("points_balance")} ball", primary = false) {
+            open(RewardsActivity::class.java, "child" to child, "name" to name, role)
+        })
+        gap(10)
+        page.addView(Ui.button(this, "Ilovalar: yopiq va doim ochiq", primary = false) {
+            open(AppsActivity::class.java, "child" to child, "name" to name, role)
+        })
+        if (!parent) return
+        gap(20)
+        page.addView(text("Bolani oʻchirish", 15f, R.color.danger, 600).apply {
+            gravity = Gravity.CENTER
+            minHeight = Ui.dp(this@ChildActivity, 44)
+            isClickable = true
+            setOnClickListener {
+                confirm("$name oʻchirilsinmi? Vazifalar, ball va telefon ulanishi ham oʻchadi.", "Oʻchirish") {
+                    call("DELETE", "children/$child/") { reply -> if (!failed(reply)) finish() }
+                }
+            }
+        })
+    }
+
+    private fun patchRule(body: JSONObject) {
+        call("PATCH", "children/$child/screen-rule/", body) { reply -> if (!failed(reply)) load() }
+    }
+
+    private fun isFuture(text: String): Boolean = try {
+        java.time.OffsetDateTime.parse(text).toInstant().isAfter(Instant.now())
+    } catch (e: Exception) {
+        false
+    }
+
+    private fun showOnMap(lat: Double, lon: Double, label: String) {
+        val point = "$lat,$lon"
+        val geo = Intent(Intent.ACTION_VIEW, Uri.parse("geo:$point?q=$point(${Uri.encode(label)})"))
+        try {
+            startActivity(geo)
+        } catch (e: Exception) {
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://maps.google.com/?q=$point")))
+            } catch (ignored: Exception) {
+                toast("Xarita ilovasi topilmadi")
+            }
+        }
+    }
+}

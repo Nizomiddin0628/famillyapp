@@ -87,7 +87,9 @@ Copy-Item "$HOME\projects\famillyapp\android\child\app\build\outputs\apk\debug\a
 
 Ish stolidagi APK faylini Telegram'da Saved Messages'ga tashlang, telefonda ochib o'rnating. Sinov ilovasi (Bloklash sinovi) telefonda tursa, avval undagi himoyani o'chiring: ikkalasi birga ishlasa, natijani ajratib bo'lmaydi.
 
-## 3. Ulash (ota-ona ilovasi bo'lguncha `tools\parent.ps1` bilan)
+## 3. Ulash
+
+Ota-ona ilovasi bilan: bola, "Telefon ulash", kodni bola telefoniga yozing, keyin ota-ona ilovasida "Tasdiqlash" (`android/parent/README.md`). Yoki kompyuterdan `tools\parent.ps1` bilan:
 
 Buyruqlar ro'yxati: `powershell -ExecutionPolicy Bypass -File tools\parent.ps1 help`
 

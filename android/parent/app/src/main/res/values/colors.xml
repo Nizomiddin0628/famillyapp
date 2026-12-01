@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Design v2, light mode. The same names with dark values are in values-night/colors.xml. -->
+<resources>
+    <color name="bg">#EEF0FB</color>
+    <color name="card">#FFFFFF</color>
+    <color name="text">#121735</color>
+    <color name="text_second">#5C6278</color>
+    <color name="brand">#2B45D9</color>
+    <color name="brand_tint">#DDE3FF</color>
+    <color name="teal">#14B8A6</color>
+    <color name="teal_tint">#D5F5EF</color>
+    <color name="saffron">#FFB01F</color>
+    <color name="saffron_tint">#FFEDC7</color>
+    <color name="danger">#D13438</color>
+    <color name="on_brand">#FFFFFF</color>
+    <!-- The block window looks the same in both modes: the dark background of the design. -->
+    <color name="block_bg">#0B0E22</color>
+    <color name="block_text">#F2F3FB</color>
+    <color name="block_text_second">#A4AACB</color>
+    <color name="block_button">#3852F0</color>
+    <color name="icon_bg">#121735</color>
+</resources>

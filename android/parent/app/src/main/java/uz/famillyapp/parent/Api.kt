@@ -1,0 +1,113 @@
+package uz.famillyapp.parent
+
+import android.content.Context
+import android.os.Build
+import org.json.JSONArray
+import org.json.JSONException
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+
+/** One answer of the server. [status] 0 = no answer at all (no internet, time-out). */
+class Reply(val status: Int, val text: String, val bytes: ByteArray? = null) {
+    val ok: Boolean get() = status in 200..299
+    val offline: Boolean get() = status == 0
+
+    val obj: JSONObject? by lazy {
+        if (text.startsWith("{")) {
+            try {
+                JSONObject(text)
+            } catch (e: JSONException) {
+                null
+            }
+        } else {
+            null
+        }
+    }
+
+    val arr: JSONArray by lazy {
+        if (text.startsWith("[")) {
+            try {
+                JSONArray(text)
+            } catch (e: JSONException) {
+                JSONArray()
+            }
+        } else {
+            JSONArray()
+        }
+    }
+
+    /** The server's error code ("plan_limit", "invalid_code", ...), or "". */
+    val code: String get() = obj?.optString("code").orEmpty()
+}
+
+/**
+ * Plain HTTPS calls as the signed-in parent. Call only from a background thread.
+ * An access token lives 30 minutes: on a 401 a new one is taken with the refresh token once, and
+ * when that is refused too (signed out on another phone, account removed) the sign-in is forgotten.
+ */
+object Api {
+    fun call(context: Context, method: String, path: String, body: Any? = null, auth: Boolean = true): Reply {
+        val reply = send(method, Config.API + path, body, if (auth) Session.access(context) else null)
+        if (!auth || reply.status != 401) return reply
+        val renewed = renew(context)
+        return if (renewed.ok) send(method, Config.API + path, body, Session.access(context)) else renewed
+    }
+
+    /** A picture behind the parent's sign-in (a task photo). [path] starts with /api/v1/. */
+    fun picture(context: Context, path: String): ByteArray? {
+        var reply = send("GET", Config.HOST + path, null, Session.access(context), binary = true)
+        if (reply.status == 401 && renew(context).ok) reply = send("GET", Config.HOST + path, null, Session.access(context), binary = true)
+        return if (reply.ok) reply.bytes else null
+    }
+
+    /**
+     * A new access token. When the server refuses the refresh token (signed out, account removed)
+     * the sign-in is forgotten; with no internet it is kept and the caller sees "offline".
+     */
+    private fun renew(context: Context): Reply {
+        val refresh = Session.refresh(context)
+        if (refresh.isEmpty()) {
+            Session.signOut(context)
+            return Reply(401, "")
+        }
+        val reply = send("POST", Config.API + "auth/refresh/", JSONObject().put("refresh", refresh), null)
+        val access = reply.obj?.optString("access").orEmpty()
+        when {
+            reply.ok && access.isNotEmpty() -> Session.setAccess(context, access)
+            reply.status == 401 || reply.status == 400 -> Session.signOut(context)
+        }
+        return reply
+    }
+
+    private fun send(method: String, url: String, body: Any?, token: String?, binary: Boolean = false): Reply {
+        var connection: HttpURLConnection? = null
+        return try {
+            connection = URL(url).openConnection() as HttpURLConnection
+            connection.requestMethod = method
+            connection.connectTimeout = 15_000
+            connection.readTimeout = 20_000
+            connection.setRequestProperty("Accept", if (binary) "*/*" else "application/json")
+            connection.setRequestProperty("User-Agent", "BirgaParent/${Config.APP_VERSION} (Android ${Build.VERSION.RELEASE})")
+            if (!token.isNullOrEmpty()) connection.setRequestProperty("Authorization", "Bearer $token")
+            if (body != null) {
+                val bytes = body.toString().toByteArray(Charsets.UTF_8)
+                connection.doOutput = true
+                connection.setRequestProperty("Content-Type", "application/json")
+                connection.setFixedLengthStreamingMode(bytes.size)
+                connection.outputStream.use { it.write(bytes) }
+            }
+            val status = connection.responseCode
+            val stream = if (status >= 400) connection.errorStream else connection.inputStream
+            if (binary && status in 200..299) {
+                Reply(status, "", stream?.use { it.readBytes() })
+            } else {
+                Reply(status, stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty())
+            }
+        } catch (e: Exception) {
+            Reply(0, "")
+        } finally {
+            connection?.disconnect()
+        }
+    }
+}

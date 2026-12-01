@@ -1,0 +1,227 @@
+"""The parent app's requests, screen by screen, and the fields it reads from each answer.
+
+android/parent reads the JSON by name (org.json, no generated models), so a renamed or removed
+field would not fail its build: it would show an empty screen. These tests are that app's contract:
+change a field here only together with the app.
+"""
+
+import re
+from datetime import timedelta
+
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import override_settings
+from django.utils import timezone
+from rest_framework.test import APIClient
+
+from accounts.sms import MemorySmsBackend
+from accounts.tests import PHONE
+from tasks.tests import PNG, TaskTestCase
+from tgbot.tests import BOT
+
+GRANDMA = "+998935556677"
+
+
+def has(test, body, *keys):
+    """Every key is in the answer (the value may be null)."""
+    for key in keys:
+        test.assertIn(key, body, f"the parent app reads {key!r}")
+
+
+class ParentAppTests(TaskTestCase):
+    def test_sign_in_screen(self):
+        app = APIClient()
+        self.assertEqual(app.post("/api/v1/auth/code/", {"phone": "+998 97 111 22 33"}, format="json").status_code, 200)
+        code = re.search(r"\d{6}", MemorySmsBackend.outbox[-1][1]).group()
+        body = {"phone": "+998 97 111 22 33", "code": code, "full_name": "Dilnoza", "language": "uz"}
+        answer = app.post("/api/v1/auth/verify/", body, format="json")
+        self.assertEqual(answer.status_code, 200, answer.data)
+        has(self, answer.data, "access", "refresh")
+        # A used code: the app says "Kod eskirgan" and offers a new one.
+        self.assertEqual(app.post("/api/v1/auth/verify/", body, format="json").data["code"], "code_expired")
+
+        # The app renews the 30-minute access token itself with the refresh token.
+        renewed = APIClient().post("/api/v1/auth/refresh/", {"refresh": answer.data["refresh"]}, format="json")
+        self.assertEqual(renewed.status_code, 200, renewed.data)
+        has(self, renewed.data, "access")
+
+    def test_home_screen(self):
+        has(self, self.client.get("/api/v1/me/").data, "full_name", "id")
+        families = self.client.get("/api/v1/families/").data
+        self.assertIsInstance(families, list)
+        family = families[0]
+        has(self, family, "id", "name", "role", "plan", "children", "members")
+        has(self, family["plan"], "name", "ends_at", "limits")
+        has(self, family["plan"]["limits"], "children", "adults", "devices_per_child")
+        has(self, family["children"][0], "id", "name", "is_paired", "last_seen_at", "points_balance")
+        self.assertIsInstance(self.client.get(f"/api/v1/families/{self.family_id}/submissions/").data, list)
+        has(self, self.client.get(f"/api/v1/families/{self.family_id}/alerts/?unseen=true").data, "unseen_count")
+
+    def test_new_family_and_a_second_one_is_refused(self):
+        self.sign_in(GRANDMA, full_name="Buvi")
+        made = self.client.post("/api/v1/families/", {"name": "Karimovlar"}, format="json")
+        self.assertEqual(made.status_code, 201, made.data)
+        has(self, made.data, "id")
+        child = self.client.post(f"/api/v1/families/{made.data['id']}/children/", {"name": "Lola"}, format="json")
+        self.assertEqual(child.status_code, 201, child.data)
+        has(self, child.data, "id")
+        again = self.client.post("/api/v1/families/", {"name": "Yana"}, format="json")
+        self.assertEqual(again.data["code"], "family_exists")
+
+    def test_child_screen(self):
+        self.phone.put("/api/v1/device/apps/", [{"package": "com.google.android.youtube", "label": "YouTube"}], format="json")
+        usage = {"date": self.today.isoformat(), "total_seconds": 600, "apps": {"com.google.android.youtube": 600}}
+        self.phone.put("/api/v1/device/usage/", usage, format="json")
+        point = {"latitude": 41.31, "longitude": 69.28, "accuracy_m": 20, "battery_percent": 80, "recorded_at": timezone.now().isoformat()}
+        self.phone.post("/api/v1/device/locations/", {"points": [point]}, format="json")
+        self.give_task(title="Xonani yigʻish", points=10)
+
+        child = f"/api/v1/children/{self.child_id}"
+        has(self, self.client.get(f"{child}/").data, "name", "points_balance")
+        devices = self.client.get(f"{child}/devices/").data
+        has(self, devices[0], "id", "status", "manufacturer", "model", "os_version", "app_version", "last_seen_at", "created_at")
+        rule = self.client.get(f"{child}/screen-rule/").data
+        has(self, rule, "daily_limit_minutes", "locked_until")
+        used = self.client.get(f"{child}/usage/").data
+        self.assertEqual(used["total_seconds"], 600)
+        has(self, used["apps"][0], "label", "seconds")
+        place = self.client.get(f"{child}/location/").data
+        has(self, place["location"], "latitude", "longitude", "accuracy_m", "battery_percent", "is_sos", "recorded_at")
+        day = self.client.get(f"{child}/day/").data
+        has(self, day["tasks"][0], "title", "points", "repeat", "submission")
+
+        # The limit buttons, the lock and its release.
+        self.assertEqual(self.client.patch(f"{child}/screen-rule/", {"daily_limit_minutes": 105}, format="json").status_code, 200)
+        self.assertEqual(self.client.patch(f"{child}/screen-rule/", {"daily_limit_minutes": None}, format="json").status_code, 200)
+        until = (timezone.now() + timedelta(minutes=30)).isoformat().replace("+00:00", "Z")
+        locked = self.client.patch(f"{child}/screen-rule/", {"locked_until": until}, format="json")
+        self.assertEqual(locked.status_code, 200, locked.data)
+        self.assertIsNotNone(locked.data["locked_until"])
+        self.assertIsNone(self.client.patch(f"{child}/screen-rule/", {"locked_until": None}, format="json").data["locked_until"])
+
+    def test_pair_screen(self):
+        # "Telefonni uzish" on the child screen, then a new phone (the free plan allows one).
+        child_id = self.child_id
+        connected = self.client.get(f"/api/v1/children/{child_id}/devices/").data[0]
+        self.assertEqual(self.client.delete(f"/api/v1/devices/{connected['id']}/").status_code, 204)
+        code = self.client.post(f"/api/v1/children/{child_id}/pairing-code/").data
+        has(self, code, "code", "expires_in")
+        self.pair(code["code"])
+        pending = [d for d in self.client.get(f"/api/v1/children/{child_id}/devices/").data if d["status"] == "pending"]
+        self.assertEqual(len(pending), 1)
+        self.assertEqual(self.client.post(f"/api/v1/devices/{pending[0]['id']}/approve/").status_code, 200)
+
+        refused_code = self.client.post(f"/api/v1/children/{child_id}/pairing-code/").data["code"]
+        self.pair(refused_code, model="Galaxy A15")
+        other = [d for d in self.client.get(f"/api/v1/children/{child_id}/devices/").data if d["status"] == "pending"][0]
+        self.assertEqual(self.client.delete(f"/api/v1/devices/{other['id']}/").status_code, 204)
+
+    def test_task_and_review_screens(self):
+        templates = self.client.get("/api/v1/task-templates/").data
+        has(self, templates[0], "id", "title_uz", "points", "bonus_minutes", "requires_photo")
+        body = {
+            "child": self.child_id,
+            "title": templates[0]["title_uz"],
+            "points": 10,
+            "bonus_minutes": 15,
+            "requires_photo": True,
+            "repeat": "daily",
+            "template": templates[0]["id"],
+        }
+        task = self.client.post(f"/api/v1/families/{self.family_id}/tasks/", body, format="json")
+        self.assertEqual(task.status_code, 201, task.data)
+
+        photo = SimpleUploadedFile("photo.png", PNG, content_type="image/png")
+        key = self.phone.post("/api/v1/device/photos/", {"photo": photo}, format="multipart").data["photo_key"]
+        self.submit(task.data["id"], photo_key=key)
+        waiting = self.client.get(f"/api/v1/families/{self.family_id}/submissions/").data[0]
+        has(self, waiting, "id", "task_title", "child_name", "submitted_at", "photo_url")
+        # The app joins photo_url to the host: it must be the full path from the root.
+        self.assertTrue(waiting["photo_url"].startswith("/api/v1/"), waiting["photo_url"])
+        picture = self.client.get(waiting["photo_url"])
+        self.assertEqual(picture.status_code, 200)
+        approved = self.client.post(f"/api/v1/submissions/{waiting['id']}/approve/", {"note": ""}, format="json")
+        has(self, approved.data, "points_awarded", "bonus_minutes_awarded")
+
+    def test_rewards_screen(self):
+        rewards = f"/api/v1/children/{self.child_id}/rewards/"
+        made = self.client.post(rewards, {"title": "Velosiped", "cost_points": 5}, format="json")
+        self.assertEqual(made.status_code, 201, made.data)
+        self.assertEqual(self.client.post(f"/api/v1/children/{self.child_id}/points/", {"amount": 10, "note": ""}, format="json").status_code, 201)
+        page = self.client.get(rewards).data
+        has(self, page, "points_balance", "rewards")
+        has(self, page["rewards"][0], "id", "title", "cost_points", "status", "points_needed", "given_at")
+        self.assertEqual(self.client.post(f"/api/v1/rewards/{made.data['id']}/give/").status_code, 200)
+        points = self.client.get(f"/api/v1/children/{self.child_id}/points/").data
+        has(self, points["entries"][0], "amount", "reason", "note", "task_title", "reward_title", "created_at")
+
+    def test_apps_screen(self):
+        self.phone.put("/api/v1/device/apps/", [{"package": "com.roblox.client", "label": "Roblox"}], format="json")
+        listed = self.client.get(f"/api/v1/children/{self.child_id}/apps/").data
+        has(self, listed, "updated_at", "apps")
+        has(self, listed["apps"][0], "package_name", "label", "mode")
+        rules = [{"package_name": "com.roblox.client", "label": "Roblox", "mode": "blocked"}]
+        self.assertEqual(self.client.put(f"/api/v1/children/{self.child_id}/app-rules/", rules, format="json").status_code, 200)
+        self.assertEqual(self.client.get(f"/api/v1/children/{self.child_id}/apps/").data["apps"][0]["mode"], "blocked")
+
+    def test_alerts_screen(self):
+        self.phone.post("/api/v1/device/alerts/", {"kind": "protection_off", "detail": "usage_access,overlay"}, format="json")
+        page = self.client.get(f"/api/v1/families/{self.family_id}/alerts/").data
+        has(self, page, "unseen_count", "alerts")
+        has(self, page["alerts"][0], "kind", "child_name", "data", "created_at", "seen_at")
+        self.assertEqual(page["alerts"][0]["data"]["detail"], "usage_access,overlay")
+        self.assertEqual(self.client.post(f"/api/v1/families/{self.family_id}/alerts/seen/").status_code, 204)
+
+    def test_family_screen(self):
+        family = f"/api/v1/families/{self.family_id}"
+        # The screen takes its family from the list (the detail address has no GET).
+        mine = next(f for f in self.client.get("/api/v1/families/").data if f["id"] == self.family_id)
+        has(self, mine, "name", "role", "plan", "members")
+        self.assertEqual(self.client.patch(f"{family}/", {"name": "Xalilovlar oilasi"}, format="json").status_code, 200)
+        invite = self.client.post(f"{family}/invites/", {"role": "guardian"}, format="json")
+        self.assertEqual(invite.status_code, 201, invite.data)
+        has(self, self.client.get(f"{family}/invites/").data[0], "id", "code", "role", "expires_at")
+        has(self, self.client.get("/api/v1/me/telegram/").data, "linked", "username", "weekly_report")
+
+        grandma = APIClient()
+        grandma.post("/api/v1/auth/code/", {"phone": GRANDMA}, format="json")
+        code = re.search(r"\d{6}", MemorySmsBackend.outbox[-1][1]).group()
+        token = grandma.post("/api/v1/auth/verify/", {"phone": GRANDMA, "code": code}, format="json").data["access"]
+        grandma.credentials(HTTP_AUTHORIZATION=f"Bearer {token}")
+        joined = grandma.post("/api/v1/invites/accept/", {"code": invite.data["code"]}, format="json")
+        self.assertIn(joined.status_code, (200, 201), joined.data)
+        has(self, joined.data, "family")
+        members = next(f for f in self.client.get("/api/v1/families/").data if f["id"] == self.family_id)["members"]
+        has(self, members[0], "user_id", "full_name", "phone", "role")
+        other = next(m for m in members if m["phone"] != PHONE)
+        self.assertEqual(self.client.patch(f"{family}/members/{other['user_id']}/", {"role": "parent"}, format="json").status_code, 200)
+        self.assertEqual(self.client.delete(f"{family}/members/{other['user_id']}/").status_code, 204)
+
+        with override_settings(**BOT):
+            link = self.client.post("/api/v1/me/telegram/")
+        self.assertEqual(link.status_code, 201, link.data)
+        has(self, link.data, "link")
+
+        self.assertEqual(self.client.post("/api/v1/auth/logout/").status_code, 204)
+
+    def test_the_remaining_buttons(self):
+        """Send back, delete a reward, close an invite, the Telegram switches, remove a child, delete the account."""
+        task = self.give_task(title="Kitob oʻqish")
+        self.submit(task["id"])
+        waiting = self.client.get(f"/api/v1/families/{self.family_id}/submissions/").data[0]
+        sent_back = self.client.post(f"/api/v1/submissions/{waiting['id']}/reject/", {"note": "Yana bir bor"}, format="json")
+        self.assertEqual(sent_back.status_code, 200, sent_back.data)
+
+        reward = self.client.post(f"/api/v1/children/{self.child_id}/rewards/", {"title": "Kino", "cost_points": 50}, format="json").data
+        self.assertEqual(self.client.delete(f"/api/v1/rewards/{reward['id']}/").status_code, 204)
+
+        invite = self.client.post(f"/api/v1/families/{self.family_id}/invites/", {"role": "parent"}, format="json").data
+        self.assertEqual(self.client.delete(f"/api/v1/invites/{invite['id']}/").status_code, 204)
+
+        self.assertIn(self.client.patch("/api/v1/me/telegram/", {"weekly_report": False}, format="json").status_code, (200, 404))
+        self.assertIn(self.client.delete("/api/v1/me/telegram/").status_code, (204, 404))
+
+        self.assertEqual(self.client.delete(f"/api/v1/children/{self.child_id}/").status_code, 204)
+        # The child screen of a removed child: 404, the app closes it.
+        self.assertEqual(self.client.get(f"/api/v1/children/{self.child_id}/").status_code, 404)
+
+        self.assertEqual(self.client.post("/api/v1/me/delete/", {"confirm": True}, format="json").status_code, 204)
