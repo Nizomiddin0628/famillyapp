@@ -1,25 +1,38 @@
 package uz.famillyapp.child
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Intent
+import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.provider.MediaStore
 import android.view.Gravity
+import android.view.View
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
+import android.widget.Toast
+import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
 /**
- * The child's home screen: today's screen time, whether protection is on, and the page that
- * says what the parents see. It also decides which screen comes first: pairing, permissions or this one.
+ * The child's home screen: today's screen time, today's tasks, the points, the SOS button and the
+ * page that says what the parents see. It also decides which screen comes first: pairing,
+ * permissions or this one.
  */
 class MainActivity : Activity() {
+
+    private companion object {
+        const val REQUEST_PHOTO = 7
+        /** The permissions screen is shown again once when a version asks for something new (0.2: location). */
+        const val SETUP_VERSION = 2L
+    }
 
     private val handler = Handler(Looper.getMainLooper())
     private lateinit var hello: TextView
@@ -28,8 +41,15 @@ class MainActivity : Activity() {
     private lateinit var leftView: TextView
     private lateinit var bonusView: TextView
     private lateinit var bar: ProgressBar
+    private lateinit var tasksBox: LinearLayout
+    private lateinit var pointsView: TextView
+    private lateinit var nextRewardView: TextView
+    private lateinit var sosButton: TextView
     private lateinit var stateView: TextView
     private lateinit var contactView: TextView
+    private var shownLists = ""
+    private var listsAskedAt = 0L
+    private var sosBusy = false
 
     private val refresher = object : Runnable {
         override fun run() {
@@ -46,17 +66,14 @@ class MainActivity : Activity() {
         page.addView(hello)
         page.addView(Ui.gap(this, 16))
 
+        // --- Screen time ---
         val time = Ui.card(this, radiusDp = 28)
         time.addView(Ui.label(this, getString(R.string.time_card_title), 14f, R.color.text_second, weight = 500))
         usedView = Ui.label(this, "", 34f, heading = true).apply { setPadding(0, Ui.dp(this@MainActivity, 6), 0, 0) }
         time.addView(usedView)
         limitView = Ui.label(this, "", 15f, R.color.text_second)
         time.addView(limitView)
-        bar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
-            max = 1000
-            progressTintList = getColorStateList(R.color.brand)
-            progressBackgroundTintList = getColorStateList(R.color.brand_tint)
-        }
+        bar = progress(R.color.brand, R.color.brand_tint)
         time.addView(
             bar,
             LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 10)).apply {
@@ -69,8 +86,49 @@ class MainActivity : Activity() {
         bonusView = Ui.label(this, "", 14f, R.color.text_second)
         time.addView(bonusView)
         page.addView(time)
+        page.addView(Ui.gap(this, 20))
+
+        // --- Today's tasks ---
+        page.addView(Ui.label(this, getString(R.string.tasks_title), 19f, heading = true))
+        page.addView(Ui.gap(this, 10))
+        tasksBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        page.addView(tasksBox)
+        page.addView(Ui.gap(this, 10))
+
+        // --- Points ---
+        val points = Ui.card(this, R.color.saffron_tint, radiusDp = 28).apply {
+            isClickable = true
+            setOnClickListener { startActivity(Intent(this@MainActivity, RewardsActivity::class.java)) }
+        }
+        points.addView(Ui.label(this, getString(R.string.points_title), 14f, R.color.text_second, weight = 500))
+        pointsView = Ui.label(this, "0", 34f, heading = true)
+        points.addView(pointsView)
+        nextRewardView = Ui.label(this, "", 15f)
+        points.addView(nextRewardView)
+        points.addView(Ui.gap(this, 6))
+        points.addView(Ui.label(this, getString(R.string.points_open) + "  ›", 14f, R.color.brand, weight = 600))
+        page.addView(points)
         page.addView(Ui.gap(this, 12))
 
+        // --- SOS ---
+        sosButton = Ui.label(this, getString(R.string.sos_button), 30f, R.color.on_brand, heading = true, weight = 800).apply {
+            gravity = Gravity.CENTER
+            minHeight = Ui.dp(this@MainActivity, 72)
+            background = Ui.rounded(this@MainActivity, R.color.danger, 22)
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { askSos() }
+        }
+        page.addView(sosButton)
+        page.addView(
+            Ui.label(this, getString(R.string.sos_hint), 13f, R.color.text_second).apply {
+                gravity = Gravity.CENTER
+                setPadding(0, Ui.dp(this@MainActivity, 6), 0, 0)
+            },
+        )
+        page.addView(Ui.gap(this, 16))
+
+        // --- Protection ---
         val state = Ui.card(this, R.color.teal_tint)
         stateView = Ui.label(this, "", 16f, weight = 600)
         state.addView(stateView)
@@ -108,8 +166,8 @@ class MainActivity : Activity() {
                 finish()
                 return
             }
-            !Permissions.complete(this) || !Store.getFlag(this, Store.SETUP_SEEN) -> {
-                startActivity(Intent(this, SetupActivity::class.java))
+            !Permissions.complete(this) || Store.getLong(this, Store.SETUP_VERSION) < SETUP_VERSION -> {
+                startActivity(Intent(this, SetupActivity::class.java).putExtra(SetupActivity.EXTRA_VERSION, SETUP_VERSION))
                 finish()
                 return
             }
@@ -118,6 +176,7 @@ class MainActivity : Activity() {
         if (!GuardService.isRunning) GuardService.start(this, "app opened")
         HeartbeatReceiver.schedule(this)
         Sync.rules(this)
+        listsAskedAt = 0L
         handler.post(refresher)
     }
 
@@ -168,7 +227,229 @@ class MainActivity : Activity() {
         } else {
             getString(R.string.last_contact, SimpleDateFormat("dd.MM HH:mm", Locale.US).format(Date(contact)))
         }
+
+        val uptime = SystemClock.elapsedRealtime()
+        if (listsAskedAt == 0L || uptime - listsAskedAt >= Config.LISTS_EVERY_MS) {
+            listsAskedAt = uptime
+            Sync.lists(this) { runOnUiThread { showLists() } }
+        }
+        showLists()
     }
+
+    // --- Tasks and points ------------------------------------------------------------------------
+
+    /** Draws the tasks and the points again, only when something changed (the list keeps its place). */
+    private fun showLists() {
+        val tasksJson = Store.getString(this, Store.TASKS)
+        val rewardsJson = Store.getString(this, Store.REWARDS)
+        val waiting = Queues.items(this, Queues.SUBMISSIONS).map { it.optString("task") }.toSet()
+        val key = tasksJson + "|" + rewardsJson + "|" + waiting.sorted().joinToString(",")
+        if (key == shownLists) return
+        shownLists = key
+
+        val list = Queues.parse(tasksJson)
+        val day = list?.optString("date").orEmpty()
+        val tasks = Lists.tasks(list)
+        tasksBox.removeAllViews()
+        if (tasks.isEmpty()) {
+            val empty = Ui.card(this)
+            empty.addView(Ui.label(this, getString(R.string.tasks_empty), 15f, R.color.text_second))
+            tasksBox.addView(empty)
+        }
+        for (task in tasks) {
+            tasksBox.addView(taskCard(task, day, task.id in waiting))
+            tasksBox.addView(Ui.gap(this, 10))
+        }
+
+        val rewards = Queues.parse(rewardsJson)
+        pointsView.text = (rewards?.optInt("points_balance") ?: 0).toString()
+        val open = Lists.rewards(rewards).filter { it.status != "given" }
+        val reached = open.firstOrNull { it.status == "reached" }
+        val next = open.filter { it.status == "active" }.minByOrNull { it.needed }
+        nextRewardView.text = when {
+            reached != null -> getString(R.string.points_reached, reached.title)
+            next != null -> getString(R.string.points_next, next.title, next.needed)
+            else -> getString(R.string.points_none)
+        }
+    }
+
+    private fun taskCard(task: TaskItem, day: String, sending: Boolean): View {
+        val card = Ui.card(this)
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val badge = Ui.label(this, symbol(task.category), 22f).apply {
+            gravity = Gravity.CENTER
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(getColor(tint(task.category)))
+            }
+        }
+        row.addView(badge, LinearLayout.LayoutParams(Ui.dp(this, 48), Ui.dp(this, 48)))
+        val text = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(Ui.dp(this@MainActivity, 14), 0, 0, 0)
+        }
+        text.addView(Ui.label(this, task.title, 17f, weight = 600))
+        val reward = if (task.bonusMinutes > 0) {
+            getString(R.string.task_points_minutes, task.points, task.bonusMinutes)
+        } else {
+            getString(R.string.task_points, task.points)
+        }
+        text.addView(Ui.label(this, reward, 14f, R.color.text_second))
+        row.addView(text, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        card.addView(row)
+
+        val status: Pair<String, Int>? = when {
+            sending -> getString(R.string.task_sending) to R.color.text_second
+            task.status == "pending" -> getString(R.string.task_pending) to R.color.brand
+            task.status == "approved" -> getString(R.string.task_approved, task.pointsAwarded) to R.color.teal
+            task.status == "rejected" && task.note.isNotEmpty() -> getString(R.string.task_rejected_note, task.note) to R.color.danger
+            task.status == "rejected" -> getString(R.string.task_rejected) to R.color.danger
+            else -> null
+        }
+        if (status != null) {
+            card.addView(Ui.gap(this, 10))
+            card.addView(Ui.label(this, status.first, 15f, status.second, weight = 600))
+        }
+        val canHandIn = !sending && (task.status == null || task.status == "rejected")
+        if (canHandIn) {
+            card.addView(Ui.gap(this, 12))
+            val label = when {
+                task.status == "rejected" -> getString(R.string.task_again_button)
+                task.requiresPhoto -> getString(R.string.task_photo_button)
+                else -> getString(R.string.task_done_button)
+            }
+            card.addView(Ui.button(this, label) {
+                if (task.requiresPhoto) takePhoto(task, day) else Sync.submit(this, task.id, task.title, day, "")
+                shownLists = ""
+                showLists()
+            })
+        }
+        return card
+    }
+
+    private fun symbol(category: String): String = when (category) {
+        "study" -> "📚" // books
+        "sport" -> "⚽" // ball
+        "hygiene" -> "🚿" // shower
+        "family" -> "❤️" // heart
+        else -> "🏠" // house
+    }
+
+    private fun tint(category: String): Int = when (category) {
+        "study", "hygiene" -> R.color.teal_tint
+        "sport" -> R.color.saffron_tint
+        else -> R.color.brand_tint
+    }
+
+    // --- Task photo --------------------------------------------------------------------------------
+
+    private fun takePhoto(task: TaskItem, day: String) {
+        val capture = Intent(MediaStore.ACTION_IMAGE_CAPTURE)
+        @Suppress("DEPRECATION")
+        val cameras = packageManager.queryIntentActivities(capture, 0).map { it.activityInfo.packageName }.toSet()
+        if (cameras.isEmpty()) {
+            Toast.makeText(this, getString(R.string.no_camera), Toast.LENGTH_LONG).show()
+            return
+        }
+        val (file, uri) = Photos.newPhoto(this)
+        capture.putExtra(MediaStore.EXTRA_OUTPUT, uri)
+        capture.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        // Remembered on disk: the camera may close this screen while it is open.
+        val note = JSONObject().put("task", task.id).put("title", task.title).put("date", day).put("photo", file.name)
+        Store.setString(this, Store.CAPTURE, note.toString())
+        GuardService.allowForAWhile(cameras)
+        try {
+            startActivityForResult(capture, REQUEST_PHOTO)
+        } catch (e: Exception) {
+            GuardService.endPass()
+            Toast.makeText(this, getString(R.string.no_camera), Toast.LENGTH_LONG).show()
+        }
+    }
+
+    @Deprecated("The platform's own Activity, without libraries: this is how it returns a result.")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQUEST_PHOTO) return
+        GuardService.endPass()
+        val note = Queues.parse(Store.getString(this, Store.CAPTURE)) ?: return
+        Store.setString(this, Store.CAPTURE, "")
+        val name = note.optString("photo")
+        val file = Photos.fileFor(this, name) ?: return
+        if (resultCode != RESULT_OK) {
+            file.delete()
+            return
+        }
+        val app = applicationContext
+        Thread {
+            if (Photos.shrink(file)) {
+                Sync.submit(app, note.optString("task"), note.optString("title"), note.optString("date"), name)
+            } else {
+                file.delete()
+                runOnUiThread { Toast.makeText(app, getString(R.string.photo_failed), Toast.LENGTH_LONG).show() }
+            }
+            runOnUiThread {
+                shownLists = ""
+                showLists()
+            }
+        }.start()
+    }
+
+    // --- SOS ---------------------------------------------------------------------------------------
+
+    private fun askSos() {
+        if (sosBusy) return
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.sos_confirm_title))
+            .setMessage(getString(R.string.sos_confirm_body))
+            .setPositiveButton(getString(R.string.sos_send)) { _, _ -> sendSos() }
+            .setNegativeButton(getString(R.string.cancel), null)
+            .show()
+    }
+
+    private fun sendSos() {
+        sosBusy = true
+        sosButton.text = getString(R.string.sos_sending)
+        val app = applicationContext
+        Thread {
+            val location = Places.current(app, 6_000)
+            Sync.sos(app, location) { sent ->
+                runOnUiThread {
+                    sosBusy = false
+                    sosButton.text = getString(R.string.sos_button)
+                    if (isFinishing) return@runOnUiThread
+                    if (sent) {
+                        Toast.makeText(this, getString(R.string.sos_sent), Toast.LENGTH_LONG).show()
+                    } else {
+                        AlertDialog.Builder(this)
+                            .setMessage(getString(R.string.sos_waiting))
+                            .setPositiveButton(getString(R.string.sos_call)) { _, _ -> openDialer() }
+                            .setNegativeButton(getString(R.string.ok), null)
+                            .show()
+                    }
+                }
+            }
+        }.start()
+    }
+
+    private fun openDialer() {
+        try {
+            startActivity(Intent(Intent.ACTION_DIAL))
+        } catch (e: Exception) {
+            // No phone app: nothing more can be done from here.
+        }
+    }
+
+    // --- Helpers -----------------------------------------------------------------------------------
+
+    private fun progress(color: Int, background: Int): ProgressBar =
+        ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+            max = 1000
+            progressTintList = getColorStateList(color)
+            progressBackgroundTintList = getColorStateList(background)
+        }
 
     private fun duration(seconds: Int): String {
         val minutes = seconds / 60
@@ -190,7 +471,10 @@ class MainActivity : Activity() {
 
     private fun shareJournal() {
         val lines = Journal.lines(this)
-        val body = Report.build(lines, deviceLine(), GuardService.isRunning) +
+        val queues = "Navbatda: vazifa ${Queues.size(this, Queues.SUBMISSIONS)}, joylashuv ${Queues.size(this, Queues.LOCATIONS)}, " +
+            "SOS ${Queues.size(this, Queues.SOS)}. Joylashuv ruxsati: " +
+            (if (Places.allowedAlways(this)) "har doim" else if (Places.allowed(this)) "faqat ochiq paytda" else "yo'q")
+        val body = Report.build(lines, deviceLine(), GuardService.isRunning) + "\n" + queues +
             "\n\n--- Jurnal (oxirgi ${minOf(lines.size, 400)} qator) ---\n" +
             lines.takeLast(400).joinToString("\n")
         val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, body)
@@ -266,6 +550,13 @@ object Report {
         }
         val lost = entries.count { it.type == "PERMISSION" && it.details.startsWith("lost") }
         if (lost > 0) out.appendLine("Ruxsat o'chirilgan: $lost marta")
+        val handedIn = entries.count { it.type == "TASK" && it.details.startsWith("handed in") }
+        if (handedIn > 0) out.appendLine("Topshirilgan vazifalar: $handedIn")
+        val sos = entries.count { it.type == "SOS" && it.details == "sent" }
+        if (sos > 0) out.appendLine("SOS yuborilgan: $sos marta")
+        val placesTaken = entries.count { it.type == "PLACE" && it.details == "taken" }
+        val placesMissed = entries.count { it.type == "PLACE" && it.details == "none" }
+        if (placesTaken + placesMissed > 0) out.appendLine("Joylashuv olindi: $placesTaken marta, olinmadi: $placesMissed marta")
         val errors = entries.count { it.type == "ERROR" }
         if (errors > 0) out.appendLine("Xatolar: $errors (jurnalda ERROR qatorlari)")
         return out.toString().trimEnd()

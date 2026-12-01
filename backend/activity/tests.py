@@ -69,6 +69,15 @@ class LocationTests(PushTestCase):
         self.assertAlmostEqual(location["latitude"], 41.312081, places=6)  # the one taken 5 minutes ago
         self.assertEqual((location["battery_percent"], location["is_sos"]), (80, False))
 
+    def test_points_sent_again_are_stored_once(self):
+        """The phone keeps its points until the server answers; after a lost answer it sends them again."""
+        now = timezone.now().replace(microsecond=0)
+        points = [{"latitude": 41.3, "longitude": 69.2, "recorded_at": (now - timedelta(minutes=m)).isoformat()} for m in (15, 5)]
+        twice_in_one = points + [points[0]]
+        self.assertEqual(self.phone.post("/api/v1/device/locations/", {"points": twice_in_one}, format="json").status_code, 204)
+        self.assertEqual(self.phone.post("/api/v1/device/locations/", {"points": points}, format="json").status_code, 204)
+        self.assertEqual(LocationPoint.objects.count(), 2)
+
     def test_points_too_old_or_from_the_future_are_dropped(self):
         now = timezone.now()
         far = [{"latitude": 1, "longitude": 1, "recorded_at": (now + timedelta(hours=2)).isoformat()},

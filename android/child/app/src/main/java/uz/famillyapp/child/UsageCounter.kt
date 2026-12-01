@@ -34,6 +34,20 @@ class UsageCounter(private val context: Context) {
         if (day.isNotEmpty()) Store.setUsage(context, day, millis)
     }
 
+    /** Seconds per app for the parents, without the apps in [skip] (home screens, this app, system screens). */
+    fun perAppSeconds(skip: Set<String>): Map<String, Int> = toSeconds(millis, skip)
+
+    companion object {
+        fun toSeconds(millis: Map<String, Long>, skip: Set<String>): Map<String, Int> {
+            val result = HashMap<String, Int>()
+            for ((app, value) in millis) {
+                val seconds = (value / 1000).toInt()
+                if (app !in skip && seconds > 0) result[app] = seconds
+            }
+            return result
+        }
+    }
+
     /** Seconds in the apps that count against the limit. */
     fun seconds(counts: (String) -> Boolean): Int {
         var total = 0L

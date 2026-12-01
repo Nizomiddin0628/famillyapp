@@ -28,7 +28,8 @@ class BootReceiver : BroadcastReceiver() {
 }
 
 /**
- * "I am alive" every ten minutes, also while the phone sleeps.
+ * "I am alive" every ten minutes, also while the phone sleeps, with a location for the parents
+ * (if the child allowed it) and whatever waits in the queues.
  *
  * A timer inside the service stops when the phone sleeps, and the parents would be told every
  * night that the phone "went silent". An alarm that is allowed while idle wakes the phone for a
@@ -46,7 +47,9 @@ class HeartbeatReceiver : BroadcastReceiver() {
         val app = context.applicationContext
         Thread {
             try {
-                Sync.heartbeatNow(app, timeoutMs = 8_000)
+                Sync.alarmNow(app)
+            } catch (e: Exception) {
+                Journal.add(app, "ERROR", "alarm work failed: ${e.javaClass.simpleName}")
             } finally {
                 pending.finish()
             }

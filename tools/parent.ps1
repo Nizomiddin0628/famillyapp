@@ -12,7 +12,8 @@ This file is plain ASCII on purpose: Windows PowerShell 5.1 reads scripts withou
 param(
     [Parameter(Position = 0)][string]$Command = "help",
     [Parameter(Position = 1)][string]$Value = "",
-    [Parameter(Position = 2)][string]$Value2 = ""
+    [Parameter(Position = 2)][string]$Value2 = "",
+    [Parameter(Position = 3)][string]$Value3 = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -33,14 +34,46 @@ function Stop-Here([string]$Message) {
 # --- The saved sign-in ---------------------------------------------------------------------
 
 function Read-State {
-    $state = @{ access = ""; refresh = ""; family = ""; child = "" }
+    $state = @{ access = ""; refresh = ""; family = ""; child = ""; review = @(); rewards = @() }
     if (Test-Path -LiteralPath $StateFile) {
         $saved = Get-Content -LiteralPath $StateFile -Raw | ConvertFrom-Json
         foreach ($key in @("access", "refresh", "family", "child")) {
             if ($saved.$key) { $state[$key] = [string]$saved.$key }
         }
+        # The numbers shown by "review" and "rewards", so "ok 1" or "give 2" mean what was on the screen.
+        foreach ($key in @("review", "rewards")) {
+            if ($saved.$key) { $state[$key] = @($saved.$key | ForEach-Object { [string]$_ }) }
+        }
     }
     return $state
+}
+
+# 2026-12-01T12:00:00Z (as the server sends it) in this computer's time: 01.12 17:00.
+function Format-Time($Value) {
+    if (-not $Value) { return "-" }
+    try {
+        if ($Value -is [DateTime]) { return $Value.ToLocalTime().ToString("dd.MM HH:mm") }
+        return ([DateTimeOffset]::Parse([string]$Value)).ToLocalTime().ToString("dd.MM HH:mm")
+    } catch {
+        return [string]$Value
+    }
+}
+
+function Format-Minutes([int]$Seconds) {
+    $minutes = [int][Math]::Floor($Seconds / 60)
+    if ($minutes -ge 60) { return "{0} soat {1} daq" -f [int][Math]::Floor($minutes / 60), ($minutes % 60) }
+    return "{0} daq" -f $minutes
+}
+
+# The id behind a number of the last "review" or "rewards" list.
+function Pick-Saved([string]$Key, [string]$Number, [string]$ListCommand) {
+    $state = Read-State
+    $list = @($state[$Key])
+    $n = 0
+    if (-not [int]::TryParse($Number, [ref]$n) -or $n -lt 1 -or $n -gt $list.Count) {
+        Stop-Here "Raqamni ro'yxatdan oling: $Self $ListCommand"
+    }
+    return $list[$n - 1]
 }
 
 function Save-State($State) {
@@ -110,6 +143,10 @@ function Stop-OnError($Reply) {
         "country_not_supported" { $hint = "Faqat +998 raqamlar bilan kirish mumkin." }
         "pairing_expired" { $hint = "15 daqiqa o'tib ketgan. Yangi kod oling: $Self code" }
         "validation_error" { $hint = ($Reply.Data.fields | ConvertTo-Json -Depth 4 -Compress) }
+        "not_enough_points" { $hint = ("Ball yetmaydi: bor {0}, kerak {1}." -f $Reply.Data.balance, $Reply.Data.needed) }
+        "too_many_tasks" { $hint = "Vazifa juda ko'p. Eskilarini arxivlang." }
+        "already_approved" { $hint = "Bu topshiriq allaqachon tasdiqlangan." }
+        "photo_gone" { $hint = "Rasm saqlanmagan: rasmlar 7 kundan keyin o'chiriladi." }
     }
     Stop-Here ("Server rad etdi ({0} {1}): {2} {3}" -f $Reply.Status, $code, $detail, $hint)
 }
@@ -216,7 +253,7 @@ function Show-Rule($Child) {
     if ($null -ne $rule.daily_limit_minutes) { $limit = "{0} daqiqa" -f $rule.daily_limit_minutes }
     Write-Host ("  Kunlik limit: {0}" -f $limit)
     $locked = "yo'q"
-    if ($rule.locked_until) { $locked = "{0} gacha (UTC)" -f $rule.locked_until }
+    if ($rule.locked_until) { $locked = "{0} gacha" -f (Format-Time $rule.locked_until) }
     Write-Host ("  Qulf: {0}" -f $locked)
     Write-Host ("  Qoidalar versiyasi: {0}" -f $rule.version)
 }
@@ -307,7 +344,7 @@ switch ($Command.ToLower()) {
         if ($devices.Count -eq 0) { Write-Host ("{0}: ulangan yoki kutayotgan telefon yo'q." -f $child.name) }
         foreach ($device in $devices) {
             $phone = "{0} {1}, Android {2}, ilova {3}" -f $device.manufacturer, $device.model, $device.os_version, $device.app_version
-            Write-Host ("{0}: {1}, holat: {2}, oxirgi aloqa (UTC): {3}" -f $child.name, $phone, $device.status, $device.last_seen_at)
+            Write-Host ("{0}: {1}, holat: {2}, oxirgi aloqa: {3}" -f $child.name, $phone, $device.status, (Format-Time $device.last_seen_at))
         }
     }
 
@@ -342,7 +379,8 @@ switch ($Command.ToLower()) {
         }
         foreach ($item in @($family.children)) {
             $paired = "telefon ulanmagan"
-            if ($item.is_paired) { $paired = "telefon ulangan, oxirgi aloqa (UTC): {0}" -f $item.last_seen_at }
+            if ($item.is_paired) { $paired = "telefon ulangan, oxirgi aloqa: {0}" -f (Format-Time $item.last_seen_at) }
+            $paired = "{0}, ball: {1}" -f $paired, $item.points_balance
             Write-Host ("  bola: {0}, {1}" -f $item.name, $paired)
         }
         if (@($family.children).Count -gt 0) {
@@ -405,7 +443,7 @@ switch ($Command.ToLower()) {
             if ($app.mode -eq "always") { $what = "OCHIQ   " }
             Write-Host ("{0}{1}  ({2})" -f $what, $app.label, $app.package_name)
         }
-        Write-Host ("Jami {0} ta ilova. Ro'yxat yangilangan (UTC): {1}" -f $apps.Count, $list.updated_at)
+        Write-Host ("Jami {0} ta ilova. Ro'yxat yangilangan: {1}" -f $apps.Count, (Format-Time $list.updated_at))
     }
 
     "block" {
@@ -421,6 +459,222 @@ switch ($Command.ToLower()) {
     "free" {
         if (-not $Value) { Stop-Here "Ilovani yozing: $Self free youtube" }
         Set-AppRule $Value ""
+    }
+
+
+    # --- Tasks and their review (0.8.0) ---------------------------------------------------------
+
+    "templates" {
+        $templates = @(Call "GET" "task-templates/")
+        $n = 0
+        foreach ($template in $templates) {
+            $n++
+            $photo = ""
+            if ($template.requires_photo) { $photo = ", rasm bilan" }
+            Write-Host ("{0,3}. {1}  (+{2} ball, +{3} daq{4})" -f $n, $template.title_uz, $template.points, $template.bonus_minutes, $photo)
+        }
+        Write-Host "Shablondan vazifa berish: $Self tmpl 3"
+    }
+
+    { $_ -in @("task", "tmpl") } {
+        if (-not $Value) { Stop-Here "Vazifani yozing: $Self task ""Xonani yig'ish"" 10   yoki shablondan: $Self tmpl 3" }
+        $child = Get-Child
+        $family = Get-Family
+        $body = @{ child = [string]$child.id }
+        if ($Command.ToLower() -eq "tmpl") {
+            $templates = @(Call "GET" "task-templates/")
+            $n = 0
+            if (-not [int]::TryParse($Value, [ref]$n) -or $n -lt 1 -or $n -gt $templates.Count) {
+                Stop-Here "Shablon raqami 1 dan $($templates.Count) gacha: $Self templates"
+            }
+            $body["template"] = [string]$templates[$n - 1].id
+        } else {
+            $body["title"] = $Value
+            $body["requires_photo"] = ($Value3.ToLower() -ne "rasmsiz")
+            if ($Value2) {
+                $points = 0
+                if (-not [int]::TryParse($Value2, [ref]$points) -or $points -lt 0 -or $points -gt 1000) {
+                    Stop-Here "Ball 0 dan 1000 gacha son bo'lishi kerak."
+                }
+                $body["points"] = $points
+            }
+        }
+        $task = Call "POST" "families/$($family.id)/tasks/" $body
+        $photo = "rasm bilan"
+        if (-not $task.requires_photo) { $photo = "rasmsiz" }
+        Write-Host ("{0}ga vazifa berildi: {1} (+{2} ball, +{3} daq, {4})" -f $child.name, $task.title, $task.points, $task.bonus_minutes, $photo) -ForegroundColor Green
+        Write-Host "Bola telefonida 30 soniya ichida chiqadi (Birga ilovasi ochiq bo'lsa)."
+    }
+
+    "tasks" {
+        $child = Get-Child
+        $day = Call "GET" "children/$($child.id)/day/"
+        $tasks = @($day.tasks)
+        if ($tasks.Count -eq 0) { Write-Host ("{0}: bugun ({1}) vazifa yo'q. Berish: $Self task <nom>" -f $child.name, $day.date); break }
+        Write-Host ("{0}ning vazifalari, {1}:" -f $child.name, $day.date)
+        foreach ($task in $tasks) {
+            $state = "bajarilmagan"
+            if ($task.submission) {
+                switch ($task.submission.status) {
+                    "pending" { $state = "TEKSHIRISH KUTILMOQDA ($Self review)" }
+                    "approved" { $state = "tasdiqlangan (+{0} ball)" -f $task.submission.points_awarded }
+                    "rejected" { $state = "qaytarilgan" }
+                }
+            }
+            Write-Host ("  {0} (+{1} ball): {2}" -f $task.title, $task.points, $state)
+        }
+    }
+
+    "review" {
+        $family = Get-Family
+        $pending = @(Call "GET" "families/$($family.id)/submissions/")
+        $state = Read-State
+        $state.review = @($pending | ForEach-Object { [string]$_.id })
+        Save-State $state
+        if ($pending.Count -eq 0) { Write-Host "Tekshirish kutayotgan topshiriq yo'q."; break }
+        $n = 0
+        foreach ($item in $pending) {
+            $n++
+            $photo = "rasmsiz"
+            if ($item.photo_url) { $photo = "rasm bor: $Self photo $n" }
+            Write-Host ("{0,3}. {1}: {2} ({3}, {4})" -f $n, $item.child_name, $item.task_title, (Format-Time $item.submitted_at), $photo)
+        }
+        Write-Host "Tasdiqlash: $Self ok 1    Qaytarish: $Self no 1 ""izoh"""
+    }
+
+    "photo" {
+        $id = Pick-Saved "review" $Value "review"
+        $out = Join-Path ([Environment]::GetFolderPath("Desktop")) ("birga-rasm-{0}.jpg" -f $Value)
+        $state = Read-State
+        $done = $false
+        foreach ($try in 1..2) {
+            try {
+                $request = @{ Uri = ($Api + "submissions/$id/photo/"); Headers = @{ Authorization = "Bearer $($state.access)" } }
+                Invoke-WebRequest @request -OutFile $out -UseBasicParsing -TimeoutSec 60
+                $done = $true
+                break
+            } catch {
+                $failed = $_.Exception.Response
+                if ($null -eq $failed) { Stop-Here ("Serverga ulanib bo'lmadi: " + $_.Exception.Message) }
+                $status = [int]$failed.StatusCode
+                if ($status -eq 404) { Stop-Here "Rasm saqlanmagan: rasmlar 7 kundan keyin o'chiriladi." }
+                if ($status -ne 401 -or $try -eq 2) { Stop-Here "Rasmni yuklab bo'lmadi (server javobi $status)." }
+                [void](Call "GET" "me/")  # gets a fresh sign-in token
+                $state = Read-State
+            }
+        }
+        if ($done) {
+            Write-Host ("Rasm saqlandi: {0} ({1} KB)" -f $out, [int]((Get-Item $out).Length / 1024))
+            Start-Process $out
+        }
+    }
+
+    "ok" {
+        $id = Pick-Saved "review" $Value "review"
+        $done = Call "POST" "submissions/$id/approve/" @{ note = $Value2 }
+        Write-Host ("Tasdiqlandi: {0}. {1}ga +{2} ball, +{3} daqiqa ekran vaqti." -f $done.task_title, $done.child_name, $done.points_awarded, $done.bonus_minutes_awarded) -ForegroundColor Green
+    }
+
+    "no" {
+        $id = Pick-Saved "review" $Value "review"
+        $done = Call "POST" "submissions/$id/reject/" @{ note = $Value2 }
+        Write-Host ("Qaytarildi: {0}. Bola izohni ko'radi va qayta topshira oladi." -f $done.task_title)
+    }
+
+    # --- Points and rewards -----------------------------------------------------------------------
+
+    "rewards" {
+        $child = Get-Child
+        $data = Call "GET" "children/$($child.id)/rewards/"
+        $rewards = @($data.rewards)
+        $state = Read-State
+        $state.rewards = @($rewards | ForEach-Object { [string]$_.id })
+        Save-State $state
+        Write-Host ("{0}: {1} ball" -f $child.name, $data.points_balance)
+        $n = 0
+        foreach ($reward in $rewards) {
+            $n++
+            $what = "yana {0} ball kerak" -f $reward.points_needed
+            if ($reward.status -eq "reached") { $what = "YETDI: berish $Self give $n" }
+            if ($reward.status -eq "given") { $what = "berilgan" }
+            Write-Host ("{0,3}. {1} ({2} ball): {3}" -f $n, $reward.title, $reward.cost_points, $what)
+        }
+        if ($rewards.Count -eq 0) { Write-Host "Sovg'a yo'q. Qo'shish: $Self reward ""Velosiped"" 200" }
+    }
+
+    "reward" {
+        $cost = 0
+        if (-not $Value -or -not [int]::TryParse($Value2, [ref]$cost) -or $cost -lt 1) {
+            Stop-Here "Sovg'a nomi va balini yozing: $Self reward ""Velosiped"" 200"
+        }
+        $child = Get-Child
+        $reward = Call "POST" "children/$($child.id)/rewards/" @{ title = $Value; cost_points = $cost }
+        Write-Host ("{0} uchun sovg'a qo'shildi: {1} ({2} ball, yana {3} ball kerak)" -f $child.name, $reward.title, $reward.cost_points, $reward.points_needed) -ForegroundColor Green
+    }
+
+    "give" {
+        $id = Pick-Saved "rewards" $Value "rewards"
+        $reward = Call "POST" "rewards/$id/give/"
+        Write-Host ("Sovg'a berildi: {0}. {1} ball sarflandi." -f $reward.title, $reward.cost_points) -ForegroundColor Green
+    }
+
+    "points" {
+        $amount = 0
+        if (-not [int]::TryParse($Value, [ref]$amount) -or $amount -eq 0) { Stop-Here "Ballni yozing: $Self points 20   yoki ayirish: $Self points -10" }
+        $child = Get-Child
+        [void](Call "POST" "children/$($child.id)/points/" @{ amount = $amount; note = $Value2 })
+        $data = Call "GET" "children/$($child.id)/rewards/"
+        Write-Host ("{0}: endi {1} ball" -f $child.name, $data.points_balance)
+    }
+
+    # --- Location, alerts, screen time ---------------------------------------------------------------
+
+    "where" {
+        $child = Get-Child
+        $data = Call "GET" "children/$($child.id)/location/"
+        $point = $data.location
+        if ($null -eq $point) { Stop-Here "Joylashuv hali kelmagan. Bola telefonida joylashuvga ruxsat berilganini tekshiring; nuqta har 10 daqiqada keladi." }
+        $map = "https://maps.google.com/?q={0},{1}" -f ([string]$point.latitude).Replace(",", "."), ([string]$point.longitude).Replace(",", ".")
+        $extra = ""
+        if ($null -ne $point.accuracy_m) { $extra = ", aniqlik {0} m" -f $point.accuracy_m }
+        if ($null -ne $point.battery_percent) { $extra = $extra + (", batareya {0}" -f $point.battery_percent) + "%" }
+        $sos = ""
+        if ($point.is_sos) { $sos = "  (SOS paytida)" }
+        Write-Host ("{0}: {1}{2}{3}" -f $child.name, (Format-Time $point.recorded_at), $extra, $sos)
+        Write-Host ("  Xarita: {0}" -f $map)
+        if ($Value.ToLower() -eq "open") { Start-Process $map }
+    }
+
+    "alerts" {
+        $family = Get-Family
+        $data = Call "GET" "families/$($family.id)/alerts/"
+        $alerts = @($data.alerts)
+        if ($alerts.Count -eq 0) { Write-Host "Ogohlantirish yo'q."; break }
+        $names = @{ sos = "SOS"; device_silent = "telefon jim qoldi"; device_back = "telefon yana aloqada";
+            protection_off = "himoya o'chirildi"; uninstall_attempt = "ilovani o'chirishga urinish" }
+        foreach ($alert in ($alerts | Select-Object -First 20)) {
+            $kind = $names[[string]$alert.kind]
+            if (-not $kind) { $kind = [string]$alert.kind }
+            $new = " "
+            if (-not $alert.seen_at) { $new = "*" }
+            $detail = ""
+            if ($alert.data.detail) { $detail = " ({0})" -f $alert.data.detail }
+            Write-Host ("{0} {1}  {2}: {3}{4}" -f $new, (Format-Time $alert.created_at), $alert.child_name, $kind, $detail)
+        }
+        [void](Call "POST" "families/$($family.id)/alerts/seen/")
+        Write-Host "Yulduzcha: yangi. Hammasi ko'rildi deb belgilandi."
+    }
+
+    "usage" {
+        $child = Get-Child
+        $path = "children/$($child.id)/usage/"
+        if ($Value) { $path = $path + "?date=" + $Value }
+        $data = Call "GET" $path
+        Write-Host ("{0}, {1}: jami {2} (yangilangan: {3})" -f $child.name, $data.date, (Format-Minutes $data.total_seconds), (Format-Time $data.updated_at))
+        foreach ($app in (@($data.apps) | Select-Object -First 15)) {
+            Write-Host ("  {0,-12} {1}" -f (Format-Minutes $app.seconds), $app.label)
+        }
+        if (@($data.apps).Count -eq 0) { Write-Host "  Hali ma'lumot yo'q: telefon uni har 15 daqiqada yuboradi." }
     }
 
     default {
@@ -442,6 +696,23 @@ switch ($Command.ToLower()) {
         Write-Host "  block <ilova>         ilovani yopish (nomining bir qismi yoki paket nomi)"
         Write-Host "  allow <ilova>         doim ochiq, limitga kirmaydi"
         Write-Host "  free <ilova>          qoidani olib tashlash"
+        Write-Host ""
+        Write-Host "  templates             tayyor vazifalar (20 ta)"
+        Write-Host "  task <nom> [ball] [rasmsiz]   vazifa berish"
+        Write-Host "  tmpl <raqam>          shablondan vazifa berish"
+        Write-Host "  tasks                 bolaning bugungi vazifalari"
+        Write-Host "  review                tekshirish kutayotgan topshiriqlar (raqamlangan)"
+        Write-Host "  photo <raqam>         topshiriq rasmini ochish"
+        Write-Host "  ok <raqam>            tasdiqlash: ball va bonus daqiqa beriladi"
+        Write-Host "  no <raqam> [izoh]     qaytarish"
+        Write-Host "  rewards               ball va sovg'alar (raqamlangan)"
+        Write-Host "  reward <nom> <ball>   sovg'a qo'shish"
+        Write-Host "  give <raqam>          sovg'ani berish (ball sarflanadi)"
+        Write-Host "  points <son> [izoh]   ball qo'shish yoki ayirish (-10)"
+        Write-Host "  where [open]          oxirgi joylashuv; open: xaritada ochish"
+        Write-Host "  alerts                SOS va boshqa ogohlantirishlar"
+        Write-Host "  usage [sana]          ekran vaqti ilovalar bo'yicha (sana: 2026-12-01)"
+        Write-Host ""
         Write-Host "  logout                chiqish"
     }
 }

@@ -42,6 +42,8 @@ class LocationPoint(BaseModel):
             models.Index(fields=["child", "-recorded_at"], name="location_child_recent"),
             models.Index(fields=["recorded_at"], name="location_recorded"),  # for the cleanup job
         ]
+        # A phone that lost the answer sends the same points again; they are stored once.
+        constraints = [models.UniqueConstraint(fields=["device", "recorded_at"], name="one_point_per_device_moment")]
 
     def __str__(self):
         return f"{self.child} @ {self.recorded_at:%Y-%m-%d %H:%M}"

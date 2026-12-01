@@ -1,4 +1,4 @@
-# Oilaviy ilova: backend (0.5.2)
+# Oilaviy ilova: backend (0.5.3)
 
 Ota-ona ilovasi va bola telefonidagi ilova uchun server. Django 5.2, Django REST Framework, PostgreSQL, Redis.
 
@@ -90,7 +90,7 @@ python manage.py runserver
 python manage.py test
 ```
 
-221 ta test. Ular GitHub'da har push'da ikki marta yuradi: SQLite'da, hamda PostgreSQL va Redis bilan. Beshtasi bir vaqtda kelgan so'rovlarni sinaydi (`accounts/tests_races.py`); ularga haqiqiy qator qulfi kerak, shuning uchun faqat PostgreSQL'da yuradi, SQLite'da o'tkazib yuboriladi.
+222 ta test. Ular GitHub'da har push'da ikki marta yuradi: SQLite'da, hamda PostgreSQL va Redis bilan. Beshtasi bir vaqtda kelgan so'rovlarni sinaydi (`accounts/tests_races.py`); ularga haqiqiy qator qulfi kerak, shuning uchun faqat PostgreSQL'da yuradi, SQLite'da o'tkazib yuboriladi.
 
 ## API (hammasi `/api/v1/` ostida)
 
@@ -150,7 +150,7 @@ python manage.py test
 | `GET device/rules/` | Bola ilovasi | Bugungi qoidalar (internetsiz ishlash uchun nusxa); o'zgarmagan bo'lsa `304` |
 | `PUT device/apps/` | Bola ilovasi | Telefondagi ilovalar ro'yxati |
 | `PUT device/usage/` | Bola ilovasi | Kunlik foydalanish vaqti (7 kun orqagacha) |
-| `POST device/locations/` | Bola ilovasi | Joylashuvlar (bir yuborishda 100 tagacha) |
+| `POST device/locations/` | Bola ilovasi | Joylashuvlar (bir yuborishda 100 tagacha). Qayta yuborish xavfsiz: bir telefonning bir vaqtdagi nuqtasi bir marta saqlanadi |
 | `POST device/sos/` | Bola ilovasi | SOS tugmasi: hamma kattalarga shoshilinch xabar |
 | `POST device/alerts/` | Bola ilovasi | Himoya kuchsizlandi: ruxsat olib tashlandi yoki ilovani o'chirishga urinish |
 | `GET, POST, PATCH, DELETE me/telegram/` | Ota-ona ilovasi | Telegram holati; ulash havolasi; haftalik hisobotni yoqish/o'chirish; uzish |

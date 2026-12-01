@@ -146,12 +146,20 @@ object Store {
     const val WARNED_DAY = "warned_day"
     const val SETUP_SEEN = "setup_seen"
     const val PROTECTION_LOST = "protection_lost"
+    const val SETUP_VERSION = "setup_version"
+    const val TASKS = "tasks"
+    const val REWARDS = "rewards"
+    const val USAGE_WAITING = "usage_waiting"
+    const val LAST_PLACE_AT = "last_place_at"
+    const val LAST_PLACE_TIME = "last_place_time"
+    const val CAPTURE = "capture" // the task a photo is being taken for, while the camera is open
 }
 
 /**
  * A plain text journal in the app's own folder, one line per event:
  *   2026-12-01 14:05:00|TYPE|details
- * Types: START, ALIVE, STOP, TASK_REMOVED, BOOT, BLOCK, RULES, PAIR, UNPAIRED, PERMISSION, ERROR.
+ * Types: START, ALIVE, STOP, TASK_REMOVED, BOOT, BLOCK, RULES, PAIR, UNPAIRED, PERMISSION, TASK, SOS,
+ * PLACE, ERROR.
  * The 24-hour test on real phones is judged by it ("Jurnalni yuborish" on the home screen).
  */
 object Journal {

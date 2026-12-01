@@ -207,7 +207,8 @@ class PairActivity : Activity() {
     private fun next() {
         HeartbeatReceiver.schedule(this)
         Sync.all(this)
-        startActivity(Intent(this, SetupActivity::class.java))
+        // A phone connected with this version has seen every permission of it.
+        startActivity(Intent(this, SetupActivity::class.java).putExtra(SetupActivity.EXTRA_VERSION, 2L))
         finish()
     }
 }

@@ -96,18 +96,19 @@ class DeviceUsageView(DeviceView):
 class DeviceLocationView(DeviceView):
     @extend_schema(request=LocationUploadSerializer, responses={204: None}, tags=["device"])
     def post(self, request):
-        """Locations taken since the last upload (up to 100 at once, at most 7 days old)."""
+        """Locations taken since the last upload (up to 100 at once, at most 7 days old). Safe to send again."""
         serializer = LocationUploadSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         device: Device = request.auth
         now = timezone.now()
         oldest = now - timedelta(days=settings.USAGE_DAYS_BACK)
-        rows = [
-            LocationPoint(device=device, child_id=device.child_id, **point)
-            for point in serializer.validated_data["points"]
-            if oldest <= point["recorded_at"] <= now + timedelta(minutes=5)
-        ]
-        LocationPoint.objects.bulk_create(rows)
+        rows, seen = [], set()
+        for point in serializer.validated_data["points"]:
+            if oldest <= point["recorded_at"] <= now + timedelta(minutes=5) and point["recorded_at"] not in seen:
+                seen.add(point["recorded_at"])
+                rows.append(LocationPoint(device=device, child_id=device.child_id, **point))
+        # Sending again after a lost answer is safe: points already stored are skipped.
+        LocationPoint.objects.bulk_create(rows, ignore_conflicts=True)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
@@ -121,7 +122,8 @@ class DeviceSosView(DeviceView):
         device: Device = request.auth
         child = device.child
         if "latitude" in data:
-            LocationPoint.objects.create(device=device, child=child, is_sos=True, recorded_at=timezone.now(), **data)
+            point = LocationPoint(device=device, child=child, is_sos=True, recorded_at=timezone.now(), **data)
+            LocationPoint.objects.bulk_create([point], ignore_conflicts=True)
         # A child pressing the button again and again within half a minute gives one alert.
         if alerts.first_in(f"sos:{child.pk}", 30):
             alerts.raise_alert(child, Alert.Kind.SOS, device=device, data={"has_location": "latitude" in data})

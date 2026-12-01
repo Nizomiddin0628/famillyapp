@@ -76,6 +76,26 @@ class GuardService : Service() {
         fun rulesChanged() {
             reloadRules = true
         }
+
+        @Volatile
+        private var passApps: Set<String> = emptySet()
+
+        @Volatile
+        private var passUntil = 0L
+
+        /**
+         * This app opens the camera for a task photo. The camera is another app, which the daily limit
+         * or a lock would close at once; it stays open for a few minutes instead.
+         */
+        fun allowForAWhile(apps: Set<String>) {
+            passApps = apps
+            passUntil = SystemClock.elapsedRealtime() + Config.CAMERA_PASS_MS
+        }
+
+        /** The photo is taken: the camera follows the rules again. */
+        fun endPass() {
+            passUntil = 0L
+        }
     }
 
     private val session = UUID.randomUUID().toString().take(8)
@@ -109,6 +129,8 @@ class GuardService : Service() {
     private var usageSavedAt = 0L
     private var usageRebuiltAt = 0L
     private var permissionsCheckedAt = 0L
+    private var usageSentAt = 0L
+    private var sosTriedAt = 0L
 
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -230,8 +252,15 @@ class GuardService : Service() {
         homeScreens = findHomeScreens()
         alwaysOpen = Config.ALWAYS_OPEN + homeScreens + setOfNotNull(packageName, defaultPhoneApp())
         val zone = Store.zone(this)
-        counter.open(Decider.today(zone, trueNow()))
+        val today = Decider.today(zone, trueNow())
+        // The phone was off (or the service was not running) when the day changed: the parents still get that day.
+        val savedDay = Store.usageDay(this)
+        if (savedDay.isNotEmpty() && savedDay != today) {
+            Sync.usage(this, savedDay, UsageCounter.toSeconds(Store.usage(this), alwaysOpen))
+        }
+        counter.open(today)
         rebuildUsage(zone)
+        Photos.deleteOld(this, Queues.items(this, Queues.SUBMISSIONS).map { it.optString("photo") }.toSet())
     }
 
     /**
@@ -252,9 +281,12 @@ class GuardService : Service() {
         val today = Decider.today(zone, now)
         if (counter.day != today) {
             counter.save()
+            if (counter.day.isNotEmpty()) Sync.usage(this, counter.day, counter.perAppSeconds(alwaysOpen))
             counter.open(today)
             rebuildUsage(zone)
         }
+        // The camera opened for a task photo stays open for a few minutes.
+        val open = if (uptime < passUntil) alwaysOpen + passApps else alwaysOpen
 
         if (usageAccessOk) {
             readForeground(wall, uptime)
@@ -269,7 +301,7 @@ class GuardService : Service() {
         val unlocked = !keyguard.isKeyguardLocked
         if (app != null && unlocked) {
             val used = counter.seconds { Decider.counts(current, it, alwaysOpen) }
-            why = Decider.decide(current, app, alwaysOpen, now, used)
+            why = Decider.decide(current, app, open, now, used)
             if (why == Block.NONE && Decider.counts(current, app, alwaysOpen)) counter.add(app, elapsed)
         }
         val used = counter.seconds { Decider.counts(current, it, alwaysOpen) }
@@ -380,6 +412,15 @@ class GuardService : Service() {
         if (uptime - permissionsCheckedAt >= Config.PERMISSION_CHECK_MS) {
             permissionsCheckedAt = uptime
             checkProtection()
+        }
+        if (uptime - usageSentAt >= Config.USAGE_SEND_MS) {
+            usageSentAt = uptime
+            Sync.usage(this, counter.day, counter.perAppSeconds(alwaysOpen))
+        }
+        // An SOS that has not reached the server yet is tried again every few seconds.
+        if (uptime - sosTriedAt >= Config.SOS_RETRY_MS && Sync.sosWaiting(this)) {
+            sosTriedAt = uptime
+            Sync.flush(this)
         }
     }
 

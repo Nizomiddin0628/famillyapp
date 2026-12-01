@@ -2,40 +2,67 @@ package uz.famillyapp.child
 
 import android.content.Context
 import android.content.Intent
+import android.location.Location
 import android.os.BatteryManager
 import android.os.Build
 import android.os.SystemClock
 import org.json.JSONArray
 import org.json.JSONObject
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
+import java.util.UUID
 import java.util.concurrent.Executors
 
 /**
  * Everything the phone tells the server and asks from it, one call at a time on its own thread:
- * the rules, "I am alive", the list of apps, and alerts for the parents.
+ * the rules, "I am alive", the list of apps, alerts, today's tasks and points, task hand-ins,
+ * locations, SOS and screen time.
  *
+ * What has to reach the server (a hand-in, an SOS, a location) is first put in a queue on the
+ * phone (see Queues) and sent from there, so it survives a missing internet connection.
  * Firebase push is not connected yet, so the rules are asked for every couple of minutes while
  * the screen is on. The answer carries an ETag: when nothing changed the server sends an empty 304.
  */
 object Sync {
     private val worker = Executors.newSingleThreadExecutor()
 
-    /** Rules, apps and waiting alerts, in the background. */
+    /** Everything, in the background (the service starts, the phone was just connected). */
     fun all(context: Context) {
         val app = context.applicationContext
         worker.execute {
             rulesNow(app)
             heartbeatNow(app)
             appsNow(app)
-            alertsNow(app)
+            flushNow(app)
+            listsNow(app)
         }
     }
 
+    /** The rules and whatever is waiting to be sent: every couple of minutes while the screen is on. */
     fun rules(context: Context) {
         val app = context.applicationContext
         worker.execute {
             rulesNow(app)
-            alertsNow(app)
+            flushNow(app)
         }
+    }
+
+    /** Today's tasks and the points, for the app's own screens. [then] runs on the worker afterwards. */
+    fun lists(context: Context, then: (() -> Unit)? = null) {
+        val app = context.applicationContext
+        worker.execute {
+            flushNow(app)
+            listsNow(app)
+            then?.invoke()
+        }
+    }
+
+    /** Send what waits in the queues. */
+    fun flush(context: Context) {
+        val app = context.applicationContext
+        worker.execute { flushNow(app) }
     }
 
     fun alert(context: Context, kind: String, detail: String) {
@@ -44,6 +71,81 @@ object Sync {
             Store.setWaitingAlerts(app, Store.waitingAlerts(app) + "$kind|$detail")
             alertsNow(app)
         }
+    }
+
+    // --- Putting things in the queues ------------------------------------------------------------
+
+    /** A hand-in. [photo] is the name of a shrunk photo in Photos' folder, or "" for a task without one. */
+    fun submit(context: Context, taskId: String, title: String, forDate: String, photo: String) {
+        val item = JSONObject()
+            .put("id", UUID.randomUUID().toString())
+            .put("task", taskId)
+            .put("title", title)
+            .put("date", forDate)
+            .put("photo", photo)
+            .put("key", "")
+            .put("tries", 0)
+        Queues.add(context, Queues.SUBMISSIONS, item)
+        Journal.add(context, "TASK", "queued task=$taskId photo=${photo.isNotEmpty()}")
+        lists(context)
+    }
+
+    /** The SOS button. Sent at once; if there is no internet, again every few seconds for an hour. */
+    fun sos(context: Context, location: Location?, then: (Boolean) -> Unit) {
+        val item = JSONObject()
+            .put("id", UUID.randomUUID().toString())
+            .put("at", System.currentTimeMillis())
+        battery(context)?.let { item.put("battery_percent", it) }
+        if (location != null) {
+            item.put("latitude", location.latitude).put("longitude", location.longitude)
+            if (location.hasAccuracy()) item.put("accuracy_m", location.accuracy.toInt().coerceIn(0, 100_000))
+        }
+        Queues.add(context, Queues.SOS, item)
+        Journal.add(context, "SOS", "pressed location=${location != null}")
+        val app = context.applicationContext
+        // Its own thread, not the worker: an SOS must not wait behind a photo upload.
+        Thread {
+            sosNow(app)
+            then(Queues.size(app, Queues.SOS) == 0)
+        }.start()
+    }
+
+    fun sosWaiting(context: Context): Boolean = Queues.size(context, Queues.SOS) > 0
+
+    /** A location for the parents. Points with the same time are sent once. */
+    fun place(context: Context, location: Location) {
+        val shift = TrueTime.now(System.currentTimeMillis(), SystemClock.elapsedRealtime()) - System.currentTimeMillis()
+        val time = location.time + shift // the fix's time by the server's clock
+        if (time == Store.getLong(context, Store.LAST_PLACE_TIME)) return
+        Store.setLong(context, Store.LAST_PLACE_TIME, time)
+        val item = JSONObject()
+            .put("id", UUID.randomUUID().toString())
+            .put("latitude", location.latitude)
+            .put("longitude", location.longitude)
+            .put("recorded_at", iso(time))
+        if (location.hasAccuracy()) item.put("accuracy_m", location.accuracy.toInt().coerceIn(0, 100_000))
+        battery(context)?.let { item.put("battery_percent", it) }
+        Queues.add(context, Queues.LOCATIONS, item)
+    }
+
+    /** Today's (or an earlier day's) screen time, seconds per app. Replaces what was waiting for that day. */
+    fun usage(context: Context, day: String, seconds: Map<String, Int>) {
+        if (day.isEmpty()) return
+        val apps = JSONObject()
+        var total = 0
+        for ((app, value) in seconds.entries.sortedByDescending { it.value }.take(500)) {
+            val clamped = value.coerceIn(0, 86_400)
+            if (clamped <= 0 || app.length > 200) continue
+            apps.put(app, clamped)
+            total += clamped
+        }
+        val waiting = Queues.parse(Store.getString(context, Store.USAGE_WAITING)) ?: JSONObject()
+        waiting.put(day, JSONObject().put("total", total.coerceAtMost(86_400)).put("apps", apps))
+        // Days the server no longer takes (more than a week back) are not kept.
+        val keep = waiting.keys().asSequence().toList().sorted().takeLast(8)
+        val trimmed = JSONObject()
+        for (key in keep) trimmed.put(key, waiting.get(key))
+        Store.setString(context, Store.USAGE_WAITING, trimmed.toString())
     }
 
     // --- The calls themselves (blocking) -------------------------------------------------------
@@ -80,6 +182,27 @@ object Sync {
             Decider.parseTime(json.optString("server_time"))?.let { TrueTime.learn(it, SystemClock.elapsedRealtime()) }
         }
         return reply.ok
+    }
+
+    /**
+     * The 10-minute alarm: "I am alive", a location if it is allowed, and what waits in the queues.
+     * Runs on the alarm's own thread, not the worker, so a long call elsewhere cannot hold it up.
+     */
+    fun alarmNow(context: Context) {
+        // Android gives an alarm about a minute; without an answer here the other calls would only wait too.
+        val online = heartbeatNow(context, timeoutMs = 8_000)
+        if (Store.status(context) != Store.ACTIVE) return
+        val now = System.currentTimeMillis()
+        if (Places.allowed(context) && now - Store.getLong(context, Store.LAST_PLACE_AT) >= Config.LOCATION_GAP_MS) {
+            Store.setLong(context, Store.LAST_PLACE_AT, now)
+            val location = Places.current(context, 6_000)
+            if (location != null) place(context, location)
+            Journal.add(context, "PLACE", if (location != null) "taken" else "none")
+        }
+        if (!online) return
+        sosNow(context)
+        locationsNow(context)
+        usageNow(context)
     }
 
     /** The apps with an icon, so the parent can choose which ones to block. Sent when the list changes, or once a day. */
@@ -122,6 +245,150 @@ object Sync {
         }
     }
 
+    private fun flushNow(context: Context) {
+        sosNow(context)
+        alertsNow(context)
+        submissionsNow(context)
+        locationsNow(context)
+        usageNow(context)
+    }
+
+    private fun listsNow(context: Context) {
+        val token = activeToken(context) ?: return
+        val tasks = Api.call("GET", "device/tasks/", token)
+        if (!seen(context, tasks)) return
+        if (tasks.status == 200 && tasks.json != null) Store.setString(context, Store.TASKS, tasks.json.toString())
+        val rewards = Api.call("GET", "device/rewards/", token)
+        if (!seen(context, rewards)) return
+        if (rewards.status == 200 && rewards.json != null) Store.setString(context, Store.REWARDS, rewards.json.toString())
+    }
+
+    /** Hand-ins: first the photo (POST device/photos/), then the task itself with the photo's key. */
+    private fun submissionsNow(context: Context) {
+        val token = activeToken(context) ?: return
+        var sent = false
+        for (item in Queues.items(context, Queues.SUBMISSIONS)) {
+            val id = item.optString("id")
+            val photo = item.optString("photo")
+            var key = item.optString("key")
+            if (photo.isNotEmpty() && key.isEmpty()) {
+                val file = Photos.fileFor(context, photo)
+                if (file == null || !file.exists()) {
+                    drop(context, item, "photo file gone")
+                    continue
+                }
+                val reply = Api.upload("device/photos/", token, "photo", "photo.jpg", "image/jpeg", file.readBytes())
+                if (!seen(context, reply)) return
+                when {
+                    reply.status == 201 -> {
+                        key = reply.json?.optString("photo_key").orEmpty()
+                        Queues.put(context, Queues.SUBMISSIONS, item.put("key", key))
+                    }
+                    reply.status == 429 -> return // the day's photo cap: try again later
+                    reply.status in 400..499 -> {
+                        drop(context, item, "photo refused ${reply.status} ${reply.code}")
+                        continue
+                    }
+                    else -> return
+                }
+            }
+            val body = JSONObject().put("for_date", item.optString("date")).put("photo_key", key)
+            val reply = Api.call("POST", "device/tasks/${item.optString("task")}/submit/", token, body)
+            if (!seen(context, reply)) return
+            when {
+                reply.ok -> {
+                    Queues.remove(context, Queues.SUBMISSIONS, setOf(id))
+                    if (photo.isNotEmpty()) Photos.delete(context, photo)
+                    Journal.add(context, "TASK", "handed in task=${item.optString("task")}")
+                    sent = true
+                }
+                reply.status == 400 && reply.code == "invalid_photo" && item.optInt("tries") < 3 -> {
+                    // The uploaded photo is gone on the server: upload it again next time.
+                    Queues.put(context, Queues.SUBMISSIONS, item.put("key", "").put("tries", item.optInt("tries") + 1))
+                }
+                reply.status in 400..499 -> drop(context, item, "refused ${reply.status} ${reply.code}")
+                else -> return
+            }
+        }
+        if (sent) listsNow(context)
+    }
+
+    private fun drop(context: Context, item: JSONObject, why: String) {
+        Queues.remove(context, Queues.SUBMISSIONS, setOf(item.optString("id")))
+        val photo = item.optString("photo")
+        if (photo.isNotEmpty()) Photos.delete(context, photo)
+        Journal.add(context, "ERROR", "hand-in dropped task=${item.optString("task")}: $why")
+    }
+
+    private fun sosNow(context: Context) {
+        val token = activeToken(context) ?: return
+        for (item in Queues.items(context, Queues.SOS)) {
+            val id = item.optString("id")
+            if (System.currentTimeMillis() - item.optLong("at") > Config.SOS_KEEP_MS) {
+                Queues.remove(context, Queues.SOS, setOf(id))
+                Journal.add(context, "ERROR", "SOS not sent within an hour, dropped")
+                continue
+            }
+            val body = JSONObject()
+            for (field in listOf("latitude", "longitude", "accuracy_m", "battery_percent")) {
+                if (item.has(field)) body.put(field, item.get(field))
+            }
+            val reply = Api.call("POST", "device/sos/", token, body, timeoutMs = 8_000)
+            if (!seen(context, reply)) return
+            if (reply.ok || reply.status in 400..499) {
+                Queues.remove(context, Queues.SOS, setOf(id))
+                Journal.add(context, "SOS", if (reply.ok) "sent" else "refused ${reply.status}")
+            } else {
+                return
+            }
+        }
+    }
+
+    private fun locationsNow(context: Context) {
+        val token = activeToken(context) ?: return
+        while (true) {
+            val batch = Queues.items(context, Queues.LOCATIONS).take(100)
+            if (batch.isEmpty()) return
+            val points = JSONArray()
+            for (item in batch) {
+                val point = JSONObject()
+                for (field in listOf("latitude", "longitude", "accuracy_m", "battery_percent", "recorded_at")) {
+                    if (item.has(field)) point.put(field, item.get(field))
+                }
+                points.put(point)
+            }
+            val reply = Api.call("POST", "device/locations/", token, JSONObject().put("points", points))
+            if (!seen(context, reply)) return
+            if (reply.ok || reply.status in 400..499) {
+                // Sent (the server skips points it already has), or a batch it will never take.
+                Queues.remove(context, Queues.LOCATIONS, batch.map { it.optString("id") }.toSet())
+                if (!reply.ok) Journal.add(context, "ERROR", "locations refused ${reply.status} ${reply.code}")
+            } else {
+                return
+            }
+        }
+    }
+
+    private fun usageNow(context: Context) {
+        val token = activeToken(context) ?: return
+        val waiting = Queues.parse(Store.getString(context, Store.USAGE_WAITING)) ?: return
+        for (day in waiting.keys().asSequence().toList().sorted()) {
+            val entry = waiting.optJSONObject(day) ?: continue
+            val body = JSONObject()
+                .put("date", day)
+                .put("total_seconds", entry.optInt("total"))
+                .put("apps", entry.optJSONObject("apps") ?: JSONObject())
+            val reply = Api.call("PUT", "device/usage/", token, body)
+            if (!seen(context, reply)) return
+            if (!reply.ok && reply.status !in 400..499) return
+            // Sent, or too old for the server: either way it is done. A newer copy of the same day may
+            // have arrived meanwhile; only the copy that was sent is removed.
+            val now = Queues.parse(Store.getString(context, Store.USAGE_WAITING)) ?: JSONObject()
+            if (now.optJSONObject(day)?.toString() == entry.toString()) now.remove(day)
+            Store.setString(context, Store.USAGE_WAITING, now.toString())
+        }
+    }
+
     // --- Helpers -----------------------------------------------------------------------------
 
     private fun activeToken(context: Context): String? =
@@ -146,14 +413,21 @@ object Sync {
         if (Store.status(context) == Store.NONE) return
         Journal.add(context, "UNPAIRED", "the server no longer knows this phone")
         Store.clearPairing(context)
+        Queues.clearAll(context)
         HeartbeatReceiver.cancel(context)
         GuardService.stop(context)
     }
 
-    private fun battery(context: Context): Int? = try {
+    fun battery(context: Context): Int? = try {
         val manager = context.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
         manager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY).takeIf { it in 0..100 }
     } catch (e: Exception) {
         null
+    }
+
+    private fun iso(time: Long): String {
+        val format = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US)
+        format.timeZone = TimeZone.getTimeZone("UTC")
+        return format.format(Date(time))
     }
 }

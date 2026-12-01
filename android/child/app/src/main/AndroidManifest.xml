@@ -14,6 +14,17 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- Where the child is: every 10 minutes and with an SOS (0.2). "All the time" is asked separately. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    <!-- Not CAMERA: the phone's own camera app takes task photos, which needs no permission. -->
+    <uses-feature
+        android:name="android.hardware.location"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
 
     <queries>
         <!-- Apps with an icon: their names go to the parent, who chooses which ones to block. -->
@@ -25,6 +36,10 @@
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.HOME" />
+        </intent>
+        <!-- Camera apps that can take a task photo. -->
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE" />
         </intent>
         <!-- Phone makers' own "autostart" screens (see Permissions.kt). -->
         <package android:name="com.miui.securitycenter" />
@@ -64,6 +79,16 @@
         <activity
             android:name=".AboutActivity"
             android:exported="false" />
+        <activity
+            android:name=".RewardsActivity"
+            android:exported="false" />
+
+        <!-- The camera app writes the task photo into this app's private folder through it. -->
+        <provider
+            android:name=".PhotoProvider"
+            android:authorities="uz.famillyapp.child.photos"
+            android:exported="false"
+            android:grantUriPermissions="true" />
 
         <service
             android:name=".GuardService"

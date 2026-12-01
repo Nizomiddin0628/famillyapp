@@ -6,7 +6,8 @@ import android.os.Bundle
 /**
  * "What my parents see": the app is open about what it does. This page lists exactly what this
  * version sends to the parents, what they control, and what they never see. Keep it true: when a
- * version starts sending something new (screen time per app, location), it is added here in the same release.
+ * version starts sending something new, it is added here in the same release. It is also the
+ * "prominent disclosure" Google Play asks for before background location.
  */
 class AboutActivity : Activity() {
 
@@ -18,10 +19,14 @@ class AboutActivity : Activity() {
         page.addView(Ui.label(this, getString(R.string.about_intro), 16f, R.color.text_second))
         page.addView(Ui.gap(this, 16))
 
-        section(page, R.string.about_sees_title, R.color.brand_tint, R.string.about_sees_1, R.string.about_sees_2, R.string.about_sees_3)
+        section(
+            page, R.string.about_sees_title, R.color.brand_tint,
+            R.string.about_sees_1, R.string.about_sees_2, R.string.about_sees_3,
+            R.string.about_sees_4, R.string.about_sees_5, R.string.about_sees_6,
+        )
         section(
             page, R.string.about_controls_title, R.color.saffron_tint,
-            R.string.about_controls_1, R.string.about_controls_2, R.string.about_controls_3,
+            R.string.about_controls_1, R.string.about_controls_2, R.string.about_controls_3, R.string.about_controls_4,
         )
         section(
             page, R.string.about_not_title, R.color.teal_tint,

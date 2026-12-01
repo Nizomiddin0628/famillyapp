@@ -18,10 +18,19 @@ class SetupActivity : Activity() {
     companion object {
         /** Opened from the home screen to look the permissions over, not as a step of the first start. */
         const val EXTRA_REVIEW = "review"
+
+        /** Which version of this screen the child went through (see MainActivity.SETUP_VERSION). */
+        const val EXTRA_VERSION = "version"
+
+        private const val ASK_NOTIFICATIONS = 1
+        private const val ASK_LOCATION = 2
+        private const val ASK_LOCATION_ALWAYS = 3
     }
 
     private lateinit var rows: LinearLayout
     private var askedForNotifications = false
+    private var askedForLocation = false
+    private var askedForLocationAlways = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -72,9 +81,36 @@ class SetupActivity : Activity() {
             // Android shows its own question once or twice; after that only the settings page can turn them on.
             if (Build.VERSION.SDK_INT >= 33 && !askedForNotifications) {
                 askedForNotifications = true
-                requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
+                requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), ASK_NOTIFICATIONS)
             } else {
                 open(Permissions.notificationScreen(this))
+            }
+        }
+        // Location: first "while using the app", then (Android 10 and newer) "all the time", which Android
+        // only lets an app ask for once the first one is given.
+        val located = Places.allowed(this)
+        val locationWhy = if (located && !Places.switchedOn(this)) R.string.location_switched_off else R.string.perm_location_why
+        row(R.string.perm_location, locationWhy, located, required = false) {
+            if (!askedForLocation) {
+                askedForLocation = true
+                requestPermissions(
+                    arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION),
+                    ASK_LOCATION,
+                )
+            } else {
+                open(Permissions.appDetailsScreen(this))
+            }
+        }
+        if (Build.VERSION.SDK_INT >= 29) {
+            row(R.string.perm_location_always, R.string.perm_location_always_why, Places.allowedAlways(this), required = false) {
+                when {
+                    !located -> Toast.makeText(this, getString(R.string.perm_location_first), Toast.LENGTH_LONG).show()
+                    !askedForLocationAlways -> {
+                        askedForLocationAlways = true
+                        requestPermissions(arrayOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION), ASK_LOCATION_ALWAYS)
+                    }
+                    else -> open(Permissions.appDetailsScreen(this))
+                }
             }
         }
         row(R.string.perm_battery, R.string.perm_battery_why, Permissions.ignoresBatteryLimits(this), required = false) {
@@ -127,6 +163,8 @@ class SetupActivity : Activity() {
             return
         }
         Store.setFlag(this, Store.SETUP_SEEN, true)
+        val version = intent.getLongExtra(EXTRA_VERSION, 0L)
+        if (version > Store.getLong(this, Store.SETUP_VERSION)) Store.setLong(this, Store.SETUP_VERSION, version)
         if (!intent.getBooleanExtra(EXTRA_REVIEW, false)) startActivity(Intent(this, MainActivity::class.java))
         finish()
     }

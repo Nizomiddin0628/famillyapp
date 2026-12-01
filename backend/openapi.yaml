@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Family app API
-  version: 0.5.2
+  version: 0.5.3
   description: Backend for the parent app and the child companion app.
 paths:
   /api/v1/auth/code/:
@@ -625,7 +625,7 @@ paths:
     post:
       operationId: v1_device_locations_create
       description: Locations taken since the last upload (up to 100 at once, at most
-        7 days old).
+        7 days old). Safe to send again.
       tags:
       - device
       requestBody:

@@ -4,11 +4,11 @@ Ota-ona va bola uchun ilova: vazifalar, sovg'alar, ekran vaqti, joylashuv.
 
 | Papka | Nima | Holat |
 |---|---|---|
-| `backend/` | Server: Django va REST API | 0.5.2: MVP uchun to'liq. Kirish (Eskiz SMS), oila va taklif, ulash, Bepul/Premium, vazifalar, ball va sovg'a, ekran vaqti, foydalanish, joylashuv, SOS, ogohlantirishlar, push, Telegram hisobot, murojaatlar |
+| `backend/` | Server: Django va REST API | 0.5.3: MVP uchun to'liq. Kirish (Eskiz SMS), oila va taklif, ulash, Bepul/Premium, vazifalar, ball va sovg'a, ekran vaqti, foydalanish, joylashuv, SOS, ogohlantirishlar, push, Telegram hisobot, murojaatlar |
 | `android/block-probe/` | Bloklash sinovi: bola telefonida ilovani yopish va fon xizmati tirikligini o'lchash (Kotlin) | 0.1: Windows'da build o'tdi, telefonda Test A o'tdi (tanlangan ilova bloklanadi); Test B (24 soat, uch telefon) kutilmoqda |
-| `android/child/` | Bola ilovasi (Kotlin): ulash, ruxsatlar, ekran vaqti va ilovalarni bloklash, "tirikman" signali | 0.1: yozildi, Windows'da build va telefonda sinov kutilmoqda |
+| `android/child/` | Bola ilovasi (Kotlin): ulash, ruxsatlar, ekran vaqti va ilovalarni bloklash, vazifalar va rasm, ball va sovg'alar, SOS, joylashuv | 0.2: yozildi; 0.1 Windows'da build bo'ldi, telefonda sinov boshlandi |
 | `android/` (qolgani) | Ota-ona ilovasi | bola ilovasidan keyin |
-| `tools/` | `apply-zip.ps1`: zipni GitHub'ga yuklash. `parent.ps1`: ota-ona ilovasi bo'lguncha ota-ona amallari (kirish, oila, ulash kodi, limit, qulf, bloklash) | |
+| `tools/` | `apply-zip.ps1`: zipni GitHub'ga yuklash. `parent.ps1`: ota-ona ilovasi bo'lguncha ota-ona amallari (kirish, oila, ulash kodi, limit, qulf, bloklash, vazifa va tekshirish, sovg'a, joylashuv, ogohlantirishlar, ekran vaqti) | |
 
 Ishga tushirish va API ro'yxati: `backend/README.md`.
 

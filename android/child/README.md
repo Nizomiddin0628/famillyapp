@@ -1,4 +1,4 @@
-# Bola ilovasi (0.1)
+# Bola ilovasi (0.2)
 
 Bola telefonidagi yordamchi ilova. Ota-ona qo'ygan qoidalarni shu telefonda bajaradi: kunlik ekran vaqti, yopiq ilovalar va "hozir qulfla". Yashirin ishlamaydi: "Himoya yoqilgan" bildirishnomasi doim turadi va ichida "Ota-onam nimani ko'radi" sahifasi bor.
 
@@ -19,7 +19,20 @@ Hech qanday tashqi kutubxona ishlatilmagan: faqat Android'ning o'zi. Ilova nomi 
 | Himoya o'chirilsa | Ruxsat olib tashlansa, bildirishnoma o'zgaradi va ota-onaga ogohlantirish ketadi |
 | Vaqtni aldash | Qoidalar server vaqti bilan tekshiriladi: telefon soatini bir kun oldinga surish yangi limit bermaydi |
 
-Vazifalar, rasm, ball va sovg'alar, SOS, joylashuv va foydalanish vaqtini yuborish keyingi versiyada (0.2).
+## 0.2 da qo'shilgani
+
+| Qism | Qanday ishlaydi |
+|---|---|
+| Bugungi vazifalar | Bosh ekranda kartalar: nomi, ball va bonus daqiqa, holati (yuborilmoqda, tekshirilyapti, tasdiqlandi, qaytarildi va ota-ona izohi). Ro'yxat ilova ochiq paytda har 30 soniyada yangilanadi |
+| Rasm bilan topshirish | Telefonning o'z kamerasi ochiladi, rasm ilovaning yopiq papkasiga tushadi (galereyaga emas), taxminan 200 KB gacha siqiladi va yuborilgach o'chiriladi. Limit tugagan yoki qulf bo'lsa ham kamera 3 daqiqa ochiq turadi |
+| Internetsiz | Topshiriq, joylashuv va SOS navbatga yoziladi va internet paydo bo'lishi bilan yuboriladi. Kechagi vazifani ertasi kuni topshirish ham mumkin |
+| Ball va sovg'alar | Bosh ekranda ball va eng yaqin sovg'aga qancha qolgani; alohida sahifada hamma sovg'alar, har biri chizig'i bilan |
+| SOS | Katta qizil tugma, tasdiq so'raydi. Joylashuv bilan yuboriladi, internet bo'lmasa har 20 soniyada qayta uriniladi va qo'ng'iroq qilish taklif qilinadi |
+| Joylashuv | Har 10 daqiqada (telefon uxlaganda ham, alarm orqali) va SOS bosilganda. Ruxsat ixtiyoriy: "Joylashuv" va "Joylashuv: har doim" |
+| Ekran vaqti ota-onaga | Har bir ilovada bugun qancha vaqt o'tgani har 15 daqiqada yuboriladi; telefon o'chiq bo'lgan kunning oxirgi raqamlari keyin yetkaziladi |
+| "Ota-onam nimani ko'radi" | Yangi narsalar qo'shildi: ilovalar bo'yicha vaqt, joylashuv, vazifa rasmi |
+
+0.1 dan yangilanganda ruxsatlar ekrani bir marta qayta ochiladi: joylashuvni yoqish uchun.
 
 ### Bloklash nega tezroq
 
@@ -44,6 +57,10 @@ Ikonkani xira qilish va ilovani umuman ochtirmaslik oddiy ilovaning qo'lidan kel
 | `PairActivity.kt`, `SetupActivity.kt`, `MainActivity.kt`, `AboutActivity.kt` | Ulash, ruxsatlar, bosh ekran, "Ota-onam nimani ko'radi" |
 | `Store.kt` | Telefonda saqlanadigan narsalar va jurnal |
 | `Ui.kt`, `res/` | Ko'rinish: dizayn v2 ranglari, Unbounded va Onest shriftlari (`assets/fonts`, litsenziyalari `licenses/` da) |
+| `RewardsActivity.kt` | Ball va sovg'alar sahifasi |
+| `Photos.kt` | Vazifa rasmi: kamera uchun fayl, siqish, rasmni ilova papkasiga yozdiruvchi provider |
+| `Places.kt` | Joylashuv (Android'ning o'zi, Google kutubxonasisiz) |
+| `Queues.kt` | Yuborilishi kerak bo'lgan narsalar navbati va vazifa, sovg'a ro'yxatlari |
 | `checks/RulesTest.kt` | Qoidalar va vaqt sanash tekshiruvlari (ilovaga kirmaydi) |
 
 ## 1. Yig'ish
@@ -65,10 +82,10 @@ Xato chiqsa, qizil qatorlarni Claude'ga yuboring. Kod Claude tomonida Android 16
 Kompyuterda (PowerShell):
 
 ```powershell
-Copy-Item "$HOME\projects\famillyapp\android\child\app\build\outputs\apk\debug\app-debug.apk" (Join-Path ([Environment]::GetFolderPath("Desktop")) "birga-bola-0.1.apk")
+Copy-Item "$HOME\projects\famillyapp\android\child\app\build\outputs\apk\debug\app-debug.apk" (Join-Path ([Environment]::GetFolderPath("Desktop")) "birga-bola-0.2.apk")
 ```
 
-Ish stolidagi `birga-bola-0.1.apk` faylini Telegram'da Saved Messages'ga tashlang, telefonda ochib o'rnating. Sinov ilovasi (Bloklash sinovi) telefonda tursa, avval undagi himoyani o'chiring: ikkalasi birga ishlasa, natijani ajratib bo'lmaydi.
+Ish stolidagi APK faylini Telegram'da Saved Messages'ga tashlang, telefonda ochib o'rnating. Sinov ilovasi (Bloklash sinovi) telefonda tursa, avval undagi himoyani o'chiring: ikkalasi birga ishlasa, natijani ajratib bo'lmaydi.
 
 ## 3. Ulash (ota-ona ilovasi bo'lguncha `tools\parent.ps1` bilan)
 
@@ -85,13 +102,26 @@ Buyruqlar ro'yxati: `powershell -ExecutionPolicy Bypass -File tools\parent.ps1 h
 
 `block youtube` qiling, 2 daqiqa kuting (qoidalar yangilanadi) yoki ilovani ochib-yoping (darhol yangilanadi). YouTube'ni 10 marta oching. Keyin ilovada **Jurnalni yuborish** ni bosing: hisobotdagi "0,3 soniya ichida" va "1 soniya ichida" qatorlari natija.
 
+## 4.1. Vazifa, ball va SOS sinovi
+
+1. `task "Xonani yig'ish" 10`: rasm bilan vazifa; `task "Kitob o'qish" 5 rasmsiz`: rasmsiz. `templates` va `tmpl 3`: tayyor shablondan.
+2. Telefonda vazifa 30 soniya ichida chiqadi. "Rasmga olish" yoki "Bajardim" ni bosing.
+3. `review`: tekshirish kutayotganlar; `photo 1`: rasmni ochadi; `ok 1` yoki `no 1 "izoh"`.
+4. `reward "Velosiped" 30`, keyin `rewards`. Ball yetganda telefonda "Yetding!" chiqadi; `give 1`: sovg'ani berish.
+5. Telefonda SOS ni bosing: `alerts` SOS ni, `where` joylashuvni ko'rsatadi (`where open`: xaritada).
+6. 15 daqiqadan keyin `usage`: ilovalar bo'yicha bugungi vaqt.
+
 ## 5. Sinov B: 24 soat
 
-Telefonni bir sutka odatdagidek ishlating, bir marta o'chirib-yoqing. Keyin **Jurnalni yuborish**. Hisobotda xizmat necha marta qayta ishga tushgani va qancha vaqt to'xtab qolgani chiqadi. Shu vaqt ichida `parent.ps1 devices` "oxirgi aloqa" ni ko'rsatadi: u 30 daqiqadan eskirmasligi kerak (telefon o'chiq paytdan tashqari). Uchala telefonda (Xiaomi, Samsung, Tecno) takrorlang.
+Telefonni bir sutka odatdagidek ishlating, bir marta o'chirib-yoqing. Keyin **Jurnalni yuborish**. Hisobotda xizmat necha marta qayta ishga tushgani, qancha vaqt to'xtab qolgani va joylashuv necha marta olingani chiqadi. Shu vaqt ichida `parent.ps1 devices` "oxirgi aloqa" ni ko'rsatadi: u 30 daqiqadan eskirmasligi kerak (telefon o'chiq paytdan tashqari).
+
+Uchala telefonda (Xiaomi, Samsung, Tecno) takrorlang. Bepul tarifda bolaga bitta telefon ulanadi, shuning uchun avval admin'da oilaga Premium bering (Families, oilani belgilang, "Give Premium with no end date"): bolaga 3 tagacha telefon ulanadi.
 
 ## Ma'lum cheklovlar
 
-- Push (Firebase) hali ulanmagan: qoida o'zgarishi telefonga 2 daqiqa ichida yetadi (ilova ochilsa, darhol).
+- Push (Firebase) hali ulanmagan: qoida o'zgarishi telefonga 2 daqiqa ichida yetadi (ilova ochilsa, darhol). Ota-ona "hozir yangila" (`locate`) qilsa ham telefon uni Firebase'siz eshitmaydi: joylashuv baribir har 10 daqiqada keladi.
+- Ilova yopiq paytda Android joylashuvni soatiga bir necha martagina beradi; ba'zi telefonlar eski nuqtani qaytaradi. Jurnaldagi "Joylashuv olindi / olinmadi" qatori har bir telefon qanday ishlashini ko'rsatadi.
+- Google Play'ga chiqarishda "Joylashuv: har doim" uchun alohida ariza va video kerak bo'ladi (ota-ona nazorati ilovalariga ruxsat beriladi).
 - Ekran o'chiq paytda xizmat ilovalarni tekshirmaydi (batareya uchun), lekin tirik turadi.
 - Ikki oynali rejimda faqat oxirgi tanlangan ilova ko'riladi.
 - Telefon, sozlamalar va bosh ekran hech qachon yopilmaydi: aks holda telefonni boshqarib bo'lmay qoladi. Bola sozlamalardan ruxsatni o'chirsa, ota-onaga ogohlantirish ketadi.
