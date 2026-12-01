@@ -25,6 +25,17 @@ def pending_cutoff():
 
 @transaction.atomic
 def create_family(user, name: str, timezone_name: str = "") -> Family:
+    """An adult starts one family. A plan is given to a family, so a second family of the same
+    parent would be a second free plan: more children are added to the family, not to a new one.
+
+    Someone who is only a guardian elsewhere (a grandmother in her son's family) may still start
+    a family of her own, and anyone may join other families with an invite.
+    """
+    # Lock the adult's own row, so two requests at once cannot both pass the check.
+    type(user).objects.select_for_update().get(pk=user.pk)
+    own = Membership.objects.filter(user=user, role=Membership.Role.PARENT).values_list("family_id", flat=True).first()
+    if own is not None:
+        raise ApiError("family_exists", "You already have a family.", status.HTTP_409_CONFLICT, family=str(own))
     family = Family(name=name, created_by=user)
     if timezone_name:
         family.timezone = timezone_name
@@ -197,6 +208,8 @@ def accept_invite(code: str, user) -> Membership:
     family = Family.objects.select_for_update().get(pk=invite.family_id)
     if Membership.objects.filter(family=family, user=user).exists():
         raise ApiError("already_member", "You are already in this family.", status.HTTP_409_CONFLICT)
+    if Membership.objects.filter(user=user).count() >= settings.MAX_FAMILIES_PER_ADULT:
+        raise ApiError("too_many_families", "You are in too many families already.", status.HTTP_409_CONFLICT)
     adults = Membership.objects.filter(family=family).count()
     billing.require_capacity(billing.current_plan(family.pk), "max_adults", adults)
     membership = Membership.objects.create(family=family, user=user, role=invite.role)

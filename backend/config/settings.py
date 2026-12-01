@@ -179,7 +179,7 @@ DOCS_PUBLIC = env_bool("DOCS_PUBLIC", DEBUG)
 SPECTACULAR_SETTINGS = {
     "TITLE": "Family app API",
     "DESCRIPTION": "Backend for the parent app and the child companion app.",
-    "VERSION": "0.5.1",
+    "VERSION": "0.5.2",
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
     "SERVE_PERMISSIONS": [
@@ -205,6 +205,12 @@ ESKIZ_EMAIL = env("ESKIZ_EMAIL")
 ESKIZ_PASSWORD = env("ESKIZ_PASSWORD")
 ESKIZ_FROM = env("ESKIZ_FROM", "4546")
 DEFAULT_PHONE_COUNTRY_CODE = env("DEFAULT_PHONE_COUNTRY_CODE", "998")
+# Codes go only to numbers of these countries (comma-separated calling codes). An SMS abroad costs
+# many times more, and sending to foreign numbers is how SMS fraud drains an account. Empty = any country.
+SMS_COUNTRY_CODES = env_list("SMS_COUNTRY_CODES", "998")
+# All sign-in SMS together per day (the day in Tashkent). When it is reached, no more codes go out
+# until midnight and the team is told once. 0 = no limit.
+SMS_DAILY_LIMIT = env_int("SMS_DAILY_LIMIT", 2000)
 OTP_LENGTH = 6
 OTP_TTL_SECONDS = env_int("OTP_TTL_SECONDS", 300)
 OTP_RESEND_SECONDS = env_int("OTP_RESEND_SECONDS", 60)
@@ -249,6 +255,8 @@ INVITE_TTL_SECONDS = env_int("INVITE_TTL_SECONDS", 7 * 24 * 3600)
 MAX_CHILDREN_PER_FAMILY = 10
 MAX_ADULTS_PER_FAMILY = 10
 MAX_DEVICES_PER_CHILD = 5
+# An adult starts one family and may be invited into others (two sets of grandchildren, say).
+MAX_FAMILIES_PER_ADULT = 5
 
 # --- Tasks, photos and rewards ----------------------------------------------------
 # Task photos. On the server: /var/lib/famillyapp/media (server-install.sh sets it). Cloudflare R2

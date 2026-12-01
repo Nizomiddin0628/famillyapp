@@ -56,6 +56,22 @@ class InviteTests(PushTestCase):
         self.assertEqual(self.client.delete(f"/api/v1/invites/{invite['id']}/").status_code, 204)
         self.assertEqual(self.client.get(f"/api/v1/families/{self.family_id}/invites/").data, [])
 
+    def test_joining_is_possible_with_a_family_of_ones_own_but_not_without_end(self):
+        other = self.adult_client()
+        self.assertEqual(other.post("/api/v1/families/", {"name": "Jasurlar"}, format="json").status_code, 201)
+        code = self.invite(role="guardian")["code"]
+        self.assertEqual(other.post("/api/v1/invites/accept/", {"code": code}, format="json").status_code, 201)
+        with self.settings(MAX_FAMILIES_PER_ADULT=2):
+            someone = User.objects.create_user(THIRD_PHONE)
+            family = Family.objects.create(name="Uchinchi", created_by=someone)
+            Membership.objects.create(family=family, user=someone, role="parent")
+            invite = FamilyInvite.objects.create(
+                family=family, code="ABCDEFGH", role="guardian", created_by=someone,
+                expires_at=timezone.now() + timedelta(days=1),
+            )
+            refused = other.post("/api/v1/invites/accept/", {"code": invite.code}, format="json")
+            self.assertEqual((refused.status_code, refused.data["code"]), (409, "too_many_families"))
+
     def test_guardian_cannot_invite(self):
         self.assertEqual(self.guardian().post(f"/api/v1/families/{self.family_id}/invites/", {}, format="json").status_code, 403)
 

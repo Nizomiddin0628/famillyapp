@@ -10,6 +10,7 @@ from django.test import TransactionTestCase, override_settings
 from common.dates import family_today
 from config.errors import ApiError
 from families import services as families
+from families.models import Family
 from tasks import services as tasks
 from tasks.models import TaskSubmission
 
@@ -71,6 +72,13 @@ class RaceTests(TransactionTestCase):
         code = services.request_code(PHONE)
         results = together(lambda n: services.verify_code(PHONE, code), 6)
         self.assertEqual(sum(1 for r in results if r is None), 1)
+
+    def test_two_taps_on_create_make_one_family(self):
+        user = User.objects.create_user(PHONE)
+        results = together(lambda n: families.create_family(user, f"Oila {n}").pk, 6)
+        self.assertEqual(Family.objects.count(), 1)
+        refused = [r for r in results if isinstance(r, ApiError)]
+        self.assertEqual((len(refused), {r.detail.code for r in refused}), (5, {"family_exists"}))
 
     def test_double_tap_on_done_gives_one_mark(self):
         user = User.objects.create_user(PHONE)

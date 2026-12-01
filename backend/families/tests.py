@@ -78,6 +78,22 @@ class FamilyTests(FamilyTestCase):
         self.assertEqual(family["plan"]["limits"]["children"], 1)
         self.assertFalse(family["plan"]["features"]["per_app_limits"])
 
+    def test_an_adult_starts_one_family(self):
+        again = self.client.post("/api/v1/families/", {"name": "Ikkinchi oila"}, format="json")
+        self.assertEqual((again.status_code, again.data["code"]), (409, "family_exists"))
+        self.assertEqual(again.data["family"], self.family_id)
+        self.assertEqual(Family.objects.count(), 1)
+
+    def test_a_guardian_elsewhere_may_start_a_family_of_her_own(self):
+        grandma = User.objects.create_user(OTHER_PHONE, full_name="Buvi")
+        Membership.objects.create(family=self.family, user=grandma, role="guardian")
+        client = APIClient()
+        client.force_authenticate(grandma)
+        own = client.post("/api/v1/families/", {"name": "Buvining oilasi"}, format="json")
+        self.assertEqual(own.status_code, 201, own.data)
+        self.assertEqual(sorted(f["role"] for f in client.get("/api/v1/families/").data), ["guardian", "parent"])
+        self.assertEqual(client.post("/api/v1/families/", {"name": "Yana"}, format="json").data["code"], "family_exists")
+
     def test_unknown_timezone_is_rejected(self):
         response = self.client.post("/api/v1/families/", {"name": "X", "timezone": "Mars/Olympus"}, format="json")
         self.assertEqual(response.status_code, 400)

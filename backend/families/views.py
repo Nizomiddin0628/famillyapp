@@ -46,7 +46,10 @@ class FamilyListCreateView(APIView):
 
     @extend_schema(request=FamilySerializer, responses={201: FamilySerializer}, tags=["family"])
     def post(self, request):
-        """Create a family. The creator becomes its first parent. A new family starts on the free plan."""
+        """Create a family. The creator becomes its first parent. A new family starts on the free plan.
+
+        An adult starts one family: 409 family_exists (with its id) if they are a parent in one already.
+        """
         serializer = FamilySerializer(data=request.data, context={"request": request})
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data

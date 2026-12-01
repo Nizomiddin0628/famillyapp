@@ -41,6 +41,12 @@ class PhoneTests(TestCase):
         for raw in ["+998 (90) 123-45-67", "998901234567", "00998901234567"]:
             self.assertEqual(normalize_phone(raw), PHONE)
 
+    def test_uzbek_number_has_nine_digits_after_the_code(self):
+        for raw in ["+99890123456", "+9989012345678", "998 90 123 45"]:
+            with self.assertRaises(ValueError, msg=raw):
+                normalize_phone(raw)
+        self.assertEqual(normalize_phone("+7 916 123-45-67"), "+79161234567")  # other countries: only the length is checked
+
     def test_garbage_is_rejected(self):
         for raw in ["", "12345", "abc", "1" * 20]:
             with self.assertRaises(ValueError):
@@ -144,6 +150,38 @@ class SignInTests(ApiTestCase):
         self.assertEqual(PhoneCode.objects.get().attempts, 1)
         self.assertEqual(self.client.post("/api/v1/auth/verify/", {"phone": PHONE, "code": code}, format="json").status_code, 200)
         self.assertEqual(PhoneCode.objects.get().attempts, 1)
+
+    def test_codes_go_only_to_supported_countries(self):
+        response = self.client.post("/api/v1/auth/code/", {"phone": "+7 916 123-45-67"}, format="json")
+        self.assertEqual((response.status_code, response.data["code"]), (400, "country_not_supported"))
+        self.assertEqual(response.data["countries"], ["+998"])
+        self.assertEqual((len(MemorySmsBackend.outbox), PhoneCode.objects.count()), (0, 0))
+        with override_settings(SMS_COUNTRY_CODES=["998", "7"]):
+            self.request_code("+79161234567")
+        with override_settings(SMS_COUNTRY_CODES=[]):  # empty = any country
+            self.request_code("+12025550123")
+        self.assertEqual(len(MemorySmsBackend.outbox), 2)
+
+    @override_settings(SMS_DAILY_LIMIT=2)
+    def test_daily_limit_for_all_sms_together(self):
+        self.request_code("+998901110001")
+        self.request_code("+998901110002")
+        with self.assertLogs("accounts.services", level="ERROR") as logs:
+            for last in ["3", "4"]:
+                response = self.client.post("/api/v1/auth/code/", {"phone": f"+99890111000{last}"}, format="json")
+                self.assertEqual((response.status_code, response.data["code"]), (503, "sms_limit_reached"))
+        self.assertEqual(len(logs.output), 1)  # the team is told once, not on every refused request
+        self.assertEqual((len(MemorySmsBackend.outbox), PhoneCode.objects.count()), (2, 2))
+        # A refused request for a number (asked again too soon) does not use up the day's limit.
+        cache.clear()
+        self.request_code("+998901110005")
+        self.client.post("/api/v1/auth/code/", {"phone": "+998901110005"}, format="json")
+        self.request_code("+998901110006")
+
+    @override_settings(SMS_DAILY_LIMIT=0)
+    def test_no_daily_limit_when_zero(self):
+        for n in range(5):
+            self.request_code(f"+99890111000{n}")
 
     def test_invalid_phone_is_a_validation_error(self):
         response = self.client.post("/api/v1/auth/code/", {"phone": "12"}, format="json")

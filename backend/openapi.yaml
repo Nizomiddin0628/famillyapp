@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Family app API
-  version: 0.5.1
+  version: 0.5.2
   description: Backend for the parent app and the child companion app.
 paths:
   /api/v1/auth/code/:
@@ -885,8 +885,10 @@ paths:
           description: ''
     post:
       operationId: v1_families_create
-      description: Create a family. The creator becomes its first parent. A new family
-        starts on the free plan.
+      description: |-
+        Create a family. The creator becomes its first parent. A new family starts on the free plan.
+
+        An adult starts one family: 409 family_exists (with its id) if they are a parent in one already.
       tags:
       - family
       requestBody:

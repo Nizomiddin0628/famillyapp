@@ -1,5 +1,7 @@
+import logging
 import secrets
 import uuid
+import zoneinfo
 from datetime import timedelta
 
 from django.conf import settings
@@ -19,6 +21,9 @@ from .sms import get_sms_backend
 
 SESSION_TOUCH_SECONDS = 3600  # how often a refresh may write last_used_at
 REQUEST_LOCK_SECONDS = 45  # longer than the slowest SMS send (two tries of 15 s each)
+BUDGET_ZONE = zoneinfo.ZoneInfo("Asia/Tashkent")  # the day of the daily SMS limit
+
+logger = logging.getLogger(__name__)
 
 
 def _hash(phone: str, code: str) -> str:
@@ -27,6 +32,10 @@ def _hash(phone: str, code: str) -> str:
 
 def request_code(phone: str) -> str:
     """Create and send a sign-in code. Returns the code so the caller can echo it in development."""
+    codes = settings.SMS_COUNTRY_CODES
+    if codes and not any(phone.startswith(f"+{code}") for code in codes):
+        raise ApiError("country_not_supported", "Sign-in works only with phone numbers of the supported countries.",
+                       countries=[f"+{code}" for code in codes])
     # One request at a time per number: without this, requests sent at the same moment all pass the
     # checks below before any of them has saved its code, and each sends (and pays for) an SMS.
     lock = f"otp-request:{phone}"
@@ -56,6 +65,10 @@ def _request_code(phone: str) -> str:
         raise ApiError("too_many_codes", "Too many codes requested for this number. Try again tomorrow.",
                        status.HTTP_429_TOO_MANY_REQUESTS, retry_after=24 * 3600)
 
+    if not _within_daily_budget():
+        raise ApiError("sms_limit_reached", "Codes cannot be sent right now. Try again later.",
+                       status.HTTP_503_SERVICE_UNAVAILABLE)
+
     code = "".join(secrets.choice("0123456789") for _ in range(settings.OTP_LENGTH))
     PhoneCode.objects.create(
         phone=phone,
@@ -64,6 +77,34 @@ def _request_code(phone: str) -> str:
     )
     get_sms_backend().send(phone, settings.SMS_CODE_TEXT.format(code=code))
     return code
+
+
+def _within_daily_budget() -> bool:
+    """Count one more SMS for today; False once the day's limit (SMS_DAILY_LIMIT) is used up.
+
+    The counter lives in the cache (Redis on the server), so all workers share it and counting
+    costs no database query. The team hears about a used-up limit once a day.
+    """
+    limit = settings.SMS_DAILY_LIMIT
+    if limit <= 0:
+        return True
+    day = timezone.now().astimezone(BUDGET_ZONE).date().isoformat()
+    key = f"sms-sent:{day}"
+    cache.add(key, 0, 2 * 24 * 3600)
+    try:
+        sent = cache.incr(key)
+    except ValueError:  # the key vanished between the two calls
+        cache.set(key, 1, 2 * 24 * 3600)
+        sent = 1
+    if sent <= limit:
+        return True
+    if cache.add(f"sms-limit-told:{day}", 1, 2 * 24 * 3600):
+        logger.error(
+            "The daily limit of %s sign-in SMS is used up: no more codes are sent until midnight in Tashkent. "
+            "If this is real demand, raise SMS_DAILY_LIMIT in .env; if not, someone is abusing the sign-in.",
+            limit,
+        )
+    return False
 
 
 def verify_code(phone: str, code: str) -> None:

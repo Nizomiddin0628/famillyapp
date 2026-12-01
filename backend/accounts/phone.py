@@ -15,4 +15,6 @@ def normalize_phone(raw: str) -> str:
         digits = settings.DEFAULT_PHONE_COUNTRY_CODE + digits
     if not 10 <= len(digits) <= 15:
         raise ValueError("Not a valid phone number.")
+    if digits.startswith("998") and len(digits) != 12:
+        raise ValueError("An Uzbek number has 9 digits after +998.")
     return f"+{digits}"

@@ -1,4 +1,4 @@
-# Oilaviy ilova: backend (0.5.1)
+# Oilaviy ilova: backend (0.5.2)
 
 Ota-ona ilovasi va bola telefonidagi ilova uchun server. Django 5.2, Django REST Framework, PostgreSQL, Redis.
 
@@ -58,6 +58,8 @@ Muddat tugasa, oila o'zi Bepul tarifga qaytadi, buning uchun hech narsa qilish s
 
 Payme va Click ulanganda ular ham xuddi shunday obuna yozadi (`source = payme/click`, `external_id` = to'lov raqami). Hozir buning uchun joy tayyor, to'lovning o'zi hali yo'q.
 
+**Bir kishi bitta oila yaratadi.** Tarif oilaga berilgani uchun ikkinchi oila ikkinchi bepul tarif bo'lib qolardi. Shuning uchun biror oilada ota-ona (`parent`) bo'lgan kishi yangi oila yarata olmaydi: server `409 family_exists` va o'sha oilaning `family` raqamini qaytaradi. Buvi, bobo va ikkinchi ota-ona oilaga taklif kodi bilan qo'shiladi. Faqat kuzatuvchi (`guardian`) bo'lgan kishi, masalan o'g'lining oilasidagi buvi, o'z oilasini yarata oladi. Bir kishi ko'pi bilan 5 ta oilada bo'la oladi.
+
 Ilovada tarif chegarasiga yetilsa, server `403` va `{"code": "plan_limit", "limit": "children", "allowed": 1, "plan": "free"}` qaytaradi. Ilova shunda Premium taklifini ko'rsatadi.
 
 ## Kompyuterda ishga tushirish (Windows PowerShell)
@@ -88,7 +90,7 @@ python manage.py runserver
 python manage.py test
 ```
 
-213 ta test. Ular GitHub'da har push'da ikki marta yuradi: SQLite'da, hamda PostgreSQL va Redis bilan. To'rttasi bir vaqtda kelgan so'rovlarni sinaydi (`accounts/tests_races.py`); ularga haqiqiy qator qulfi kerak, shuning uchun faqat PostgreSQL'da yuradi, SQLite'da o'tkazib yuboriladi.
+221 ta test. Ular GitHub'da har push'da ikki marta yuradi: SQLite'da, hamda PostgreSQL va Redis bilan. Beshtasi bir vaqtda kelgan so'rovlarni sinaydi (`accounts/tests_races.py`); ularga haqiqiy qator qulfi kerak, shuning uchun faqat PostgreSQL'da yuradi, SQLite'da o'tkazib yuboriladi.
 
 ## API (hammasi `/api/v1/` ostida)
 
@@ -99,7 +101,7 @@ python manage.py test
 | `POST auth/refresh/` | Ota-ona ilovasi | Yangi access token beradi; chiqilgan bo'lsa `401 session_ended` |
 | `POST auth/logout/` | Ota-ona ilovasi | Shu telefondagi kirishni tugatadi |
 | `GET, PATCH me/` | Ota-ona ilovasi | O'z profili |
-| `GET, POST families/` | Ota-ona ilovasi | Oilalar ro'yxati (tarif, a'zolar va bolalar bilan); oila yaratish |
+| `GET, POST families/` | Ota-ona ilovasi | Oilalar ro'yxati (tarif, a'zolar va bolalar bilan); oila yaratish (bir kishi bitta oila yaratadi, ikkinchisiga `409 family_exists`) |
 | `GET, POST families/{id}/children/` | Ota-ona ilovasi | Bolalar ro'yxati; bola qo'shish (tarif chegarasi bilan) |
 | `GET, PATCH, DELETE children/{id}/` | Ota-ona ilovasi | Bola profili |
 | `POST children/{id}/pairing-code/` | Ota-ona ilovasi | Ulash kodi beradi |
@@ -209,7 +211,7 @@ Xatolar doim bir xil ko'rinishda keladi: `{"code": "invalid_code", "detail": "..
 | Vazifa rasmlari | 7 kunda o'chadi. Tozalash faqat rasmi bor qatorlarni ko'radigan qisman indeks bilan ishlaydi. Rasm hech qachon ochiq manzilda turmaydi: ota-ona uni oila tekshiruvidan o'tgan so'rov bilan oladi |
 | Tarif tekshiruvi | Keshdan o'qiladi (bazaga so'rov yo'q); obuna o'zgarsa o'sha oila keshi, tarif o'zgarsa hammasi yangilanadi |
 | Eski yozuvlar | Har soat: SMS kodlar (1 kun), joylashuv (30 kun), foydalanish (180 kun), eski sessiyalar. Bo'lib-bo'lib o'chiriladi, jadval qulflanib qolmaydi |
-| SMS kod | Bir raqamga kod so'rovlari navbat bilan bajariladi va kod tekshiruvi qator qulflangan holda o'tadi: bir vaqtda kelgan so'rovlar ortiqcha SMS yubormaydi va 5 ta urinishdan ko'p taxmin qila olmaydi. Bir raqamga soatiga 5 ta, sutkasiga 10 ta kod (`OTP_MAX_PER_DAY`) |
+| SMS kod | Bir raqamga kod so'rovlari navbat bilan bajariladi va kod tekshiruvi qator qulflangan holda o'tadi: bir vaqtda kelgan so'rovlar ortiqcha SMS yubormaydi va 5 ta urinishdan ko'p taxmin qila olmaydi. Bir raqamga soatiga 5 ta, sutkasiga 10 ta kod (`OTP_MAX_PER_DAY`). Kod faqat +998 raqamlarga yuboriladi (`SMS_COUNTRY_CODES`), hamma SMS birga kuniga 2000 tadan oshmaydi (`SMS_DAILY_LIMIT`) |
 | Rasm yuklash | Har bolaga sutkasiga 60 ta (`THROTTLE_PHOTO`), IP bo'yicha emas, bola bo'yicha sanaladi: buzuq yoki yomon niyatli telefon diskni to'ldira olmaydi |
 | CGNAT | Mobil operatorlarda ko'p mijoz bitta IP ortida, shuning uchun IP bo'yicha cheklov keng; asosiy himoya telefon raqami (SMS) va ota-ona tasdig'i (ulash) bo'yicha |
 | Admin | Katta jadvallarda to'liq sanoq o'chirilgan, sahifalar millionlab qatorda ham tez ochiladi |
@@ -302,3 +304,11 @@ Ota-ona ilovada "Telegram'ni ulash" tugmasini bosadi, bot ochiladi, **Start** bo
 4. `server-update.sh` ni ishga tushiring.
 
 Eskiz SMS yubora olmasa, ilova `503 sms_failed` oladi va xato jamoa guruhiga ham keladi.
+
+**SMS xarajatini himoya qilish** (`.env` da o'zgartiriladi):
+
+| Sozlama | Standart | Nima qiladi |
+|---|---|---|
+| `SMS_COUNTRY_CODES` | `998` | Kod faqat shu davlat kodlaridagi raqamlarga yuboriladi; boshqasiga `400 country_not_supported`. Bir nechta bo'lsa vergul bilan: `998,7`. Bo'sh = hamma davlat |
+| `SMS_DAILY_LIMIT` | `2000` | Hamma SMS birga, bir kunda (Toshkent vaqti bilan). Tugasa, yarim tungacha kod yuborilmaydi (`503 sms_limit_reached`) va jamoa guruhiga bir marta xabar keladi. `0` = cheklovsiz |
+| `OTP_MAX_PER_DAY` | `10` | Bitta raqamga 24 soatda nechta kod |
