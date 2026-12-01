@@ -1,0 +1,479 @@
+package uz.famillyapp.child
+
+import android.app.KeyguardManager
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.app.usage.UsageEvents
+import android.app.usage.UsageStatsManager
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.ServiceInfo
+import android.os.Build
+import android.os.Handler
+import android.os.HandlerThread
+import android.os.IBinder
+import android.os.Looper
+import android.os.PowerManager
+import android.os.SystemClock
+import android.telecom.TelecomManager
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.UUID
+
+/**
+ * The protection itself: a foreground service that watches which app is on screen, counts today's
+ * screen time, and covers an app the rules do not allow right now (a blocked app, the daily limit
+ * used up, or the parent's "lock now").
+ *
+ * It works from the copy of the rules kept on the phone, so it needs no internet to block.
+ * The notification "Himoya yoqilgan" is always visible: the app never works hidden.
+ */
+class GuardService : Service() {
+
+    companion object {
+        private const val CHANNEL_GUARD = "guard"
+        private const val CHANNEL_TIME = "time"
+        private const val NOTIFICATION_GUARD = 1
+        private const val NOTIFICATION_WARNING = 2
+        private const val EXTRA_REASON = "reason"
+
+        // UsageEvents.Event.ACTIVITY_RESUMED; the same value was MOVE_TO_FOREGROUND before Android 10.
+        private const val EVENT_TO_FOREGROUND = 1
+
+        @Volatile
+        var isRunning = false
+            private set
+
+        /** Today's counted screen time, for the home screen of the app. */
+        @Volatile
+        var usedSeconds = 0
+            private set
+
+        @Volatile
+        private var reloadRules = true
+
+        fun start(context: Context, reason: String) {
+            val intent = Intent(context, GuardService::class.java).putExtra(EXTRA_REASON, reason)
+            try {
+                context.startForegroundService(intent)
+            } catch (e: Exception) {
+                // Android may refuse a start from the background; opening the app or the next alarm tries again.
+                Journal.add(context, "ERROR", "could not start the service ($reason): ${e.javaClass.simpleName}")
+            }
+        }
+
+        fun stop(context: Context) {
+            context.stopService(Intent(context, GuardService::class.java))
+        }
+
+        /** New rules were saved: the service takes them at its next look, within a fraction of a second. */
+        fun rulesChanged() {
+            reloadRules = true
+        }
+    }
+
+    private val session = UUID.randomUUID().toString().take(8)
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private lateinit var worker: HandlerThread
+    private lateinit var workHandler: Handler
+    private lateinit var usage: UsageStatsManager
+    private lateinit var keyguard: KeyguardManager
+    private lateinit var overlay: BlockOverlay
+    private lateinit var counter: UsageCounter
+
+    @Volatile
+    private var screenOn = true
+    private var started = false
+
+    // Everything below is used on the worker thread only.
+    private var rules: Rules? = null
+    private var alwaysOpen: Set<String> = Config.ALWAYS_OPEN
+    private var homeScreens: Set<String> = emptySet()
+    private var lastQuery = 0L
+    private var foreground: String? = null
+    private var foregroundSince = 0L // by the phone's clock, as Android's record gives it
+    private var foregroundChangedAt = 0L // by uptime
+    private var lastLookAt = 0L
+    private var blockedApp: String? = null
+    private var blockedWhy = Block.NONE
+    private var blockShownAt = 0L
+    private var protectionOk = true
+    private var usageAccessOk = true
+    private var rulesAskedAt = 0L
+    private var usageSavedAt = 0L
+    private var usageRebuiltAt = 0L
+    private var permissionsCheckedAt = 0L
+
+    private val screenReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            when (intent.action) {
+                Intent.ACTION_SCREEN_ON -> {
+                    screenOn = true
+                    workHandler.post(look)
+                }
+                Intent.ACTION_SCREEN_OFF -> {
+                    screenOn = false
+                    workHandler.post { counter.save() }
+                }
+                Intent.ACTION_SHUTDOWN -> {
+                    // Tell the server the phone is being switched off, so nobody is alarmed by the silence.
+                    val pending = goAsync()
+                    val app = applicationContext
+                    Thread {
+                        try {
+                            Sync.heartbeatNow(app, event = "shutdown", timeoutMs = 3_000)
+                        } finally {
+                            pending.finish()
+                        }
+                    }.start()
+                }
+            }
+        }
+    }
+
+    private val look = object : Runnable {
+        override fun run() {
+            workHandler.removeCallbacks(this)
+            if (!screenOn) return // nothing to watch while the screen is off; saves battery
+            var fast = true
+            try {
+                fast = lookOnce()
+            } catch (e: Exception) {
+                Journal.add(this@GuardService, "ERROR", "look failed: ${e.javaClass.simpleName} ${e.message}")
+            }
+            workHandler.postDelayed(this, if (fast) Config.POLL_FAST_MS else Config.POLL_NORMAL_MS)
+        }
+    }
+
+    private val alive = object : Runnable {
+        override fun run() {
+            Journal.add(this@GuardService, "ALIVE", "session=$session")
+            workHandler.postDelayed(this, Config.ALIVE_MS)
+        }
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        usage = getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
+        keyguard = getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
+        overlay = BlockOverlay(this)
+        counter = UsageCounter(this)
+        worker = HandlerThread("guard").apply { start() }
+        workHandler = Handler(worker.looper)
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_SCREEN_ON)
+            addAction(Intent.ACTION_SCREEN_OFF)
+            addAction(Intent.ACTION_SHUTDOWN)
+        }
+        if (Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(screenReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        } else {
+            registerReceiver(screenReceiver, filter)
+        }
+        screenOn = (getSystemService(Context.POWER_SERVICE) as PowerManager).isInteractive
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        startForegroundNow(notification(true))
+        if (Store.status(this) != Store.ACTIVE) {
+            stopSelf() // not connected to a family (any more): nothing to protect
+            return START_NOT_STICKY
+        }
+        if (!started) {
+            started = true
+            isRunning = true
+            // No intent means Android brought the service back by itself after killing it.
+            val reason = intent?.getStringExtra(EXTRA_REASON) ?: "restarted by Android"
+            Journal.add(this, "START", "session=$session reason=$reason")
+            reloadRules = true
+            workHandler.post { prepare() }
+            workHandler.post(alive)
+            workHandler.post(look)
+            HeartbeatReceiver.schedule(this)
+            Sync.all(this)
+        }
+        return START_STICKY
+    }
+
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        Journal.add(this, "TASK_REMOVED", "session=$session")
+        super.onTaskRemoved(rootIntent)
+    }
+
+    override fun onDestroy() {
+        isRunning = false
+        if (started) Journal.add(this, "STOP", "session=$session")
+        workHandler.removeCallbacksAndMessages(null)
+        workHandler.post { counter.save() }
+        worker.quitSafely()
+        try {
+            unregisterReceiver(screenReceiver)
+        } catch (e: Exception) {
+            // not registered
+        }
+        overlay.hide()
+        super.onDestroy()
+    }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    // --- On the worker thread -------------------------------------------------------------------
+
+    /** Once per start: which apps may never be closed, and today's time counted so far. */
+    private fun prepare() {
+        homeScreens = findHomeScreens()
+        alwaysOpen = Config.ALWAYS_OPEN + homeScreens + setOfNotNull(packageName, defaultPhoneApp())
+        val zone = Store.zone(this)
+        counter.open(Decider.today(zone, trueNow()))
+        rebuildUsage(zone)
+    }
+
+    /**
+     * One look at the screen. Returns true when the next look should come soon: on the home screen
+     * and just after an app came up, which is when a blocked app is about to appear.
+     */
+    private fun lookOnce(): Boolean {
+        val wall = System.currentTimeMillis()
+        val uptime = SystemClock.elapsedRealtime()
+        val now = trueNow()
+
+        if (reloadRules) {
+            reloadRules = false
+            rules = Store.rules(this)
+        }
+        val current = rules
+        val zone = current?.zone ?: Store.zone(this)
+        val today = Decider.today(zone, now)
+        if (counter.day != today) {
+            counter.save()
+            counter.open(today)
+            rebuildUsage(zone)
+        }
+
+        if (usageAccessOk) {
+            readForeground(wall, uptime)
+        } else {
+            foreground = null // without usage access nothing is known; do not go on counting the last app seen
+        }
+        val elapsed = (uptime - lastLookAt).coerceIn(0L, 2_000L)
+        lastLookAt = uptime
+
+        val app = foreground
+        var why = Block.NONE
+        val unlocked = !keyguard.isKeyguardLocked
+        if (app != null && unlocked) {
+            val used = counter.seconds { Decider.counts(current, it, alwaysOpen) }
+            why = Decider.decide(current, app, alwaysOpen, now, used)
+            if (why == Block.NONE && Decider.counts(current, app, alwaysOpen)) counter.add(app, elapsed)
+        }
+        val used = counter.seconds { Decider.counts(current, it, alwaysOpen) }
+        usedSeconds = used
+
+        if (why != Block.NONE && app != null) {
+            block(app, why, current, wall, uptime)
+        } else if (overlay.isShowing && uptime - blockShownAt >= Config.BLOCK_LINGER_MS) {
+            // Back on the home screen (or in an allowed app) and the child had time to read the reason.
+            blockedApp = null
+            blockedWhy = Block.NONE
+            mainHandler.post { overlay.hide() }
+        }
+
+        warnBeforeTheEnd(current, now, used, today)
+        housekeeping(zone, uptime)
+
+        if (!usageAccessOk) return false // nothing can be seen without usage access; no reason to look often
+        return overlay.isShowing || app == null || app in homeScreens || uptime - foregroundChangedAt < Config.FAST_WINDOW_MS
+    }
+
+    /** Which app is on screen, from Android's record of app use (the same way the block probe did it). */
+    private fun readForeground(wall: Long, uptime: Long) {
+        // The first look goes back an hour so an app already open gets noticed; later looks overlap by 1 s.
+        val from = if (lastQuery == 0L) wall - 60 * 60_000L else lastQuery - 1_000L
+        val events = usage.queryEvents(from, wall)
+        lastQuery = wall
+        val event = UsageEvents.Event()
+        while (events.hasNextEvent()) {
+            events.getNextEvent(event)
+            if (event.eventType == EVENT_TO_FOREGROUND && event.timeStamp >= foregroundSince) {
+                if (event.packageName != foreground) foregroundChangedAt = uptime
+                foreground = event.packageName
+                foregroundSince = event.timeStamp
+            }
+        }
+    }
+
+    private fun block(app: String, why: Block, current: Rules?, wall: Long, uptime: Long) {
+        // Already covered, or the window was asked for a moment ago and is on its way to the screen.
+        val same = blockedApp == app && blockedWhy == why
+        if (same && (overlay.isShowing || uptime - blockShownAt < 1_000L)) return
+        // The child just pressed "home": the app is leaving the screen, no need to cover it again.
+        if (uptime - overlay.leftAt < 1_500L) return
+        blockedApp = app
+        blockedWhy = why
+        blockShownAt = uptime
+        val title: String
+        val body: String
+        when (why) {
+            Block.LOCKED -> {
+                title = getString(R.string.block_lock_title)
+                body = getString(R.string.block_lock_body, clock(current?.lockedUntil ?: 0L, current?.zone ?: ""))
+            }
+            Block.TIME_UP -> {
+                title = getString(R.string.block_time_title)
+                body = getString(R.string.block_time_body)
+            }
+            else -> {
+                title = getString(R.string.block_app_title)
+                body = getString(R.string.block_app_body)
+            }
+        }
+        val delay = wall - foregroundSince
+        mainHandler.post {
+            if (overlay.show(title, body)) {
+                Journal.add(this, "BLOCK", "pkg=$app ms=$delay why=${why.name.lowercase(Locale.ROOT)}")
+            } else {
+                Journal.add(this, "ERROR", "no overlay permission, could not block $app")
+            }
+            // The window alone leaves the app running underneath; on the home screen it stops.
+            overlay.goHome()
+        }
+    }
+
+    /** One notification when five minutes of today's time are left. */
+    private fun warnBeforeTheEnd(current: Rules?, now: Long, used: Int, today: String) {
+        val limit = current?.let { Decider.limitSeconds(it, now) } ?: return
+        val left = limit - used
+        if (left <= 0 || left > Config.WARN_LEFT_SECONDS || limit <= Config.WARN_LEFT_SECONDS) return
+        if (Store.getString(this, Store.WARNED_DAY) == today) return
+        Store.setString(this, Store.WARNED_DAY, today)
+        val warning = Notification.Builder(this, CHANNEL_TIME)
+            .setSmallIcon(R.drawable.ic_star)
+            .setContentTitle(getString(R.string.warn_title))
+            .setContentText(getString(R.string.warn_text))
+            .setContentIntent(openApp())
+            .setAutoCancel(true)
+            .build()
+        try {
+            getSystemService(NotificationManager::class.java).notify(NOTIFICATION_WARNING, warning)
+        } catch (e: Exception) {
+            // Notifications are turned off: the block window will say it instead.
+        }
+    }
+
+    /** The slower jobs, each on its own clock. */
+    private fun housekeeping(zone: String, uptime: Long) {
+        if (uptime - usageSavedAt >= Config.USAGE_SAVE_MS) {
+            usageSavedAt = uptime
+            counter.save()
+        }
+        if (uptime - usageRebuiltAt >= Config.USAGE_REBUILD_MS) rebuildUsage(zone)
+        if (uptime - rulesAskedAt >= Config.RULES_EVERY_MS) {
+            rulesAskedAt = uptime
+            Sync.rules(this)
+        }
+        if (uptime - permissionsCheckedAt >= Config.PERMISSION_CHECK_MS) {
+            permissionsCheckedAt = uptime
+            checkProtection()
+        }
+    }
+
+    private fun rebuildUsage(zone: String) {
+        usageRebuiltAt = SystemClock.elapsedRealtime()
+        val wall = System.currentTimeMillis()
+        // The day starts by the server's clock; Android's record is kept by the phone's clock.
+        val shift = trueNow() - wall
+        counter.rebuild(Decider.dayStart(zone, trueNow()) - shift, wall, screenOn)
+        counter.save()
+    }
+
+    /**
+     * A permission the blocking needs was turned off (or on again): the notification says so and
+     * the parents get an alert. Told once per change, not on every look.
+     */
+    private fun checkProtection() {
+        val usageOk = Permissions.hasUsageAccess(this)
+        val overlayOk = Permissions.hasOverlay(this)
+        usageAccessOk = usageOk
+        val ok = usageOk && overlayOk
+        if (ok == protectionOk) return
+        protectionOk = ok
+        val lost = when {
+            !usageOk && !overlayOk -> "usage_access,overlay"
+            !usageOk -> "usage_access"
+            !overlayOk -> "overlay"
+            else -> ""
+        }
+        Journal.add(this, "PERMISSION", if (ok) "all back" else "lost $lost")
+        if (!ok && !Store.getFlag(this, Store.PROTECTION_LOST)) Sync.alert(this, "protection_off", lost)
+        Store.setFlag(this, Store.PROTECTION_LOST, !ok)
+        try {
+            getSystemService(NotificationManager::class.java).notify(NOTIFICATION_GUARD, notification(ok))
+        } catch (e: Exception) {
+            // Notifications are turned off.
+        }
+    }
+
+    private fun trueNow(): Long = TrueTime.now(System.currentTimeMillis(), SystemClock.elapsedRealtime())
+
+    private fun findHomeScreens(): Set<String> = try {
+        val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+        @Suppress("DEPRECATION")
+        packageManager.queryIntentActivities(home, 0).map { it.activityInfo.packageName }.toSet()
+    } catch (e: Exception) {
+        emptySet()
+    }
+
+    private fun defaultPhoneApp(): String? = try {
+        (getSystemService(Context.TELECOM_SERVICE) as TelecomManager).defaultDialerPackage
+    } catch (e: Exception) {
+        null
+    }
+
+    /** 21:30, in the family's time zone. */
+    private fun clock(time: Long, zone: String): String {
+        val format = SimpleDateFormat("HH:mm", Locale.US)
+        format.timeZone = java.util.TimeZone.getTimeZone(Decider.zoneOf(zone))
+        // The lock is set by the server's clock; show it as this phone's clock will read at that moment.
+        return format.format(Date(time - (trueNow() - System.currentTimeMillis())))
+    }
+
+    // --- Notifications ---------------------------------------------------------------------------
+
+    private fun openApp(): PendingIntent = PendingIntent.getActivity(
+        this,
+        0,
+        Intent(this, MainActivity::class.java),
+        PendingIntent.FLAG_IMMUTABLE,
+    )
+
+    private fun notification(ok: Boolean): Notification {
+        val manager = getSystemService(NotificationManager::class.java)
+        manager.createNotificationChannel(
+            NotificationChannel(CHANNEL_GUARD, getString(R.string.channel_guard), NotificationManager.IMPORTANCE_LOW),
+        )
+        manager.createNotificationChannel(
+            NotificationChannel(CHANNEL_TIME, getString(R.string.channel_time), NotificationManager.IMPORTANCE_DEFAULT),
+        )
+        return Notification.Builder(this, CHANNEL_GUARD)
+            .setSmallIcon(R.drawable.ic_star)
+            .setContentTitle(getString(if (ok) R.string.notif_on_title else R.string.notif_off_title))
+            .setContentText(getString(if (ok) R.string.notif_on_text else R.string.notif_off_text))
+            .setOngoing(true)
+            .setContentIntent(openApp())
+            .build()
+    }
+
+    private fun startForegroundNow(notification: Notification) {
+        if (Build.VERSION.SDK_INT >= 34) {
+            startForeground(NOTIFICATION_GUARD, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+        } else {
+            startForeground(NOTIFICATION_GUARD, notification)
+        }
+    }
+}

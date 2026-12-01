@@ -1,0 +1,185 @@
+package uz.famillyapp.child
+
+import android.content.Context
+import android.content.SharedPreferences
+import org.json.JSONArray
+import org.json.JSONException
+import org.json.JSONObject
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+/**
+ * What the app remembers between starts, in its private folder (no backup, see the manifest):
+ * the device token, who the phone belongs to, the last rules from the server and today's screen time.
+ */
+object Store {
+    const val NONE = "none"
+    const val PENDING = "pending"
+    const val ACTIVE = "active"
+
+    private const val FILE = "child"
+
+    private fun prefs(context: Context): SharedPreferences =
+        context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+
+    // --- Pairing ---------------------------------------------------------------------------
+
+    fun token(context: Context): String? = prefs(context).getString("token", null)
+
+    fun status(context: Context): String = prefs(context).getString("status", NONE) ?: NONE
+
+    fun childName(context: Context): String = prefs(context).getString("child_name", "") ?: ""
+
+    fun zone(context: Context): String = prefs(context).getString("zone", "Asia/Tashkent") ?: "Asia/Tashkent"
+
+    /** A code was accepted: the phone has a token and waits for a parent. */
+    fun setPending(context: Context, token: String) {
+        prefs(context).edit().putString("token", token).putString("status", PENDING).apply()
+    }
+
+    /** A parent approved the phone. */
+    fun setActive(context: Context, childName: String, familyName: String, zone: String) {
+        prefs(context).edit()
+            .putString("status", ACTIVE)
+            .putString("child_name", childName)
+            .putString("family_name", familyName)
+            .putString("zone", zone.ifEmpty { "Asia/Tashkent" })
+            .apply()
+    }
+
+    /** The phone is no longer connected: forget everything except the journal. */
+    fun clearPairing(context: Context) {
+        prefs(context).edit().clear().apply()
+    }
+
+    // --- Rules -----------------------------------------------------------------------------
+
+    fun rulesEtag(context: Context): String? = prefs(context).getString("rules_etag", null)
+
+    fun setRules(context: Context, json: String, etag: String?) {
+        prefs(context).edit().putString("rules", json).putString("rules_etag", etag).apply()
+    }
+
+    fun rules(context: Context): Rules? {
+        val text = prefs(context).getString("rules", null) ?: return null
+        return try {
+            val json = JSONObject(text)
+            Rules(
+                version = json.optInt("version"),
+                date = json.optString("date"),
+                zone = json.optString("timezone", "Asia/Tashkent"),
+                dailyLimitMinutes = if (json.isNull("daily_limit_minutes")) null else json.getInt("daily_limit_minutes"),
+                bonusMinutes = json.optInt("bonus_minutes_today"),
+                lockedUntil = if (json.isNull("locked_until")) null else Decider.parseTime(json.getString("locked_until")),
+                blocked = strings(json.optJSONArray("blocked_apps")),
+                alwaysAllowed = strings(json.optJSONArray("always_allowed_apps")),
+            )
+        } catch (e: JSONException) {
+            null
+        }
+    }
+
+    private fun strings(array: JSONArray?): Set<String> {
+        val result = HashSet<String>()
+        if (array != null) {
+            for (i in 0 until array.length()) result.add(array.optString(i))
+        }
+        return result
+    }
+
+    // --- Today's screen time ----------------------------------------------------------------
+
+    fun usageDay(context: Context): String = prefs(context).getString("usage_day", "") ?: ""
+
+    /** Milliseconds on screen per app for [usageDay]. */
+    fun usage(context: Context): Map<String, Long> {
+        val text = prefs(context).getString("usage", null) ?: return emptyMap()
+        return try {
+            val json = JSONObject(text)
+            val result = HashMap<String, Long>()
+            for (key in json.keys()) result[key] = json.optLong(key)
+            result
+        } catch (e: JSONException) {
+            emptyMap()
+        }
+    }
+
+    fun setUsage(context: Context, day: String, millis: Map<String, Long>) {
+        val json = JSONObject()
+        for ((app, value) in millis) json.put(app, value)
+        prefs(context).edit().putString("usage_day", day).putString("usage", json.toString()).apply()
+    }
+
+    // --- Small facts -------------------------------------------------------------------------
+
+    fun getLong(context: Context, key: String): Long = prefs(context).getLong(key, 0L)
+
+    fun setLong(context: Context, key: String, value: Long) {
+        prefs(context).edit().putLong(key, value).apply()
+    }
+
+    fun getString(context: Context, key: String): String = prefs(context).getString(key, "") ?: ""
+
+    fun setString(context: Context, key: String, value: String) {
+        prefs(context).edit().putString(key, value).apply()
+    }
+
+    fun getFlag(context: Context, key: String): Boolean = prefs(context).getBoolean(key, false)
+
+    fun setFlag(context: Context, key: String, value: Boolean) {
+        prefs(context).edit().putBoolean(key, value).apply()
+    }
+
+    /** Alerts for the parents that could not be sent yet ("kind|detail"). */
+    fun waitingAlerts(context: Context): Set<String> =
+        prefs(context).getStringSet("alerts", null)?.toSet() ?: emptySet()
+
+    fun setWaitingAlerts(context: Context, alerts: Set<String>) {
+        prefs(context).edit().putStringSet("alerts", HashSet(alerts)).apply()
+    }
+
+    const val LAST_CONTACT = "last_contact"
+    const val APPS_SENT_AT = "apps_sent_at"
+    const val APPS_HASH = "apps_hash"
+    const val WARNED_DAY = "warned_day"
+    const val SETUP_SEEN = "setup_seen"
+    const val PROTECTION_LOST = "protection_lost"
+}
+
+/**
+ * A plain text journal in the app's own folder, one line per event:
+ *   2026-12-01 14:05:00|TYPE|details
+ * Types: START, ALIVE, STOP, TASK_REMOVED, BOOT, BLOCK, RULES, PAIR, UNPAIRED, PERMISSION, ERROR.
+ * The 24-hour test on real phones is judged by it ("Jurnalni yuborish" on the home screen).
+ */
+object Journal {
+    private const val FILE = "journal.txt"
+    private const val MAX_BYTES = 512 * 1024
+    private const val KEEP_LINES = 3000
+    const val TIME_PATTERN = "yyyy-MM-dd HH:mm:ss"
+    private val format = SimpleDateFormat(TIME_PATTERN, Locale.US)
+
+    @Synchronized
+    fun add(context: Context, type: String, details: String = "") {
+        try {
+            val file = File(context.filesDir, FILE)
+            if (file.length() > MAX_BYTES) {
+                val keep = file.readLines().takeLast(KEEP_LINES)
+                file.writeText(keep.joinToString(separator = "\n", postfix = "\n"))
+            }
+            file.appendText("${format.format(Date())}|$type|$details\n")
+        } catch (e: Exception) {
+            // A full disk must never stop the blocking itself.
+        }
+    }
+
+    @Synchronized
+    fun lines(context: Context): List<String> = try {
+        val file = File(context.filesDir, FILE)
+        if (file.exists()) file.readLines() else emptyList()
+    } catch (e: Exception) {
+        emptyList()
+    }
+}

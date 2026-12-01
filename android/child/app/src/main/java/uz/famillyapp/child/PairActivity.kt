@@ -1,0 +1,213 @@
+package uz.famillyapp.child
+
+import android.app.Activity
+import android.content.Intent
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.text.InputFilter
+import android.text.InputType
+import android.view.Gravity
+import android.view.View
+import android.view.inputmethod.EditorInfo
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.TextView
+import org.json.JSONObject
+import java.util.concurrent.Executors
+
+/**
+ * Connecting the phone to a family: the parent types the 6-digit code from the parent app, then
+ * approves the phone there. Until that approval the phone knows nothing about the family.
+ */
+class PairActivity : Activity() {
+
+    private val handler = Handler(Looper.getMainLooper())
+    private val network = Executors.newSingleThreadExecutor()
+    private lateinit var codeBox: LinearLayout
+    private lateinit var waitBox: LinearLayout
+    private lateinit var codeField: EditText
+    private lateinit var connect: TextView
+    private lateinit var message: TextView
+    private var busy = false
+    private var alive = false
+
+    private val askApproval = Runnable { checkApproval() }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val page = Ui.page(this)
+
+        // --- Step 1: the code ---
+        codeBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        codeBox.addView(Ui.label(this, getString(R.string.pair_title), 24f, heading = true))
+        codeBox.addView(Ui.gap(this, 10))
+        codeBox.addView(Ui.label(this, getString(R.string.pair_intro), 16f, R.color.text_second))
+        codeBox.addView(Ui.gap(this, 20))
+        val card = Ui.card(this, radiusDp = 28)
+        codeField = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_NUMBER
+            filters = arrayOf(InputFilter.LengthFilter(6))
+            hint = getString(R.string.pair_code_hint)
+            gravity = Gravity.CENTER
+            textSize = 32f
+            letterSpacing = 0.3f
+            setTextColor(getColor(R.color.text))
+            setHintTextColor(getColor(R.color.brand_tint))
+            background = null
+            imeOptions = EditorInfo.IME_ACTION_DONE
+            setOnEditorActionListener { _, action, _ ->
+                if (action == EditorInfo.IME_ACTION_DONE) {
+                    sendCode()
+                    true
+                } else {
+                    false
+                }
+            }
+        }
+        card.addView(codeField)
+        codeBox.addView(card)
+        codeBox.addView(Ui.gap(this, 12))
+        message = Ui.label(this, "", 14f, R.color.danger)
+        codeBox.addView(message)
+        codeBox.addView(Ui.gap(this, 12))
+        connect = Ui.button(this, getString(R.string.pair_button)) { sendCode() }
+        codeBox.addView(connect)
+        page.addView(codeBox)
+
+        // --- Step 2: waiting for the parent ---
+        waitBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        waitBox.addView(Ui.label(this, getString(R.string.wait_title), 24f, heading = true))
+        waitBox.addView(Ui.gap(this, 10))
+        val waitCard = Ui.card(this, R.color.brand_tint, radiusDp = 28)
+        waitCard.addView(Ui.label(this, getString(R.string.wait_body, deviceName()), 16f))
+        waitCard.addView(Ui.gap(this, 8))
+        waitCard.addView(Ui.label(this, getString(R.string.wait_hint), 14f, R.color.text_second))
+        waitBox.addView(waitCard)
+        waitBox.addView(Ui.gap(this, 16))
+        waitBox.addView(Ui.button(this, getString(R.string.wait_cancel), primary = false) { cancelWaiting("") })
+        page.addView(waitBox)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        alive = true
+        when (Store.status(this)) {
+            Store.ACTIVE -> next()
+            Store.PENDING -> {
+                show(waiting = true)
+                handler.post(askApproval)
+            }
+            else -> show(waiting = false)
+        }
+    }
+
+    override fun onPause() {
+        alive = false
+        handler.removeCallbacks(askApproval)
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        network.shutdown()
+        super.onDestroy()
+    }
+
+    private fun show(waiting: Boolean) {
+        codeBox.visibility = if (waiting) View.GONE else View.VISIBLE
+        waitBox.visibility = if (waiting) View.VISIBLE else View.GONE
+    }
+
+    private fun deviceName(): String = "${Build.MANUFACTURER} ${Build.MODEL}".trim()
+
+    private fun sendCode() {
+        if (busy) return
+        val code = codeField.text.toString().trim()
+        if (code.length != 6) {
+            message.text = getString(R.string.pair_short_code)
+            return
+        }
+        busy = true
+        message.text = ""
+        connect.text = getString(R.string.pair_checking)
+        val body = JSONObject()
+            .put("code", code)
+            .put("platform", "android")
+            .put("manufacturer", Build.MANUFACTURER.orEmpty().take(40))
+            .put("model", Build.MODEL.orEmpty().take(60))
+            .put("os_version", (Build.VERSION.RELEASE ?: "").take(20))
+            .put("app_version", Config.APP_VERSION)
+        network.execute {
+            val reply = Api.call("POST", "pair/", body = body)
+            runOnUiThread {
+                busy = false
+                connect.text = getString(R.string.pair_button)
+                val token = reply.json?.optString("device_token").orEmpty()
+                when {
+                    reply.status == 201 && token.isNotEmpty() -> {
+                        Store.setPending(this, token)
+                        Journal.add(this, "PAIR", "code accepted, waiting for a parent")
+                        codeField.setText("")
+                        if (alive) {
+                            show(waiting = true)
+                            handler.post(askApproval)
+                        }
+                    }
+                    reply.offline -> message.text = getString(R.string.pair_offline)
+                    reply.status == 429 -> message.text = getString(R.string.pair_too_many)
+                    reply.status == 400 -> message.text = getString(R.string.pair_bad_code)
+                    else -> message.text = getString(R.string.pair_error, reply.status)
+                }
+            }
+        }
+    }
+
+    /** Ask the server every few seconds whether a parent approved this phone. */
+    private fun checkApproval() {
+        val token = Store.token(this)
+        if (token == null) {
+            cancelWaiting("")
+            return
+        }
+        network.execute {
+            val reply = Api.call("GET", "device/me/", token)
+            runOnUiThread {
+                if (!alive || Store.status(this) != Store.PENDING) return@runOnUiThread
+                val json = reply.json
+                when {
+                    reply.status == 200 && json != null && json.optString("status") == Store.ACTIVE -> {
+                        val child = json.optJSONObject("child")
+                        val family = json.optJSONObject("family")
+                        Store.setActive(
+                            this,
+                            child?.optString("name").orEmpty(),
+                            family?.optString("name").orEmpty(),
+                            family?.optString("timezone").orEmpty(),
+                        )
+                        Journal.add(this, "PAIR", "approved")
+                        next()
+                    }
+                    // 401: the parent refused, or 15 minutes passed without an approval.
+                    reply.status == 401 -> cancelWaiting(getString(R.string.wait_expired))
+                    else -> handler.postDelayed(askApproval, Config.APPROVAL_POLL_MS)
+                }
+            }
+        }
+    }
+
+    private fun cancelWaiting(reason: String) {
+        handler.removeCallbacks(askApproval)
+        Store.clearPairing(this)
+        message.text = reason
+        show(waiting = false)
+    }
+
+    /** Connected: start telling the server the phone is alive, then go on to the permissions. */
+    private fun next() {
+        HeartbeatReceiver.schedule(this)
+        Sync.all(this)
+        startActivity(Intent(this, SetupActivity::class.java))
+        finish()
+    }
+}

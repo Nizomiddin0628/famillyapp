@@ -1,0 +1,162 @@
+package uz.famillyapp.child
+
+import java.time.Instant
+import java.time.OffsetDateTime
+import java.time.ZoneId
+
+/**
+ * The rules the server sent (GET device/rules/) and the one decision made from them: may this app
+ * be on screen right now? No Android in this file, so the decision can be tested on any computer.
+ */
+data class Rules(
+    val version: Int,
+    /** The family's day this copy was made for; the bonus minutes belong to that day only. */
+    val date: String,
+    val zone: String,
+    /** null = no daily limit. */
+    val dailyLimitMinutes: Int?,
+    val bonusMinutes: Int,
+    /** "Lock now": no apps until this moment (milliseconds since 1970), or null. */
+    val lockedUntil: Long?,
+    val blocked: Set<String>,
+    val alwaysAllowed: Set<String>,
+)
+
+enum class Block { NONE, APP, LOCKED, TIME_UP }
+
+object Decider {
+    private const val FALLBACK_ZONE = "Asia/Tashkent"
+
+    fun zoneOf(name: String): ZoneId = try {
+        ZoneId.of(name)
+    } catch (e: Exception) {
+        ZoneId.of(FALLBACK_ZONE)
+    }
+
+    /** The calendar day where the family lives, as 2026-12-01. */
+    fun today(zone: String, now: Long): String =
+        Instant.ofEpochMilli(now).atZone(zoneOf(zone)).toLocalDate().toString()
+
+    /** The first millisecond of that day. */
+    fun dayStart(zone: String, now: Long): Long {
+        val id = zoneOf(zone)
+        return Instant.ofEpochMilli(now).atZone(id).toLocalDate().atStartOfDay(id).toInstant().toEpochMilli()
+    }
+
+    /** "2026-12-01T15:00:00Z" or with an offset and fractions; null when it cannot be read. */
+    fun parseTime(text: String): Long? = try {
+        OffsetDateTime.parse(text).toInstant().toEpochMilli()
+    } catch (e: Exception) {
+        null
+    }
+
+    /**
+     * Seconds allowed today, or null without a limit. The copy may be from yesterday (no
+     * internet since): then yesterday's bonus is not carried into today.
+     */
+    fun limitSeconds(rules: Rules, now: Long): Int? {
+        val limit = rules.dailyLimitMinutes ?: return null
+        val bonus = if (rules.date == today(rules.zone, now)) rules.bonusMinutes else 0
+        return (limit + bonus) * 60
+    }
+
+    /** Whether time spent in this app counts against the daily limit. */
+    fun counts(rules: Rules?, app: String, alwaysOpen: Set<String>): Boolean =
+        app !in alwaysOpen && (rules == null || (app !in rules.alwaysAllowed && app !in rules.blocked))
+
+    /**
+     * [alwaysOpen] are the apps no rule may close (home screen, phone, settings, this app).
+     * Order: a blocked app is blocked; a lock closes everything else; an always-allowed app is
+     * free of the daily limit; then the limit.
+     */
+    fun decide(rules: Rules?, app: String, alwaysOpen: Set<String>, now: Long, usedSeconds: Int): Block {
+        if (rules == null || app in alwaysOpen) return Block.NONE
+        if (app in rules.blocked) return Block.APP
+        if (rules.lockedUntil != null && rules.lockedUntil > now) return Block.LOCKED
+        if (app in rules.alwaysAllowed) return Block.NONE
+        val limit = limitSeconds(rules, now)
+        if (limit != null && usedSeconds >= limit) return Block.TIME_UP
+        return Block.NONE
+    }
+}
+
+/** One line of Android's record of app use: an activity came to the screen, left it, the screen went off... */
+class AppEvent(val type: Int, val app: String, val activity: String, val time: Long)
+
+/** Time on screen per app, worked out from Android's record. */
+object UsageMath {
+    // UsageEvents.Event types, written out because some constants are newer than Android 8.
+    const val RESUMED = 1 // ACTIVITY_RESUMED (MOVE_TO_FOREGROUND before Android 10)
+    const val PAUSED = 2 // ACTIVITY_PAUSED (MOVE_TO_BACKGROUND before Android 10)
+    const val SCREEN_OFF = 16 // SCREEN_NON_INTERACTIVE
+    const val STOPPED = 23 // ACTIVITY_STOPPED
+    const val SHUTDOWN = 26 // DEVICE_SHUTDOWN
+    const val STARTUP = 27 // DEVICE_STARTUP
+
+    /** One stretch in one app is never longer than this; a longer one means a missed "left the screen". */
+    const val MAX_STRETCH_MS = 6 * 3_600_000L
+
+    /**
+     * Milliseconds per app. [events] in the order Android gives them (by time). [until]: the app
+     * still on screen at the end is counted up to this moment; null = the screen is off now.
+     */
+    fun perApp(events: Iterable<AppEvent>, until: Long?): Map<String, Long> {
+        val counted = HashMap<String, Long>()
+        val onScreen = HashSet<String>() // "app/activity" of the activities on screen
+        var current: String? = null
+        var since = 0L
+
+        fun close(at: Long) {
+            val app = current ?: return
+            counted[app] = (counted[app] ?: 0L) + (at - since).coerceIn(0L, MAX_STRETCH_MS)
+            current = null
+        }
+
+        for (event in events) {
+            val key = event.app + "/" + event.activity
+            when (event.type) {
+                RESUMED -> {
+                    onScreen.add(key)
+                    if (current != event.app) {
+                        close(event.time)
+                        current = event.app
+                        since = event.time
+                    }
+                }
+                PAUSED, STOPPED -> {
+                    onScreen.remove(key)
+                    // Still on screen while another activity of the same app is.
+                    if (current == event.app && onScreen.none { it.startsWith(event.app + "/") }) close(event.time)
+                }
+                SCREEN_OFF, SHUTDOWN, STARTUP -> {
+                    close(event.time)
+                    onScreen.clear()
+                }
+            }
+        }
+        if (until != null) close(until)
+        return counted
+    }
+}
+
+/**
+ * The time by the server's clock. A child who moves the phone's clock forward a day would get a
+ * fresh daily limit; so after every answer from the server the difference is remembered, and the
+ * rules are judged by the server's time. Until the first answer after a start it is the phone's own time.
+ */
+object TrueTime {
+    @Volatile
+    private var serverAt = 0L
+
+    @Volatile
+    private var uptimeAt = 0L
+
+    /** [serverNow] from an answer just received, [uptime] = SystemClock.elapsedRealtime() at that moment. */
+    fun learn(serverNow: Long, uptime: Long) {
+        serverAt = serverNow
+        uptimeAt = uptime
+    }
+
+    fun now(wallClock: Long, uptime: Long): Long =
+        if (serverAt == 0L || uptime < uptimeAt) wallClock else serverAt + (uptime - uptimeAt)
+}

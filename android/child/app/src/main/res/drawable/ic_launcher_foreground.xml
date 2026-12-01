@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The eight-pointed star of the design, inside the safe zone of an adaptive icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54.00,29.00 L61.32,36.32 L71.68,36.32 L71.68,46.68 L79.00,54.00 L71.68,61.32 L71.68,71.68 L61.32,71.68 L54.00,79.00 L46.68,71.68 L36.32,71.68 L36.32,61.32 L29.00,54.00 L36.32,46.68 L36.32,36.32 L46.68,36.32 Z" />
+    <path
+        android:fillColor="#FFB01F"
+        android:pathData="M54,47 A7,7 0 1,1 53.99,47 Z" />
+</vector>
