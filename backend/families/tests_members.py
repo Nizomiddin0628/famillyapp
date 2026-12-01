@@ -1,7 +1,10 @@
+import os
+import uuid
 from datetime import timedelta
 
 from django.utils import timezone
 
+from accounts import services as accounts
 from accounts.models import AuthSession, User
 from billing import services as billing
 from push.tests import SECOND_PHONE, PushTestCase
@@ -110,6 +113,28 @@ class DeleteAccountTests(PushTestCase):
         session = self.sign_in()
         self.assertTrue(session["is_new"])
         self.assertEqual(self.client.get("/api/v1/families/").data, [])
+
+    def test_photos_go_and_the_phone_is_told(self):
+        self.phone_token()
+        task = self.give_task(requires_photo=True)
+        handed_in = self.upload().data["photo_key"]
+        self.submit(task["id"], photo_key=handed_in)
+        only_uploaded = self.upload().data["photo_key"]
+        with self.captureOnCommitCallbacks(execute=True):
+            self.assertEqual(self.delete_me().status_code, 204)
+        for key in [handed_in, only_uploaded]:
+            self.assertFalse(os.path.exists(os.path.join(self.media, key)), key)
+        self.assertEqual([m.token for m in self.pushes("unpaired")], ["child-token"])
+
+    def test_two_deleted_accounts_never_clash(self):
+        """Accounts made in the same millisecond share the start of their ids; both must still be deletable."""
+        first = User.objects.create_user("+998900000001")
+        second = User.objects.create_user("+998900000002")
+        twin = uuid.UUID(first.pk.hex[:15] + second.pk.hex[15:])
+        User.objects.filter(pk=second.pk).update(id=twin)
+        accounts.delete_account(first)
+        accounts.delete_account(User.objects.get(pk=twin))
+        self.assertEqual(User.objects.filter(is_active=False, phone__startswith="x").count(), 2)
 
     def test_family_with_another_parent_stays(self):
         jasur = self.adult_client()

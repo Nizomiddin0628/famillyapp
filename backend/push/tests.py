@@ -1,4 +1,5 @@
 import json
+import os
 import re
 from unittest import mock
 
@@ -118,6 +119,18 @@ class PushTests(PushTestCase):
         with self.captureOnCommitCallbacks(execute=True):
             self.hand_in(task["id"])
         self.assertFalse(AuthSession.objects.filter(fcm_token="invalid-parent").exists())
+
+    def test_removed_childs_phone_hears_it_and_the_photos_go(self):
+        self.phone_token()
+        task = self.give_task(requires_photo=True)
+        handed_in = self.upload().data["photo_key"]
+        self.submit(task["id"], photo_key=handed_in)
+        only_uploaded = self.upload().data["photo_key"]
+        with self.captureOnCommitCallbacks(execute=True):
+            self.assertEqual(self.client.delete(f"/api/v1/children/{self.child_id}/").status_code, 204)
+        self.assertEqual([m.token for m in self.pushes("unpaired")], ["child-token"])
+        for key in [handed_in, only_uploaded]:
+            self.assertFalse(os.path.exists(os.path.join(self.media, key)), key)
 
     def test_disconnected_phone_hears_it_once(self):
         self.phone_token()

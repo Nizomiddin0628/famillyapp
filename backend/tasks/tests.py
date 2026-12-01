@@ -4,9 +4,10 @@ import tempfile
 import time
 from datetime import date, timedelta
 from io import StringIO
+from unittest import mock
 
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.core.management import call_command
+from django.core.management import CommandError, call_command
 from django.test import override_settings
 from django.utils import timezone
 
@@ -18,7 +19,9 @@ from rest_framework.test import APIClient
 from rewards.models import PointEntry
 from rules.models import ScreenRule
 
+from . import photos
 from .models import Task, TaskSubmission, TaskTemplate
+from .views import PhotoUploadThrottle
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 64
 JPEG = b"\xff\xd8\xff\xe0" + b"\x00" * 64
@@ -214,12 +217,72 @@ class PhotoTests(TaskTestCase):
     def test_photo_of_another_child_cannot_be_used(self):
         task = self.give_task(requires_photo=True)
         other_child = Child.objects.create(family=self.family, name="Sara")
-        key = f"tasks/{other_child.pk}/x.png"
+        name = "0" * 32 + ".png"
+        key = f"tasks/{other_child.pk}/{name}"
         os.makedirs(os.path.join(self.media, "tasks", str(other_child.pk)))
         with open(os.path.join(self.media, key), "wb") as f:
             f.write(PNG)
         self.assertEqual(self.submit(task["id"], photo_key=key).data["code"], "invalid_photo")
-        self.assertEqual(self.submit(task["id"], photo_key=f"tasks/{self.child_id}/../{other_child.pk}/x.png").data["code"], "invalid_photo")
+        sneaky = f"tasks/{self.child_id}/../{other_child.pk}/{name}"
+        self.assertEqual(self.submit(task["id"], photo_key=sneaky).data["code"], "invalid_photo")
+
+    def test_only_an_uploaded_file_is_a_photo_key(self):
+        """A key comes back from the phone. A folder or any other path must never be taken for a photo."""
+        task = self.give_task(requires_photo=True)
+        own = self.upload().data["photo_key"]
+        folder = f"tasks/{self.child_id}/"
+        for key in [folder, folder.rstrip("/"), folder + ".", own + "/", own.upper(), "/etc/passwd", own.replace(".png", ".sh")]:
+            response = self.submit(task["id"], photo_key=key)
+            self.assertEqual((response.status_code, response.data["code"]), (400, "invalid_photo"), key)
+        self.assertFalse(TaskSubmission.objects.exists())
+        self.assertEqual(self.submit(task["id"], photo_key=own).status_code, 201)
+
+    def test_bad_key_in_the_database_harms_nothing(self):
+        """A hand-in that somehow carries a folder as its key: no error for the parent, and the
+        hourly cleanup neither stops nor removes the folder with the other photos in it."""
+        task = self.give_task(requires_photo=True)
+        good = self.upload().data["photo_key"]
+        submission_id = self.submit(task["id"], photo_key=good).data["id"]
+        folder = f"tasks/{self.child_id}/"
+        TaskSubmission.objects.filter(pk=submission_id).update(
+            photo_key=folder, submitted_at=timezone.now() - timedelta(days=8)
+        )
+        photo = self.client.get(f"/api/v1/submissions/{submission_id}/photo/")
+        self.assertEqual((photo.status_code, photo.data["code"]), (404, "photo_gone"))
+        out = StringIO()
+        call_command("cleanup", stdout=out)
+        self.assertIn("task photos deleted: 1", out.getvalue())
+        self.assertEqual(TaskSubmission.objects.get(pk=submission_id).photo_key, "")
+        self.assertTrue(os.path.exists(os.path.join(self.media, good)))  # a fresh upload: not swept yet
+
+    def test_cleanup_goes_on_when_one_step_fails(self):
+        task = self.give_task(requires_photo=True)
+        submission_id = self.submit(task["id"], photo_key=self.upload().data["photo_key"]).data["id"]
+        TaskSubmission.objects.filter(pk=submission_id).update(submitted_at=timezone.now() - timedelta(days=8))
+        out = StringIO()
+        broken = mock.patch("families.management.commands.cleanup.delete_in_batches", side_effect=OSError("disk"))
+        with broken, self.assertLogs("families.management.commands.cleanup", level="ERROR"):
+            with self.assertRaises(CommandError) as failure:
+                call_command("cleanup", stdout=out)
+        self.assertIn("sign-in codes deleted", str(failure.exception))
+        self.assertIn("sign-in codes deleted: FAILED", out.getvalue())
+        self.assertIn("task photos deleted: 1", out.getvalue())  # the later steps still ran
+        self.assertEqual(TaskSubmission.objects.get(pk=submission_id).photo_key, "")
+
+    def test_a_photo_that_will_not_delete_does_not_raise(self):
+        key = self.upload().data["photo_key"]
+        with mock.patch("django.core.files.storage.FileSystemStorage.delete", side_effect=OSError("busy")):
+            with self.assertLogs("tasks.photos", level="ERROR"):
+                photos.delete(key)
+
+    def test_uploads_are_capped_per_child_not_per_address(self):
+        with mock.patch.object(PhotoUploadThrottle, "THROTTLE_RATES", {"photo": "3/day"}):
+            statuses = [self.upload().status_code for _ in range(5)]
+            self.assertEqual(statuses, [201, 201, 201, 429, 429])
+            # Another child's phone behind the same address still uploads.
+            sara = Child.objects.create(family=self.family, name="Sara")
+            other_phone = self.connect_phone(str(sara.pk))
+            self.assertEqual(self.upload(client=other_phone).status_code, 201)
 
     def test_new_photo_replaces_the_old_one(self):
         task = self.give_task(requires_photo=True)
@@ -393,6 +456,26 @@ class AdultTaskTests(TaskTestCase):
         too_old = self.client.post(url, {"for_date": (self.today - timedelta(days=7)).isoformat()}, format="json")
         self.assertEqual(too_old.data["code"], "invalid_date")
         self.assertEqual(self.guardian().post(url, {"for_date": self.today.isoformat()}, format="json").status_code, 403)
+
+    def test_marking_twice_gives_one_mark(self):
+        task = self.own_task()
+        url = f"/api/v1/tasks/{task['id']}/done/"
+        first = self.client.post(url, {"for_date": self.today.isoformat()}, format="json")
+        second = self.client.post(url, {"for_date": self.today.isoformat()}, format="json")
+        self.assertEqual((second.status_code, second.data["id"]), (200, first.data["id"]))
+        self.assertEqual(TaskSubmission.objects.count(), 1)
+
+    def test_own_marks_are_not_reviewed_like_a_childs_hand_in(self):
+        task = self.own_task()
+        mark = self.client.post(f"/api/v1/tasks/{task['id']}/done/", {"for_date": self.today.isoformat()}, format="json").data
+        for action in ["approve", "reject"]:
+            response = self.client.post(f"/api/v1/submissions/{mark['id']}/{action}/", {}, format="json")
+            self.assertEqual(response.status_code, 404, action)
+        self.assertEqual(TaskSubmission.objects.get(pk=mark["id"]).status, "approved")
+        child_task = self.give_task(title="Child task")
+        self.approve(self.hand_in(child_task["id"]))
+        approved = self.client.get(f"/api/v1/families/{self.family_id}/submissions/", {"status": "approved"}).data
+        self.assertEqual([s["task_title"] for s in approved], ["Child task"])
 
     def test_own_tasks_are_listed_apart_from_childrens(self):
         self.own_task()

@@ -3,8 +3,8 @@ import uuid
 from datetime import timedelta
 
 from django.conf import settings
-from django.db import transaction
-from django.db.models import F
+from django.core.cache import cache
+from django.db import IntegrityError, transaction
 from django.utils import timezone
 from django.utils.crypto import constant_time_compare, salted_hmac
 from rest_framework import status
@@ -18,6 +18,7 @@ from .models import AuthSession, PhoneCode, User
 from .sms import get_sms_backend
 
 SESSION_TOUCH_SECONDS = 3600  # how often a refresh may write last_used_at
+REQUEST_LOCK_SECONDS = 45  # longer than the slowest SMS send (two tries of 15 s each)
 
 
 def _hash(phone: str, code: str) -> str:
@@ -26,8 +27,22 @@ def _hash(phone: str, code: str) -> str:
 
 def request_code(phone: str) -> str:
     """Create and send a sign-in code. Returns the code so the caller can echo it in development."""
+    # One request at a time per number: without this, requests sent at the same moment all pass the
+    # checks below before any of them has saved its code, and each sends (and pays for) an SMS.
+    lock = f"otp-request:{phone}"
+    if not cache.add(lock, 1, REQUEST_LOCK_SECONDS):
+        raise ApiError("code_requested_too_soon", "Wait before asking for another code.",
+                       status.HTTP_429_TOO_MANY_REQUESTS, retry_after=settings.OTP_RESEND_SECONDS)
+    try:
+        return _request_code(phone)
+    finally:
+        cache.delete(lock)
+
+
+def _request_code(phone: str) -> str:
     now = timezone.now()
-    recent = PhoneCode.objects.filter(phone=phone, created_at__gte=now - timedelta(hours=1))
+    today = PhoneCode.objects.filter(phone=phone, created_at__gte=now - timedelta(days=1))
+    recent = today.filter(created_at__gte=now - timedelta(hours=1))
     last = recent.order_by("-created_at").first()
     if last is not None:
         wait = settings.OTP_RESEND_SECONDS - int((now - last.created_at).total_seconds())
@@ -37,6 +52,9 @@ def request_code(phone: str) -> str:
     if recent.count() >= settings.OTP_MAX_PER_HOUR:
         raise ApiError("too_many_codes", "Too many codes requested for this number. Try again in an hour.",
                        status.HTTP_429_TOO_MANY_REQUESTS, retry_after=3600)
+    if today.count() >= settings.OTP_MAX_PER_DAY:
+        raise ApiError("too_many_codes", "Too many codes requested for this number. Try again tomorrow.",
+                       status.HTTP_429_TOO_MANY_REQUESTS, retry_after=24 * 3600)
 
     code = "".join(secrets.choice("0123456789") for _ in range(settings.OTP_LENGTH))
     PhoneCode.objects.create(
@@ -49,22 +67,34 @@ def request_code(phone: str) -> str:
 
 
 def verify_code(phone: str, code: str) -> None:
-    """Consume the latest live code for this phone, or raise ApiError."""
+    """Consume the latest live code for this phone, or raise ApiError.
+
+    The code's row is locked while it is checked, so guesses sent at the same moment are counted
+    one by one and never get more than OTP_MAX_ATTEMPTS tries between them. The count is saved
+    before the error is raised (an error raised inside the transaction would undo it).
+    """
     now = timezone.now()
-    entry = (
-        PhoneCode.objects.filter(phone=phone, consumed_at__isnull=True, expires_at__gt=now)
-        .order_by("-created_at")
-        .first()
-    )
-    if entry is None:
-        raise ApiError("code_expired", "The code has expired. Request a new one.")
-    if entry.attempts >= settings.OTP_MAX_ATTEMPTS:
-        raise ApiError("too_many_attempts", "Too many wrong attempts. Request a new code.")
-    if not constant_time_compare(entry.code_hash, _hash(phone, code)):
-        PhoneCode.objects.filter(pk=entry.pk).update(attempts=F("attempts") + 1)
-        raise ApiError("invalid_code", "The code is incorrect.")
-    entry.consumed_at = now
-    entry.save(update_fields=["consumed_at"])
+    error = None
+    with transaction.atomic():
+        entry = (
+            PhoneCode.objects.select_for_update()
+            .filter(phone=phone, consumed_at__isnull=True, expires_at__gt=now)
+            .order_by("-created_at")
+            .first()
+        )
+        if entry is None:
+            error = ApiError("code_expired", "The code has expired. Request a new one.")
+        elif entry.attempts >= settings.OTP_MAX_ATTEMPTS:
+            error = ApiError("too_many_attempts", "Too many wrong attempts. Request a new code.")
+        elif not constant_time_compare(entry.code_hash, _hash(phone, code)):
+            entry.attempts += 1
+            entry.save(update_fields=["attempts"])
+            error = ApiError("invalid_code", "The code is incorrect.")
+        else:
+            entry.consumed_at = now
+            entry.save(update_fields=["consumed_at"])
+    if error is not None:
+        raise error
 
 
 def get_or_create_user(phone: str, full_name: str = "", language: str = "") -> tuple[User, bool]:
@@ -74,7 +104,11 @@ def get_or_create_user(phone: str, full_name: str = "", language: str = "") -> t
     extra = {"full_name": full_name}
     if language:
         extra["language"] = language
-    return User.objects.create_user(phone, **extra), True
+    try:
+        with transaction.atomic():
+            return User.objects.create_user(phone, **extra), True
+    except IntegrityError:  # created by a sign-in running at the same moment
+        return User.objects.get(phone=phone), False
 
 
 # --- Sessions and tokens ----------------------------------------------------------------
@@ -134,9 +168,9 @@ def delete_account(user: User) -> None:
     The user row stays as an empty, disabled record because tasks and rewards elsewhere name their
     author; the phone number is freed, so the person can sign up again later.
     """
-    from families.models import Family, Membership
+    from families.models import Child, Family, Membership
+    from push import services as push
     from tasks import photos
-    from tasks.models import TaskSubmission
 
     doomed = []
     for membership in Membership.objects.filter(user=user):
@@ -145,18 +179,21 @@ def delete_account(user: User) -> None:
             doomed.append(membership.family_id)
         else:
             membership.delete()
-    keys = list(
-        TaskSubmission.objects.filter(task__family_id__in=doomed).exclude(photo_key="").values_list("photo_key", flat=True)
-    )
+    children = list(Child.objects.filter(family_id__in=doomed).values_list("pk", flat=True))
+    for child_id in children:
+        push.notify_child(child_id, "unpaired")  # the phones go back to the pairing screen at once
     Family.objects.filter(pk__in=doomed).delete()
-    transaction.on_commit(lambda: [photos.delete(key) for key in keys])
+    # Every photo of these children, handed in or only uploaded.
+    transaction.on_commit(lambda: [photos.delete_all_of(child_id) for child_id in children])
 
     from tgbot.models import TelegramLink
 
     TelegramLink.objects.filter(user=user).delete()
     PhoneCode.objects.filter(phone=user.phone).delete()
     AuthSession.objects.filter(user=user).update(revoked_at=timezone.now(), fcm_token="")
-    user.phone = f"x{user.pk.hex[:15]}"  # not a phone number: nobody can sign in with it
+    # Not a phone number: nobody can sign in with it. The end of the id is its random part (the
+    # start is the creation time, which two accounts made in the same millisecond share).
+    user.phone = f"x{user.pk.hex[-15:]}"
     user.full_name = ""
     user.is_active = False
     user.set_unusable_password()

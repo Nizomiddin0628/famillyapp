@@ -41,6 +41,18 @@ def add_child(family: Family, **fields) -> Child:
     return Child.objects.create(family=family, **fields)
 
 
+@transaction.atomic
+def remove_child(child: Child) -> None:
+    """Delete a child with everything that belongs to it. Its phones are told at once that they are
+    no longer connected, and its task photos go now instead of waiting for the 7-day cleanup."""
+    from tasks import photos
+
+    child_id = child.pk
+    push.notify_child(child_id, "unpaired")
+    child.delete()
+    transaction.on_commit(lambda: photos.delete_all_of(child_id))
+
+
 def create_pairing_code(child: Child, user) -> PairingCode:
     """Issue a fresh code. Any earlier open code for the same child stops working."""
     now = timezone.now()

@@ -116,6 +116,35 @@ class SignInTests(ApiTestCase):
         self.assertEqual(response.status_code, 429)
         self.assertEqual(response.data["code"], "too_many_codes")
 
+    @override_settings(OTP_MAX_PER_HOUR=100, OTP_MAX_PER_DAY=3)
+    def test_daily_limit_per_phone(self):
+        for _ in range(3):
+            self.request_code()
+            PhoneCode.objects.update(created_at=timezone.now() - timedelta(hours=2))
+        response = self.client.post("/api/v1/auth/code/", {"phone": PHONE}, format="json")
+        self.assertEqual((response.status_code, response.data["code"]), (429, "too_many_codes"))
+        self.assertEqual(response.data["retry_after"], 24 * 3600)
+        self.assertEqual(len(MemorySmsBackend.outbox), 3)
+
+    def test_second_request_while_the_first_is_being_sent_is_refused(self):
+        """Requests arriving together must not each send an SMS: the number is locked while one is handled."""
+        cache.add(f"otp-request:{PHONE}", 1, 30)  # another request for this number is in progress
+        response = self.client.post("/api/v1/auth/code/", {"phone": PHONE}, format="json")
+        self.assertEqual((response.status_code, response.data["code"]), (429, "code_requested_too_soon"))
+        self.assertEqual(len(MemorySmsBackend.outbox), 0)
+        cache.delete(f"otp-request:{PHONE}")
+        self.request_code()  # the lock is released after every request, also a refused one
+        self.assertEqual(self.client.post("/api/v1/auth/code/", {"phone": PHONE}, format="json").data["code"], "code_requested_too_soon")
+        self.assertIsNone(cache.get(f"otp-request:{PHONE}"))
+
+    def test_wrong_guess_is_counted_although_the_request_fails(self):
+        code = self.request_code()
+        wrong = "000000" if code != "000000" else "111111"
+        self.client.post("/api/v1/auth/verify/", {"phone": PHONE, "code": wrong}, format="json")
+        self.assertEqual(PhoneCode.objects.get().attempts, 1)
+        self.assertEqual(self.client.post("/api/v1/auth/verify/", {"phone": PHONE, "code": code}, format="json").status_code, 200)
+        self.assertEqual(PhoneCode.objects.get().attempts, 1)
+
     def test_invalid_phone_is_a_validation_error(self):
         response = self.client.post("/api/v1/auth/code/", {"phone": "12"}, format="json")
         self.assertEqual(response.status_code, 400)

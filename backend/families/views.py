@@ -88,7 +88,7 @@ class ChildDetailView(APIView):
     @extend_schema(responses={204: None}, tags=["family"])
     def delete(self, request, child_id):
         """Remove the child and disconnect all of the child's phones. Parents only."""
-        get_child(request.user, child_id, write=True).delete()
+        services.remove_child(get_child(request.user, child_id, write=True))
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 

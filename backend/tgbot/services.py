@@ -1,6 +1,8 @@
 """Linking a parent's Telegram, the bot's answers, and the weekly report."""
 import html
+import logging
 import secrets
+import time
 from datetime import date, timedelta
 
 from django.conf import settings
@@ -18,6 +20,11 @@ from .models import TelegramLink
 from .texts import t
 
 LINK_SECONDS = 600
+# Telegram lets a bot send about 30 messages a second; staying well under it avoids refusals.
+REPORT_PAUSE_SECONDS = 0.05
+MAX_RETRY_WAIT_SECONDS = 30
+
+log = logging.getLogger("tgbot")
 
 
 def link_url(user) -> str:
@@ -117,19 +124,39 @@ def family_report(family: Family, lang: str, today: date | None = None) -> str:
     return "\n".join(lines)
 
 
-def send_weekly_reports() -> tuple[int, int]:
-    """Send every linked parent the report of each of their families. Returns (sent, chats gone)."""
-    sent = gone = 0
+def _send_report(chat_id, text: str) -> bool:
+    """Send one report; when Telegram says "too many messages", wait as long as it asks and try once more."""
+    try:
+        return client.send_message(chat_id, text)
+    except client.TelegramError as exc:
+        if exc.status != 429:
+            raise
+        time.sleep(min(max(exc.retry_after, 1), MAX_RETRY_WAIT_SECONDS))
+        return client.send_message(chat_id, text)
+
+
+def send_weekly_reports() -> tuple[int, int, int]:
+    """Send every linked parent the report of each of their families.
+
+    Returns (sent, chats gone, failed). One parent's failure (Telegram is unreachable or refuses
+    the message) is logged and the run goes on, so the others still get their reports.
+    """
+    sent = gone = failed = 0
     links = TelegramLink.objects.filter(weekly_report=True, user__is_active=True).select_related("user")
     for link in links.iterator():
-        families = Family.objects.filter(memberships__user=link.user).prefetch_related("children")
-        for family in families:
-            if not family.children.exists():
-                continue
-            if client.send_message(link.chat_id, family_report(family, link.user.language)):
-                sent += 1
-            else:
-                gone += 1
-                link.delete()  # the parent blocked the bot
-                break
-    return sent, gone
+        try:
+            families = Family.objects.filter(memberships__user=link.user).prefetch_related("children")
+            for family in families:
+                if not family.children.exists():
+                    continue
+                if _send_report(link.chat_id, family_report(family, link.user.language)):
+                    sent += 1
+                    time.sleep(REPORT_PAUSE_SECONDS)
+                else:
+                    gone += 1
+                    link.delete()  # the parent blocked the bot
+                    break
+        except Exception:
+            failed += 1
+            log.exception("weekly report not sent to chat %s", link.chat_id)
+    return sent, gone, failed

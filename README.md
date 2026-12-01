@@ -4,8 +4,8 @@ Ota-ona va bola uchun ilova: vazifalar, sovg'alar, ekran vaqti, joylashuv.
 
 | Papka | Nima | Holat |
 |---|---|---|
-| `backend/` | Server: Django va REST API | 0.5: MVP uchun to'liq. Kirish (Eskiz SMS), oila va taklif, ulash, Bepul/Premium, vazifalar, ball va sovg'a, ekran vaqti, foydalanish, joylashuv, SOS, ogohlantirishlar, push, Telegram hisobot, murojaatlar |
-| `android/block-probe/` | Bloklash sinovi: bola telefonida ilovani yopish va fon xizmati tirikligini o'lchash (Kotlin) | 0.1: Windows'da build o'tdi, telefonda sinov kutilmoqda |
+| `backend/` | Server: Django va REST API | 0.5.1: MVP uchun to'liq. Kirish (Eskiz SMS), oila va taklif, ulash, Bepul/Premium, vazifalar, ball va sovg'a, ekran vaqti, foydalanish, joylashuv, SOS, ogohlantirishlar, push, Telegram hisobot, murojaatlar |
+| `android/block-probe/` | Bloklash sinovi: bola telefonida ilovani yopish va fon xizmati tirikligini o'lchash (Kotlin) | 0.1: Windows'da build o'tdi, telefonda Test A o'tdi (tanlangan ilova bloklanadi); Test B (24 soat, uch telefon) kutilmoqda |
 | `android/` (qolgani) | Ota-ona ilovasi va bola ilovasi | 2-haftadan |
 | `tools/` | Zipni GitHub'ga yuklash skripti | |
 

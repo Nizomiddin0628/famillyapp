@@ -1,4 +1,4 @@
-# Oilaviy ilova: backend (0.5)
+# Oilaviy ilova: backend (0.5.1)
 
 Ota-ona ilovasi va bola telefonidagi ilova uchun server. Django 5.2, Django REST Framework, PostgreSQL, Redis.
 
@@ -88,7 +88,7 @@ python manage.py runserver
 python manage.py test
 ```
 
-193 ta test. Ular GitHub'da har push'da ikki marta yuradi: SQLite'da, hamda PostgreSQL va Redis bilan.
+213 ta test. Ular GitHub'da har push'da ikki marta yuradi: SQLite'da, hamda PostgreSQL va Redis bilan. To'rttasi bir vaqtda kelgan so'rovlarni sinaydi (`accounts/tests_races.py`); ularga haqiqiy qator qulfi kerak, shuning uchun faqat PostgreSQL'da yuradi, SQLite'da o'tkazib yuboriladi.
 
 ## API (hammasi `/api/v1/` ostida)
 
@@ -209,6 +209,8 @@ Xatolar doim bir xil ko'rinishda keladi: `{"code": "invalid_code", "detail": "..
 | Vazifa rasmlari | 7 kunda o'chadi. Tozalash faqat rasmi bor qatorlarni ko'radigan qisman indeks bilan ishlaydi. Rasm hech qachon ochiq manzilda turmaydi: ota-ona uni oila tekshiruvidan o'tgan so'rov bilan oladi |
 | Tarif tekshiruvi | Keshdan o'qiladi (bazaga so'rov yo'q); obuna o'zgarsa o'sha oila keshi, tarif o'zgarsa hammasi yangilanadi |
 | Eski yozuvlar | Har soat: SMS kodlar (1 kun), joylashuv (30 kun), foydalanish (180 kun), eski sessiyalar. Bo'lib-bo'lib o'chiriladi, jadval qulflanib qolmaydi |
+| SMS kod | Bir raqamga kod so'rovlari navbat bilan bajariladi va kod tekshiruvi qator qulflangan holda o'tadi: bir vaqtda kelgan so'rovlar ortiqcha SMS yubormaydi va 5 ta urinishdan ko'p taxmin qila olmaydi. Bir raqamga soatiga 5 ta, sutkasiga 10 ta kod (`OTP_MAX_PER_DAY`) |
+| Rasm yuklash | Har bolaga sutkasiga 60 ta (`THROTTLE_PHOTO`), IP bo'yicha emas, bola bo'yicha sanaladi: buzuq yoki yomon niyatli telefon diskni to'ldira olmaydi |
 | CGNAT | Mobil operatorlarda ko'p mijoz bitta IP ortida, shuning uchun IP bo'yicha cheklov keng; asosiy himoya telefon raqami (SMS) va ota-ona tasdig'i (ulash) bo'yicha |
 | Admin | Katta jadvallarda to'liq sanoq o'chirilgan, sahifalar millionlab qatorda ham tez ochiladi |
 
@@ -251,7 +253,7 @@ Foydali buyruqlar:
 |---|---|
 | `systemctl status family-api` | Xizmat ishlayaptimi |
 | `journalctl -u family-api -n 50` | Oxirgi 50 qator jurnal (SMS kodlar ham shu yerda) |
-| `journalctl -u family-cleanup -n 20` | Oxirgi tozalash nima o'chirgani |
+| `journalctl -u family-cleanup -n 20` | Oxirgi tozalash nima o'chirgani. Biror qadam xato bersa, qolganlari baribir bajariladi, o'sha qadam `FAILED` deb yoziladi va xato jamoa guruhiga keladi |
 | `journalctl -u family-watch -n 20` | Jim telefonlar tekshiruvi |
 | `journalctl -u family-weekly -n 20` | Haftalik hisobotlar yuborilgani |
 | `cd /opt/famillyapp/backend && runuser -u www-data -- .venv/bin/python manage.py pilot_metrics --days 7` | Pilot ko'rsatkichlari: faol oilalar va tirik telefonlar ulushi |

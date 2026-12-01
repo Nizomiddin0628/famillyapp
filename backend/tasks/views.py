@@ -1,4 +1,3 @@
-from django.core.files.storage import default_storage
 from django.http import FileResponse
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
@@ -6,6 +5,7 @@ from rest_framework import serializers, status
 from rest_framework.exceptions import NotFound
 from rest_framework.parsers import MultiPartParser
 from rest_framework.response import Response
+from rest_framework.throttling import SimpleRateThrottle
 from rest_framework.views import APIView
 
 from common.dates import family_today
@@ -70,8 +70,9 @@ def _user_param(request, membership):
 
 
 def _get_submission(user, submission_id, *, write=False) -> TaskSubmission:
+    """A child's hand-in. An adult's own "done" mark is not reviewed by anyone, so it is not found here."""
     submission = TaskSubmission.objects.select_related("task__child").filter(pk=submission_id).first()
-    if submission is None:
+    if submission is None or submission.task.child_id is None:
         raise NotFound()
     membership = get_membership(user, submission.task.family_id)
     if write:
@@ -198,7 +199,9 @@ class SubmissionListView(APIView):
         wanted = request.query_params.get("status") or TaskSubmission.Status.PENDING
         if wanted not in TaskSubmission.Status.values:
             raise ApiError("invalid_status", "status must be pending, approved or rejected.")
-        submissions = TaskSubmission.objects.filter(task__family=membership.family, status=wanted)
+        submissions = TaskSubmission.objects.filter(
+            task__family=membership.family, task__child__isnull=False, status=wanted
+        )
         child_id = request.query_params.get("child")
         if child_id:
             try:
@@ -240,9 +243,10 @@ class SubmissionPhotoView(APIView):
         """The hand-in's photo. 404 photo_gone once it was deleted (photos live 7 days)."""
         submission = _get_submission(request.user, submission_id)
         key = submission.photo_key
-        if not key or not default_storage.exists(key):
+        photo = photos.open_photo(key)
+        if photo is None:
             raise ApiError("photo_gone", "The photo is no longer kept.", status.HTTP_404_NOT_FOUND)
-        response = FileResponse(default_storage.open(key, "rb"), content_type=photos.content_type(key))
+        response = FileResponse(photo, content_type=photos.content_type(key))
         response["Cache-Control"] = "private, max-age=86400"
         return response
 
@@ -314,8 +318,22 @@ class DeviceDayView(DeviceView):
         return Response(DayListSerializer(_day_body(child, _day_param(request, child.family))).data)
 
 
+class PhotoUploadThrottle(SimpleRateThrottle):
+    """A cap on uploads per child per day (THROTTLE_PHOTO), so no phone can fill the server's disk.
+
+    Counted per child, not per address: many phones share one address behind a mobile operator.
+    """
+
+    scope = "photo"
+
+    def get_cache_key(self, request, view):
+        child_id = getattr(request.auth, "child_id", None)
+        return f"throttle_photo_{child_id}" if child_id else None
+
+
 class DevicePhotoView(DeviceView):
     parser_classes = [MultiPartParser]
+    throttle_classes = [PhotoUploadThrottle]
 
     @extend_schema(request={"multipart/form-data": PhotoUploadSerializer}, responses={201: PhotoKeySerializer}, tags=["device"])
     def post(self, request):

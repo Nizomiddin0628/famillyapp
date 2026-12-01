@@ -7,5 +7,5 @@ class Command(BaseCommand):
     help = "Send each linked parent the family's weekly report on Telegram. Runs on Sunday evening (family-weekly.timer)."
 
     def handle(self, *args, **options):
-        sent, gone = services.send_weekly_reports()
-        self.stdout.write(f"reports sent: {sent}, chats gone: {gone}")
+        sent, gone, failed = services.send_weekly_reports()
+        self.stdout.write(f"reports sent: {sent}, chats gone: {gone}, failed: {failed}")

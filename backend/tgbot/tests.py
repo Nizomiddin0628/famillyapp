@@ -4,13 +4,15 @@ from io import StringIO
 from unittest import mock
 
 from django.core.management import call_command
-from django.test import override_settings
+from django.test import SimpleTestCase, override_settings
 from rest_framework.test import APIClient
 
+from accounts.models import User
 from activity.models import Alert, DeviceDailyUsage
-from families.models import Device
-from push.tests import PushTestCase
+from families.models import Device, Membership
+from push.tests import SECOND_PHONE, PushTestCase
 
+from . import client
 from .models import TelegramLink
 from .services import family_report
 
@@ -117,6 +119,64 @@ class WeeklyReportTests(TelegramTestCase):
         call_command("send_weekly_reports", stdout=out)
         self.assertIn("chats gone: 1", out.getvalue())
         self.assertFalse(TelegramLink.objects.exists())
+
+
+    def second_parent_linked(self, chat_id=777):
+        other = self.adult_client()
+        Membership.objects.create(family=self.family, user=User.objects.get(phone=SECOND_PHONE), role="parent")
+        url = other.post("/api/v1/me/telegram/").data["link"]
+        self.webhook(f"/start {url.split('start=')[1]}", chat_id=chat_id)
+
+    @mock.patch("tgbot.services.time.sleep")
+    def test_one_failure_does_not_stop_the_others(self, sleep):
+        """Telegram refusing or not answering for one parent must not cost the rest their report."""
+        self.webhook(f"/start {self.link()}")
+        self.second_parent_linked()
+        self.sent.reset_mock()
+        self.sent.side_effect = [client.TelegramError(500, "Internal Server Error"), True]
+        out = StringIO()
+        with self.assertLogs("tgbot", level="ERROR"):
+            call_command("send_weekly_reports", stdout=out)
+        self.assertIn("reports sent: 1, chats gone: 0, failed: 1", out.getvalue())
+        self.assertEqual(TelegramLink.objects.count(), 2)  # nobody was unlinked over an error
+
+    @mock.patch("tgbot.services.time.sleep")
+    def test_too_many_messages_waits_as_asked_and_tries_again(self, sleep):
+        self.webhook(f"/start {self.link()}")
+        self.sent.reset_mock()
+        self.sent.side_effect = [client.TelegramError(429, "Too Many Requests: retry after 7", retry_after=7), True]
+        out = StringIO()
+        call_command("send_weekly_reports", stdout=out)
+        self.assertIn("reports sent: 1, chats gone: 0, failed: 0", out.getvalue())
+        self.assertEqual(sleep.call_args_list[0].args, (7,))
+        self.assertEqual(self.sent.call_count, 2)
+
+
+class TelegramClientTests(SimpleTestCase):
+    """What Telegram's refusals mean: only a blocked bot or a deleted chat ends a link."""
+
+    def refusal(self, status, description, parameters=None):
+        import io
+        import json
+        import urllib.error
+
+        body = json.dumps({"ok": False, "description": description, "parameters": parameters or {}}).encode()
+        return urllib.error.HTTPError("https://api.telegram.org", status, "refused", {}, io.BytesIO(body))
+
+    @override_settings(TELEGRAM_BOT_TOKEN="t")
+    def test_only_a_gone_chat_answers_false(self):
+        gone = [(403, "Forbidden: bot was blocked by the user"), (400, "Bad Request: chat not found")]
+        for status, description in gone:
+            with mock.patch("urllib.request.urlopen", side_effect=self.refusal(status, description)):
+                self.assertFalse(client.send_message(1, "x"), description)
+        with mock.patch("urllib.request.urlopen", side_effect=self.refusal(400, "Bad Request: can't parse entities")):
+            with self.assertRaises(client.TelegramError):
+                client.send_message(1, "<b>x")
+        limit = self.refusal(429, "Too Many Requests: retry after 12", {"retry_after": 12})
+        with mock.patch("urllib.request.urlopen", side_effect=limit):
+            with self.assertRaises(client.TelegramError) as refused:
+                client.send_message(1, "x")
+        self.assertEqual((refused.exception.status, refused.exception.retry_after), (429, 12))
 
 
 @override_settings(TELEGRAM_BOT_TOKEN="t", TELEGRAM_ALERT_CHAT_ID="-1001", RUNNING_TESTS=False)

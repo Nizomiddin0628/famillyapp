@@ -87,6 +87,8 @@ def create_adult_task(family, assignee, user, data: dict) -> Task:
 
 @transaction.atomic
 def mark_done(task: Task, user, for_date: date) -> TaskSubmission:
+    # Lock the task, so a double tap makes one mark instead of failing on the second insert.
+    task = Task.objects.select_for_update().select_related("family").get(pk=task.pk)
     today = family_today(task.family)
     if not today - timedelta(days=6) <= for_date <= today:
         raise ApiError("invalid_date", "Only this week's days can be marked.")

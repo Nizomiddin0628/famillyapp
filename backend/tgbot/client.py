@@ -10,10 +10,18 @@ log = logging.getLogger("tgbot")
 
 
 class TelegramError(Exception):
-    def __init__(self, status: int, description: str):
+    def __init__(self, status: int, description: str, retry_after: int = 0):
         super().__init__(f"{status}: {description}")
         self.status = status
         self.description = description
+        self.retry_after = retry_after  # seconds Telegram asks us to wait (status 429)
+
+    @property
+    def chat_is_gone(self) -> bool:
+        """The user blocked the bot, deleted the chat or the account. Any other refusal (a text
+        Telegram cannot parse, too many messages) says nothing about the chat."""
+        text = self.description.lower()
+        return self.status == 403 or (self.status == 400 and "chat not found" in text)
 
 
 def call(method: str, payload: dict) -> dict:
@@ -27,10 +35,13 @@ def call(method: str, payload: dict) -> dict:
             return json.load(response).get("result", {})
     except urllib.error.HTTPError as exc:
         try:
-            description = json.load(exc).get("description", "")
+            answer = json.load(exc)
         except ValueError:
-            description = ""
-        raise TelegramError(exc.code, description) from exc
+            answer = {}
+        if not isinstance(answer, dict):
+            answer = {}
+        retry_after = (answer.get("parameters") or {}).get("retry_after") or 0
+        raise TelegramError(exc.code, str(answer.get("description", "")), int(retry_after)) from exc
 
 
 def send_message(chat_id, text: str) -> bool:
@@ -39,7 +50,7 @@ def send_message(chat_id, text: str) -> bool:
         call("sendMessage", {"chat_id": chat_id, "text": text[:4000], "parse_mode": "HTML", "disable_web_page_preview": True})
         return True
     except TelegramError as exc:
-        if exc.status in (400, 403):
+        if exc.chat_is_gone:
             return False
         raise
 

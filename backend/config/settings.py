@@ -159,6 +159,9 @@ REST_FRAMEWORK = {
         "auth": env("THROTTLE_AUTH", "60/min"),
         "pair": env("THROTTLE_PAIR", "30/min"),
         "support": env("THROTTLE_SUPPORT", "20/hour"),
+        # Task photos per child (not per address). A child hands in a few a day; the cap only stops
+        # a broken or hostile phone from filling the disk.
+        "photo": env("THROTTLE_PHOTO", "60/day"),
     },
     "EXCEPTION_HANDLER": "config.errors.exception_handler",
     # Caddy sits in front and sets X-Forwarded-For to the real client address. With 1 proxy the
@@ -176,7 +179,7 @@ DOCS_PUBLIC = env_bool("DOCS_PUBLIC", DEBUG)
 SPECTACULAR_SETTINGS = {
     "TITLE": "Family app API",
     "DESCRIPTION": "Backend for the parent app and the child companion app.",
-    "VERSION": "0.5.0",
+    "VERSION": "0.5.1",
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
     "SERVE_PERMISSIONS": [
@@ -206,6 +209,8 @@ OTP_LENGTH = 6
 OTP_TTL_SECONDS = env_int("OTP_TTL_SECONDS", 300)
 OTP_RESEND_SECONDS = env_int("OTP_RESEND_SECONDS", 60)
 OTP_MAX_PER_HOUR = env_int("OTP_MAX_PER_HOUR", 5)
+# Per number in 24 hours: stops endless SMS to one number (each one costs money and annoys its owner).
+OTP_MAX_PER_DAY = env_int("OTP_MAX_PER_DAY", 10)
 OTP_MAX_ATTEMPTS = env_int("OTP_MAX_ATTEMPTS", 5)
 # Development only: return the code in the API response so the apps can be tested before an SMS provider is connected.
 OTP_DEBUG_ECHO = env_bool("OTP_DEBUG_ECHO", False)
