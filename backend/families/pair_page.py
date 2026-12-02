@@ -1,7 +1,7 @@
 """The page behind the QR code of the parent app's pairing screen: https://<host>/p/<code>.
 
 The child's phone reads the QR code with its own camera, which opens this address. When the
-child app's certificate is listed in ANDROID_CHILD_CERT_SHA256, Android opens the address
+app's certificate is listed in ANDROID_APP_CERT_SHA256, Android opens the address
 straight in the app (see asset_links). Otherwise the browser shows this page: one button that
 opens the app with the code, and the code itself to type by hand.
 
@@ -60,7 +60,7 @@ p.note { color: var(--second); font-size: 14px; margin: 16px 4px 0; }
 @require_GET
 def pair_page(request, code: str):
     html = PAGE.replace("__SHOWN__", f"{code[:3]} {code[3:]}").replace("__CODE__", code)
-    response = HttpResponse(html.replace("__PACKAGE__", settings.ANDROID_CHILD_PACKAGE), content_type="text/html; charset=utf-8")
+    response = HttpResponse(html.replace("__PACKAGE__", settings.ANDROID_APP_PACKAGE), content_type="text/html; charset=utf-8")
     # The address holds a pairing code: it is not kept by browsers or proxies and not sent on as a referrer.
     response["Cache-Control"] = "no-store"
     response["Referrer-Policy"] = "no-referrer"
@@ -75,7 +75,7 @@ def asset_links(request):
     Android fetches this file when the app is installed. 404 until a certificate fingerprint is set:
     then the links simply open in the browser, which shows the page above.
     """
-    fingerprints = [value.upper() for value in settings.ANDROID_CHILD_CERT_SHA256]
+    fingerprints = [value.upper() for value in settings.ANDROID_APP_CERT_SHA256]
     if not fingerprints:
         raise Http404
     return JsonResponse(
@@ -84,7 +84,7 @@ def asset_links(request):
                 "relation": ["delegate_permission/common.handle_all_urls"],
                 "target": {
                     "namespace": "android_app",
-                    "package_name": settings.ANDROID_CHILD_PACKAGE,
+                    "package_name": settings.ANDROID_APP_PACKAGE,
                     "sha256_cert_fingerprints": fingerprints,
                 },
             }

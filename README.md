@@ -4,10 +4,9 @@ Ota-ona va bola uchun ilova: vazifalar, sovg'alar, ekran vaqti, joylashuv.
 
 | Papka | Nima | Holat |
 |---|---|---|
-| `backend/` | Server: Django va REST API | 0.6.0: MVP uchun to'liq. Kirish (Eskiz SMS), oila va taklif, ulash (kod va QR havolasi), Bepul/Premium, vazifalar, ball va sovg'a, ekran vaqti, foydalanish, joylashuv, SOS, ogohlantirishlar, push, Telegram hisobot, murojaatlar |
+| `backend/` | Server: Django va REST API | 0.6.1: MVP uchun to'liq. Kirish (Eskiz SMS), oila va taklif, ulash (kod va QR havolasi), Bepul/Premium, vazifalar, ball va sovg'a, ekran vaqti, foydalanish, joylashuv, SOS, ogohlantirishlar, push, Telegram hisobot, murojaatlar |
 | `android/block-probe/` | Bloklash sinovi: bola telefonida ilovani yopish va fon xizmati tirikligini o'lchash (Kotlin) | 0.1: Windows'da build o'tdi, telefonda Test A o'tdi (tanlangan ilova bloklanadi); Test B (24 soat, uch telefon) kutilmoqda |
-| `android/child/` | Bola ilovasi (Kotlin): ulash, ruxsatlar, ekran vaqti va ilovalarni bloklash, vazifalar va rasm, ball va sovg'alar, SOS, joylashuv | 0.3.1: QR havolasi bilan ulash, ko'rinish tuzatishlari; telefonda sinov kutilmoqda |
-| `android/parent/` | Ota-ona ilovasi (Kotlin, kutubxonasiz): kirish, oila va taklif, telefon ulash, ekran vaqti, limit va qulf, ilovalar, vazifa va tekshirish, ball va sovg'a, joylashuv, ogohlantirishlar, Telegram | 0.3: hamma bo'limlar: pastki menyu, yangi bosh ekran, Vazifalar (bolalar, ota-ona, haftalik maqsad), kun davomidagi yo'l, tariflar, yordam; telefonda sinov kutilmoqda |
+| `android/birga/` | Birga ilovasi (Kotlin, kutubxonasiz): bitta ilova, birinchi ochilganda "Bu telefon kimniki?". Ota-ona qismi: kirish, oila va taklif, telefon ulash (kod va QR), ekran vaqti, limit va qulf, ilovalar, vazifa va tekshirish, ball va sovg'a, joylashuv va kun davomidagi yo'l, ogohlantirishlar, tariflar. Bola qismi: ulash, ruxsatlar, ekran vaqti va bloklash, vazifalar va rasm, ball va sovg'alar, SOS, joylashuv | 0.4: ikki ilova bittaga birlashdi, rol tanlash, yangi ikonka; telefonda sinov kutilmoqda |
 | `tools/` | `apply-zip.ps1`: zipni GitHub'ga yuklash. `parent.ps1`: kompyuterdan ota-ona amallari (kirish, oila, ulash kodi, limit, qulf, bloklash, vazifa va tekshirish, sovg'a, joylashuv, ogohlantirishlar, ekran vaqti) | |
 
 Ishga tushirish va API ro'yxati: `backend/README.md`.

@@ -1,8 +1,9 @@
 """The parent app's requests, screen by screen, and the fields it reads from each answer.
 
-android/parent reads the JSON by name (org.json, no generated models), so a renamed or removed
-field would not fail its build: it would show an empty screen. These tests are that app's contract:
-change a field here only together with the app.
+The parent part of the Android app (android/birga, package uz.famillyapp.parent) reads the JSON
+by name (org.json, no generated models), so a renamed or removed field would not fail its build:
+it would show an empty screen. These tests are that part's contract: change a field here only
+together with the app.
 """
 
 import re

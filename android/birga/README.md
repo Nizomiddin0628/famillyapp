@@ -1,0 +1,143 @@
+# Birga ilovasi (0.4)
+
+Butun oila uchun bitta Android ilova. Birinchi ochilganda "Bu telefon kimniki?" deb so'raydi:
+
+- **Ota-onaniki**: oila, bolalar, telefon ulash, ekran vaqti va qoidalar, vazifalar va tekshirish, ball va sovg'alar, joylashuv, ogohlantirishlar. Buvi va bobo ham shuni tanlaydi.
+- **Bolaniki**: bola telefonidagi yordamchi. Ota-ona qo'ygan qoidalarni shu telefonda bajaradi. Yashirin ishlamaydi: "Himoya yoqilgan" bildirishnomasi doim turadi va ichida "Ota-onam nimani ko'radi" sahifasi bor.
+
+Hech qanday tashqi kutubxona ishlatilmagan: faqat Android'ning o'zi (Kotlin, `HttpURLConnection`, `org.json`). Ilova nomi ("Birga") va identifikatori (`uz.famillyapp.app`) vaqtincha: Google Play'ga birinchi yuklashdan oldin yakuniysi qo'yiladi.
+
+0.3 gacha ikki alohida ilova edi (`android/child`, `uz.famillyapp.child` va `android/parent`, `uz.famillyapp.parent`). 0.4 da ular shu bitta ilovaga birlashdi; kod `child/` va `parent/` paketlarida qoldi.
+
+## Rol tanlash
+
+| Holat | Ilova qayerda ochiladi |
+|---|---|
+| Birinchi ochilish | "Bu telefon kimniki?": ikki katta karta, Ota-onaniki va Bolaniki |
+| Ota-ona tanlagan, kirmagan | Kirish ekrani. Pastida "Bu bolaning telefonimi? Bola sifatida ulash" |
+| Bola tanlagan, ulanmagan | Ulash ekrani. Pastida "Bu ota-onaning telefonimi? Ota-ona sifatida kirish" |
+| Bola telefoni oilaga ulangan (yoki tasdiq kutyapti) | Har doim bola qismi. Tanlovni bola o'zi o'zgartira olmaydi: telefonni faqat ota-ona uzadi |
+| Ota-ona kirgan | Har doim ota-ona qismi |
+
+Tanlov telefonda saqlanadi (`StartActivity.kt`, `Role`).
+
+## Ota-ona qismi
+
+| Ekran | Nima bor |
+|---|---|
+| Kirish | Uch qadam bir ekranda: telefon raqami (`+998` maydon yonida, raqam o'zi `90 123 45 67` bo'lib yoziladi), 6 raqamli kod (6-raqam yozilishi bilan tekshiriladi, "Kodni qayta olish" sanog'i, "Raqamni o'zgartirish"), yangi hisob uchun ism. Har xato o'z qadami ostida, sababi bilan |
+| Pastki menyu | Asosiy, Vazifalar, Oila |
+| Bosh ekran | Salom va bugungi sana, oila va tarif belgisi, "Tekshirish kutmoqda" va yangi ogohlantirishlar, har bola uchun rangli katta karta: bugungi ekran vaqti halqada (limit va vazifa bonusi bilan), vazifalar, ball, telefon yoki qulf. Bitta so'rov (`overview`), har 30 soniyada yangilanadi |
+| Vazifalar | Haftalik maqsad, mening bugungi vazifalarim, har bolaning vazifalari: bosib o'zgartirish yoki olib tashlash, "Vazifa berish" |
+| Oila yo'q bo'lsa | Oila yaratish (birinchi bola bilan birga) yoki taklif kodi bilan qo'shilish |
+| Bola | Ism, vazifa uchun bonus, telefonlar, bugungi ekran vaqti va eng ko'p ishlatilgan ilovalar, kunlik limit (-15/+15 daqiqa), "hozir qulflash" (30 daqiqa, 1 soat, 2 soat), oxirgi joylashuv, kun davomidagi yo'l, bugungi vazifalar, bolani o'chirish |
+| Telefon ulash | 6 raqamli kod, o'sha kodning QR kodi va qolgan vaqt. Bola telefoni kodni yozishi bilan shu yerda model chiqadi: "Tasdiqlash" yoki "Rad etish" |
+| Vazifa berish | Tayyor vazifalar yoki o'zingiz yozasiz: ball, bonus daqiqa, takrorlanish, rasm bilan yoki rasmsiz |
+| Kun davomidagi yo'l | Bugun, kecha va oldingi kunlar, butun yo'l Google Maps'da (Premium) |
+| Tariflar, yordam | Bepul va Oila Premium; savol, muammo yoki g'oya jamoaga |
+| Tekshirish | Topshirilgan vazifalar rasmi bilan: "Tasdiqlash" yoki izoh bilan "Qaytarish" |
+| Ball va sovg'alar | Hisob, sovg'alar, "Berish", sovg'a qo'shish, qo'lda ball, tarix |
+| Ilovalar | Bola telefonidagi ilovalar: oddiy, yopiq, doim ochiq |
+| Ogohlantirishlar | SOS, jim qolgan telefon, o'chirilgan ruxsat, ilovani o'chirishga urinish |
+| Oila | Kattalar va roli, taklif kodi va uni yuborish, Telegram haftalik hisobot, chiqish, oiladan chiqish, hisobni o'chirish |
+
+Buvi va bobo (kuzatuvchi) hamma narsani ko'radi, lekin o'zgartiradigan tugmalar faqat ota-onada.
+
+## Bola qismi
+
+| Qism | Qanday ishlaydi |
+|---|---|
+| Ulash | 6 raqamli kod yoziladi yoki ota-onaning QR kodi telefonning o'z kamerasi bilan o'qiladi, keyin ota-ona tasdiqlaydi |
+| Ruxsatlar | Har biri sababi va to'g'ri sozlama sahifasi bilan. Xiaomi, Tecno, Oppo, Vivo, Huawei uchun avtoishga tushirish. APK bilan o'rnatilganda "Cheklangan sozlama" yo'riqnomasi |
+| Bloklash | Yopiq ilova ochilishi bilan to'siq oynasi chiqadi va ilova bosh ekranga chiqarib yuboriladi |
+| Kunlik limit va qulf | Bugungi vaqt telefonda sanaladi. Limit tugasa yoki qulf bo'lsa, hamma ilova yopiladi; telefon, sozlamalar va "doim ochiq" ilovalar qoladi |
+| Internetsiz | Qoidalar telefonda saqlanadi; topshiriq, joylashuv va SOS navbatga yoziladi va internet paydo bo'lishi bilan ketadi |
+| Vaqtni aldash | Qoidalar server vaqti bilan tekshiriladi |
+| "Tirikman" | Har 10 daqiqada, telefon uxlab yotganda ham |
+| Vazifalar | Bosh ekranda kartalar; rasm bilan topshirish (rasm galereyaga tushmaydi, yuborilgach o'chadi) |
+| Ball va sovg'alar | Bosh ekranda ball va eng yaqin sovg'a; alohida sahifada hammasi |
+| SOS | Katta qizil tugma, joylashuv bilan |
+| Joylashuv | Har 10 daqiqada va SOS'da; ruxsat ixtiyoriy |
+| Himoya o'chirilsa | Bildirishnoma o'zgaradi, ota-onaga ogohlantirish ketadi |
+
+## Ichida nima bor
+
+| Joy | Nima |
+|---|---|
+| `StartActivity.kt` | Rol tanlash ekrani va `Role` (qayerda ochilishi) |
+| `parent/` | Ota-ona qismi: `Api.kt`, `Session.kt`, `Screen.kt` (umumiy ekran qismlari), `Texts.kt` (xato matnlari, vaqt), `Qr.kt` (QR kutubxonasiz), har ekran o'z faylida |
+| `child/` | Bola qismi: `GuardService.kt` (fon xizmati), `Rules.kt` (qoidalar, Android'siz), `UsageCounter.kt`, `BlockOverlay.kt`, `Sync.kt`, `Receivers.kt`, `Photos.kt`, `Places.kt`, `Queues.kt`, `Store.kt` va ekranlar |
+| `res/` | Ranglar (dizayn v2), matnlar, ikonkalar |
+| `assets/fonts`, `licenses/` | Unbounded va Onest shriftlari va litsenziyalari |
+| `store/icon.svg`, `store/icon-512.png` | Ikonkaning asl nusxasi va Google Play uchun 512×512 PNG |
+| `checks/` | `RulesTest.kt` va `QrTest.kt` (ilovaga kirmaydi) |
+
+Ikonka: ota-ona (oq) va bola (sariq) quchoqlashgan, ikkalasi birga yurak. `ic_launcher_background.xml` (ko'k fon), `ic_launcher_foreground.xml` (belgi), `ic_launcher_monochrome.xml` (Android 13+ mavzuli ikonka), `ic_notify.xml` (bildirishnoma), `ic_logo.xml` (kirish ekranidagi logotip). Telefon ikonkaning faqat o'rtadagi 72 dp qismini ko'rsatadi, shuning uchun belgi u yerda `store/icon.svg` dagidan kichikroq.
+
+Server tomonida `backend/common/tests_parent_app.py` ota-ona qismi yuboradigan har so'rov va o'qiydigan har maydonni tekshiradi.
+
+## 1. Yig'ish
+
+Kompyuterda (PowerShell):
+
+```powershell
+$env:JAVA_HOME = [Environment]::GetEnvironmentVariable("JAVA_HOME", "User"); $env:ANDROID_HOME = [Environment]::GetEnvironmentVariable("ANDROID_HOME", "User"); cd $HOME\projects\famillyapp\android\birga; .\gradlew.bat assembleDebug
+```
+
+Oxirida `BUILD SUCCESSFUL` chiqadi. Xato chiqsa, qizil qatorlarni Claude'ga yuboring.
+
+## 2. Telefonga o'rnatish
+
+Kompyuterda (PowerShell):
+
+```powershell
+Copy-Item "$HOME\projects\famillyapp\android\birga\app\build\outputs\apk\debug\app-debug.apk" (Join-Path ([Environment]::GetFolderPath("Desktop")) "birga-0.4.apk")
+```
+
+APK ni Telegram'da Saved Messages'ga tashlang, telefonda ochib o'rnating. Ota-ona ham, bola telefoniga ham shu bitta APK.
+
+0.3 dan o'tishda: eski ikki ilova ("Birga" va "Birga ota-ona") boshqa identifikatorda, shuning uchun yangi ilova ularning ustiga yozilmaydi. Ikkalasini telefondan o'chiring. Bola telefoni oilaga eski ilova bilan ulangan bo'lsa, ota-ona qismida bola sahifasida o'sha telefonni uzing va yangi ilova bilan qayta ulang.
+
+## 3. Birinchi sinov
+
+1. Ota-ona telefonida "Ota-onaniki", raqam, "Kod olish". SMS (Eskiz) ulanmaguncha kod server jurnalida turadi: `ssh famserver "journalctl -u family-api --since '10 min ago' --no-pager | grep SMS"`. Kod 5 daqiqa ishlaydi.
+2. Bosh ekranda oilangiz va bolangiz chiqadi.
+3. Bola, "Telefon ulash". Bola telefonida "Bolaniki", keyin kamerani QR kodga tuting yoki kodni yozing va "Ulash"ni bosing. Ota-ona telefonida "Tasdiqlash".
+4. Bola telefonida ruxsatlarni yoqing. Ota-ona qismida limit va qulfni sinang: bola telefoniga 2 daqiqa ichida yetadi.
+5. "Vazifa berish", bola telefonida topshiring, bosh ekranda "Tekshirish kutmoqda" chiqadi.
+
+`tools\parent.ps1` qoladi: kompyuterdan tez tekshirish uchun (`powershell -ExecutionPolicy Bypass -File tools\parent.ps1 help`).
+
+### Sinov A va B (bola qismi)
+
+- **A, bloklash tezligi:** `block youtube`, YouTube'ni 10 marta oching, keyin bola qismida **Jurnalni yuborish**: "0,3 soniya ichida" va "1 soniya ichida" qatorlari natija.
+- **B, 24 soat:** telefonni bir sutka odatdagidek ishlating, bir marta o'chirib-yoqing, keyin **Jurnalni yuborish**. `parent.ps1 devices` dagi "oxirgi aloqa" 30 daqiqadan eskirmasligi kerak. Uch telefonda (Xiaomi, Samsung, Tecno) takrorlang: avval admin'da oilaga Premium bering, bolaga 3 tagacha telefon ulanadi.
+
+## 4. Tekshiruvlar (ilovaga kirmaydi)
+
+```powershell
+cd $HOME\projects\famillyapp\android\birga
+kotlinc app\src\main\java\uz\famillyapp\child\Rules.kt checks\RulesTest.kt -d out; kotlin -cp out RulesTestKt
+kotlinc app\src\main\java\uz\famillyapp\parent\Qr.kt checks\QrTest.kt -d out; kotlin -cp out QrTestKt
+```
+
+## Ma'lum cheklovlar
+
+- Push (Firebase) hali ulanmagan: qoida o'zgarishi bola telefoniga 2 daqiqa ichida yetadi; SOS va topshirilgan vazifa haqida ota-onaga bildirishnoma kelmaydi, bosh ekranda ko'rinadi.
+- Ilova yopiq paytda Android joylashuvni soatiga bir necha martagina beradi; ba'zi telefonlar eski nuqtani qaytaradi.
+- Google Play'ga chiqarishda "Joylashuv: har doim" uchun alohida ariza va video kerak.
+- Ekran o'chiq paytda xizmat ilovalarni tekshirmaydi (batareya uchun), lekin tirik turadi. Ikki oynali rejimda faqat oxirgi tanlangan ilova ko'riladi.
+- Telefon, sozlamalar va bosh ekran hech qachon yopilmaydi.
+- Ikonkani xira qilish va ilovani umuman ochtirmaslik 2-bosqichda (o'z bosh ekranimiz yoki Device Owner).
+- To'lov hali yo'q: Premium admin panelda beriladi. Til hozircha faqat o'zbekcha.
+
+## Tarix
+
+| Versiya | Nima |
+|---|---|
+| 0.4 | Ikki ilova bittaga birlashdi, rol tanlash, yangi ikonka |
+| Ota-ona 0.3 | Hamma bo'limlar: pastki menyu, yangi bosh ekran, Vazifalar, kun davomidagi yo'l, tariflar, yordam |
+| Ota-ona 0.2.1, bola 0.3.1 | Kirish ekrani qadamlarga bo'lindi, xato sababi ekranda, ripple, maydonlar, status bar rangi |
+| Ota-ona 0.2, bola 0.3 | QR bilan ulash (`/p/<kod>` havolasi, `LinkActivity`) |
+| Bola 0.2 | Vazifalar va rasm, ball va sovg'alar, SOS, joylashuv, ekran vaqti ota-onaga |
+| Ota-ona 0.1, bola 0.1 | Birinchi versiyalar |

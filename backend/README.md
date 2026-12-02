@@ -1,4 +1,4 @@
-# Oilaviy ilova: backend (0.6.0)
+# Oilaviy ilova: backend (0.6.1)
 
 Ota-ona ilovasi va bola telefonidagi ilova uchun server. Django 5.2, Django REST Framework, PostgreSQL, Redis.
 
@@ -166,7 +166,7 @@ To'liq shartnoma `openapi.yaml` faylida. Ilovalar shu fayl bo'yicha yoziladi.
 | Manzil | Nima qiladi |
 |---|---|
 | `GET /p/<6 raqam>` | Ota-ona ilovasidagi QR kod shu havolani saqlaydi. Bola telefonining kamerasi uni ochadi: kod katta raqamlar bilan va "Birga ilovasida ochish" tugmasi. Sahifa kodni bazadan qidirmaydi, shuning uchun qaysi kod borligini hech kimga aytmaydi |
-| `GET /.well-known/assetlinks.json` | Android uchun dalil: `/p/...` havolalari bola ilovasiga tegishli. `ANDROID_CHILD_CERT_SHA256` bo'sh bo'lsa `404` |
+| `GET /.well-known/assetlinks.json` | Android uchun dalil: `/p/...` havolalari Birga ilovasiga tegishli. `ANDROID_APP_CERT_SHA256` bo'sh bo'lsa `404` |
 
 Havola kodning o'zidan ortiq hech narsa bermaydi: bola ilovasi kodni maydonga yozib qo'yadi, "Ulash" bosilgach `POST pair/` ketadi va ota-ona tasdig'i baribir kerak.
 
@@ -293,14 +293,14 @@ Firebase "bu token endi yo'q" desa, server o'sha tokenni o'zi o'chiradi.
 
 ## QR havolasini to'g'ridan-to'g'ri ilovada ochish (App Links)
 
-Sozlanmasa ham QR ishlaydi: kamera havolani brauzerda ochadi, sahifadagi tugma ilovani ochadi. Sozlansa, kamera havolani darhol bola ilovasida ochadi.
+Sozlanmasa ham QR ishlaydi: kamera havolani brauzerda ochadi, sahifadagi tugma ilovani ochadi. Sozlansa, kamera havolani darhol ilovada ochadi.
 
-1. Bola ilovasi yig'ilgan kompyuterda sertifikat izini oling: `android\child` papkasida `.\gradlew.bat signingReport`, `Variant: debug` ostidagi `SHA-256:` qatori (`AB:CD:...`, 32 juft).
-2. Serverdagi `.env` ga yozing: `ANDROID_CHILD_CERT_SHA256=AB:CD:...`. Bir nechta bo'lsa vergul bilan (masalan, ikkinchi kompyuterning izi, keyin Google Play'ning imzo izi: Play Console, App integrity).
+1. Ilova yig'ilgan kompyuterda sertifikat izini oling: `android\birga` papkasida `.\gradlew.bat signingReport`, `Variant: debug` ostidagi `SHA-256:` qatori (`AB:CD:...`, 32 juft).
+2. Serverdagi `.env` ga yozing: `ANDROID_APP_CERT_SHA256=AB:CD:...`. Bir nechta bo'lsa vergul bilan (masalan, ikkinchi kompyuterning izi, keyin Google Play'ning imzo izi: Play Console, App integrity).
 3. `server-update.sh` ni ishga tushiring va brauzerda `https://<server>/.well-known/assetlinks.json` ochilishini tekshiring.
-4. Bola ilovasini telefonga qayta o'rnating: Android bu faylni ilova o'rnatilganda o'qiydi.
+4. Ilovani telefonga qayta o'rnating: Android bu faylni ilova o'rnatilganda o'qiydi.
 
-Paket nomi o'zgarsa (Google Play'ga birinchi yuklashdan oldin), `.env` ga `ANDROID_CHILD_PACKAGE` ni ham yozing. Domen o'zgarsa, ilovalardagi manzil bilan birga bola ilovasining `AndroidManifest.xml` idagi `android:host` ham o'zgaradi.
+Paket nomi o'zgarsa (Google Play'ga birinchi yuklashdan oldin), `.env` ga `ANDROID_APP_PACKAGE` ni ham yozing (0.6.1 gacha `ANDROID_CHILD_PACKAGE` edi; eski nom endi o'qilmaydi). Domen o'zgarsa, ilovadagi manzil bilan birga `android/birga` ning `AndroidManifest.xml` idagi `android:host` ham o'zgaradi.
 
 ## Telegram botni yoqish
 

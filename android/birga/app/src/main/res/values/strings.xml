@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Uzbek is the default language. oʻ and gʻ are written with U+02BB, so nothing needs escaping. -->
+<resources>
+    <string name="app_name">Birga</string>
+
+    <!-- Pairing (done by the parent on the child's phone) -->
+    <string name="pair_title">Oilaga ulash</string>
+    <string name="pair_switch">Bu ota-onaning telefonimi? Ota-ona sifatida kirish</string>
+    <string name="pair_intro">Ota-onaning telefonida Birga ilovasini oching, bolani tanlab «Telefon ulash»ni bosing. Chiqqan QR kodni shu telefonning kamerasi bilan oʻqing yoki 6 raqamli kodni shu yerga yozing.</string>
+    <string name="pair_scanned">Kod QR koddan olindi. Ota-onaning telefonidagi kod bilan bir xil boʻlsa, «Ulash»ni bosing.</string>
+    <string name="link_already">Bu telefon allaqachon ulangan. Boshqa oilaga ulash uchun avval ota-onaning telefonida uni uzing.</string>
+    <string name="pair_code_hint">000000</string>
+    <string name="pair_button">Ulash</string>
+    <string name="pair_checking">Tekshirilmoqda…</string>
+    <string name="pair_short_code">Kod 6 ta raqamdan iborat</string>
+    <string name="pair_bad_code">Kod notoʻgʻri yoki muddati oʻtgan. Ota-onaning telefonidan yangi kod oling.</string>
+    <string name="pair_too_many">Juda koʻp urinish. Bir daqiqadan keyin qayta urinib koʻring.</string>
+    <string name="pair_offline">Internetga ulanib boʻlmadi. Aloqani tekshirib, qayta urinib koʻring.</string>
+    <string name="pair_error">Server javob bermadi (%1$d). Birozdan keyin urinib koʻring.</string>
+    <string name="wait_title">Tasdiq kutilmoqda</string>
+    <string name="wait_body">Ota-onaning telefonida «%1$s ulanmoqchi» degan xabar chiqadi. Uni tasdiqlang, shunda bu telefon ulanadi.</string>
+    <string name="wait_hint">Tasdiqlash uchun 15 daqiqa vaqt bor.</string>
+    <string name="wait_cancel">Bekor qilish</string>
+    <string name="wait_expired">Tasdiqlanmadi yoki rad etildi. Yangi kod bilan qayta ulang.</string>
+
+    <!-- Permissions -->
+    <string name="setup_title">Ruxsatlar</string>
+    <string name="setup_intro">Himoya ishlashi uchun quyidagi ruxsatlar kerak. Har birini yoqib, shu ekranga qayting.</string>
+    <string name="perm_usage">Foydalanish maʼlumoti</string>
+    <string name="perm_usage_why">Qaysi ilova ochiqligini bilish va ekran vaqtini sanash uchun.</string>
+    <string name="perm_overlay">Boshqa ilovalar ustida koʻrsatish</string>
+    <string name="perm_overlay_why">Yopiq ilova ustidan toʻsiq oynasini chiqarish uchun.</string>
+    <string name="perm_notify">Bildirishnomalar</string>
+    <string name="perm_notify_why">Himoya yoqilgani doim koʻrinib turishi uchun.</string>
+    <string name="perm_battery">Batareya cheklovisiz ishlash</string>
+    <string name="perm_battery_why">Telefon ilovani fonda oʻchirib qoʻymasligi uchun.</string>
+    <string name="perm_autostart">Avtoishga tushirish</string>
+    <string name="perm_autostart_why">Telefon qayta yoqilganda himoya oʻzi ishga tushishi uchun. Xiaomi, Tecno, Oppo, Vivo va Huawei telefonlarida kerak.</string>
+    <string name="perm_popup">Fonda oyna ochish (Xiaomi)</string>
+    <string name="perm_popup_why">«Boshqa ruxsatlar» ichida «Fonda ishlayotganda qalqib chiquvchi oynalarni koʻrsatish»ni yoqing.</string>
+    <string name="perm_required">Shart</string>
+    <string name="perm_recommended">Tavsiya etiladi</string>
+    <string name="perm_on">Yoqilgan</string>
+    <string name="perm_turn_on">Yoqish</string>
+    <string name="perm_open">Ochish</string>
+    <string name="restricted_title">«Cheklangan sozlama» degan oyna chiqsa</string>
+    <string name="restricted_body">Ilova Play Marketdan oʻrnatilmagani uchun telefon bu ruxsatlarni toʻsishi mumkin. Ilova sahifasini oching, yuqori oʻngdagi uch nuqtani bosing va «Cheklangan sozlamalarga ruxsat berish»ni tanlang. Keyin ruxsatni qayta yoqing.</string>
+    <string name="restricted_button">Ilova sahifasini ochish</string>
+    <string name="setup_continue">Davom etish</string>
+    <string name="setup_missing">Avval «Shart» deb belgilangan ruxsatlarni yoqing</string>
+    <string name="no_such_screen">Bu telefonda bunday sozlama topilmadi</string>
+
+    <!-- Home (the child reads this) -->
+    <string name="home_hello">Salom, %1$s!</string>
+    <string name="time_card_title">Bugungi ekran vaqti</string>
+    <string name="time_of_limit">%1$s dan</string>
+    <string name="time_no_limit">Bugun cheklov yoʻq</string>
+    <string name="time_left">%1$s qoldi</string>
+    <string name="time_up">Bugungi vaqt tugadi</string>
+    <string name="time_bonus">Vazifalar uchun qoʻshimcha: +%1$d daqiqa</string>
+    <string name="duration_hours">%1$d soat %2$d daq</string>
+    <string name="duration_minutes">%1$d daq</string>
+    <string name="state_on">Himoya yoqilgan</string>
+    <string name="state_locked">Telefon %1$s gacha qulflangan</string>
+    <string name="state_no_rules">Qoidalar hali yuklanmadi. Internetni tekshiring.</string>
+    <string name="state_service_off">Himoya ishlamayapti. Ilovani yopib, qayta oching.</string>
+    <string name="last_contact">Server bilan oxirgi aloqa: %1$s</string>
+    <string name="last_contact_never">Server bilan hali aloqa boʻlmadi</string>
+    <string name="about_button">Ota-onam nimani koʻradi</string>
+    <string name="perms_button">Ruxsatlar</string>
+    <string name="testing_title">Sinov uchun</string>
+    <string name="journal_button">Jurnalni yuborish</string>
+    <string name="version_line">Versiya %1$s</string>
+
+    <!-- The block window -->
+    <string name="block_app_title">Bu ilova yopiq</string>
+    <string name="block_app_body">Ota-onang bu ilovani yopib qoʻygan.</string>
+    <string name="block_time_title">Bugungi vaqt tugadi</string>
+    <string name="block_time_body">Ekran vaqti ertaga yana ochiladi.</string>
+    <string name="block_lock_title">Telefon dam olyapti</string>
+    <string name="block_lock_body">Ota-onang telefonni %1$s gacha qulflagan.</string>
+    <string name="block_home">Bosh ekranga qaytish</string>
+
+    <!-- Notifications -->
+    <string name="channel_guard">Himoya</string>
+    <string name="channel_time">Ekran vaqti</string>
+    <string name="notif_on_title">Himoya yoqilgan</string>
+    <string name="notif_on_text">Ota-onang belgilagan qoidalar ishlayapti</string>
+    <string name="notif_off_title">Himoya toʻxtab qoldi</string>
+    <string name="notif_off_text">Ruxsat oʻchirilgan. Ilovani ochib, qayta yoqing.</string>
+    <string name="warn_title">5 daqiqa qoldi</string>
+    <string name="warn_text">Bugungi ekran vaqti tugayapti.</string>
+
+    <!-- "What my parents see". Keep it true: whatever the app starts sending is added here in the same release. -->
+    <string name="about_title">Ota-onam nimani koʻradi</string>
+    <string name="about_intro">Bu ilova yashirin ishlamaydi. Ota-onang nimani koʻrishi va nimani koʻrmasligi shu yerda yozilgan.</string>
+    <string name="about_sees_title">Koʻradi</string>
+    <string name="about_sees_1">Telefoning yoqiq va aloqada ekanini, batareya foizini</string>
+    <string name="about_sees_2">Telefoningga oʻrnatilgan ilovalar roʻyxatini</string>
+    <string name="about_sees_3">Har bir ilovada bugun qancha vaqt oʻtkazganingni</string>
+    <string name="about_sees_4">Qayerdaligingni, agar joylashuvga ruxsat bergan boʻlsang: har 10 daqiqada va SOS bosganingda</string>
+    <string name="about_sees_5">Vazifa uchun olgan rasmingni. U 7 kundan keyin oʻchiriladi</string>
+    <string name="about_sees_6">Himoya ruxsatlari oʻchirilsa, shu haqdagi xabarni</string>
+    <string name="about_controls_title">Boshqaradi</string>
+    <string name="about_controls_1">Kunlik ekran vaqtini</string>
+    <string name="about_controls_2">Qaysi ilovalar yopiq boʻlishini</string>
+    <string name="about_controls_3">Telefonni vaqtincha qulflashni</string>
+    <string name="about_controls_4">Vazifalarni, ular uchun ball va sovgʻalarni</string>
+    <string name="about_not_title">Koʻrmaydi</string>
+    <string name="about_not_1">Xabarlaring va yozishmalaringni</string>
+    <string name="about_not_2">Vazifa rasmidan boshqa rasm va videolaringni</string>
+    <string name="about_not_3">Parollaringni</string>
+    <string name="about_not_4">Brauzerda nimalarni ochganingni</string>
+    <string name="about_not_5">Ekraningda nima boʻlayotganini</string>
+    <string name="about_note">Ilovaga yangi imkoniyat qoʻshilsa, bu sahifa ham yangilanadi.</string>
+
+    <!-- Tasks (home screen) -->
+    <string name="tasks_title">Bugungi vazifalar</string>
+    <string name="tasks_empty">Bugun vazifa yoʻq. Ota-onang vazifa bersa, shu yerda chiqadi.</string>
+    <string name="task_points">+%1$d ball</string>
+    <string name="task_points_minutes">+%1$d ball · +%2$d daqiqa</string>
+    <string name="task_photo_button">Rasmga olish</string>
+    <string name="task_done_button">Bajardim</string>
+    <string name="task_again_button">Qayta yuborish</string>
+    <string name="task_sending">Yuborilmoqda…</string>
+    <string name="task_pending">Ota-onang tekshiryapti</string>
+    <string name="task_approved">Tasdiqlandi: +%1$d ball</string>
+    <string name="task_rejected">Qaytarildi. Yana bir bor bajarib koʻr.</string>
+    <string name="task_rejected_note">Qaytarildi: %1$s</string>
+    <string name="no_camera">Bu telefonda kamera ilovasi topilmadi</string>
+    <string name="photo_failed">Rasm saqlanmadi. Yana bir bor urinib koʻr.</string>
+
+    <!-- Points and rewards -->
+    <string name="points_title">Ballaring</string>
+    <string name="points_next">«%1$s» uchun yana %2$d ball</string>
+    <string name="points_reached">«%1$s» ga yetding! Ota-onangga ayt.</string>
+    <string name="points_none">Ota-onang hali sovgʻa qoʻshmagan</string>
+    <string name="points_open">Sovgʻalarni koʻrish</string>
+    <string name="rewards_title">Ballar va sovgʻalar</string>
+    <string name="rewards_hint">Vazifani bajarsang, ota-onang tasdiqlagach ball qoʻshiladi. Ball yetganda sovgʻani ota-onang beradi.</string>
+    <string name="reward_cost">%1$d ball</string>
+    <string name="reward_left">Yana %1$d ball kerak</string>
+    <string name="reward_reached">Yetding! Ota-onangga ayt</string>
+    <string name="reward_given">Olingan</string>
+
+    <!-- SOS -->
+    <string name="sos_button">SOS</string>
+    <string name="sos_hint">Xavf boʻlsa yoki yordam kerak boʻlsa bos</string>
+    <string name="sos_confirm_title">SOS yuborilsinmi?</string>
+    <string name="sos_confirm_body">Ota-onangga darhol xabar boradi. Joylashuvga ruxsat bergan boʻlsang, qayerdaliging ham.</string>
+    <string name="sos_send">Yuborish</string>
+    <string name="cancel">Bekor qilish</string>
+    <string name="sos_sending">Yuborilmoqda…</string>
+    <string name="sos_sent">SOS yuborildi. Ota-onang xabarni oldi.</string>
+    <string name="sos_waiting">Internet yoʻq. SOS internet paydo boʻlishi bilan yuboriladi. Iloji boʻlsa, ota-onangga qoʻngʻiroq qil.</string>
+    <string name="sos_call">Qoʻngʻiroq qilish</string>
+    <string name="ok">Yaxshi</string>
+
+    <!-- Location permission -->
+    <string name="perm_location">Joylashuv</string>
+    <string name="perm_location_why">Ota-onang qayerdaligingni koʻrishi va SOS bosganingda seni topishi uchun.</string>
+    <string name="perm_location_always">Joylashuv: har doim</string>
+    <string name="perm_location_always_why">Ilova yopiq paytda ham har 10 daqiqada joylashuv yuborilishi uchun. Ochilgan sahifada «Har doim ruxsat berish»ni tanlang.</string>
+    <string name="perm_location_first">Avval yuqoridagi «Joylashuv»ni yoqing</string>
+    <string name="location_switched_off">Telefonda joylashuv (GPS) oʻchiq. Uni tezkor sozlamalardan yoqing.</string>
+</resources>
