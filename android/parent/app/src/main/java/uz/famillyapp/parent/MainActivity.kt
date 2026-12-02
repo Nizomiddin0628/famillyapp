@@ -149,26 +149,22 @@ class MainActivity : Screen() {
         val top = Ui.card(this, R.color.brand, 28)
         top.addView(Ui.label(this, family.optString("name"), 22f, R.color.on_brand, heading = true))
         val until = plan?.optString("ends_at").orEmpty()
-        val planLine = (plan?.optString("name") ?: "Bepul") + if (until.isNotEmpty() && until != "null") " · ${Texts.time(until)} gacha" else ""
+        val planLine = Texts.plan(plan?.optString("code")) + if (until.isNotEmpty() && until != "null") " · ${Texts.time(until)} gacha" else ""
         top.addView(Ui.label(this, planLine, 14f, R.color.brand_tint, weight = 600))
         page.addView(top)
         gap(12)
 
         if (home.pending > 0) {
-            val card = Ui.card(this, R.color.saffron_tint).apply {
-                isClickable = true
-                setOnClickListener { open(ReviewActivity::class.java, "family" to id) }
-            }
+            val card = Ui.card(this, R.color.saffron_tint)
+            Ui.tap(card, 22) { open(ReviewActivity::class.java, "family" to id) }
             card.addView(text("Tekshirish kutmoqda: ${home.pending}", 17f, R.color.text, 700))
             card.addView(text("Bolalar topshirgan vazifalar. Tasdiqlasangiz ball va bonus daqiqa beriladi  ›", 14f, R.color.text_second))
             page.addView(card)
             gap(12)
         }
         if (home.unseen > 0) {
-            val card = Ui.card(this, R.color.card).apply {
-                isClickable = true
-                setOnClickListener { open(AlertsActivity::class.java, "family" to id, "parent" to role, "phones" to phones) }
-            }
+            val card = Ui.card(this, R.color.card)
+            Ui.tap(card, 22) { open(AlertsActivity::class.java, "family" to id, "parent" to role, "phones" to phones) }
             card.addView(text("Yangi ogohlantirish: ${home.unseen}", 17f, R.color.danger, 700))
             card.addView(text("SOS, jim qolgan telefon yoki oʻchirilgan himoya  ›", 14f, R.color.text_second))
             page.addView(card)
@@ -177,14 +173,13 @@ class MainActivity : Screen() {
 
         section("Bolalar")
         val children = family.optJSONArray("children") ?: JSONArray()
-        val tints = listOf(R.color.saffron, R.color.teal_tint, R.color.brand_tint)
+        // Tints, not the bright colours: the letter is in the text colour, light in dark mode.
+        val tints = listOf(R.color.saffron_tint, R.color.teal_tint, R.color.brand_tint)
         for (i in 0 until children.length()) {
             val child = children.getJSONObject(i)
-            val card = Ui.card(this).apply {
-                isClickable = true
-                setOnClickListener {
-                    open(ChildActivity::class.java, "child" to child.optString("id"), "family" to id, "parent" to role, "phones" to phones)
-                }
+            val card = Ui.card(this)
+            Ui.tap(card, 22) {
+                open(ChildActivity::class.java, "child" to child.optString("id"), "family" to id, "parent" to role, "phones" to phones)
             }
             val words = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
@@ -223,12 +218,11 @@ class MainActivity : Screen() {
     }
 
     private fun addChild(family: String) {
-        ask("Bolaning ismi", "Masalan, Amir", "Qoʻshish") { name ->
+        ask("Bolaning ismi", "Masalan, Amir", "Qoʻshish", Kind.NAME) { name ->
             if (name.isEmpty()) return@ask
             call("POST", "families/$family/children/", JSONObject().put("name", name.take(60))) { reply ->
                 if (failed(reply)) return@call
-                toast("$name qoʻshildi. Endi uning telefonini ulang.")
-                open(PairActivity::class.java, "child" to reply.obj?.optString("id").orEmpty(), "name" to name)
+                openWith("$name qoʻshildi. Endi uning telefonini ulang.", PairActivity::class.java, "child" to reply.obj?.optString("id").orEmpty(), "name" to name)
             }
         }
     }
@@ -239,10 +233,10 @@ class MainActivity : Screen() {
         card.addView(text("Oila yarating", 18f, weight = 700))
         card.addView(text("Vazifa, sovgʻa va qoidalar oilaga tegishli. Ikkinchi ota-ona va buvi-bobo keyin taklif kodi bilan qoʻshiladi.", 14f, R.color.text_second))
         card.addView(Ui.gap(this, 12))
-        val familyName = field("Oila nomi, masalan Xalilovlar").apply { background = Ui.rounded(this@MainActivity, R.color.bg, 14) }
+        val familyName = field("Oila nomi, masalan Xalilovlar", kind = Kind.NAME)
         card.addView(familyName)
         card.addView(Ui.gap(this, 10))
-        val childName = field("Birinchi bolaning ismi").apply { background = Ui.rounded(this@MainActivity, R.color.bg, 14) }
+        val childName = field("Birinchi bolaning ismi", kind = Kind.NAME)
         card.addView(childName)
         card.addView(Ui.gap(this, 14))
         card.addView(Ui.button(this, "Yaratish") {
@@ -273,7 +267,7 @@ class MainActivity : Screen() {
         join.addView(text("Taklif kodingiz bormi?", 17f, weight = 700))
         join.addView(text("Oilangizdagi ota-ona bergan 8 belgili kod.", 14f, R.color.text_second))
         join.addView(Ui.gap(this, 10))
-        val code = field("K7MX2QPA")
+        val code = field("K7MX2QPA", kind = Kind.INVITE, fill = R.color.card)
         join.addView(code)
         join.addView(Ui.gap(this, 10))
         join.addView(Ui.button(this, "Qoʻshilish") {

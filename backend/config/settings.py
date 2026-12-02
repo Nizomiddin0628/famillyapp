@@ -179,7 +179,7 @@ DOCS_PUBLIC = env_bool("DOCS_PUBLIC", DEBUG)
 SPECTACULAR_SETTINGS = {
     "TITLE": "Family app API",
     "DESCRIPTION": "Backend for the parent app and the child companion app.",
-    "VERSION": "0.5.4",
+    "VERSION": "0.5.5",
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
     "SERVE_PERMISSIONS": [
@@ -220,6 +220,11 @@ OTP_MAX_PER_DAY = env_int("OTP_MAX_PER_DAY", 10)
 OTP_MAX_ATTEMPTS = env_int("OTP_MAX_ATTEMPTS", 5)
 # Development only: return the code in the API response so the apps can be tested before an SMS provider is connected.
 OTP_DEBUG_ECHO = env_bool("OTP_DEBUG_ECHO", False)
+# Test numbers: a fixed code instead of an SMS, for testing on real phones before an SMS provider
+# is connected and for Google Play's reviewers. "number:code" pairs, comma-separated, for example
+# +998901234567:246810. Only these numbers; the limits per number still hold, so a fixed code can
+# be guessed no faster than an SMS one. Wrong entries are left out and named by `manage.py check`.
+OTP_TEST_CODES = env_list("OTP_TEST_CODES", "")
 
 # --- Push notifications -----------------------------------------------------------
 # Console = write to the server log. Firebase: push.backends.FcmBackend and FCM_CREDENTIALS_FILE,

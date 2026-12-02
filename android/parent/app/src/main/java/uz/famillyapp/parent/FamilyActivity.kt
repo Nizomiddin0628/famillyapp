@@ -69,9 +69,8 @@ class FamilyActivity : Screen() {
             page.addView(text("Nomini oʻzgartirish", 14f, R.color.brand, 600).apply {
                 minHeight = Ui.dp(this@FamilyActivity, 40)
                 gravity = Gravity.CENTER_VERTICAL
-                isClickable = true
-                setOnClickListener {
-                    ask("Oilaning yangi nomi", info.optString("name"), "Saqlash") { name ->
+                Ui.tap(this, 8) {
+                    ask("Oilaning yangi nomi", "Oila nomi", "Saqlash", Kind.NAME, info.optString("name")) { name ->
                         if (name.isNotEmpty()) call("PATCH", "families/$family/", JSONObject().put("name", name.take(80))) { reply -> if (!failed(reply)) load() }
                     }
                 }
@@ -82,7 +81,7 @@ class FamilyActivity : Screen() {
         val plan = info.optJSONObject("plan")
         val limits = plan?.optJSONObject("limits")
         val planCard = Ui.card(this, R.color.brand_tint)
-        planCard.addView(text("Tarif: " + (plan?.optString("name") ?: "Bepul"), 16f, weight = 700))
+        planCard.addView(text("Tarif: " + Texts.plan(plan?.optString("code")), 16f, weight = 700))
         if (limits != null) {
             fun count(key: String) = if (limits.isNull(key)) "cheksiz" else limits.optInt(key).toString()
             planCard.addView(text("${count("children")} bola · ${count("adults")} katta · bolaga ${count("devices_per_child")} telefon", 14f, R.color.text_second))
@@ -221,8 +220,7 @@ class FamilyActivity : Screen() {
     private fun link(value: String, color: Int, onClick: () -> Unit) = text(value, 15f, color, 600).apply {
         gravity = Gravity.CENTER
         minHeight = Ui.dp(this@FamilyActivity, 48)
-        isClickable = true
-        setOnClickListener { onClick() }
+        Ui.tap(this, 12, onClick = onClick)
     }
 
     private fun invite(role: String) {

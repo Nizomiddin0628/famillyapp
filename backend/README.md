@@ -1,4 +1,4 @@
-# Oilaviy ilova: backend (0.5.4)
+# Oilaviy ilova: backend (0.5.5)
 
 Ota-ona ilovasi va bola telefonidagi ilova uchun server. Django 5.2, Django REST Framework, PostgreSQL, Redis.
 
@@ -91,7 +91,7 @@ python manage.py runserver
 python manage.py test
 ```
 
-237 ta test. Ular GitHub'da har push'da ikki marta yuradi: SQLite'da, hamda PostgreSQL va Redis bilan. Beshtasi bir vaqtda kelgan so'rovlarni sinaydi (`accounts/tests_races.py`); ularga haqiqiy qator qulfi kerak, shuning uchun faqat PostgreSQL'da yuradi, SQLite'da o'tkazib yuboriladi.
+241 ta test. Ular GitHub'da har push'da ikki marta yuradi: SQLite'da, hamda PostgreSQL va Redis bilan. Beshtasi bir vaqtda kelgan so'rovlarni sinaydi (`accounts/tests_races.py`); ularga haqiqiy qator qulfi kerak, shuning uchun faqat PostgreSQL'da yuradi, SQLite'da o'tkazib yuboriladi.
 
 ## API (hammasi `/api/v1/` ostida)
 
@@ -313,6 +313,16 @@ Paket nomi o'zgarsa (Google Play'ga birinchi yuklashdan oldin), `.env` ga `ANDRO
 4. `server-update.sh` ni ishga tushiring, keyin bir marta: `cd /opt/famillyapp/backend && runuser -u www-data -- .venv/bin/python manage.py telegram_setup`
 
 Ota-ona ilovada "Telegram'ni ulash" tugmasini bosadi, bot ochiladi, **Start** bosiladi va hisob ulanadi. Hisobot har yakshanba 20:00 da (Toshkent) keladi: har bola bo'yicha vazifalar, ball, sovg'a, o'rtacha ekran vaqti, SOS; kattalarning o'z vazifalari. Botda `/stop` yozilsa, hisobot to'xtaydi.
+
+## Sinov raqami: SMS'siz kirish
+
+Eskiz ulanmaguncha kod telefonga kelmaydi, u server jurnalida turadi (`journalctl -u family-api | grep SMS`). Har safar ssh qilmaslik uchun o'z raqamlaringizga doimiy kod qo'yish mumkin. Google Play'ga yuklashda ham kerak: ilovani tekshiradigan xodimlarga shunday raqam va kod beriladi.
+
+1. Serverda `.env` ni oching: `nano /opt/famillyapp/backend/.env`.
+2. Qator qo'shing: `OTP_TEST_CODES=+998901234567:246810` (raqam va o'zingiz tanlagan 6 raqam; bir nechta bo'lsa vergul bilan). Saqlash: Ctrl+O, Enter, Ctrl+X.
+3. `server-update.sh` ni ishga tushiring. Yozuv noto'g'ri bo'lsa, skript chiqishida `accounts.W001` ogohlantirishi va raqam chiqadi (kodning o'zi chiqmaydi).
+
+Bu raqamga SMS yuborilmaydi va kunlik SMS chegarasiga kirmaydi. Bir raqamga cheklovlar (daqiqada 1, soatiga 5, sutkasiga 10 kod; har kodga 5 urinish) saqlanadi, shuning uchun doimiy kodni taxmin qilish oddiy SMS koddan oson emas. Sinov tugagach qatorni o'chiring.
 
 ## Eskiz SMS'ni yoqish
 

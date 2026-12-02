@@ -30,12 +30,25 @@ def has(test, body, *keys):
 class ParentAppTests(TaskTestCase):
     def test_sign_in_screen(self):
         app = APIClient()
-        self.assertEqual(app.post("/api/v1/auth/code/", {"phone": "+998 97 111 22 33"}, format="json").status_code, 200)
+        # The app sends the number as +998 and nine digits.
+        sent = app.post("/api/v1/auth/code/", {"phone": "+998971112233"}, format="json")
+        self.assertEqual(sent.status_code, 200, sent.data)
+        has(self, sent.data, "expires_in", "resend_in")  # the "Kodni qayta olish: 0:59" countdown
+        too_soon = app.post("/api/v1/auth/code/", {"phone": "+998971112233"}, format="json")
+        self.assertEqual(too_soon.data["code"], "code_requested_too_soon")
+        has(self, too_soon.data, "retry_after")
         code = re.search(r"\d{6}", MemorySmsBackend.outbox[-1][1]).group()
-        body = {"phone": "+998 97 111 22 33", "code": code, "full_name": "Dilnoza", "language": "uz"}
+        # No name at this step: a new account is asked for it after the code.
+        body = {"phone": "+998971112233", "code": code, "language": "uz"}
         answer = app.post("/api/v1/auth/verify/", body, format="json")
         self.assertEqual(answer.status_code, 200, answer.data)
-        has(self, answer.data, "access", "refresh")
+        has(self, answer.data, "access", "refresh", "user")
+        self.assertEqual(answer.data["user"]["full_name"], "")  # so the app shows the name step
+        app.credentials(HTTP_AUTHORIZATION=f"Bearer {answer.data['access']}")
+        named = app.patch("/api/v1/me/", {"full_name": "Dilnoza"}, format="json")
+        self.assertEqual(named.status_code, 200, named.data)
+        self.assertEqual(app.get("/api/v1/me/").data["full_name"], "Dilnoza")
+        app.credentials()
         # A used code: the app says "Kod eskirgan" and offers a new one.
         self.assertEqual(app.post("/api/v1/auth/verify/", body, format="json").data["code"], "code_expired")
 
@@ -50,7 +63,7 @@ class ParentAppTests(TaskTestCase):
         self.assertIsInstance(families, list)
         family = families[0]
         has(self, family, "id", "name", "role", "plan", "children", "members")
-        has(self, family["plan"], "name", "ends_at", "limits")
+        has(self, family["plan"], "code", "ends_at", "limits")  # the name is shown from the code: "Bepul", "Oila Premium"
         has(self, family["plan"]["limits"], "children", "adults", "devices_per_child")
         has(self, family["children"][0], "id", "name", "is_paired", "last_seen_at", "points_balance")
         self.assertIsInstance(self.client.get(f"/api/v1/families/{self.family_id}/submissions/").data, list)

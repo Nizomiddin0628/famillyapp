@@ -180,8 +180,7 @@ class PairActivity : Screen() {
         val approve = Ui.button(this, "Tasdiqlash") {
             call("POST", "devices/$id/approve/") { reply ->
                 if (failed(reply)) return@call
-                toast("$model endi $name ning telefoni")
-                finish()
+                finishWith("$model endi $name ning telefoni")
             }
         }
         val refuse = Ui.button(this, "Rad etish", primary = false) {

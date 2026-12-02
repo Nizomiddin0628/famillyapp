@@ -269,3 +269,51 @@ class SessionTests(ApiTestCase):
         response = self.client.get("/health/")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), {"status": "ok", "database": True})
+
+
+@override_settings(OTP_TEST_CODES=["+998 90 111 22 33:246810", "bad", "+998901112244:12ab56", "+99890:111111"])
+class TestNumberTests(ApiTestCase):
+    """A test number signs in with its fixed code and gets no SMS; every other number is as before."""
+
+    TEST = "+998901112233"
+
+    def test_fixed_code_without_an_sms(self):
+        answer = self.client.post("/api/v1/auth/code/", {"phone": "+998 90 111 22 33"}, format="json")
+        self.assertEqual(answer.status_code, 200, answer.data)
+        self.assertEqual(MemorySmsBackend.outbox, [])
+        wrong = self.client.post("/api/v1/auth/verify/", {"phone": self.TEST, "code": "000000"}, format="json")
+        self.assertEqual(wrong.data["code"], "invalid_code")
+        right = self.client.post("/api/v1/auth/verify/", {"phone": self.TEST, "code": "246810"}, format="json")
+        self.assertEqual(right.status_code, 200, right.data)
+        self.assertTrue(right.data["is_new"])
+
+    def test_the_limits_per_number_still_hold(self):
+        # A fixed code must not be guessable faster than an SMS one: a new request is still one a minute.
+        self.assertEqual(self.client.post("/api/v1/auth/code/", {"phone": self.TEST}, format="json").status_code, 200)
+        again = self.client.post("/api/v1/auth/code/", {"phone": self.TEST}, format="json")
+        self.assertEqual(again.data["code"], "code_requested_too_soon")
+        for _ in range(5):
+            self.client.post("/api/v1/auth/verify/", {"phone": self.TEST, "code": "999999"}, format="json")
+        locked = self.client.post("/api/v1/auth/verify/", {"phone": self.TEST, "code": "246810"}, format="json")
+        self.assertEqual(locked.data["code"], "too_many_attempts")
+
+    @override_settings(SMS_DAILY_LIMIT=1)
+    def test_no_sms_is_counted(self):
+        self.assertEqual(self.client.post("/api/v1/auth/code/", {"phone": self.TEST}, format="json").status_code, 200)
+        self.request_code()  # the day's one SMS is still there
+        self.assertEqual(len(MemorySmsBackend.outbox), 1)
+        other = self.client.post("/api/v1/auth/code/", {"phone": "+998977776655"}, format="json")
+        self.assertEqual(other.data["code"], "sms_limit_reached")
+
+    def test_wrong_entries_are_left_out_and_named(self):
+        # "+998901112244:12ab56" is not a test number: that number gets a real SMS.
+        self.request_code("+998901112244")
+        self.assertEqual(len(MemorySmsBackend.outbox), 1)
+        from .checks import check_test_codes
+
+        problems = check_test_codes()
+        self.assertEqual([p.id for p in problems], ["accounts.W001"] * 3)
+        text = " ".join(p.msg for p in problems)
+        self.assertIn("+998901112244", text)
+        self.assertNotIn("12ab56", text)  # a code is a password: never printed
+        self.assertNotIn("246810", text)

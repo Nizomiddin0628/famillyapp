@@ -3,7 +3,7 @@ package uz.famillyapp.child
 /** Everything that is a number or an address, in one place. */
 object Config {
     const val API = "https://famillyapp.185-196-215-179.sslip.io/api/v1/"
-    const val APP_VERSION = "0.3"
+    const val APP_VERSION = "0.3.1"
 
     // How often the service looks at which app is on screen. Fast on the home screen and right
     // after an app comes up (that is when a blocked app is about to appear), slower inside an app.

@@ -2,8 +2,12 @@ package uz.famillyapp.parent
 
 import android.app.Activity
 import android.content.Context
+import android.content.res.ColorStateList
 import android.graphics.Typeface
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.RippleDrawable
+import android.graphics.drawable.StateListDrawable
 import android.os.Build
 import android.util.TypedValue
 import android.view.View
@@ -22,9 +26,10 @@ object Ui {
 
     fun dp(context: Context, value: Int): Int = (value * context.resources.displayMetrics.density).toInt()
 
-    /** Both fonts are variable: one file holds every weight. */
+    /** Both fonts are variable: one file holds every weight. [heading] = Unbounded, otherwise Onest. */
     @Synchronized
-    private fun font(context: Context, file: String, weight: Int): Typeface {
+    fun typeface(context: Context, heading: Boolean, weight: Int): Typeface {
+        val file = if (heading) "unbounded.ttf" else "onest.ttf"
         val key = "$file:$weight"
         fonts[key]?.let { return it }
         val made = try {
@@ -48,17 +53,39 @@ object Ui {
         text = value
         setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
         setTextColor(context.getColor(color))
-        typeface = if (heading) {
-            font(context, "unbounded.ttf", if (weight == 0) 700 else weight)
-        } else {
-            font(context, "onest.ttf", if (weight == 0) 400 else weight)
-        }
+        typeface = typeface(context, heading, if (weight != 0) weight else if (heading) 700 else 400)
         setLineSpacing(0f, 1.15f)
     }
 
     fun rounded(context: Context, color: Int, radiusDp: Int): GradientDrawable = GradientDrawable().apply {
         cornerRadius = dp(context, radiusDp).toFloat()
         setColor(context.getColor(color))
+    }
+
+    /** A field's background: filled, and with a brand-coloured edge while it is being typed in. */
+    fun fieldBackground(context: Context, color: Int, radiusDp: Int = 14): Drawable = StateListDrawable().apply {
+        addState(
+            intArrayOf(android.R.attr.state_focused),
+            rounded(context, color, radiusDp).apply { setStroke(dp(context, 2), context.getColor(R.color.brand)) },
+        )
+        addState(intArrayOf(), rounded(context, color, radiusDp))
+    }
+
+    /**
+     * Makes [view] answer a tap the way Android buttons do: a ripple inside its rounded corners.
+     * Without it a tap leaves no trace and the screen feels broken.
+     */
+    fun tap(view: View, radiusDp: Int, onDark: Boolean = false, onClick: () -> Unit) {
+        // White over a brand-coloured button; the text colour, faint, over cards (dark in light mode, light in dark).
+        val wave = if (onDark) 0x40FFFFFF else (view.context.getColor(R.color.text) and 0x00FFFFFF) or 0x24000000
+        val mask = GradientDrawable().apply {
+            cornerRadius = dp(view.context, radiusDp).toFloat()
+            setColor(0xFFFFFFFF.toInt())
+        }
+        view.foreground = RippleDrawable(ColorStateList.valueOf(wave), null, mask)
+        view.isClickable = true
+        view.isFocusable = true
+        view.setOnClickListener { onClick() }
     }
 
     /** A card: white (or its dark twin), 22 dp corners. [radiusDp] 28 for the main card of a screen. */
@@ -76,10 +103,15 @@ object Ui {
             minHeight = dp(context, 52)
             setPadding(dp(context, 20), dp(context, 8), dp(context, 20), dp(context, 8))
             background = rounded(context, if (primary) R.color.brand else R.color.brand_tint, 16)
-            isClickable = true
-            isFocusable = true
-            setOnClickListener { onClick() }
+            tap(this, 16, onDark = primary, onClick = onClick)
         }
+
+    /** A button that is waiting for the server: dimmed and not tappable, with [text] on it. */
+    fun busy(button: TextView, busy: Boolean, text: CharSequence) {
+        button.text = text
+        button.isEnabled = !busy
+        button.alpha = if (busy) 0.6f else 1f
+    }
 
     /** Space between two views of a column. */
     fun gap(context: Context, heightDp: Int): View =

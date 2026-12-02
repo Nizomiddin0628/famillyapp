@@ -4,17 +4,22 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
 import android.os.Bundle
+import android.text.InputFilter
 import android.text.InputType
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
 import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import android.widget.Toast
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+
+/** What a field holds: it decides the keyboard, what may be typed and what Android may fill in. */
+enum class Kind { TEXT, NAME, NUMBER, SIGNED, PHONE, CODE, INVITE }
 
 /**
  * What every screen shares: a scrolling column, a title with a back button, network work on a
@@ -24,6 +29,11 @@ abstract class Screen : Activity() {
     protected lateinit var page: LinearLayout
     private val pool: ExecutorService = Executors.newSingleThreadExecutor()
 
+    companion object {
+        /** A message for the next screen: set just before this one closes or opens another. */
+        private var carried: String? = null
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         page = Ui.page(this)
@@ -31,10 +41,18 @@ abstract class Screen : Activity() {
 
     override fun onResume() {
         super.onResume()
-        if (needsSignIn() && !Session.signedIn(this)) toSignIn()
+        if (needsSignIn() && !Session.signedIn(this)) {
+            toSignIn()
+            return
+        }
+        carried?.let {
+            carried = null
+            notice(it)
+        }
     }
 
     override fun onDestroy() {
+        banner?.removeCallbacks(hideBanner)
         pool.shutdown()
         super.onDestroy()
     }
@@ -56,6 +74,7 @@ abstract class Screen : Activity() {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 if (!Session.signedIn(this) && needsSignIn()) {
                     // The sign-in ended (refused by the server): back to the sign-in screen.
+                    carried = "Bu telefondagi kirish tugagan. Qaytadan kiring."
                     toSignIn()
                     return@runOnUiThread
                 }
@@ -86,12 +105,58 @@ abstract class Screen : Activity() {
     /** true (and the reason shown) when the answer is a refusal. */
     protected fun failed(reply: Reply): Boolean {
         if (reply.ok) return false
-        toast(Texts.problem(reply))
+        val detail = Texts.detail(reply)
+        notice(Texts.problem(reply) + if (detail.isNotEmpty()) "\n$detail" else "", error = true)
         return true
     }
 
-    protected fun toast(text: String) {
-        Toast.makeText(this, text, Toast.LENGTH_LONG).show()
+    // --- Messages --------------------------------------------------------------------------------
+
+    private var banner: TextView? = null
+    private val hideBanner = Runnable { banner?.visibility = View.GONE }
+
+    /**
+     * A short message at the bottom of the screen, in the app's own look. Not a system toast:
+     * those are cut to two lines from Android 12 and some phones hide them.
+     */
+    protected fun notice(text: String, error: Boolean = false) {
+        val root = findViewById<View>(android.R.id.content) as? FrameLayout ?: return
+        val view = banner ?: Ui.label(this, "", 15f, weight = 500).also { made ->
+            made.setPadding(Ui.dp(this, 16), Ui.dp(this, 12), Ui.dp(this, 16), Ui.dp(this, 12))
+            made.elevation = Ui.dp(this, 6).toFloat()
+            made.accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+            made.setOnClickListener { made.visibility = View.GONE }
+            root.addView(made, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
+            banner = made
+        }
+        // Above the navigation bar and the keyboard: the page already keeps clear of them.
+        val scroll = page.parent as? ScrollView
+        val side = Ui.dp(this, 16)
+        val params = view.layoutParams as FrameLayout.LayoutParams
+        params.setMargins(side + (scroll?.paddingLeft ?: 0), 0, side + (scroll?.paddingRight ?: 0), side + (scroll?.paddingBottom ?: 0))
+        view.layoutParams = params
+        view.text = text
+        view.setTextColor(getColor(if (error) R.color.on_brand else R.color.bg))
+        view.background = Ui.rounded(this, if (error) R.color.danger else R.color.text, 16)
+        view.visibility = View.VISIBLE
+        view.bringToFront()
+        view.removeCallbacks(hideBanner)
+        view.postDelayed(hideBanner, 4_000L + text.length * 40L)
+    }
+
+    /** The old name: every short message is now [notice]. */
+    protected fun toast(text: String) = notice(text)
+
+    /** Closes this screen; [message] is shown on the one below it. */
+    protected fun finishWith(message: String) {
+        carried = message
+        finish()
+    }
+
+    /** Opens [screen]; [message] is shown on it. */
+    protected fun openWith(message: String, screen: Class<*>, vararg extras: Pair<String, String>) {
+        carried = message
+        open(screen, *extras)
     }
 
     // --- Building the page -------------------------------------------------------------------------
@@ -116,6 +181,8 @@ abstract class Screen : Activity() {
         clear()
         title(heading, back)
         page.addView(text(Texts.problem(reply), 16f, R.color.text_second))
+        val detail = Texts.detail(reply)
+        if (detail.isNotEmpty()) page.addView(text(detail, 12f, R.color.text_second).apply { setPadding(0, Ui.dp(this@Screen, 6), 0, 0) })
         gap(14)
         page.addView(Ui.button(this, "Qayta urinish") { retry() })
     }
@@ -126,13 +193,13 @@ abstract class Screen : Activity() {
             gravity = Gravity.CENTER_VERTICAL
         }
         if (back) {
-            val button = Ui.label(this, "‹", 26f, R.color.text, heading = true).apply {
-                gravity = Gravity.CENTER
+            val button = ImageView(this).apply {
+                setImageResource(R.drawable.ic_back)
+                scaleType = ImageView.ScaleType.CENTER
                 background = Ui.rounded(this@Screen, R.color.card, 22)
                 contentDescription = "Orqaga"
-                isClickable = true
-                setOnClickListener { finish() }
             }
+            Ui.tap(button, 22) { finish() }
             row.addView(button, LinearLayout.LayoutParams(Ui.dp(this, 44), Ui.dp(this, 44)))
             row.addView(View(this), LinearLayout.LayoutParams(Ui.dp(this, 12), 1))
         }
@@ -150,19 +217,42 @@ abstract class Screen : Activity() {
         page.addView(Ui.label(this, value, 17f, heading = true).apply { setPadding(0, Ui.dp(this@Screen, 8), 0, Ui.dp(this@Screen, 8)) })
     }
 
-    protected fun field(hint: String, value: String = "", number: Boolean = false, phone: Boolean = false): EditText =
+    /**
+     * A text field in the app's font. [fill] is its colour: a shade other than the surface it
+     * stands on, or it cannot be seen (a white field on a white card).
+     */
+    protected fun field(hint: String, value: String = "", kind: Kind = Kind.TEXT, fill: Int = R.color.bg): EditText =
         EditText(this).apply {
             setText(value)
             this.hint = hint
             textSize = 17f
+            typeface = Ui.typeface(this@Screen, false, 500)
             setTextColor(getColor(R.color.text))
             setHintTextColor(getColor(R.color.text_second))
-            inputType = when {
-                number -> InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_SIGNED
-                phone -> InputType.TYPE_CLASS_PHONE
-                else -> InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+            inputType = when (kind) {
+                Kind.TEXT -> InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+                Kind.NAME -> InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PERSON_NAME or InputType.TYPE_TEXT_FLAG_CAP_WORDS
+                Kind.NUMBER, Kind.CODE -> InputType.TYPE_CLASS_NUMBER
+                Kind.SIGNED -> InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_SIGNED
+                Kind.PHONE -> InputType.TYPE_CLASS_PHONE
+                // Codes like K7MX2QPA: capitals, and no keyboard guesses turning them into words.
+                Kind.INVITE -> InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS or
+                    InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
             }
-            background = Ui.rounded(this@Screen, R.color.card, 14)
+            filters = when (kind) {
+                Kind.CODE -> arrayOf(InputFilter.LengthFilter(6))
+                Kind.NUMBER, Kind.SIGNED -> arrayOf(InputFilter.LengthFilter(6))
+                Kind.INVITE -> arrayOf(InputFilter.LengthFilter(8), InputFilter.AllCaps())
+                else -> arrayOf(InputFilter.LengthFilter(120))
+            }
+            when (kind) {
+                Kind.PHONE -> setAutofillHints(View.AUTOFILL_HINT_PHONE)
+                Kind.CODE -> setAutofillHints("smsOTPCode")
+                Kind.NAME -> setAutofillHints(View.AUTOFILL_HINT_NAME)
+                // A task name or a number is nothing Android should offer to fill in.
+                else -> importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
+            }
+            background = Ui.fieldBackground(this@Screen, fill)
             setPadding(Ui.dp(this@Screen, 14), Ui.dp(this@Screen, 12), Ui.dp(this@Screen, 14), Ui.dp(this@Screen, 12))
             minHeight = Ui.dp(this@Screen, 52)
             // A field that starts with a value ("10" points): typing replaces it. Without this the
@@ -170,19 +260,21 @@ abstract class Screen : Activity() {
             if (value.isNotEmpty()) setSelectAllOnFocus(true)
         }
 
-    /** A row of choices; the chosen one is filled. Returns the views so the caller can redraw them. */
+    /**
+     * A row of choices; the chosen one is filled with the brand colour, the others are light
+     * brand buttons, so they read as buttons on a white card and on the page alike.
+     */
     protected fun choices(options: List<Pair<String, String>>, chosen: String, onPick: (String) -> Unit): LinearLayout {
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         for ((index, option) in options.withIndex()) {
             val picked = option.first == chosen
-            val button = Ui.label(this, option.second, 14f, if (picked) R.color.on_brand else R.color.text, weight = 600).apply {
+            val button = Ui.label(this, option.second, 14f, if (picked) R.color.on_brand else R.color.brand, weight = 600).apply {
                 gravity = Gravity.CENTER
                 minHeight = Ui.dp(this@Screen, 44)
                 setPadding(Ui.dp(this@Screen, 6), 0, Ui.dp(this@Screen, 6), 0)
-                background = Ui.rounded(this@Screen, if (picked) R.color.brand else R.color.card, 12)
-                isClickable = true
-                setOnClickListener { onPick(option.first) }
+                background = Ui.rounded(this@Screen, if (picked) R.color.brand else R.color.brand_tint, 12)
             }
+            Ui.tap(button, 12, onDark = picked) { onPick(option.first) }
             val params = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             if (index > 0) params.leftMargin = Ui.dp(this, 6)
             row.addView(button, params)
@@ -198,8 +290,9 @@ abstract class Screen : Activity() {
             .show()
     }
 
-    protected fun ask(question: String, hint: String, yes: String, number: Boolean = false, onText: (String) -> Unit) {
-        val input = field(hint, number = number)
+    /** A question with one field. [value] is already in the field (the current name, say), selected. */
+    protected fun ask(question: String, hint: String, yes: String, kind: Kind = Kind.TEXT, value: String = "", onText: (String) -> Unit) {
+        val input = field(hint, value, kind)
         val box = LinearLayout(this).apply {
             setPadding(Ui.dp(this@Screen, 20), Ui.dp(this@Screen, 8), Ui.dp(this@Screen, 20), 0)
             addView(input, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))

@@ -1,4 +1,4 @@
-# Ota-ona ilovasi (0.2)
+# Ota-ona ilovasi (0.2.1)
 
 Ota-ona telefonidagi ilova: oila, bolalar, telefon ulash, ekran vaqti va qoidalar, vazifalar va tekshirish, ball va sovg'alar, joylashuv, ogohlantirishlar. `tools\parent.ps1` qiladigan hamma narsa endi telefonda, tugmalar bilan.
 
@@ -8,7 +8,7 @@ Bola ilovasi kabi tashqi kutubxonasiz: faqat Android'ning o'zi (Kotlin, `HttpURL
 
 | Ekran | Nima bor |
 |---|---|
-| Kirish | Telefon raqami va SMS kod. `+998` maydon yonida turadi, maydonga faqat keyingi 9 ta raqam yoziladi. Birinchi kirishda ism so'raladi |
+| Kirish | Uch qadam bir ekranda: telefon raqami (`+998` maydon yonida, raqam o'zi `90 123 45 67` bo'lib yoziladi), 6 raqamli kod (6-raqam yozilishi bilan tekshiriladi, "Kodni qayta olish" sanog'i, "Raqamni o'zgartirish"), yangi hisob uchun ism. Har xato o'z qadami ostida, sababi bilan |
 | Bosh ekran | Oila va tarif, bolalar (telefon oxirgi aloqasi, ball), "Tekshirish kutmoqda" va yangi ogohlantirishlar kartasi. Har 30 soniyada yangilanadi. Bir nechta oilada bo'lsangiz (masalan buvi), tepada oilani almashtirish |
 | Oila yo'q bo'lsa | Oila yaratish (birinchi bola bilan birga) yoki taklif kodi bilan qo'shilish. Bitta ota-ona bitta oila yaratadi |
 | Bola | Telefonlar (model, oxirgi aloqa, uzish; tarifda joy bo'lsa "Yana telefon ulash"; tasdiq kutayotgan telefon bo'lsa eslatma), bugungi ekran vaqti va eng ko'p ishlatilgan ilovalar, kunlik limit (-15/+15 daqiqa, cheklovsiz), "hozir qulflash" (30 daqiqa, 1 soat, 2 soat) va qulfni ochish, oxirgi joylashuv va "Xaritada ochish", bugungi vazifalar va holati, bolani o'chirish |
@@ -53,7 +53,7 @@ Bola ilovasi yig'ilgan kompyuterda Gradle va Android 16 platformasi allaqachon b
 Kompyuterda (PowerShell):
 
 ```powershell
-Copy-Item "$HOME\projects\famillyapp\android\parent\app\build\outputs\apk\debug\app-debug.apk" (Join-Path ([Environment]::GetFolderPath("Desktop")) "birga-ota-ona-0.2.apk")
+Copy-Item "$HOME\projects\famillyapp\android\parent\app\build\outputs\apk\debug\app-debug.apk" (Join-Path ([Environment]::GetFolderPath("Desktop")) "birga-ota-ona-0.2.1.apk")
 ```
 
 APK ni Telegram'da Saved Messages'ga tashlang va o'z telefoningizda (ota-ona telefoni) ochib o'rnating. Bu ilovaga maxsus ruxsat kerak emas: faqat internet.
@@ -67,6 +67,26 @@ APK ni Telegram'da Saved Messages'ga tashlang va o'z telefoningizda (ota-ona tel
 5. "Vazifa berish", telefonda topshiring, bosh ekranda "Tekshirish kutmoqda" chiqadi.
 
 `tools\parent.ps1` qoladi: kompyuterdan tez tekshirish uchun qulay.
+
+## 0.2.1 da tuzatilgani (2026-12-02)
+
+Telefondagi birinchi sinovdan keyin, kirish ekrani va umumiy ko'rinish.
+
+| Joy | Nima edi | Endi |
+|---|---|---|
+| Kirish | Ism kod bilan bir joyda so'ralardi; xato pastda bir lahza chiqib yo'qolardi; kod maydoniga minus yozsa bo'lardi; kod qayta so'ralganda server rad etardi, ekran sababini aytmasdi | Raqam, kod, ism alohida qadamlar; xato qadam ostida turadi; kod maydoni faqat 6 raqam, oxirgisi bilan o'zi tekshiriladi; qayta olish sanog'i; SMS'dagi kodni Android o'zi taklif qila oladi |
+| Internet xatosi | Har doim "Internetga ulanib bo'lmadi" | Sababi aytiladi: manzil topilmadi (DNS), javob kelmadi, xavfsiz ulanish o'rnatilmadi (soat noto'g'ri), ulanib bo'lmadi; ostida kichik harf bilan texnik nom (`UnknownHostException` va h.k.) |
+| Xabarlar | Android toast: Android 12 dan ikki qatorga qisqaradi, ba'zi telefonlarda ko'rinmaydi | Ilovaning o'z xabari ekran pastida, xato qizil |
+| Tugmalar va kartalar | Bosilganda hech qanday iz qolmasdi | Bosilish to'lqini (ripple); kutayotgan tugma xira va bosilmaydi |
+| Tanlov tugmalari | Oq kartada oq tugmalar ko'rinmasdi (limit, rol, ilova qoidasi) | Och ko'k tugmalar, tanlangani to'q ko'k |
+| Maydonlar | Roboto shrifti, qaysi maydonda turganingiz ko'rinmasdi; savol oynasidagi maydon oq fonda ko'rinmasdi | Onest shrifti, tanlangan maydon ko'k chiziq bilan, oynadagi maydon ko'rinadi |
+| Android 14 va pasti | Status bar kulrang, navigatsiya paneli qora | Ilova foni rangida |
+| Tarif | "Free", "Family Premium" (server nomi) | "Bepul", "Oila Premium" |
+| Qorong'i rejim | Sovg'alar kartasida va avatarda och matn sariq fonda o'qilmasdi | To'q matn, och fonlar |
+| Orqaga tugmasi | `‹` belgisi | Strelka rasmi |
+| Taklif kodi maydoni | Klaviatura so'z taklif qilib, kodni buzardi | Faqat katta harf, takliflarsiz |
+| Oila nomini o'zgartirish | Eski nom kulrang maslahat bo'lib turardi | Eski nom maydonda, belgilangan |
+| Vazifa berish | Tayyor vazifa tanlanganda forma 20 ta vazifa ostida ko'rinmay qolardi | Forma o'zi ko'rinadi |
 
 ## 0.2 da qo'shilgani: QR bilan ulash
 

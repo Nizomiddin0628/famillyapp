@@ -32,8 +32,8 @@ class RewardsActivity : Screen() {
             title("Ball va sovgʻalar")
             val balance = rewards.obj?.optInt("points_balance") ?: 0
             val top = Ui.card(this, R.color.saffron, 28)
-            top.addView(text("$name hisobida", 14f, R.color.text, 600))
-            top.addView(Ui.label(this, "$balance ball", 34f, heading = true))
+            top.addView(text("$name hisobida", 14f, R.color.on_saffron, 600))
+            top.addView(Ui.label(this, "$balance ball", 34f, R.color.on_saffron, heading = true))
             page.addView(top)
             gap(14)
 
@@ -51,7 +51,7 @@ class RewardsActivity : Screen() {
             if (parent) {
                 page.addView(choices(listOf("+5" to "+5", "+10" to "+10", "-5" to "−5", "other" to "Boshqa"), "") { pick ->
                     if (pick == "other") {
-                        ask("Necha ball? Ayirish uchun minus bilan yozing, masalan -20.", "10", "Saqlash", number = true) { value ->
+                        ask("Necha ball? Ayirish uchun minus bilan yozing, masalan -20.", "10", "Saqlash", Kind.SIGNED) { value ->
                             value.toIntOrNull()?.let { adjust(it) }
                         }
                     } else {
@@ -133,7 +133,7 @@ class RewardsActivity : Screen() {
     private fun addReward() {
         ask("Qanday sovgʻa? Masalan, velosiped yoki hayvonot bogʻiga borish.", "Sovgʻa nomi", "Keyingisi") { title ->
             if (title.isEmpty()) return@ask
-            ask("$title uchun necha ball kerak?", "200", "Qoʻshish", number = true) { value ->
+            ask("$title uchun necha ball kerak?", "200", "Qoʻshish", Kind.NUMBER) { value ->
                 val cost = value.toIntOrNull()?.coerceIn(1, 100000) ?: return@ask
                 call("POST", "children/$child/rewards/", JSONObject().put("title", title.take(80)).put("cost_points", cost)) { reply ->
                     if (!failed(reply)) load()

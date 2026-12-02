@@ -60,6 +60,7 @@ class PairActivity : Activity() {
             gravity = Gravity.CENTER
             textSize = 32f
             letterSpacing = 0.3f
+            typeface = Ui.typeface(this@PairActivity, true, 600)
             setTextColor(getColor(R.color.text))
             setHintTextColor(getColor(R.color.brand_tint))
             background = null

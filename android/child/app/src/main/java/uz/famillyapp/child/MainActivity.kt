@@ -96,10 +96,8 @@ class MainActivity : Activity() {
         page.addView(Ui.gap(this, 10))
 
         // --- Points ---
-        val points = Ui.card(this, R.color.saffron_tint, radiusDp = 28).apply {
-            isClickable = true
-            setOnClickListener { startActivity(Intent(this@MainActivity, RewardsActivity::class.java)) }
-        }
+        val points = Ui.card(this, R.color.saffron_tint, radiusDp = 28)
+        Ui.tap(points, 28) { startActivity(Intent(this@MainActivity, RewardsActivity::class.java)) }
         points.addView(Ui.label(this, getString(R.string.points_title), 14f, R.color.text_second, weight = 500))
         pointsView = Ui.label(this, "0", 34f, heading = true)
         points.addView(pointsView)
@@ -115,9 +113,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
             minHeight = Ui.dp(this@MainActivity, 72)
             background = Ui.rounded(this@MainActivity, R.color.danger, 22)
-            isClickable = true
-            isFocusable = true
-            setOnClickListener { askSos() }
+            Ui.tap(this, 22, onDark = true) { askSos() }
         }
         page.addView(sosButton)
         page.addView(

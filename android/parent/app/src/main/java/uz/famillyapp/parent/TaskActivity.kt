@@ -15,6 +15,7 @@ class TaskActivity : Screen() {
     private val name by lazy { intent.getStringExtra("name").orEmpty() }
 
     private lateinit var templatesBox: LinearLayout
+    private lateinit var form: LinearLayout
     private lateinit var titleField: EditText
     private lateinit var pointsField: EditText
     private lateinit var bonusField: EditText
@@ -34,19 +35,19 @@ class TaskActivity : Screen() {
         page.addView(templatesBox)
         gap(12)
 
-        val form = Ui.card(this, radiusDp = 28)
+        form = Ui.card(this, radiusDp = 28)
         form.addView(text("Vazifa nomi", 13f, R.color.text_second, 600))
-        titleField = field("Masalan, xonani yigʻish").apply { background = Ui.rounded(this@TaskActivity, R.color.bg, 14) }
+        titleField = field("Masalan, xonani yigʻish")
         form.addView(titleField)
         form.addView(Ui.gap(this, 10))
         val numbers = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         val left = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         left.addView(text("Ball", 13f, R.color.text_second, 600))
-        pointsField = field("10", "10", number = true).apply { background = Ui.rounded(this@TaskActivity, R.color.saffron_tint, 14) }
+        pointsField = field("10", "10", Kind.NUMBER, fill = R.color.saffron_tint)
         left.addView(pointsField)
         val right = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         right.addView(text("Bonus daqiqa", 13f, R.color.text_second, 600))
-        bonusField = field("15", "15", number = true).apply { background = Ui.rounded(this@TaskActivity, R.color.teal_tint, 14) }
+        bonusField = field("15", "15", Kind.NUMBER, fill = R.color.teal_tint)
         right.addView(bonusField)
         numbers.addView(left, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         numbers.addView(android.view.View(this), LinearLayout.LayoutParams(Ui.dp(this, 10), 1))
@@ -62,6 +63,7 @@ class TaskActivity : Screen() {
         photo = Switch(this).apply {
             text = "Rasm bilan tasdiqlash"
             textSize = 16f
+            typeface = Ui.typeface(this@TaskActivity, false, 500)
             setTextColor(getColor(R.color.text))
             isChecked = true
             minHeight = Ui.dp(this@TaskActivity, 48)
@@ -97,14 +99,13 @@ class TaskActivity : Screen() {
                 templatesBox.addView(Ui.gap(this, 8))
             }
             val picked = item.optString("id") == template
-            val button = Ui.label(this, item.optString("title_uz"), 14f, R.color.text, weight = 600).apply {
+            val button = Ui.label(this, item.optString("title_uz"), 14f, if (picked) R.color.on_brand else R.color.text, weight = 600).apply {
                 gravity = Gravity.CENTER_VERTICAL
                 minHeight = Ui.dp(this@TaskActivity, 52)
                 setPadding(Ui.dp(this@TaskActivity, 12), Ui.dp(this@TaskActivity, 6), Ui.dp(this@TaskActivity, 12), Ui.dp(this@TaskActivity, 6))
-                background = Ui.rounded(this@TaskActivity, if (picked) R.color.brand_tint else R.color.card, 16)
-                isClickable = true
-                setOnClickListener { useTemplate(item) }
+                background = Ui.rounded(this@TaskActivity, if (picked) R.color.brand else R.color.card, 16)
             }
+            Ui.tap(button, 16, onDark = picked) { useTemplate(item) }
             val params = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f)
             if (i % 2 == 1) params.leftMargin = Ui.dp(this, 8)
             row?.addView(button, params)
@@ -119,6 +120,8 @@ class TaskActivity : Screen() {
         bonusField.setText(item.optInt("bonus_minutes").toString())
         photo.isChecked = item.optBoolean("requires_photo")
         drawTemplates()
+        // The form is below twenty templates: show it with the values filled in.
+        page.post { (page.parent as? android.widget.ScrollView)?.smoothScrollTo(0, form.top) }
     }
 
     private fun give() {
@@ -139,8 +142,7 @@ class TaskActivity : Screen() {
         if (template.isNotEmpty()) body.put("template", template)
         call("POST", "families/$family/tasks/", body) { reply ->
             if (failed(reply)) return@call
-            toast("Vazifa berildi. Bola ilovasini ochganda koʻradi.")
-            finish()
+            finishWith("Vazifa berildi. Bola telefonida 30 soniya ichida chiqadi.")
         }
     }
 }

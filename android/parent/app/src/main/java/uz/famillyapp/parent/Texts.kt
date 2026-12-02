@@ -11,7 +11,7 @@ import java.util.Locale
  */
 object Texts {
     fun problem(reply: Reply): String = when {
-        reply.offline -> "Internetga ulanib boʻlmadi. Aloqani tekshirib, qayta urinib koʻring."
+        reply.offline -> offline(reply.failure)
         else -> when (reply.code) {
             "plan_limit" -> planLimit(reply)
             "family_exists" -> "Sizda oila bor. Yangi bolani oʻsha oilaga qoʻshing."
@@ -42,9 +42,42 @@ object Texts {
             "not_found" -> "Topilmadi. Balki oʻchirilgan."
             "throttled" -> "Juda koʻp soʻrov yuborildi. Bir daqiqadan keyin urinib koʻring."
             "try_again" -> "Hozir boʻlmadi. Qayta urinib koʻring."
-            else -> "Server javob bermadi (${reply.status}). Birozdan keyin urinib koʻring."
+            "invalid_phone" -> "Telefon raqami notoʻgʻri. +998 dan keyin 9 ta raqam boʻlishi kerak."
+            "session_ended" -> "Kirish muddati tugagan. Qaytadan kiring."
+            else -> if (reply.status >= 500) {
+                "Serverda nosozlik (${reply.status}). Birozdan keyin urinib koʻring."
+            } else {
+                "Soʻrov bajarilmadi (${reply.status}). Qayta urinib koʻring."
+            }
         }
     }
+
+    /** No answer at all: why, in words, from what failed on the way. */
+    private fun offline(failure: String): String = when {
+        failure == "UnknownHostException" ->
+            "Server manzili topilmadi. Internet yoqilganini tekshiring. Internet bor boʻlsa, telefondagi DNS (Shaxsiy DNS) yoki VPN manzilni toʻsayotgan boʻlishi mumkin."
+        failure == "SocketTimeoutException" ->
+            "Server oʻz vaqtida javob bermadi. Internet sekin boʻlishi mumkin: qayta urinib koʻring."
+        failure.contains("SSL") || failure.contains("Certificate") || failure.contains("CertPath") ->
+            "Xavfsiz ulanish oʻrnatilmadi. Telefonning sanasi va soati toʻgʻriligini tekshiring."
+        failure == "ConnectException" || failure == "NoRouteToHostException" ->
+            "Serverga ulanib boʻlmadi. Internet aloqasini tekshiring."
+        else -> "Internetga ulanib boʻlmadi. Aloqani tekshirib, qayta urinib koʻring."
+    }
+
+    /**
+     * The technical name of a failure in small print ("Texnik sabab: UnknownHostException"): what
+     * to send to support when the words above do not help. Empty when the server answered.
+     */
+    fun detail(reply: Reply): String = when {
+        reply.offline && reply.failure.isNotEmpty() -> "Texnik sabab: ${reply.failure}"
+        // A refusal the words above already explain (wrong code, plan limit) needs no code beside it.
+        reply.status >= 500 -> "Texnik sabab: server ${reply.status}" + if (reply.code.isNotEmpty()) ", ${reply.code}" else ""
+        else -> ""
+    }
+
+    /** The plan by its code: the server's name is the admin's English one ("Free", "Family Premium"). */
+    fun plan(code: String?): String = if (code == "premium") "Oila Premium" else "Bepul"
 
     /** Which limit of the plan was reached: the server names it ("children", "adults", "devices_per_child"). */
     private fun planLimit(reply: Reply): String {

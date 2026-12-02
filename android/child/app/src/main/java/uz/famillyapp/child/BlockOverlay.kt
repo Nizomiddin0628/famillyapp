@@ -100,8 +100,7 @@ class BlockOverlay(private val context: Context) {
                 cornerRadius = Ui.dp(context, 16).toFloat()
                 setColor(context.getColor(R.color.block_button))
             }
-            isClickable = true
-            setOnClickListener { leave() }
+            Ui.tap(this, 16, onDark = true) { leave() }
         }
         column.addView(
             button,

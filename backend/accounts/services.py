@@ -1,4 +1,5 @@
 import logging
+import re
 import secrets
 import uuid
 import zoneinfo
@@ -17,6 +18,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from config.errors import ApiError
 
 from .models import AuthSession, PhoneCode, User
+from .phone import normalize_phone
 from .sms import get_sms_backend
 
 SESSION_TOUCH_SECONDS = 3600  # how often a refresh may write last_used_at
@@ -65,18 +67,42 @@ def _request_code(phone: str) -> str:
         raise ApiError("too_many_codes", "Too many codes requested for this number. Try again tomorrow.",
                        status.HTTP_429_TOO_MANY_REQUESTS, retry_after=24 * 3600)
 
-    if not _within_daily_budget():
+    fixed = fixed_code(phone)
+    if fixed is None and not _within_daily_budget():
         raise ApiError("sms_limit_reached", "Codes cannot be sent right now. Try again later.",
                        status.HTTP_503_SERVICE_UNAVAILABLE)
 
-    code = "".join(secrets.choice("0123456789") for _ in range(settings.OTP_LENGTH))
+    code = fixed or "".join(secrets.choice("0123456789") for _ in range(settings.OTP_LENGTH))
     PhoneCode.objects.create(
         phone=phone,
         code_hash=_hash(phone, code),
         expires_at=now + timedelta(seconds=settings.OTP_TTL_SECONDS),
     )
-    get_sms_backend().send(phone, settings.SMS_CODE_TEXT.format(code=code))
+    if fixed is None:
+        get_sms_backend().send(phone, settings.SMS_CODE_TEXT.format(code=code))
+    else:
+        logger.info("Sign-in code for the test number %s: fixed in OTP_TEST_CODES, no SMS sent", phone)
     return code
+
+
+def parse_test_code(entry: str) -> tuple[str, str] | None:
+    """One OTP_TEST_CODES entry as (number in +998... form, 6 digits), or None when it is not that."""
+    number, separator, code = entry.partition(":")
+    if not separator or not re.fullmatch(r"[0-9]{%d}" % settings.OTP_LENGTH, code.strip()):
+        return None
+    try:
+        return normalize_phone(number), code.strip()
+    except ValueError:
+        return None
+
+
+def fixed_code(phone: str) -> str | None:
+    """The fixed code of a test number (OTP_TEST_CODES), or None for an ordinary number."""
+    for entry in settings.OTP_TEST_CODES:
+        parsed = parse_test_code(entry)
+        if parsed is not None and parsed[0] == phone:
+            return parsed[1]
+    return None
 
 
 def _within_daily_budget() -> bool:

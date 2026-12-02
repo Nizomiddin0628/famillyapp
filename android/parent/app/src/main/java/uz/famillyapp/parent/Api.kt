@@ -10,8 +10,12 @@ import java.net.URL
 import java.time.Instant
 import kotlin.math.abs
 
-/** One answer of the server. [status] 0 = no answer at all (no internet, time-out). */
-class Reply(val status: Int, val text: String, val bytes: ByteArray? = null) {
+/**
+ * One answer of the server. [status] 0 = no answer at all; then [failure] names what went wrong on
+ * the way ("UnknownHostException": the address was not found, "SSLHandshakeException": no secure
+ * connection, "SocketTimeoutException": no answer in time), so the screen can say why.
+ */
+class Reply(val status: Int, val text: String, val bytes: ByteArray? = null, val failure: String = "") {
     val ok: Boolean get() = status in 200..299
     val offline: Boolean get() = status == 0
 
@@ -93,6 +97,21 @@ object Api {
         return reply
     }
 
+    /**
+     * The most telling exception in the chain: "certificate not trusted" is often wrapped in an
+     * SSLHandshakeException, and that cause is what says what is wrong.
+     */
+    private fun failureName(e: Throwable): String {
+        var cause: Throwable? = e
+        var name = e.javaClass.simpleName
+        while (cause != null) {
+            val simple = cause.javaClass.simpleName
+            if (simple.contains("Certificate") || simple.contains("CertPath")) name = simple
+            cause = cause.cause?.takeIf { it !== cause }
+        }
+        return name
+    }
+
     private fun send(method: String, url: String, body: Any?, token: String?, binary: Boolean = false): Reply {
         var connection: HttpURLConnection? = null
         return try {
@@ -125,7 +144,7 @@ object Api {
                 Reply(status, stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty())
             }
         } catch (e: Exception) {
-            Reply(0, "")
+            Reply(0, "", failure = failureName(e))
         } finally {
             connection?.disconnect()
         }

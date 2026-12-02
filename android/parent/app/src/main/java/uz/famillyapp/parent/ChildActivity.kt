@@ -64,8 +64,7 @@ class ChildActivity : Screen() {
     private fun show(view: Data) {
         if (view.problem != null) {
             if (view.problem.status == 404) {
-                toast("Bu bola oʻchirilgan")
-                finish()
+                finishWith("Bu bola oʻchirilgan")
             } else if (!drawn) {
                 trouble("Bola", view.problem) { load() }
             } else {
@@ -239,10 +238,9 @@ class ChildActivity : Screen() {
         page.addView(text("Bolani oʻchirish", 15f, R.color.danger, 600).apply {
             gravity = Gravity.CENTER
             minHeight = Ui.dp(this@ChildActivity, 44)
-            isClickable = true
-            setOnClickListener {
+            Ui.tap(this, 12) {
                 confirm("$name oʻchirilsinmi? Vazifalar, ball va telefon ulanishi ham oʻchadi.", "Oʻchirish") {
-                    call("DELETE", "children/$child/") { reply -> if (!failed(reply)) finish() }
+                    call("DELETE", "children/$child/") { reply -> if (!failed(reply)) finishWith("$name oʻchirildi") }
                 }
             }
         })

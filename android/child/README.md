@@ -1,4 +1,4 @@
-# Bola ilovasi (0.3)
+# Bola ilovasi (0.3.1)
 
 Bola telefonidagi yordamchi ilova. Ota-ona qo'ygan qoidalarni shu telefonda bajaradi: kunlik ekran vaqti, yopiq ilovalar va "hozir qulfla". Yashirin ishlamaydi: "Himoya yoqilgan" bildirishnomasi doim turadi va ichida "Ota-onam nimani ko'radi" sahifasi bor.
 
@@ -33,6 +33,12 @@ Hech qanday tashqi kutubxona ishlatilmagan: faqat Android'ning o'zi. Ilova nomi 
 | "Ota-onam nimani ko'radi" | Yangi narsalar qo'shildi: ilovalar bo'yicha vaqt, joylashuv, vazifa rasmi |
 
 0.1 dan yangilanganda ruxsatlar ekrani bir marta qayta ochiladi: joylashuvni yoqish uchun.
+
+## 0.3.1 da tuzatilgani
+
+- Tugmalar (SOS, ball kartasi, to'siq oynasidagi tugma) bosilganda iz qoldiradi.
+- Android 14 va pastida status bar va navigatsiya paneli ilova foni rangida (oldin kulrang va qora edi).
+- Ulash kodi maydoni ilova shriftida.
 
 ## 0.3 da qo'shilgani: QR havolasi bilan ulash
 
@@ -94,7 +100,7 @@ Xato chiqsa, qizil qatorlarni Claude'ga yuboring. Kod Claude tomonida Android 16
 Kompyuterda (PowerShell):
 
 ```powershell
-Copy-Item "$HOME\projects\famillyapp\android\child\app\build\outputs\apk\debug\app-debug.apk" (Join-Path ([Environment]::GetFolderPath("Desktop")) "birga-bola-0.3.apk")
+Copy-Item "$HOME\projects\famillyapp\android\child\app\build\outputs\apk\debug\app-debug.apk" (Join-Path ([Environment]::GetFolderPath("Desktop")) "birga-bola-0.3.1.apk")
 ```
 
 Ish stolidagi APK faylini Telegram'da Saved Messages'ga tashlang, telefonda ochib o'rnating. Sinov ilovasi (Bloklash sinovi) telefonda tursa, avval undagi himoyani o'chiring: ikkalasi birga ishlasa, natijani ajratib bo'lmaydi.

@@ -37,8 +37,7 @@ class AlertsActivity : Screen() {
                 // To the child's screen: the place of an SOS, the phone's last contact, the lock.
                 val child = alert.optString("child")
                 if (child.isNotEmpty() && child != "null") {
-                    card.isClickable = true
-                    card.setOnClickListener { open(ChildActivity::class.java, "child" to child, "family" to family, "parent" to role, "phones" to phones) }
+                    Ui.tap(card, 22) { open(ChildActivity::class.java, "child" to child, "family" to family, "parent" to role, "phones" to phones) }
                 }
                 page.addView(card)
                 gap(8)
