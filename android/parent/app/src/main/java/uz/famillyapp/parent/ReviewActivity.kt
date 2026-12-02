@@ -1,5 +1,7 @@
 package uz.famillyapp.parent
 
+import android.app.Dialog
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.widget.ImageView
@@ -10,6 +12,10 @@ import org.json.JSONObject
 class ReviewActivity : Screen() {
     private val family by lazy { intent.getStringExtra("family").orEmpty() }
 
+    /** Photos already fetched, by hand-in: the list is drawn again after every decision. */
+    private val pictures = HashMap<String, Bitmap>()
+    private var whole: Dialog? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         loading("Tekshirish")
@@ -18,6 +24,11 @@ class ReviewActivity : Screen() {
     override fun onResume() {
         super.onResume()
         load()
+    }
+
+    override fun onDestroy() {
+        whole?.dismiss()
+        super.onDestroy()
     }
 
     private fun load() {
@@ -38,6 +49,7 @@ class ReviewActivity : Screen() {
     }
 
     private fun card(item: JSONObject): LinearLayout {
+        val id = item.optString("id")
         val card = Ui.card(this, radiusDp = 28)
         card.addView(text(item.optString("task_title"), 18f, weight = 700))
         card.addView(text("${item.optString("child_name")} · ${Texts.time(item.optString("submitted_at"))}", 14f, R.color.text_second))
@@ -45,21 +57,29 @@ class ReviewActivity : Screen() {
         if (photo.isNotEmpty() && photo != "null") {
             card.addView(Ui.gap(this, 10))
             val image = ImageView(this).apply {
-                adjustViewBounds = true
                 scaleType = ImageView.ScaleType.CENTER_CROP
                 background = Ui.rounded(this@ReviewActivity, R.color.bg, 16)
                 clipToOutline = true
-                contentDescription = "Topshiriq rasmi"
+                contentDescription = "Topshiriq rasmi. Toʻliq koʻrish uchun bosing"
+                // The card shows the middle of the photo; a tap shows all of it.
+                setOnClickListener { pictures[id]?.let { showWhole(it) } }
             }
             card.addView(image, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 240)))
-            work({ Api.picture(this, photo)?.let { BitmapFactory.decodeByteArray(it, 0, it.size) } }) { bitmap ->
-                if (bitmap != null) image.setImageBitmap(bitmap)
+            val known = pictures[id]
+            if (known != null) {
+                image.setImageBitmap(known)
+            } else {
+                work({ Api.picture(this, photo)?.let { decode(it) } }) { bitmap ->
+                    if (bitmap != null) {
+                        pictures[id] = bitmap
+                        image.setImageBitmap(bitmap)
+                    }
+                }
             }
         } else {
             card.addView(text("Rasmsiz vazifa", 14f, R.color.text_second))
         }
         card.addView(Ui.gap(this, 12))
-        val id = item.optString("id")
         val buttons = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         buttons.addView(Ui.button(this, "Tasdiqlash") {
             call("POST", "submissions/$id/approve/", JSONObject().put("note", "")) { reply ->
@@ -79,5 +99,30 @@ class ReviewActivity : Screen() {
         }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         card.addView(buttons)
         return card
+    }
+
+    /** The server takes photos up to 1.5 MB: a very large one is read at half or a quarter of its size. */
+    private fun decode(bytes: ByteArray): Bitmap? {
+        val size = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, size)
+        var sample = 1
+        while (maxOf(size.outWidth, size.outHeight) / sample > 2048) sample *= 2
+        return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })
+    }
+
+    /** The whole photo on the whole screen; a tap closes it. */
+    private fun showWhole(picture: Bitmap) {
+        val dialog = Dialog(this, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
+        dialog.setContentView(
+            ImageView(this).apply {
+                setImageBitmap(picture)
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                setBackgroundColor(getColor(R.color.block_bg))
+                contentDescription = "Topshiriq rasmi. Yopish uchun bosing"
+                setOnClickListener { dialog.dismiss() }
+            },
+        )
+        whole = dialog
+        dialog.show()
     }
 }

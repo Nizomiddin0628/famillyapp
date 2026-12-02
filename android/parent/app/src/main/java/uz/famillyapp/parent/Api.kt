@@ -7,6 +7,8 @@ import org.json.JSONException
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import java.time.Instant
+import kotlin.math.abs
 
 /** One answer of the server. [status] 0 = no answer at all (no internet, time-out). */
 class Reply(val status: Int, val text: String, val bytes: ByteArray? = null) {
@@ -47,6 +49,17 @@ class Reply(val status: Int, val text: String, val bytes: ByteArray? = null) {
  * when that is refused too (signed out on another phone, account removed) the sign-in is forgotten.
  */
 object Api {
+    /** How far the server's clock is ahead of this phone's, from the Date header of the last answer. */
+    @Volatile
+    private var serverAheadMs = 0L
+
+    /**
+     * The moment now by the server's clock. "Lock for 30 minutes" is sent as a moment in time and
+     * the child's phone checks it against the server's clock, so a wrong clock on the parent's
+     * phone must not make the lock shorter or longer.
+     */
+    fun now(): Instant = Instant.now().plusMillis(serverAheadMs)
+
     fun call(context: Context, method: String, path: String, body: Any? = null, auth: Boolean = true): Reply {
         val reply = send(method, Config.API + path, body, if (auth) Session.access(context) else null)
         if (!auth || reply.status != 401) return reply
@@ -98,6 +111,13 @@ object Api {
                 connection.outputStream.use { it.write(bytes) }
             }
             val status = connection.responseCode
+            // The Date header counts in whole seconds and the answer takes time to arrive: a
+            // difference of a few seconds is the network, not the clock.
+            val serverDate = connection.getHeaderFieldDate("Date", 0L)
+            if (serverDate > 0L) {
+                val ahead = serverDate - System.currentTimeMillis()
+                serverAheadMs = if (abs(ahead) < 10_000L) 0L else ahead
+            }
             val stream = if (status >= 400) connection.errorStream else connection.inputStream
             if (binary && status in 200..299) {
                 Reply(status, "", stream?.use { it.readBytes() })

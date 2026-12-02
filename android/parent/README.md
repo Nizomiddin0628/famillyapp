@@ -1,4 +1,4 @@
-# Ota-ona ilovasi (0.1)
+# Ota-ona ilovasi (0.1.1)
 
 Ota-ona telefonidagi ilova: oila, bolalar, telefon ulash, ekran vaqti va qoidalar, vazifalar va tekshirish, ball va sovg'alar, joylashuv, ogohlantirishlar. `tools\parent.ps1` qiladigan hamma narsa endi telefonda, tugmalar bilan.
 
@@ -8,16 +8,16 @@ Bola ilovasi kabi tashqi kutubxonasiz: faqat Android'ning o'zi (Kotlin, `HttpURL
 
 | Ekran | Nima bor |
 |---|---|
-| Kirish | Telefon raqami va SMS kod. Birinchi kirishda ism so'raladi. Faqat +998 raqamlar |
+| Kirish | Telefon raqami va SMS kod. `+998` maydon yonida turadi, maydonga faqat keyingi 9 ta raqam yoziladi. Birinchi kirishda ism so'raladi |
 | Bosh ekran | Oila va tarif, bolalar (telefon oxirgi aloqasi, ball), "Tekshirish kutmoqda" va yangi ogohlantirishlar kartasi. Har 30 soniyada yangilanadi. Bir nechta oilada bo'lsangiz (masalan buvi), tepada oilani almashtirish |
 | Oila yo'q bo'lsa | Oila yaratish (birinchi bola bilan birga) yoki taklif kodi bilan qo'shilish. Bitta ota-ona bitta oila yaratadi |
-| Bola | Telefon (model, oxirgi aloqa, uzish), bugungi ekran vaqti va eng ko'p ishlatilgan ilovalar, kunlik limit (-15/+15 daqiqa, cheklovsiz), "hozir qulflash" (30 daqiqa, 1 soat, 2 soat) va qulfni ochish, oxirgi joylashuv va "Xaritada ochish", bugungi vazifalar va holati, bolani o'chirish |
+| Bola | Telefonlar (model, oxirgi aloqa, uzish; tarifda joy bo'lsa "Yana telefon ulash"; tasdiq kutayotgan telefon bo'lsa eslatma), bugungi ekran vaqti va eng ko'p ishlatilgan ilovalar, kunlik limit (-15/+15 daqiqa, cheklovsiz), "hozir qulflash" (30 daqiqa, 1 soat, 2 soat) va qulfni ochish, oxirgi joylashuv va "Xaritada ochish", bugungi vazifalar va holati, bolani o'chirish |
 | Telefon ulash | 6 raqamli kod va qolgan vaqt. Bola telefoni kodni yozishi bilan shu yerda model chiqadi: "Tasdiqlash" yoki "Rad etish" |
 | Vazifa berish | Tayyor vazifalar (bir bosishda) yoki o'zingiz yozasiz: ball, bonus daqiqa, takrorlanish (bir marta, har kuni, du-ju, haftada), rasm bilan yoki rasmsiz |
-| Tekshirish | Topshirilgan vazifalar rasmi bilan. "Tasdiqlash" ball va bonus daqiqa beradi; "Qaytarish" izoh bilan, bola izohni ko'radi |
+| Tekshirish | Topshirilgan vazifalar rasmi bilan (rasmni bossangiz, to'liq ochiladi). "Tasdiqlash" ball va bonus daqiqa beradi; "Qaytarish" izoh bilan, bola izohni ko'radi |
 | Ball va sovg'alar | Hisob, sovg'alar va har birining chizig'i, "Berish", sovg'a qo'shish, qo'lda +5/+10/-5 yoki istalgan ball, ball tarixi |
 | Ilovalar | Bola telefonidagi ilovalar: oddiy (limitga kiradi), yopiq, doim ochiq (limitga kirmaydi) |
-| Ogohlantirishlar | SOS, jim qolgan telefon, o'chirilgan ruxsat, ilovani o'chirishga urinish. Ochilganda "ko'rildi" bo'ladi |
+| Ogohlantirishlar | SOS, jim qolgan telefon, o'chirilgan ruxsat, ilovani o'chirishga urinish. Ochilganda "ko'rildi" bo'ladi. Ogohlantirishni bossangiz, o'sha bolaning sahifasi ochiladi (SOS joyi shu yerda) |
 | Oila | Tarif chegaralari, kattalar va ularning roli, taklif kodi (ikkinchi ota-ona yoki buvi-bobo) va uni Telegram/SMS orqali yuborish, Telegram haftalik hisobot, chiqish, oiladan chiqish, hisobni o'chirish |
 
 Buvi va bobo (kuzatuvchi) hamma narsani ko'radi, lekin tugmalar faqat ota-onada: limit, qulf, vazifa, ball, ilovalar va o'chirish ularga ko'rinmaydi.
@@ -52,20 +52,37 @@ Bola ilovasi yig'ilgan kompyuterda Gradle va Android 16 platformasi allaqachon b
 Kompyuterda (PowerShell):
 
 ```powershell
-Copy-Item "$HOME\projects\famillyapp\android\parent\app\build\outputs\apk\debug\app-debug.apk" (Join-Path ([Environment]::GetFolderPath("Desktop")) "birga-ota-ona-0.1.apk")
+Copy-Item "$HOME\projects\famillyapp\android\parent\app\build\outputs\apk\debug\app-debug.apk" (Join-Path ([Environment]::GetFolderPath("Desktop")) "birga-ota-ona-0.1.1.apk")
 ```
 
 APK ni Telegram'da Saved Messages'ga tashlang va o'z telefoningizda (ota-ona telefoni) ochib o'rnating. Bu ilovaga maxsus ruxsat kerak emas: faqat internet.
 
 ## 3. Birinchi sinov
 
-1. Kirish: raqamingiz. SMS (Eskiz) ulanmaguncha kod server jurnalida turadi: `parent.ps1 login` dagi kabi ko'rasiz.
+1. Kirish: `+998` dan keyingi 9 ta raqam, "Kod olish". SMS (Eskiz) ulanmaguncha kod server jurnalida turadi: `ssh famserver "journalctl -u family-api --since '10 min ago' --no-pager | grep SMS"`. Kod 5 daqiqa ishlaydi.
 2. Bosh ekranda oilangiz va Amir chiqadi (oldin `parent.ps1` bilan yaratilgan).
 3. Amir, keyin "Telefon ulash". Kodni **avval** bola telefonidagi ilovaga yozing va "Ulash"ni bosing. Bir necha soniyada shu ekranda telefon modeli chiqadi: "Tasdiqlash".
 4. Bola ekranida limit va qulfni sinang: bola telefoniga 2 daqiqa ichida yetadi (bola ilovasi ochilsa, darhol).
 5. "Vazifa berish", telefonda topshiring, bosh ekranda "Tekshirish kutmoqda" chiqadi.
 
 `tools\parent.ps1` qoladi: kompyuterdan tez tekshirish uchun qulay.
+
+## 0.1.1 da tuzatilgani (kod tekshiruvi, 2026-12-02)
+
+| Joy | Nima edi | Endi |
+|---|---|---|
+| Kirish | `+998 ` maydon ichida turardi: kursor uning oldida qolsa, raqam `901234567+998` bo'lib ketar va server "faqat +998" deb rad etardi | `+998` maydon yonida, maydonda faqat 9 ta raqam; to'liq raqamni qo'yib yuborsa ham ishlaydi |
+| Vazifa berish | Ball va bonus maydonida `10` turganda `20` yozilsa `1020` bo'lardi (1000 ball) | Maydon bosilganda eski qiymat belgilanadi, yozilgani uning o'rniga tushadi |
+| Hamma tugmalar | Ikki marta tez bosilsa, vazifa ikki marta berilardi | Bitta o'zgarish serverga ketayotganda ikkinchisi olinmaydi |
+| Bola sahifasi | Bir nechta telefondan (Premium) faqat bittasi ko'rinardi, ikkinchi telefonni ulash tugmasi yo'q edi | Hamma telefonlar; tarifda joy bo'lsa "Yana telefon ulash"; tasdiq kutayotgan telefon haqida eslatma |
+| Telefon ulash | "Rad etish"dan keyin kartochka ekranda qolardi; telefon burilsa yangi kod olinib, bolaga yozilgan kod o'lardi | Kartochka darhol yo'qoladi; kod ekran qayta qurilganda ham saqlanadi |
+| Hamma ekranlar | Telefon burilsa, ekran qayta qurilib, yozilgan narsa o'chardi | Burilganda ekran qayta qurilmaydi (`configChanges`) |
+| Qulf | "30 daqiqaga qulflash" ota-ona telefonining soati bilan hisoblanardi: soat noto'g'ri bo'lsa, qulf qisqa yoki uzun chiqardi | Server soati bilan (javobning `Date` sarlavhasi) |
+| Tekshirish | Har qarordan keyin hamma rasm qayta yuklanardi; rasmning faqat o'rtasi ko'rinardi | Rasmlar xotirada turadi; bosilsa to'liq ochiladi |
+| Sovg'alar | "Berish" ball yetmaganda ham turardi (server rad etardi) | Faqat ball yetganda |
+| Bosh ekran | Sekin internetda 30 soniyalik yangilanishlar navbatga yig'ilardi | Bir vaqtda bitta yangilanish |
+| Tarif chegarasi | Bitta umumiy matn | Qaysi chegara ekani aytiladi: bola, katta yoki telefon |
+| Savol oynalari | Klaviatura o'zi ochilmasdi | O'zi ochiladi |
 
 ## Ma'lum cheklovlar
 

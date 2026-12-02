@@ -2,6 +2,7 @@ package uz.famillyapp.parent
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.Gravity
 import android.view.View
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -18,6 +19,9 @@ class LoginActivity : Screen() {
     private lateinit var enter: TextView
     private var busy = false
 
+    /** The number the last code went to: the code is checked against it, whatever the field says by then. */
+    private var sentTo = ""
+
     override fun needsSignIn() = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -30,8 +34,21 @@ class LoginActivity : Screen() {
         val card = Ui.card(this, radiusDp = 28)
         card.addView(text("Telefon raqamingiz", 14f, R.color.text_second, 600))
         card.addView(Ui.gap(this, 6))
-        phone = field("+998 90 123 45 67", "+998 ", phone = true).apply { background = Ui.rounded(this@LoginActivity, R.color.bg, 14) }
-        card.addView(phone)
+        // +998 stands beside the field, not inside it: nothing to delete by mistake or to type in front of.
+        val prefix = Ui.label(this, "+998", 17f, R.color.text, weight = 600).apply {
+            gravity = Gravity.CENTER
+            background = Ui.rounded(this@LoginActivity, R.color.bg, 14)
+            setPadding(Ui.dp(this@LoginActivity, 14), 0, Ui.dp(this@LoginActivity, 14), 0)
+        }
+        phone = field("90 123 45 67", phone = true).apply {
+            background = Ui.rounded(this@LoginActivity, R.color.bg, 14)
+            contentDescription = "Telefon raqami, +998 dan keyingi 9 ta raqam"
+        }
+        val number = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        number.addView(prefix, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.MATCH_PARENT))
+        number.addView(View(this), LinearLayout.LayoutParams(Ui.dp(this, 8), 1))
+        number.addView(phone, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        card.addView(number)
         card.addView(Ui.gap(this, 12))
         card.addView(text("Ismingiz (birinchi kirishda)", 14f, R.color.text_second, 600))
         card.addView(Ui.gap(this, 6))
@@ -57,11 +74,21 @@ class LoginActivity : Screen() {
         page.addView(codeBox)
     }
 
+    /**
+     * The number as the server takes it, or null while it is not complete. The field holds the
+     * nine digits after +998; a whole number pasted with its 998 works too.
+     */
+    private fun number(): String? {
+        var digits = phone.text.toString().filter { it in '0'..'9' }
+        if (digits.length == 12 && digits.startsWith("998")) digits = digits.drop(3)
+        return if (digits.length == 9) "+998$digits" else null
+    }
+
     private fun requestCode() {
         if (busy) return
-        val number = phone.text.toString().trim()
-        if (number.filter { it.isDigit() }.length < 9) {
-            toast("Telefon raqamni toʻliq yozing")
+        val number = number()
+        if (number == null) {
+            toast("+998 dan keyin 9 ta raqam yozing, masalan 90 123 45 67")
             return
         }
         busy = true
@@ -70,9 +97,10 @@ class LoginActivity : Screen() {
             busy = false
             send.text = "Kodni qayta olish"
             if (failed(reply)) return@work
+            sentTo = number
             codeBox.visibility = View.VISIBLE
             code.requestFocus()
-            toast("Kod SMS bilan yuborildi")
+            toast("Kod $number raqamiga SMS bilan yuborildi")
         }
     }
 
@@ -86,7 +114,7 @@ class LoginActivity : Screen() {
         busy = true
         enter.text = "Tekshirilmoqda…"
         val body = JSONObject()
-            .put("phone", phone.text.toString().trim())
+            .put("phone", sentTo)
             .put("code", digits)
             .put("full_name", name.text.toString().trim().take(120))
             .put("language", "uz")

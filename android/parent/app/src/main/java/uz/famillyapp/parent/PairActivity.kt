@@ -21,8 +21,10 @@ class PairActivity : Screen() {
     private lateinit var codeView: TextView
     private lateinit var leftView: TextView
     private lateinit var waiting: LinearLayout
+    private var code = ""
     private var expiresAt = 0L
     private var known = setOf<String>()
+    private var checking = false
 
     private val poll = object : Runnable {
         override fun run() {
@@ -54,7 +56,28 @@ class PairActivity : Screen() {
         page.addView(waiting)
         gap(8)
         page.addView(Ui.button(this, "Yangi kod olish", primary = false) { newCode() })
-        newCode()
+        // A new code switches the one before it off. When Android builds this screen again (dark
+        // mode switched on, the app brought back from the background) the code already typed into
+        // the child's phone must stay the same.
+        val saved = savedInstanceState?.getString("code").orEmpty()
+        if (saved.isEmpty()) {
+            newCode()
+        } else {
+            expiresAt = savedInstanceState?.getLong("expires") ?: 0L
+            showCode(saved)
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString("code", code)
+        outState.putLong("expires", expiresAt)
+    }
+
+    private fun showCode(value: String) {
+        code = value
+        codeView.text = value.take(3) + " " + value.drop(3)
+        codeView.contentDescription = "Ulash kodi: " + value.toList().joinToString(" ")
     }
 
     override fun onResume() {
@@ -71,9 +94,8 @@ class PairActivity : Screen() {
         call("POST", "children/$child/pairing-code/") { reply ->
             if (failed(reply)) return@call
             val json = reply.obj ?: return@call
-            val code = json.optString("code")
-            codeView.text = code.take(3) + " " + code.drop(3)
             expiresAt = SystemClock.elapsedRealtime() + json.optInt("expires_in") * 1000L
+            showCode(json.optString("code"))
         }
     }
 
@@ -81,7 +103,11 @@ class PairActivity : Screen() {
     private fun tick() {
         val left = ((expiresAt - SystemClock.elapsedRealtime()) / 1000).coerceAtLeast(0)
         leftView.text = if (expiresAt == 0L) "" else if (left > 0) "Kod yana ${left / 60}:${"%02d".format(left % 60)} ishlaydi" else "Kod eskirdi. Yangi kod oling."
+        // One question at a time: on a slow network the 3-second checks must not queue up.
+        if (checking) return
+        checking = true
         work({ Api.call(this, "GET", "children/$child/devices/") }) { reply ->
+            checking = false
             if (!reply.ok) return@work
             val pending = (0 until reply.arr.length()).map { reply.arr.getJSONObject(it) }.filter { it.optString("status") == "pending" }
             val ids = pending.map { it.optString("id") }.toSet()
@@ -110,8 +136,10 @@ class PairActivity : Screen() {
         val refuse = Ui.button(this, "Rad etish", primary = false) {
             call("DELETE", "devices/$id/") { reply ->
                 if (failed(reply)) return@call
-                known = emptySet()
-                tick()
+                // Taken off the screen here: the next check finds no waiting phone, the same as
+                // before this one came, and would leave the card where it is.
+                waiting.removeView(card)
+                known = known - id
             }
         }
         val buttons = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }

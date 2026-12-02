@@ -103,12 +103,15 @@ class RewardsActivity : Screen() {
             card.addView(Ui.gap(this, 10))
             val id = reward.optString("id")
             val buttons = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-            buttons.addView(Ui.button(this, "Berish", primary = status == "reached") {
-                confirm("${reward.optString("title")} berilsinmi? Hisobdan $cost ball ayriladi.", "Berish") {
-                    call("POST", "rewards/$id/give/") { reply -> if (!failed(reply)) load() }
-                }
-            }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-            buttons.addView(android.view.View(this), LinearLayout.LayoutParams(Ui.dp(this, 10), 1))
+            // "Berish" only once the points are there: before that the server refuses it.
+            if (balance >= cost) {
+                buttons.addView(Ui.button(this, "Berish") {
+                    confirm("${reward.optString("title")} berilsinmi? Hisobdan $cost ball ayriladi.", "Berish") {
+                        call("POST", "rewards/$id/give/") { reply -> if (!failed(reply)) load() }
+                    }
+                }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+                buttons.addView(android.view.View(this), LinearLayout.LayoutParams(Ui.dp(this, 10), 1))
+            }
             buttons.addView(Ui.button(this, "Oʻchirish", primary = false) {
                 confirm("${reward.optString("title")} oʻchirilsinmi?", "Oʻchirish") {
                     call("DELETE", "rewards/$id/") { reply -> if (!failed(reply)) load() }

@@ -15,6 +15,8 @@ import org.json.JSONObject
 class FamilyActivity : Screen() {
     private val family by lazy { intent.getStringExtra("family").orEmpty() }
 
+    private var drawn = false
+
     private class Data(val family: JSONObject?, val me: JSONObject?, val invites: JSONArray, val telegram: JSONObject?, val problem: Reply?)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -47,7 +49,8 @@ class FamilyActivity : Screen() {
 
     private fun show(data: Data) {
         if (data.problem != null) {
-            trouble("Oila", data.problem) { load() }
+            // A failed refresh keeps what is on the screen; only an empty screen shows the reason.
+            if (drawn) toast(Texts.problem(data.problem)) else trouble("Oila", data.problem) { load() }
             return
         }
         val info = data.family
@@ -60,6 +63,7 @@ class FamilyActivity : Screen() {
         val me = data.me?.optString("id").orEmpty()
         val parent = info.optString("role") == "parent"
         clear()
+        drawn = true
         title(info.optString("name"))
         if (parent) {
             page.addView(text("Nomini oʻzgartirish", 14f, R.color.brand, 600).apply {

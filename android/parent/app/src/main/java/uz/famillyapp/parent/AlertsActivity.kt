@@ -7,6 +7,10 @@ import org.json.JSONObject
 class AlertsActivity : Screen() {
     private val family by lazy { intent.getStringExtra("family").orEmpty() }
 
+    /** Handed on to the child's screen: whether this adult may change things, and the plan's phones per child. */
+    private val role by lazy { intent.getStringExtra("parent") ?: "0" }
+    private val phones by lazy { intent.getStringExtra("phones") ?: "1" }
+
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
         super.onCreate(savedInstanceState)
         loading("Ogohlantirishlar")
@@ -29,7 +33,13 @@ class AlertsActivity : Screen() {
                 val (title, color) = words(alert)
                 val card = Ui.card(this, if (alert.isNull("seen_at")) R.color.brand_tint else R.color.card)
                 card.addView(text(title, 16f, color, 700))
-                card.addView(text("${alert.optString("child_name")} · ${Texts.time(alert.optString("created_at"))}", 14f, R.color.text_second))
+                card.addView(text("${alert.optString("child_name")} · ${Texts.time(alert.optString("created_at"))}  ›", 14f, R.color.text_second))
+                // To the child's screen: the place of an SOS, the phone's last contact, the lock.
+                val child = alert.optString("child")
+                if (child.isNotEmpty() && child != "null") {
+                    card.isClickable = true
+                    card.setOnClickListener { open(ChildActivity::class.java, "child" to child, "family" to family, "parent" to role, "phones" to phones) }
+                }
                 page.addView(card)
                 gap(8)
             }

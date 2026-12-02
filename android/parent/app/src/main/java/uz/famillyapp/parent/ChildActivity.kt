@@ -4,10 +4,8 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.view.Gravity
-import android.widget.LinearLayout
 import org.json.JSONArray
 import org.json.JSONObject
-import java.time.Instant
 
 /**
  * One child: the phone, today's screen time with the limit and the lock, where the child is,
@@ -19,6 +17,12 @@ class ChildActivity : Screen() {
 
     /** A guardian (grandparent) sees everything but changes nothing: the server refuses it anyway. */
     private val parent by lazy { intent.getStringExtra("parent") != "0" }
+
+    /** Phones one child may have on the family's plan; null = no limit. Not told = one, the free plan. */
+    private val phones: Int? by lazy {
+        val told = intent.getStringExtra("phones")
+        if (told != null && told.isEmpty()) null else told?.toIntOrNull() ?: 1
+    }
     private var drawn = false
 
     private class Data(
@@ -75,36 +79,53 @@ class ChildActivity : Screen() {
         title(name)
         drawn = true
 
-        // --- Phone ---
-        val phone = Ui.card(this)
-        var active: JSONObject? = null
-        for (i in 0 until view.devices.length()) {
-            val device = view.devices.getJSONObject(i)
-            if (device.optString("status") == "active") active = device
-        }
-        if (active == null) {
-            phone.addView(text("Telefon ulanmagan", 17f, weight = 700))
+        // --- Phones: one on the free plan, up to three with Premium ---
+        val devices = (0 until view.devices.length()).map { view.devices.getJSONObject(it) }
+        val active = devices.filter { it.optString("status") == "active" }
+        val waiting = devices.count { it.optString("status") == "pending" }
+        val room = phones
+        for (device in active) {
+            val card = Ui.card(this)
+            val model = "${device.optString("manufacturer")} ${device.optString("model")}".trim().ifEmpty { "Android" }
+            card.addView(text(model, 17f, weight = 700))
+            card.addView(text("Oxirgi aloqa: " + Texts.ago(device.optString("last_seen_at")) + " · ilova " + device.optString("app_version"), 14f, R.color.text_second))
             if (parent) {
-                phone.addView(text("Bola telefoniga Birga ilovasini oʻrnating va shu yerda kod oling.", 14f, R.color.text_second))
-                phone.addView(Ui.gap(this, 12))
-                phone.addView(Ui.button(this, "Telefon ulash") { open(PairActivity::class.java, "child" to child, "name" to name) })
-            }
-        } else {
-            val model = "${active.optString("manufacturer")} ${active.optString("model")}".trim().ifEmpty { "Android" }
-            phone.addView(text(model, 17f, weight = 700))
-            phone.addView(text("Oxirgi aloqa: " + Texts.ago(active.optString("last_seen_at")) + " · ilova " + active.optString("app_version"), 14f, R.color.text_second))
-            if (parent) {
-                phone.addView(Ui.gap(this, 10))
-                val id = active.optString("id")
-                phone.addView(Ui.button(this, "Telefonni uzish", primary = false) {
+                card.addView(Ui.gap(this, 10))
+                val id = device.optString("id")
+                card.addView(Ui.button(this, "Telefonni uzish", primary = false) {
                     confirm("$model uzilsinmi? Qoidalar bu telefonda ishlamay qoladi.", "Uzish") {
                         call("DELETE", "devices/$id/") { reply -> if (!failed(reply)) load() }
                     }
                 })
             }
+            page.addView(card)
+            gap(10)
         }
-        page.addView(phone)
-        gap(12)
+        if (active.isEmpty()) {
+            val none = Ui.card(this)
+            none.addView(text("Telefon ulanmagan", 17f, weight = 700))
+            if (parent && waiting == 0) {
+                none.addView(text("Bola telefoniga Birga ilovasini oʻrnating va shu yerda kod oling.", 14f, R.color.text_second))
+                none.addView(Ui.gap(this, 12))
+                none.addView(Ui.button(this, "Telefon ulash") { open(PairActivity::class.java, "child" to child, "name" to name) })
+            }
+            page.addView(none)
+            gap(10)
+        }
+        if (parent && waiting > 0) {
+            // The code was typed on a phone, but the parent left the pairing screen before approving it.
+            val card = Ui.card(this, R.color.saffron_tint)
+            card.addView(text("Telefon tasdiqlashingizni kutmoqda", 17f, weight = 700))
+            card.addView(text("Bola telefonida kod yozilgan. Tasdiqlamaguningizcha u oila haqida hech narsa koʻrmaydi.", 14f, R.color.text_second))
+            card.addView(Ui.gap(this, 12))
+            card.addView(Ui.button(this, "Koʻrish va tasdiqlash") { open(PairActivity::class.java, "child" to child, "name" to name) })
+            page.addView(card)
+            gap(10)
+        } else if (parent && active.isNotEmpty() && (room == null || active.size < room)) {
+            page.addView(Ui.button(this, "Yana telefon ulash", primary = false) { open(PairActivity::class.java, "child" to child, "name" to name) })
+            gap(10)
+        }
+        gap(2)
 
         // --- Screen time, limit and lock ---
         val rule = view.rule
@@ -149,7 +170,7 @@ class ChildActivity : Screen() {
                 time.addView(text("Hozir qulflash", 14f, R.color.text_second, 600))
                 time.addView(Ui.gap(this, 6))
                 time.addView(choices(listOf("30" to "30 daq", "60" to "1 soat", "120" to "2 soat"), "") { pick ->
-                    val until = Instant.now().plusSeconds(pick.toLong() * 60).toString()
+                    val until = Api.now().plusSeconds(pick.toLong() * 60).toString()
                     patchRule(JSONObject().put("locked_until", until))
                 })
             }
@@ -232,7 +253,7 @@ class ChildActivity : Screen() {
     }
 
     private fun isFuture(text: String): Boolean = try {
-        java.time.OffsetDateTime.parse(text).toInstant().isAfter(Instant.now())
+        java.time.OffsetDateTime.parse(text).toInstant().isAfter(Api.now())
     } catch (e: Exception) {
         false
     }

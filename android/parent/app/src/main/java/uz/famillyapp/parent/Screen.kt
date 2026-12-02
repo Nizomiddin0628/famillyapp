@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.text.InputType
 import android.view.Gravity
 import android.view.View
+import android.view.WindowManager
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -63,8 +64,23 @@ abstract class Screen : Activity() {
         }
     }
 
+    /** A change (anything but GET) is on its way to the server. */
+    private var changing = false
+
+    /**
+     * One request, the answer back on the screen. While a change is on its way a second one is
+     * dropped: a double tap on "Vazifa berish" must not give the task twice.
+     */
     protected fun call(method: String, path: String, body: Any? = null, done: (Reply) -> Unit) {
-        work({ Api.call(this, method, path, body) }, done)
+        val change = method != "GET"
+        if (change) {
+            if (changing) return
+            changing = true
+        }
+        work({ Api.call(this, method, path, body) }) { reply ->
+            if (change) changing = false
+            done(reply)
+        }
     }
 
     /** true (and the reason shown) when the answer is a refusal. */
@@ -149,6 +165,9 @@ abstract class Screen : Activity() {
             background = Ui.rounded(this@Screen, R.color.card, 14)
             setPadding(Ui.dp(this@Screen, 14), Ui.dp(this@Screen, 12), Ui.dp(this@Screen, 14), Ui.dp(this@Screen, 12))
             minHeight = Ui.dp(this@Screen, 52)
+            // A field that starts with a value ("10" points): typing replaces it. Without this the
+            // new digits join the old ones, and 20 typed after 10 becomes 1020.
+            if (value.isNotEmpty()) setSelectAllOnFocus(true)
         }
 
     /** A row of choices; the chosen one is filled. Returns the views so the caller can redraw them. */
@@ -185,12 +204,16 @@ abstract class Screen : Activity() {
             setPadding(Ui.dp(this@Screen, 20), Ui.dp(this@Screen, 8), Ui.dp(this@Screen, 20), 0)
             addView(input, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         }
-        AlertDialog.Builder(this)
+        val dialog = AlertDialog.Builder(this)
             .setMessage(question)
             .setView(box)
             .setPositiveButton(yes) { _, _ -> onText(input.text.toString().trim()) }
             .setNegativeButton("Bekor qilish", null)
-            .show()
+            .create()
+        // The question is only its field: the keyboard comes up with it.
+        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+        input.requestFocus()
+        dialog.show()
     }
 
     /** A circle with the first letter of a name: the drawn avatar of the design, until pictures exist. */

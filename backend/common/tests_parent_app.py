@@ -66,6 +66,10 @@ class ParentAppTests(TaskTestCase):
         has(self, child.data, "id")
         again = self.client.post("/api/v1/families/", {"name": "Yana"}, format="json")
         self.assertEqual(again.data["code"], "family_exists")
+        # A second child on the free plan: the app names the limit ("Tarifingizda 1 ta bola").
+        second = self.client.post(f"/api/v1/families/{made.data['id']}/children/", {"name": "Anvar"}, format="json")
+        self.assertEqual(second.status_code, 403, second.data)
+        self.assertEqual((second.data["code"], second.data["limit"], second.data["allowed"]), ("plan_limit", "children", 1))
 
     def test_child_screen(self):
         self.phone.put("/api/v1/device/apps/", [{"package": "com.google.android.youtube", "label": "YouTube"}], format="json")
@@ -99,8 +103,19 @@ class ParentAppTests(TaskTestCase):
         self.assertIsNone(self.client.patch(f"{child}/screen-rule/", {"locked_until": None}, format="json").data["locked_until"])
 
     def test_pair_screen(self):
-        # "Telefonni uzish" on the child screen, then a new phone (the free plan allows one).
         child_id = self.child_id
+        # A second phone on the free plan: approving it is refused with the limit's name, and the
+        # app says "avval eski telefonni uzing". The plan's number is on the home screen's answer:
+        # with it the child screen offers "Yana telefon ulash" only while there is room.
+        self.pair(self.client.post(f"/api/v1/children/{child_id}/pairing-code/").data["code"], model="Spark 20")
+        extra = [d for d in self.client.get(f"/api/v1/children/{child_id}/devices/").data if d["status"] == "pending"][0]
+        refused = self.client.post(f"/api/v1/devices/{extra['id']}/approve/")
+        self.assertEqual(refused.status_code, 403, refused.data)
+        self.assertEqual((refused.data["code"], refused.data["limit"], refused.data["allowed"]), ("plan_limit", "devices_per_child", 1))
+        self.assertEqual(self.client.get("/api/v1/families/").data[0]["plan"]["limits"]["devices_per_child"], 1)
+        self.assertEqual(self.client.delete(f"/api/v1/devices/{extra['id']}/").status_code, 204)
+
+        # "Telefonni uzish" on the child screen, then a new phone (the free plan allows one).
         connected = self.client.get(f"/api/v1/children/{child_id}/devices/").data[0]
         self.assertEqual(self.client.delete(f"/api/v1/devices/{connected['id']}/").status_code, 204)
         code = self.client.post(f"/api/v1/children/{child_id}/pairing-code/").data
@@ -167,7 +182,9 @@ class ParentAppTests(TaskTestCase):
         self.phone.post("/api/v1/device/alerts/", {"kind": "protection_off", "detail": "usage_access,overlay"}, format="json")
         page = self.client.get(f"/api/v1/families/{self.family_id}/alerts/").data
         has(self, page, "unseen_count", "alerts")
-        has(self, page["alerts"][0], "kind", "child_name", "data", "created_at", "seen_at")
+        has(self, page["alerts"][0], "kind", "child", "child_name", "data", "created_at", "seen_at")
+        # A tap on an alert opens that child's screen.
+        self.assertEqual(str(page["alerts"][0]["child"]), str(self.child_id))
         self.assertEqual(page["alerts"][0]["data"]["detail"], "usage_access,overlay")
         self.assertEqual(self.client.post(f"/api/v1/families/{self.family_id}/alerts/seen/").status_code, 204)
 

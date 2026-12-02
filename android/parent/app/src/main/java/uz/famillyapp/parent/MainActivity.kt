@@ -16,7 +16,7 @@ class MainActivity : Screen() {
     private val handler = Handler(Looper.getMainLooper())
     private val refresher = object : Runnable {
         override fun run() {
-            load()
+            load(asked = false)
             handler.postDelayed(this, Config.HOME_REFRESH_MS)
         }
     }
@@ -50,7 +50,19 @@ class MainActivity : Screen() {
         val fingerprint: String = "",
     )
 
-    private fun load() {
+    /** One refresh at a time: on a slow network the 30-second refreshes must not pile up in a queue. */
+    private var busy = false
+    private var again = false
+    private var creating = false
+
+    /** [asked] = after something the parent did (false for the timer, which simply comes again). */
+    private fun load(asked: Boolean = true) {
+        if (busy) {
+            // Asked for while one is on its way (the family was switched): one more after it.
+            if (asked) again = true
+            return
+        }
+        busy = true
         work({
             val me = Api.call(this, "GET", "me/")
             val families = Api.call(this, "GET", "families/")
@@ -65,7 +77,14 @@ class MainActivity : Screen() {
                 unseen = Api.call(this, "GET", "families/$id/alerts/?unseen=true").obj?.optInt("unseen_count") ?: 0
             }
             Home(me.obj, list, pending, unseen, null, me.text + list.toString() + pending + "/" + unseen)
-        }) { home -> show(home) }
+        }) { home ->
+            busy = false
+            show(home)
+            if (again) {
+                again = false
+                load()
+            }
+        }
     }
 
     /** The family the screens work on: the one chosen before, else the first where this adult is a parent. */
@@ -118,6 +137,15 @@ class MainActivity : Screen() {
 
         // --- The family and its plan ---
         val plan = family.optJSONObject("plan")
+        // How many phones one child may have on this plan ("" = no limit): the child's screen
+        // offers to connect one more only while there is room.
+        val limits = plan?.optJSONObject("limits")
+        val phones = when {
+            limits == null -> "1"
+            limits.isNull("devices_per_child") -> ""
+            else -> limits.optInt("devices_per_child").toString()
+        }
+        val role = if (parent) "1" else "0"
         val top = Ui.card(this, R.color.brand, 28)
         top.addView(Ui.label(this, family.optString("name"), 22f, R.color.on_brand, heading = true))
         val until = plan?.optString("ends_at").orEmpty()
@@ -139,7 +167,7 @@ class MainActivity : Screen() {
         if (home.unseen > 0) {
             val card = Ui.card(this, R.color.card).apply {
                 isClickable = true
-                setOnClickListener { open(AlertsActivity::class.java, "family" to id) }
+                setOnClickListener { open(AlertsActivity::class.java, "family" to id, "parent" to role, "phones" to phones) }
             }
             card.addView(text("Yangi ogohlantirish: ${home.unseen}", 17f, R.color.danger, 700))
             card.addView(text("SOS, jim qolgan telefon yoki oʻchirilgan himoya  ›", 14f, R.color.text_second))
@@ -155,7 +183,7 @@ class MainActivity : Screen() {
             val card = Ui.card(this).apply {
                 isClickable = true
                 setOnClickListener {
-                    open(ChildActivity::class.java, "child" to child.optString("id"), "family" to id, "parent" to if (parent) "1" else "0")
+                    open(ChildActivity::class.java, "child" to child.optString("id"), "family" to id, "parent" to role, "phones" to phones)
                 }
             }
             val words = LinearLayout(this).apply {
@@ -224,12 +252,15 @@ class MainActivity : Screen() {
                 toast("Oila nomini yozing")
                 return@button
             }
+            if (creating) return@button
+            creating = true
             work({
                 val made = Api.call(this, "POST", "families/", JSONObject().put("name", family.take(80)))
                 val id = made.obj?.optString("id").orEmpty()
                 if (made.ok && child.isNotEmpty()) Api.call(this, "POST", "families/$id/children/", JSONObject().put("name", child.take(60)))
                 made
             }) { made ->
+                creating = false
                 if (failed(made)) return@work
                 Session.setFamily(this, made.obj?.optString("id").orEmpty())
                 shown = ""

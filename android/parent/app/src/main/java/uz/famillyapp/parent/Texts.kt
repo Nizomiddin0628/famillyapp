@@ -13,7 +13,7 @@ object Texts {
     fun problem(reply: Reply): String = when {
         reply.offline -> "Internetga ulanib boʻlmadi. Aloqani tekshirib, qayta urinib koʻring."
         else -> when (reply.code) {
-            "plan_limit" -> "Tarif chegarasiga yetdingiz. Koʻproq bola, katta yoki telefon uchun Oila Premium kerak."
+            "plan_limit" -> planLimit(reply)
             "family_exists" -> "Sizda oila bor. Yangi bolani oʻsha oilaga qoʻshing."
             "invalid_code" -> "Kod notoʻgʻri."
             "code_expired" -> "Kod eskirgan. Yangi kod oling."
@@ -35,7 +35,25 @@ object Texts {
             "too_many_tasks" -> "Vazifa juda koʻp. Eskilarini arxivlang."
             "validation_error" -> "Maʼlumot notoʻgʻri. Maydonlarni tekshiring."
             "permission_denied" -> "Buni faqat ota-ona oʻzgartira oladi."
+            "already_approved" -> "Bu vazifa allaqachon tasdiqlangan."
+            "reward_given" -> "Bu sovgʻa berilgan, uni oʻzgartirib boʻlmaydi."
+            "too_many_rewards" -> "Sovgʻalar juda koʻp. Avval bir nechtasini bering yoki oʻchiring."
+            "too_many_app_rules" -> "Ilovalar qoidasi juda koʻp."
+            "not_found" -> "Topilmadi. Balki oʻchirilgan."
+            "throttled" -> "Juda koʻp soʻrov yuborildi. Bir daqiqadan keyin urinib koʻring."
+            "try_again" -> "Hozir boʻlmadi. Qayta urinib koʻring."
             else -> "Server javob bermadi (${reply.status}). Birozdan keyin urinib koʻring."
+        }
+    }
+
+    /** Which limit of the plan was reached: the server names it ("children", "adults", "devices_per_child"). */
+    private fun planLimit(reply: Reply): String {
+        val allowed = reply.obj?.optInt("allowed") ?: 0
+        return when (reply.obj?.optString("limit")) {
+            "children" -> "Tarifingizda $allowed ta bola. Koʻproq bola uchun Oila Premium kerak."
+            "adults" -> "Tarifingizda $allowed ta katta. Koʻproq katta uchun Oila Premium kerak."
+            "devices_per_child" -> "Tarifingizda bir bolaga $allowed ta telefon. Avval eski telefonni uzing yoki Oila Premium oling."
+            else -> "Tarif chegarasiga yetdingiz. Koʻproq bola, katta yoki telefon uchun Oila Premium kerak."
         }
     }
 
