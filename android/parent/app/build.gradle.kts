@@ -15,8 +15,8 @@ android {
         applicationId = "uz.famillyapp.parent"
         minSdk = 26 // Android 8.0
         targetSdk = 36
-        versionCode = 4
-        versionName = "0.2.1"
+        versionCode = 5
+        versionName = "0.3"
     }
 
     buildTypes {

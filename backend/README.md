@@ -1,4 +1,4 @@
-# Oilaviy ilova: backend (0.5.5)
+# Oilaviy ilova: backend (0.6.0)
 
 Ota-ona ilovasi va bola telefonidagi ilova uchun server. Django 5.2, Django REST Framework, PostgreSQL, Redis.
 
@@ -91,7 +91,7 @@ python manage.py runserver
 python manage.py test
 ```
 
-241 ta test. Ular GitHub'da har push'da ikki marta yuradi: SQLite'da, hamda PostgreSQL va Redis bilan. Beshtasi bir vaqtda kelgan so'rovlarni sinaydi (`accounts/tests_races.py`); ularga haqiqiy qator qulfi kerak, shuning uchun faqat PostgreSQL'da yuradi, SQLite'da o'tkazib yuboriladi.
+251 ta test. Ular GitHub'da har push'da ikki marta yuradi: SQLite'da, hamda PostgreSQL va Redis bilan. Beshtasi bir vaqtda kelgan so'rovlarni sinaydi (`accounts/tests_races.py`); ularga haqiqiy qator qulfi kerak, shuning uchun faqat PostgreSQL'da yuradi, SQLite'da o'tkazib yuboriladi.
 
 ## API (hammasi `/api/v1/` ostida)
 
@@ -102,6 +102,7 @@ python manage.py test
 | `POST auth/refresh/` | Ota-ona ilovasi | Yangi access token beradi; chiqilgan bo'lsa `401 session_ended` |
 | `POST auth/logout/` | Ota-ona ilovasi | Shu telefondagi kirishni tugatadi |
 | `GET, PATCH me/` | Ota-ona ilovasi | O'z profili |
+| `GET families/{id}/overview/` | Ota-ona ilovasi | Bosh ekran bitta so'rovda: har bola bugun (vazifalar, ekran vaqti va bugungi limit, ball, telefon, qulf), tekshirish kutayotganlar, ko'rilmagan ogohlantirishlar |
 | `GET, POST families/` | Ota-ona ilovasi | Oilalar ro'yxati (tarif, a'zolar va bolalar bilan); oila yaratish (bir kishi bitta oila yaratadi, ikkinchisiga `409 family_exists`) |
 | `GET, POST families/{id}/children/` | Ota-ona ilovasi | Bolalar ro'yxati; bola qo'shish (tarif chegarasi bilan) |
 | `GET, PATCH, DELETE children/{id}/` | Ota-ona ilovasi | Bola profili |

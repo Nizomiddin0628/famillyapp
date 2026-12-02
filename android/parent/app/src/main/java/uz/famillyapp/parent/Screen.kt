@@ -21,6 +21,9 @@ import java.util.concurrent.Executors
 /** What a field holds: it decides the keyboard, what may be typed and what Android may fill in. */
 enum class Kind { TEXT, NAME, NUMBER, SIGNED, PHONE, CODE, INVITE }
 
+/** The three places of the bottom menu. */
+enum class Tab { HOME, TASKS, FAMILY }
+
 /**
  * What every screen shares: a scrolling column, a title with a back button, network work on a
  * background thread with the result back on the screen, and the server's refusals in words.
@@ -129,11 +132,13 @@ abstract class Screen : Activity() {
             root.addView(made, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
             banner = made
         }
-        // Above the navigation bar and the keyboard: the page already keeps clear of them.
+        // Above the navigation bar and the keyboard (the page already keeps clear of them), and
+        // above the bottom menu where there is one.
         val scroll = page.parent as? ScrollView
         val side = Ui.dp(this, 16)
         val params = view.layoutParams as FrameLayout.LayoutParams
-        params.setMargins(side + (scroll?.paddingLeft ?: 0), 0, side + (scroll?.paddingRight ?: 0), side + (scroll?.paddingBottom ?: 0))
+        val lift = if (menuShown) Ui.dp(this, 82) else 0
+        params.setMargins(side + (scroll?.paddingLeft ?: 0), 0, side + (scroll?.paddingRight ?: 0), side + lift + (scroll?.paddingBottom ?: 0))
         view.layoutParams = params
         view.text = text
         view.setTextColor(getColor(if (error) R.color.on_brand else R.color.bg))
@@ -158,6 +163,94 @@ abstract class Screen : Activity() {
         carried = message
         open(screen, *extras)
     }
+
+    // --- The bottom menu ---------------------------------------------------------------------------
+
+    /**
+     * The floating menu of design v2 at the bottom: Asosiy, Vazifalar, Oila. The home screen
+     * stays underneath the other two, so Back from them returns home and the stack never grows.
+     * [extras] go to the screen that is opened (the family, the adult's role); asked at the tap,
+     * because on the home screen the family can be switched.
+     */
+    protected fun tabs(current: Tab, extras: () -> List<Pair<String, String>>) {
+        val root = findViewById<View>(android.R.id.content) as? FrameLayout ?: return
+        val bar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            background = Ui.rounded(this@Screen, R.color.card, 28)
+            elevation = Ui.dp(this@Screen, 8).toFloat()
+            setPadding(Ui.dp(this@Screen, 6), Ui.dp(this@Screen, 6), Ui.dp(this@Screen, 6), Ui.dp(this@Screen, 6))
+        }
+        val places = listOf(
+            Triple(Tab.HOME, "Asosiy", R.drawable.ic_home),
+            Triple(Tab.TASKS, "Vazifalar", R.drawable.ic_tasks),
+            Triple(Tab.FAMILY, "Oila", R.drawable.ic_family),
+        )
+        for ((tab, name, icon) in places) {
+            val on = tab == current
+            val color = getColor(if (on) R.color.brand else R.color.text_second)
+            val item = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                background = if (on) Ui.rounded(this@Screen, R.color.brand_tint, 22) else null
+                setPadding(Ui.dp(this@Screen, 8), Ui.dp(this@Screen, 6), Ui.dp(this@Screen, 8), Ui.dp(this@Screen, 6))
+                contentDescription = name
+            }
+            item.addView(ImageView(this).apply {
+                setImageResource(icon)
+                imageTintList = android.content.res.ColorStateList.valueOf(color)
+            }, LinearLayout.LayoutParams(Ui.dp(this, 24), Ui.dp(this, 24)))
+            item.addView(Ui.label(this, name, 12f, if (on) R.color.brand else R.color.text_second, weight = 600))
+            Ui.tap(item, 22) { go(current, tab, extras) }
+            bar.addView(item, LinearLayout.LayoutParams(0, Ui.dp(this, 56), 1f).apply {
+                leftMargin = Ui.dp(this@Screen, 2)
+                rightMargin = Ui.dp(this@Screen, 2)
+            })
+        }
+        val side = Ui.dp(this, 20)
+        val params = FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM)
+        params.setMargins(side, 0, side, Ui.dp(this, 14))
+        root.addView(bar, params)
+        // Above the navigation bar from Android 15, where the app draws behind it.
+        bar.setOnApplyWindowInsetsListener { view, insets ->
+            val bottom = if (android.os.Build.VERSION.SDK_INT >= 30) {
+                insets.getInsets(android.view.WindowInsets.Type.systemBars()).bottom
+            } else {
+                @Suppress("DEPRECATION")
+                insets.systemWindowInsetBottom
+            }
+            (view.layoutParams as FrameLayout.LayoutParams).bottomMargin = Ui.dp(this, 14) + bottom
+            view.requestLayout()
+            insets
+        }
+        // The last lines of the page must not hide behind the menu.
+        page.setPadding(page.paddingLeft, page.paddingTop, page.paddingRight, Ui.dp(this, 108))
+        menuShown = true
+    }
+
+    private var menuShown = false
+
+    private fun go(current: Tab, target: Tab, extras: () -> List<Pair<String, String>>) {
+        if (target == current) {
+            (page.parent as? ScrollView)?.smoothScrollTo(0, 0)
+            return
+        }
+        if (target == Tab.HOME) {
+            finish()
+            return
+        }
+        val given = extras()
+        if (given.none { it.first == "family" && it.second.isNotEmpty() }) {
+            notice("Avval oila yarating yoki taklif kodi bilan qoʻshiling.")
+            return
+        }
+        open(if (target == Tab.TASKS) TasksActivity::class.java else FamilyActivity::class.java, *given.toTypedArray(), "tab" to "1")
+        if (current != Tab.HOME) finish()
+    }
+
+    /** The extras a tab screen was opened with, to hand on to the next tab. */
+    protected fun passOn(vararg keys: String): List<Pair<String, String>> =
+        keys.map { it to intent.getStringExtra(it).orEmpty() }
 
     // --- Building the page -------------------------------------------------------------------------
 
@@ -259,6 +352,14 @@ abstract class Screen : Activity() {
             // new digits join the old ones, and 20 typed after 10 becomes 1020.
             if (value.isNotEmpty()) setSelectAllOnFocus(true)
         }
+
+    /** A field for a few lines of text (a message to the team). */
+    protected fun longField(hint: String, value: String = ""): EditText = field(hint, value).apply {
+        inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+        filters = arrayOf(InputFilter.LengthFilter(2000))
+        minLines = 4
+        gravity = Gravity.TOP or Gravity.START
+    }
 
     /**
      * A row of choices; the chosen one is filled with the brand colour, the others are light

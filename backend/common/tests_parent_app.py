@@ -255,3 +255,94 @@ class ParentAppTests(TaskTestCase):
         self.assertEqual(self.client.get(f"/api/v1/children/{self.child_id}/").status_code, 404)
 
         self.assertEqual(self.client.post("/api/v1/me/delete/", {"confirm": True}, format="json").status_code, 204)
+
+
+class ParentAppScreensTests(TaskTestCase):
+    """The screens added in parent app 0.3: home overview, Vazifalar, route, plans, support."""
+
+    def test_home_overview(self):
+        task = self.give_task(title="Kitob", points=5)
+        self.hand_in(task["id"])
+        page = self.client.get(f"/api/v1/families/{self.family_id}/overview/").data
+        has(self, page, "date", "pending_reviews", "unseen_alerts", "children")
+        has(
+            self, page["children"][0],
+            "id", "name", "points_balance", "is_paired", "last_seen_at",
+            "tasks_total", "tasks_done", "tasks_waiting", "used_seconds", "limit_minutes", "locked_until",
+        )
+        self.assertEqual(page["pending_reviews"], 1)
+        # The bottom menu hands on the plan's code and phones per child from the families list.
+        plan = self.client.get("/api/v1/families/").data[0]["plan"]
+        has(self, plan, "code", "limits")
+
+    def test_tasks_screen(self):
+        family = f"/api/v1/families/{self.family_id}"
+        task = self.give_task(title="Xona", points=10, bonus_minutes=15, repeat="daily")
+        listed = self.client.get(f"{family}/tasks/").data
+        has(self, listed[0], "id", "child", "title", "points", "bonus_minutes", "repeat", "requires_photo")
+        self.assertEqual(str(listed[0]["child"]), str(self.child_id))
+        # "Oʻzgartirish" and "Vazifani olib tashlash".
+        body = {"title": "Xonani yigʻish", "repeat": "weekdays", "points": 12, "bonus_minutes": 10, "requires_photo": True}
+        changed = self.client.patch(f"/api/v1/tasks/{task['id']}/", body, format="json")
+        self.assertEqual(changed.status_code, 200, changed.data)
+        self.assertEqual(changed.data["repeat"], "weekdays")
+        self.assertEqual(self.client.delete(f"/api/v1/tasks/{task['id']}/").status_code, 204)
+        self.assertEqual(self.client.get(f"{family}/tasks/").data, [])
+
+        # "Oʻzim uchun vazifa": the adult's own task, from a parent template.
+        me = self.client.get("/api/v1/me/").data["id"]
+        templates = self.client.get("/api/v1/task-templates/?audience=parent").data
+        has(self, templates[0], "id", "title_uz")
+        own = {"title": templates[0]["title_uz"], "repeat": "daily", "template": templates[0]["id"], "assignee": me}
+        made = self.client.post(f"{family}/tasks/", own, format="json")
+        self.assertEqual(made.status_code, 201, made.data)
+        day = self.client.get(f"{family}/my-day/").data
+        has(self, day, "date", "tasks")
+        has(self, day["tasks"][0], "id", "title", "repeat", "submission")
+        done = self.client.post(f"/api/v1/tasks/{made.data['id']}/done/", {"for_date": day["date"]}, format="json")
+        self.assertEqual(done.status_code, 200, done.data)
+        self.assertEqual(self.client.get(f"{family}/my-day/").data["tasks"][0]["submission"]["status"], "approved")
+        self.assertEqual(self.client.delete(f"/api/v1/tasks/{made.data['id']}/done/?date={day['date']}").status_code, 204)
+
+        week = self.client.get(f"{family}/week/").data
+        has(self, week, "adults", "children")
+        has(self, week["adults"][0], "user_id", "full_name", "due", "done")
+        has(self, week["children"][0], "name", "due", "done")
+
+    def test_child_profile_and_bonus(self):
+        child = f"/api/v1/children/{self.child_id}"
+        self.assertEqual(self.client.patch(f"{child}/", {"name": "Amirjon"}, format="json").data["name"], "Amirjon")
+        rule = self.client.get(f"{child}/screen-rule/").data
+        has(self, rule, "task_bonus_enabled", "bonus_daily_cap_minutes")
+        changed = self.client.patch(f"{child}/screen-rule/", {"task_bonus_enabled": False, "bonus_daily_cap_minutes": 120}, format="json")
+        self.assertEqual(changed.status_code, 200, changed.data)
+        self.assertEqual((changed.data["task_bonus_enabled"], changed.data["bonus_daily_cap_minutes"]), (False, 120))
+
+    def test_route_screen(self):
+        from billing import services as billing
+
+        route = f"/api/v1/children/{self.child_id}/locations/?date={self.today.isoformat()}"
+        refused = self.client.get(route)
+        self.assertEqual((refused.status_code, refused.data["code"]), (403, "plan_limit"))  # the screen shows Premium
+        point = {"latitude": 41.31, "longitude": 69.28, "accuracy_m": 15, "battery_percent": 70, "recorded_at": timezone.now().isoformat()}
+        self.phone.post("/api/v1/device/locations/", {"points": [point]}, format="json")
+        billing.grant(self.family, "premium", 30)
+        day = self.client.get(route).data
+        has(self, day, "points")
+        has(self, day["points"][0], "latitude", "longitude", "accuracy_m", "battery_percent", "is_sos", "recorded_at")
+
+    def test_plans_and_support(self):
+        plans = self.client.get("/api/v1/plans/").data
+        self.assertEqual([p["code"] for p in plans], ["free", "premium"])
+        has(self, plans[1], "code", "price_month_uzs", "price_year_uzs", "limits")
+        has(self, plans[1]["limits"], "children", "adults", "devices_per_child", "location_history_days")
+        body = {
+            "kind": "question",
+            "message": "Oila Premium olmoqchiman. Qanday toʻlasam boʻladi?",
+            "contact": "",
+            "app_version": "ota-ona 0.3",
+            "phone_model": "Xiaomi Redmi 12, Android 14",
+            "family": self.family_id,
+        }
+        sent = self.client.post("/api/v1/support/", body, format="json")
+        self.assertEqual(sent.status_code, 201, sent.data)

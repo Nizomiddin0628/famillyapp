@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Family app API
-  version: 0.5.5
+  version: 0.6.0
   description: Backend for the parent app and the child companion app.
 paths:
   /api/v1/auth/code/:
@@ -1180,6 +1180,29 @@ paths:
               schema:
                 $ref: '#/components/schemas/DayList'
           description: ''
+  /api/v1/families/{family_id}/overview/:
+    get:
+      operationId: v1_families_overview_retrieve
+      description: 'The home screen in one request: every child''s day and what waits
+        for the adults. Any member.'
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - family
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Overview'
+          description: ''
   /api/v1/families/{family_id}/submissions/:
     get:
       operationId: v1_families_submissions_list
@@ -2072,6 +2095,82 @@ components:
       required:
       - points_balance
       - rewards
+    ChildToday:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 60
+        birth_year:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+        avatar:
+          type: string
+          description: Key of a built-in avatar picture.
+          maxLength: 32
+        points_balance:
+          type: integer
+          readOnly: true
+        is_paired:
+          type: boolean
+          readOnly: true
+          description: True when at least one approved phone is connected.
+        last_seen_at:
+          type: string
+          nullable: true
+          readOnly: true
+          description: Last contact from any of the child's phones.
+        tasks_total:
+          type: integer
+          readOnly: true
+          description: Tasks due today.
+        tasks_done:
+          type: integer
+          readOnly: true
+          description: Of them approved by a parent.
+        tasks_waiting:
+          type: integer
+          readOnly: true
+          description: Of them handed in and waiting for a review.
+        used_seconds:
+          type: integer
+          readOnly: true
+          description: Screen time today, all the child's phones together.
+        limit_minutes:
+          type: integer
+          readOnly: true
+          nullable: true
+          description: Today's limit with the bonus earned by tasks; null = no limit.
+        bonus_minutes:
+          type: integer
+          readOnly: true
+          description: Bonus minutes earned today (inside limit_minutes).
+        locked_until:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          description: Only while the lock is on.
+      required:
+      - bonus_minutes
+      - id
+      - is_paired
+      - last_seen_at
+      - limit_minutes
+      - locked_until
+      - name
+      - points_balance
+      - tasks_done
+      - tasks_total
+      - tasks_waiting
+      - used_seconds
     ChildUsage:
       type: object
       description: Screen time of all the child's phones on one day, apps with the
@@ -2737,6 +2836,27 @@ components:
     NullEnum:
       enum:
       - null
+    Overview:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+          description: Today in the family's time zone.
+        pending_reviews:
+          type: integer
+          description: Children's hand-ins waiting for a parent.
+        unseen_alerts:
+          type: integer
+        children:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChildToday'
+      required:
+      - children
+      - date
+      - pending_reviews
+      - unseen_alerts
     PairRequestRequest:
       type: object
       properties:

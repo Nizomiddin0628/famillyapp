@@ -1,4 +1,4 @@
-# Ota-ona ilovasi (0.2.1)
+# Ota-ona ilovasi (0.3)
 
 Ota-ona telefonidagi ilova: oila, bolalar, telefon ulash, ekran vaqti va qoidalar, vazifalar va tekshirish, ball va sovg'alar, joylashuv, ogohlantirishlar. `tools\parent.ps1` qiladigan hamma narsa endi telefonda, tugmalar bilan.
 
@@ -9,11 +9,16 @@ Bola ilovasi kabi tashqi kutubxonasiz: faqat Android'ning o'zi (Kotlin, `HttpURL
 | Ekran | Nima bor |
 |---|---|
 | Kirish | Uch qadam bir ekranda: telefon raqami (`+998` maydon yonida, raqam o'zi `90 123 45 67` bo'lib yoziladi), 6 raqamli kod (6-raqam yozilishi bilan tekshiriladi, "Kodni qayta olish" sanog'i, "Raqamni o'zgartirish"), yangi hisob uchun ism. Har xato o'z qadami ostida, sababi bilan |
-| Bosh ekran | Oila va tarif, bolalar (telefon oxirgi aloqasi, ball), "Tekshirish kutmoqda" va yangi ogohlantirishlar kartasi. Har 30 soniyada yangilanadi. Bir nechta oilada bo'lsangiz (masalan buvi), tepada oilani almashtirish |
+| Pastki menyu | Asosiy, Vazifalar, Oila (dizayn v2 dagi suzuvchi menyu) |
+| Bosh ekran | Salom va bugungi sana, oila va tarif belgisi, "Tekshirish kutmoqda" va yangi ogohlantirishlar, har bola uchun rangli katta karta: bugungi ekran vaqti halqada (bugungi limit va vazifa bonusi bilan), vazifalar bajarilgani, ball, telefon yoki qulf. Bitta so'rov (`overview`), har 30 soniyada yangilanadi. Bir nechta oilada bo'lsangiz, tepada oilani almashtirish |
+| Vazifalar | Haftalik maqsad (har katta va har bola: bajarildi / jami), mening bugungi vazifalarim (bosib "bajardim"), har bolaning vazifalari: bosib o'zgartirish yoki olib tashlash, "vazifa berish" |
 | Oila yo'q bo'lsa | Oila yaratish (birinchi bola bilan birga) yoki taklif kodi bilan qo'shilish. Bitta ota-ona bitta oila yaratadi |
-| Bola | Telefonlar (model, oxirgi aloqa, uzish; tarifda joy bo'lsa "Yana telefon ulash"; tasdiq kutayotgan telefon bo'lsa eslatma), bugungi ekran vaqti va eng ko'p ishlatilgan ilovalar, kunlik limit (-15/+15 daqiqa, cheklovsiz), "hozir qulflash" (30 daqiqa, 1 soat, 2 soat) va qulfni ochish, oxirgi joylashuv va "Xaritada ochish", bugungi vazifalar va holati, bolani o'chirish |
+| Bola | Ismini o'zgartirish, vazifa uchun bonus (qo'shilsin/yo'q, kuniga ko'pi bilan), telefonlar (model, oxirgi aloqa, uzish; tarifda joy bo'lsa "Yana telefon ulash"; tasdiq kutayotgan telefon bo'lsa eslatma), bugungi ekran vaqti va eng ko'p ishlatilgan ilovalar, kunlik limit (-15/+15 daqiqa, cheklovsiz), "hozir qulflash" (30 daqiqa, 1 soat, 2 soat) va qulfni ochish, oxirgi joylashuv va "Xaritada ochish", bugungi vazifalar va holati, bolani o'chirish |
 | Telefon ulash | 6 raqamli kod, o'sha kodning QR kodi (0.2) va qolgan vaqt. Bola telefoni kodni yozishi yoki QR'ni o'qib "Ulash"ni bosishi bilan shu yerda model chiqadi: "Tasdiqlash" yoki "Rad etish" |
-| Vazifa berish | Tayyor vazifalar (bir bosishda) yoki o'zingiz yozasiz: ball, bonus daqiqa, takrorlanish (bir marta, har kuni, du-ju, haftada), rasm bilan yoki rasmsiz |
+| Vazifa berish | Tayyor vazifalar (bir bosishda) yoki o'zingiz yozasiz: ball, bonus daqiqa, takrorlanish (bir marta, har kuni, du-ju, haftada), rasm bilan yoki rasmsiz. Shu forma vazifani o'zgartirish va ota-onaning o'z vazifasi uchun ham |
+| Kun davomidagi yo'l | Bugun, kecha va oldingi kunlar: har nuqta vaqti bilan, butun yo'l Google Maps'da. Bepul tarifda Premium taklifi |
+| Tariflar | Bepul va Oila Premium: narx, chegaralar, nima bor. "Premium olish" hozircha jamoaga so'rov yuboradi (to'lov saytda va botda bo'ladi) |
+| Yordam va fikr | Savol, muammo yoki g'oya jamoaga |
 | Tekshirish | Topshirilgan vazifalar rasmi bilan (rasmni bossangiz, to'liq ochiladi). "Tasdiqlash" ball va bonus daqiqa beradi; "Qaytarish" izoh bilan, bola izohni ko'radi |
 | Ball va sovg'alar | Hisob, sovg'alar va har birining chizig'i, "Berish", sovg'a qo'shish, qo'lda +5/+10/-5 yoki istalgan ball, ball tarixi |
 | Ilovalar | Bola telefonidagi ilovalar: oddiy (limitga kiradi), yopiq, doim ochiq (limitga kirmaydi) |
@@ -53,7 +58,7 @@ Bola ilovasi yig'ilgan kompyuterda Gradle va Android 16 platformasi allaqachon b
 Kompyuterda (PowerShell):
 
 ```powershell
-Copy-Item "$HOME\projects\famillyapp\android\parent\app\build\outputs\apk\debug\app-debug.apk" (Join-Path ([Environment]::GetFolderPath("Desktop")) "birga-ota-ona-0.2.1.apk")
+Copy-Item "$HOME\projects\famillyapp\android\parent\app\build\outputs\apk\debug\app-debug.apk" (Join-Path ([Environment]::GetFolderPath("Desktop")) "birga-ota-ona-0.3.apk")
 ```
 
 APK ni Telegram'da Saved Messages'ga tashlang va o'z telefoningizda (ota-ona telefoni) ochib o'rnating. Bu ilovaga maxsus ruxsat kerak emas: faqat internet.

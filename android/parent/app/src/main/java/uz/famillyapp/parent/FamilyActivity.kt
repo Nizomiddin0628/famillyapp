@@ -21,7 +21,8 @@ class FamilyActivity : Screen() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        loading("Oila")
+        loading("Oila", back = false)
+        tabs(Tab.FAMILY) { passOn("family", "parent", "phones", "me", "plan") }
     }
 
     override fun onResume() {
@@ -50,7 +51,7 @@ class FamilyActivity : Screen() {
     private fun show(data: Data) {
         if (data.problem != null) {
             // A failed refresh keeps what is on the screen; only an empty screen shows the reason.
-            if (drawn) toast(Texts.problem(data.problem)) else trouble("Oila", data.problem) { load() }
+            if (drawn) notice(Texts.problem(data.problem), error = true) else trouble("Oila", data.problem, back = false) { load() }
             return
         }
         val info = data.family
@@ -64,7 +65,7 @@ class FamilyActivity : Screen() {
         val parent = info.optString("role") == "parent"
         clear()
         drawn = true
-        title(info.optString("name"))
+        title(info.optString("name"), back = false)
         if (parent) {
             page.addView(text("Nomini oʻzgartirish", 14f, R.color.brand, 600).apply {
                 minHeight = Ui.dp(this@FamilyActivity, 40)
@@ -86,6 +87,9 @@ class FamilyActivity : Screen() {
             fun count(key: String) = if (limits.isNull(key)) "cheksiz" else limits.optInt(key).toString()
             planCard.addView(text("${count("children")} bola · ${count("adults")} katta · bolaga ${count("devices_per_child")} telefon", 14f, R.color.text_second))
         }
+        planCard.addView(Ui.gap(this, 8))
+        planCard.addView(text("Tariflarni koʻrish  ›", 14f, R.color.brand, 600))
+        Ui.tap(planCard, 22) { open(PlanActivity::class.java, "family" to family, "plan" to plan?.optString("code").orEmpty()) }
         page.addView(planCard)
         gap(14)
 
@@ -181,6 +185,12 @@ class FamilyActivity : Screen() {
         }
         page.addView(tg)
         gap(20)
+
+        // --- Help ---
+        page.addView(Ui.button(this, "Yordam va fikr", primary = false) {
+            open(SupportActivity::class.java, "family" to family)
+        })
+        gap(12)
 
         // --- Account ---
         page.addView(Ui.button(this, "Chiqish", primary = false) {

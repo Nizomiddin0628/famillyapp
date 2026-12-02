@@ -117,9 +117,35 @@ object Texts {
         }
     }
 
+    private val months = listOf(
+        "yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr",
+    )
+    private val weekdays = listOf("dushanba", "seshanba", "chorshanba", "payshanba", "juma", "shanba", "yakshanba")
+
+    /** 2026-12-02 as "2-dekabr, chorshanba". */
+    fun day(text: String?): String = try {
+        date(java.time.LocalDate.parse(text))
+    } catch (e: Exception) {
+        ""
+    }
+
+    fun date(day: java.time.LocalDate): String =
+        "${day.dayOfMonth}-${months[day.monthValue - 1]}, ${weekdays[day.dayOfWeek.value - 1]}"
+
+    /** A moment from the server as 18:30 in this phone's time. */
+    fun clock(text: String?): String = try {
+        SimpleDateFormat("HH:mm", Locale.US).format(Date(OffsetDateTime.parse(text).toInstant().toEpochMilli()))
+    } catch (e: Exception) {
+        ""
+    }
+
     fun minutes(seconds: Int): String {
         val m = seconds / 60
-        return if (m >= 60) "${m / 60} soat ${m % 60} daq" else "$m daq"
+        return when {
+            m < 60 -> "$m daq"
+            m % 60 == 0 -> "${m / 60} soat"
+            else -> "${m / 60} soat ${m % 60} daq"
+        }
     }
 
     fun repeat(code: String): String = when (code) {

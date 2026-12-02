@@ -77,6 +77,20 @@ class ChildActivity : Screen() {
         clear()
         title(name)
         drawn = true
+        if (parent) {
+            page.addView(text("Ismini oʻzgartirish", 14f, R.color.brand, 600).apply {
+                minHeight = Ui.dp(this@ChildActivity, 40)
+                gravity = Gravity.CENTER_VERTICAL
+                Ui.tap(this, 8) {
+                    ask("Bolaning ismi", "Ism", "Saqlash", Kind.NAME, name) { value ->
+                        if (value.isNotEmpty() && value != name) {
+                            call("PATCH", "children/$child/", JSONObject().put("name", value.take(60))) { reply -> if (!failed(reply)) load() }
+                        }
+                    }
+                }
+            })
+            gap(4)
+        }
 
         // --- Phones: one on the free plan, up to three with Premium ---
         val devices = (0 until view.devices.length()).map { view.devices.getJSONObject(it) }
@@ -179,6 +193,29 @@ class ChildActivity : Screen() {
         page.addView(time)
         gap(12)
 
+        // --- Screen time for tasks ---
+        if (parent && rule != null) {
+            val bonus = Ui.card(this)
+            bonus.addView(text("Vazifa uchun ekran vaqti", 16f, weight = 700))
+            bonus.addView(text("Tasdiqlangan vazifaning bonus daqiqalari oʻsha kunning limitiga qoʻshiladi.", 14f, R.color.text_second))
+            bonus.addView(Ui.gap(this, 10))
+            val on = rule.optBoolean("task_bonus_enabled", true)
+            bonus.addView(choices(listOf("on" to "Qoʻshilsin", "off" to "Qoʻshilmasin"), if (on) "on" else "off") { pick ->
+                if ((pick == "on") != on) patchRule(JSONObject().put("task_bonus_enabled", pick == "on"))
+            })
+            if (on) {
+                bonus.addView(Ui.gap(this, 12))
+                bonus.addView(text("Kuniga koʻpi bilan", 14f, R.color.text_second, 600))
+                bonus.addView(Ui.gap(this, 6))
+                val cap = rule.optInt("bonus_daily_cap_minutes", 60).toString()
+                bonus.addView(choices(listOf("30" to "30 daq", "60" to "1 soat", "120" to "2 soat"), cap) { pick ->
+                    if (pick != cap) patchRule(JSONObject().put("bonus_daily_cap_minutes", pick.toInt()))
+                })
+            }
+            page.addView(bonus)
+            gap(12)
+        }
+
         // --- Location ---
         val place = Ui.card(this)
         val location = view.location
@@ -198,6 +235,10 @@ class ChildActivity : Screen() {
             place.addView(Ui.gap(this, 10))
             place.addView(Ui.button(this, "Xaritada ochish") { showOnMap(lat, lon, name) })
         }
+        place.addView(Ui.gap(this, 8))
+        place.addView(Ui.button(this, "Kun davomidagi yoʻl", primary = false) {
+            open(RouteActivity::class.java, "child" to child, "name" to name, "family" to family)
+        })
         page.addView(place)
         gap(12)
 
