@@ -1,12 +1,17 @@
 from django.contrib import admin
-from django.urls import include, path
+from django.urls import include, path, re_path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
+
+from families.pair_page import asset_links, pair_page
 
 from .views import health
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("health/", health, name="health"),
+    # The QR code of the parent app's pairing screen leads here; the child's phone opens it.
+    re_path(r"^p/(?P<code>[0-9]{6})/?$", pair_page, name="pair-page"),
+    path(".well-known/assetlinks.json", asset_links, name="asset-links"),
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
     path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="docs"),
     path("api/v1/", include("accounts.urls")),

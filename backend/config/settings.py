@@ -179,7 +179,7 @@ DOCS_PUBLIC = env_bool("DOCS_PUBLIC", DEBUG)
 SPECTACULAR_SETTINGS = {
     "TITLE": "Family app API",
     "DESCRIPTION": "Backend for the parent app and the child companion app.",
-    "VERSION": "0.5.3",
+    "VERSION": "0.5.4",
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
     "SERVE_PERMISSIONS": [
@@ -241,6 +241,11 @@ PUBLIC_URL = env("PUBLIC_URL") or (f"https://{ALLOWED_HOSTS[0]}" if ALLOWED_HOST
 
 # --- Pairing a child's phone ----------------------------------------------------
 PAIRING_CODE_TTL_SECONDS = env_int("PAIRING_CODE_TTL_SECONDS", 600)
+# The pairing QR code is a link to this server (/p/<code>). The child app's package is named on
+# that page's "open in the app" button. With the SHA-256 fingerprints of the certificates the
+# child app is signed with (comma-separated), Android opens the link straight in the app.
+ANDROID_CHILD_PACKAGE = env("ANDROID_CHILD_PACKAGE", "uz.famillyapp.child")
+ANDROID_CHILD_CERT_SHA256 = env_list("ANDROID_CHILD_CERT_SHA256", "")
 # A phone that used a code waits this long for a parent to approve it, then it has to pair again.
 PENDING_DEVICE_TTL_SECONDS = env_int("PENDING_DEVICE_TTL_SECONDS", 900)
 # A heartbeat writes to the database at most this often unless something changed.

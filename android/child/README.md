@@ -1,4 +1,4 @@
-# Bola ilovasi (0.2)
+# Bola ilovasi (0.3)
 
 Bola telefonidagi yordamchi ilova. Ota-ona qo'ygan qoidalarni shu telefonda bajaradi: kunlik ekran vaqti, yopiq ilovalar va "hozir qulfla". Yashirin ishlamaydi: "Himoya yoqilgan" bildirishnomasi doim turadi va ichida "Ota-onam nimani ko'radi" sahifasi bor.
 
@@ -34,6 +34,17 @@ Hech qanday tashqi kutubxona ishlatilmagan: faqat Android'ning o'zi. Ilova nomi 
 
 0.1 dan yangilanganda ruxsatlar ekrani bir marta qayta ochiladi: joylashuvni yoqish uchun.
 
+## 0.3 da qo'shilgani: QR havolasi bilan ulash
+
+| Qism | Qanday ishlaydi |
+|---|---|
+| Havola | Ota-ona ilovasidagi QR kodni telefonning o'z kamerasi o'qiydi va `https://<server>/p/<kod>` ni ochadi. Havola ilovaga ikki yo'l bilan yetadi: Android uni darhol ilovada ochadi (serverda App Links sozlangan bo'lsa), yoki brauzerdagi sahifaning "Birga ilovasida ochish" tugmasi (`famillyapp://pair/<kod>`) |
+| `LinkActivity` | Havoladan 6 raqamni oladi va ulash ekraniga beradi. Telefon allaqachon ulangan bo'lsa, hech narsa o'zgarmaydi |
+| Ulash ekrani | Kod maydonga yoziladi va "Kod QR koddan olindi" degan izoh chiqadi. Kod faqat "Ulash" bosilganda yuboriladi: havolani istalgan sayt ham yubora oladi |
+| Skaner | Ilova ichida yo'q: kamera ruxsati ham, kutubxona ham kerak emas |
+
+Ulash ekrani endi telefon burilganda qayta qurilmaydi: yozilgan kod o'chmaydi.
+
 ### Bloklash nega tezroq
 
 | | Sinov ilovasi (block-probe) | Bola ilovasi |
@@ -55,6 +66,7 @@ Ikonkani xira qilish va ilovani umuman ochtirmaslik oddiy ilovaning qo'lidan kel
 | `Sync.kt`, `Api.kt` | Server bilan aloqa: qoidalar, "tirikman", ilovalar ro'yxati, ogohlantirishlar |
 | `Receivers.kt` | Telefon qayta yoqilganda himoyani tiklash; 10 daqiqalik "tirikman" alarmi |
 | `PairActivity.kt`, `SetupActivity.kt`, `MainActivity.kt`, `AboutActivity.kt` | Ulash, ruxsatlar, bosh ekran, "Ota-onam nimani ko'radi" |
+| `LinkActivity.kt` | QR koddagi ulash havolasini qabul qiladi |
 | `Store.kt` | Telefonda saqlanadigan narsalar va jurnal |
 | `Ui.kt`, `res/` | Ko'rinish: dizayn v2 ranglari, Unbounded va Onest shriftlari (`assets/fonts`, litsenziyalari `licenses/` da) |
 | `RewardsActivity.kt` | Ball va sovg'alar sahifasi |
@@ -82,14 +94,14 @@ Xato chiqsa, qizil qatorlarni Claude'ga yuboring. Kod Claude tomonida Android 16
 Kompyuterda (PowerShell):
 
 ```powershell
-Copy-Item "$HOME\projects\famillyapp\android\child\app\build\outputs\apk\debug\app-debug.apk" (Join-Path ([Environment]::GetFolderPath("Desktop")) "birga-bola-0.2.apk")
+Copy-Item "$HOME\projects\famillyapp\android\child\app\build\outputs\apk\debug\app-debug.apk" (Join-Path ([Environment]::GetFolderPath("Desktop")) "birga-bola-0.3.apk")
 ```
 
 Ish stolidagi APK faylini Telegram'da Saved Messages'ga tashlang, telefonda ochib o'rnating. Sinov ilovasi (Bloklash sinovi) telefonda tursa, avval undagi himoyani o'chiring: ikkalasi birga ishlasa, natijani ajratib bo'lmaydi.
 
 ## 3. Ulash
 
-Ota-ona ilovasi bilan: bola, "Telefon ulash", kodni bola telefoniga yozing, keyin ota-ona ilovasida "Tasdiqlash" (`android/parent/README.md`). Yoki kompyuterdan `tools\parent.ps1` bilan:
+Ota-ona ilovasi bilan: bola, "Telefon ulash", bola telefonining kamerasi bilan QR kodni o'qing yoki kodni bola telefoniga yozing, "Ulash"ni bosing, keyin ota-ona ilovasida "Tasdiqlash" (`android/parent/README.md`). Yoki kompyuterdan `tools\parent.ps1` bilan:
 
 Buyruqlar ro'yxati: `powershell -ExecutionPolicy Bypass -File tools\parent.ps1 help`
 

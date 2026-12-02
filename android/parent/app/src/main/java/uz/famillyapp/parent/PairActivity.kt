@@ -1,18 +1,21 @@
 package uz.famillyapp.parent
 
+import android.graphics.Bitmap
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.view.Gravity
 import android.view.View
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import org.json.JSONObject
 
 /**
- * Connecting the child's phone: a 6-digit code to type on it, then the phone appears here and the
- * parent approves it. Without that approval a guessed code gives nobody access to the family.
+ * Connecting the child's phone: a 6-digit code to type on it, or the same code as a QR code for
+ * its camera; then the phone appears here and the parent approves it. Without that approval a
+ * guessed code gives nobody access to the family.
  */
 class PairActivity : Screen() {
     private val child by lazy { intent.getStringExtra("child").orEmpty() }
@@ -20,6 +23,8 @@ class PairActivity : Screen() {
     private val handler = Handler(Looper.getMainLooper())
     private lateinit var codeView: TextView
     private lateinit var leftView: TextView
+    private lateinit var qrView: ImageView
+    private lateinit var qrHint: TextView
     private lateinit var waiting: LinearLayout
     private var code = ""
     private var expiresAt = 0L
@@ -44,11 +49,27 @@ class PairActivity : Screen() {
         card.addView(codeView)
         leftView = Ui.label(this, "", 14f, R.color.brand_tint, weight = 600)
         card.addView(leftView)
+        // The same code as a link in a QR code. It is always dark on white, in dark mode too:
+        // that is what cameras read best.
+        qrView = ImageView(this).apply {
+            scaleType = ImageView.ScaleType.CENTER
+            background = Ui.rounded(this@PairActivity, R.color.on_brand, 16)
+            clipToOutline = true
+            visibility = View.GONE
+        }
+        card.addView(Ui.gap(this, 14))
+        card.addView(qrView, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { gravity = Gravity.CENTER_HORIZONTAL })
+        qrHint = Ui.label(this, "Bola telefonining kamerasini shu QR kodga tuting", 14f, R.color.brand_tint, weight = 600).apply {
+            gravity = Gravity.CENTER
+            setPadding(0, Ui.dp(this@PairActivity, 10), 0, 0)
+            visibility = View.GONE
+        }
+        card.addView(qrHint)
         page.addView(card)
         gap(12)
         val steps = Ui.card(this)
         steps.addView(text("1. Bola telefoniga Birga bola ilovasini oʻrnating", 15f))
-        steps.addView(text("2. Ilovada shu kodni yozing va «Ulash»ni bosing", 15f))
+        steps.addView(text("2. Bola telefonining kamerasi bilan QR kodni oʻqing yoki ilovada shu kodni yozing, keyin «Ulash»ni bosing", 15f))
         steps.addView(text("3. Telefon shu yerda chiqadi: tasdiqlang", 15f, weight = 600))
         page.addView(steps)
         gap(12)
@@ -78,6 +99,36 @@ class PairActivity : Screen() {
         code = value
         codeView.text = value.take(3) + " " + value.drop(3)
         codeView.contentDescription = "Ulash kodi: " + value.toList().joinToString(" ")
+        val picture = qrPicture(Config.PAIR_LINK + value)
+        qrView.setImageBitmap(picture)
+        qrView.contentDescription = "Ulash kodining QR kodi"
+        qrView.visibility = if (picture == null) View.GONE else View.VISIBLE
+        qrHint.visibility = qrView.visibility
+    }
+
+    /**
+     * The QR code as a picture: every module a whole number of pixels (no blur for the camera to
+     * fight with) and the light border of 4 modules the standard asks for. About 230 dp wide.
+     */
+    private fun qrPicture(text: String): Bitmap? {
+        val code = Qr.encode(text) ?: return null
+        val border = 4
+        val modules = code.size + 2 * border
+        val scale = maxOf(2, Ui.dp(this, 230) / modules)
+        val side = modules * scale
+        val light = getColor(R.color.on_brand)
+        val dark = getColor(R.color.icon_bg)
+        val pixels = IntArray(side * side) { light }
+        for (row in 0 until code.size) {
+            for (column in 0 until code.size) {
+                if (!code.dark(row, column)) continue
+                val left = (column + border) * scale
+                for (y in (row + border) * scale until (row + border + 1) * scale) {
+                    java.util.Arrays.fill(pixels, y * side + left, y * side + left + scale, dark)
+                }
+            }
+        }
+        return Bitmap.createBitmap(pixels, side, side, Bitmap.Config.ARGB_8888)
     }
 
     override fun onResume() {

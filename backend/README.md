@@ -1,4 +1,4 @@
-# Oilaviy ilova: backend (0.5.3)
+# Oilaviy ilova: backend (0.5.4)
 
 Ota-ona ilovasi va bola telefonidagi ilova uchun server. Django 5.2, Django REST Framework, PostgreSQL, Redis.
 
@@ -10,6 +10,7 @@ Ota-ona ilovasi va bola telefonidagi ilova uchun server. Django 5.2, Django REST
 | Kirish: telefon raqam va SMS kod; har kirish alohida sessiya, chiqish | API tayyor (SMS hozircha server jurnaliga yoziladi) |
 | Oila, a'zolar va rollar, bola profili | API tayyor |
 | Bola telefonini ulash: 6 raqamli kod, keyin ota-ona tasdig'i | API tayyor |
+| QR bilan ulash: kod havola ko'rinishida (`/p/<kod>`), bola telefonining kamerasi ochadi | Tayyor (0.5.4) |
 | Bepul va Premium: tarif chegaralari, obunalar, admin'dan boshqarish | Tayyor (to'lov keyin) |
 | Bola telefoni uchun "men kimman" va "tirikman" so'rovlari | API tayyor |
 | Vazifalar: 20 ta tayyor shablon (uch tilda), takrorlanish, rasm bilan topshirish, tasdiqlash yoki qaytarish | API tayyor (0.3) |
@@ -90,7 +91,7 @@ python manage.py runserver
 python manage.py test
 ```
 
-233 ta test. Ular GitHub'da har push'da ikki marta yuradi: SQLite'da, hamda PostgreSQL va Redis bilan. Beshtasi bir vaqtda kelgan so'rovlarni sinaydi (`accounts/tests_races.py`); ularga haqiqiy qator qulfi kerak, shuning uchun faqat PostgreSQL'da yuradi, SQLite'da o'tkazib yuboriladi.
+237 ta test. Ular GitHub'da har push'da ikki marta yuradi: SQLite'da, hamda PostgreSQL va Redis bilan. Beshtasi bir vaqtda kelgan so'rovlarni sinaydi (`accounts/tests_races.py`); ularga haqiqiy qator qulfi kerak, shuning uchun faqat PostgreSQL'da yuradi, SQLite'da o'tkazib yuboriladi.
 
 ## API (hammasi `/api/v1/` ostida)
 
@@ -158,6 +159,15 @@ python manage.py test
 | `POST device/support/` | Bola ilovasi | Bola telefonidan murojaat |
 
 To'liq shartnoma `openapi.yaml` faylida. Ilovalar shu fayl bo'yicha yoziladi.
+
+**QR bilan ulash** (bu ikki manzil `/api/v1/` ostida emas):
+
+| Manzil | Nima qiladi |
+|---|---|
+| `GET /p/<6 raqam>` | Ota-ona ilovasidagi QR kod shu havolani saqlaydi. Bola telefonining kamerasi uni ochadi: kod katta raqamlar bilan va "Birga ilovasida ochish" tugmasi. Sahifa kodni bazadan qidirmaydi, shuning uchun qaysi kod borligini hech kimga aytmaydi |
+| `GET /.well-known/assetlinks.json` | Android uchun dalil: `/p/...` havolalari bola ilovasiga tegishli. `ANDROID_CHILD_CERT_SHA256` bo'sh bo'lsa `404` |
+
+Havola kodning o'zidan ortiq hech narsa bermaydi: bola ilovasi kodni maydonga yozib qo'yadi, "Ulash" bosilgach `POST pair/` ketadi va ota-ona tasdig'i baribir kerak.
 
 **Telefonni ulash tartibi:**
 
@@ -279,6 +289,17 @@ Foydali buyruqlar:
 5. `server-update.sh` ni qayta ishga tushiring.
 
 Firebase "bu token endi yo'q" desa, server o'sha tokenni o'zi o'chiradi.
+
+## QR havolasini to'g'ridan-to'g'ri ilovada ochish (App Links)
+
+Sozlanmasa ham QR ishlaydi: kamera havolani brauzerda ochadi, sahifadagi tugma ilovani ochadi. Sozlansa, kamera havolani darhol bola ilovasida ochadi.
+
+1. Bola ilovasi yig'ilgan kompyuterda sertifikat izini oling: `android\child` papkasida `.\gradlew.bat signingReport`, `Variant: debug` ostidagi `SHA-256:` qatori (`AB:CD:...`, 32 juft).
+2. Serverdagi `.env` ga yozing: `ANDROID_CHILD_CERT_SHA256=AB:CD:...`. Bir nechta bo'lsa vergul bilan (masalan, ikkinchi kompyuterning izi, keyin Google Play'ning imzo izi: Play Console, App integrity).
+3. `server-update.sh` ni ishga tushiring va brauzerda `https://<server>/.well-known/assetlinks.json` ochilishini tekshiring.
+4. Bola ilovasini telefonga qayta o'rnating: Android bu faylni ilova o'rnatilganda o'qiydi.
+
+Paket nomi o'zgarsa (Google Play'ga birinchi yuklashdan oldin), `.env` ga `ANDROID_CHILD_PACKAGE` ni ham yozing. Domen o'zgarsa, ilovalardagi manzil bilan birga bola ilovasining `AndroidManifest.xml` idagi `android:host` ham o'zgaradi.
 
 ## Telegram botni yoqish
 

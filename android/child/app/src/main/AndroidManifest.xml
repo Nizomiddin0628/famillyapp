@@ -69,10 +69,41 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- configChanges: a turn of the phone must not empty the code that was typed. -->
         <activity
             android:name=".PairActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <!--
+            The pairing link from the parent app's QR code. The phone's camera opens the https
+            address: with the app's certificate listed on the server (/.well-known/assetlinks.json)
+            Android brings it straight here, otherwise the browser shows the server's page and its
+            button opens the famillyapp: address. The host is the one in Config.API.
+        -->
+        <activity
+            android:name=".LinkActivity"
+            android:exported="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="famillyapp.185-196-215-179.sslip.io"
+                    android:pathPrefix="/p/"
+                    android:scheme="https" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="pair"
+                    android:scheme="famillyapp" />
+            </intent-filter>
+        </activity>
         <activity
             android:name=".SetupActivity"
             android:exported="false" />

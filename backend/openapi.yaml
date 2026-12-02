@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Family app API
-  version: 0.5.3
+  version: 0.5.4
   description: Backend for the parent app and the child companion app.
 paths:
   /api/v1/auth/code/:

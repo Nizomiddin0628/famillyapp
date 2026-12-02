@@ -5,7 +5,9 @@
 
     <!-- Pairing (done by the parent on the child's phone) -->
     <string name="pair_title">Telefonni ulash</string>
-    <string name="pair_intro">Ota-ona ilovasida bolangizni tanlang va «Telefon ulash» tugmasini bosing. Chiqqan 6 raqamli kodni shu yerga yozing.</string>
+    <string name="pair_intro">Ota-ona ilovasida bolangizni tanlang va «Telefon ulash» tugmasini bosing. Chiqqan 6 raqamli kodni shu yerga yozing yoki shu telefonning kamerasi bilan oʻsha ekrandagi QR kodni oʻqing.</string>
+    <string name="pair_scanned">Kod QR koddan olindi. U ota-ona ilovasidagi kod bilan bir xil boʻlsa, «Ulash»ni bosing.</string>
+    <string name="link_already">Bu telefon allaqachon ulangan. Boshqa oilaga ulash uchun avval ota-ona ilovasida uni uzing.</string>
     <string name="pair_code_hint">000000</string>
     <string name="pair_button">Ulash</string>
     <string name="pair_checking">Tekshirilmoqda…</string>

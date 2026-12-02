@@ -18,10 +18,16 @@ import org.json.JSONObject
 import java.util.concurrent.Executors
 
 /**
- * Connecting the phone to a family: the parent types the 6-digit code from the parent app, then
- * approves the phone there. Until that approval the phone knows nothing about the family.
+ * Connecting the phone to a family: the parent types the 6-digit code from the parent app (or the
+ * phone's camera reads it from the QR code there, see LinkActivity), then approves the phone
+ * there. Until that approval the phone knows nothing about the family.
  */
 class PairActivity : Activity() {
+
+    companion object {
+        /** Six digits that came with a pairing link. */
+        const val EXTRA_CODE = "code"
+    }
 
     private val handler = Handler(Looper.getMainLooper())
     private val network = Executors.newSingleThreadExecutor()
@@ -30,6 +36,7 @@ class PairActivity : Activity() {
     private lateinit var codeField: EditText
     private lateinit var connect: TextView
     private lateinit var message: TextView
+    private lateinit var scanned: TextView
     private var busy = false
     private var alive = false
 
@@ -69,6 +76,8 @@ class PairActivity : Activity() {
         card.addView(codeField)
         codeBox.addView(card)
         codeBox.addView(Ui.gap(this, 12))
+        scanned = Ui.label(this, getString(R.string.pair_scanned), 15f, weight = 600).apply { visibility = View.GONE }
+        codeBox.addView(scanned)
         message = Ui.label(this, "", 14f, R.color.danger)
         codeBox.addView(message)
         codeBox.addView(Ui.gap(this, 12))
@@ -88,6 +97,26 @@ class PairActivity : Activity() {
         waitBox.addView(Ui.gap(this, 16))
         waitBox.addView(Ui.button(this, getString(R.string.wait_cancel), primary = false) { cancelWaiting("") })
         page.addView(waitBox)
+        takeCode(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        takeCode(intent)
+    }
+
+    /**
+     * A code that came with a link is written into the field and nothing more: it is sent only
+     * when «Ulash» is tapped, because a link can come from anywhere.
+     */
+    private fun takeCode(from: Intent?) {
+        val code = from?.getStringExtra(EXTRA_CODE) ?: return
+        from.removeExtra(EXTRA_CODE)
+        if (Store.status(this) != Store.NONE) return
+        codeField.setText(code)
+        codeField.setSelection(codeField.text.length)
+        message.text = ""
+        scanned.visibility = View.VISIBLE
     }
 
     override fun onResume() {
@@ -149,6 +178,7 @@ class PairActivity : Activity() {
                         Store.setPending(this, token)
                         Journal.add(this, "PAIR", "code accepted, waiting for a parent")
                         codeField.setText("")
+                        scanned.visibility = View.GONE
                         if (alive) {
                             show(waiting = true)
                             handler.post(askApproval)

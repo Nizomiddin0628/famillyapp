@@ -1,4 +1,4 @@
-# Ota-ona ilovasi (0.1.1)
+# Ota-ona ilovasi (0.2)
 
 Ota-ona telefonidagi ilova: oila, bolalar, telefon ulash, ekran vaqti va qoidalar, vazifalar va tekshirish, ball va sovg'alar, joylashuv, ogohlantirishlar. `tools\parent.ps1` qiladigan hamma narsa endi telefonda, tugmalar bilan.
 
@@ -12,7 +12,7 @@ Bola ilovasi kabi tashqi kutubxonasiz: faqat Android'ning o'zi (Kotlin, `HttpURL
 | Bosh ekran | Oila va tarif, bolalar (telefon oxirgi aloqasi, ball), "Tekshirish kutmoqda" va yangi ogohlantirishlar kartasi. Har 30 soniyada yangilanadi. Bir nechta oilada bo'lsangiz (masalan buvi), tepada oilani almashtirish |
 | Oila yo'q bo'lsa | Oila yaratish (birinchi bola bilan birga) yoki taklif kodi bilan qo'shilish. Bitta ota-ona bitta oila yaratadi |
 | Bola | Telefonlar (model, oxirgi aloqa, uzish; tarifda joy bo'lsa "Yana telefon ulash"; tasdiq kutayotgan telefon bo'lsa eslatma), bugungi ekran vaqti va eng ko'p ishlatilgan ilovalar, kunlik limit (-15/+15 daqiqa, cheklovsiz), "hozir qulflash" (30 daqiqa, 1 soat, 2 soat) va qulfni ochish, oxirgi joylashuv va "Xaritada ochish", bugungi vazifalar va holati, bolani o'chirish |
-| Telefon ulash | 6 raqamli kod va qolgan vaqt. Bola telefoni kodni yozishi bilan shu yerda model chiqadi: "Tasdiqlash" yoki "Rad etish" |
+| Telefon ulash | 6 raqamli kod, o'sha kodning QR kodi (0.2) va qolgan vaqt. Bola telefoni kodni yozishi yoki QR'ni o'qib "Ulash"ni bosishi bilan shu yerda model chiqadi: "Tasdiqlash" yoki "Rad etish" |
 | Vazifa berish | Tayyor vazifalar (bir bosishda) yoki o'zingiz yozasiz: ball, bonus daqiqa, takrorlanish (bir marta, har kuni, du-ju, haftada), rasm bilan yoki rasmsiz |
 | Tekshirish | Topshirilgan vazifalar rasmi bilan (rasmni bossangiz, to'liq ochiladi). "Tasdiqlash" ball va bonus daqiqa beradi; "Qaytarish" izoh bilan, bola izohni ko'radi |
 | Ball va sovg'alar | Hisob, sovg'alar va har birining chizig'i, "Berish", sovg'a qo'shish, qo'lda +5/+10/-5 yoki istalgan ball, ball tarixi |
@@ -29,6 +29,7 @@ Buvi va bobo (kuzatuvchi) hamma narsani ko'radi, lekin tugmalar faqat ota-onada:
 | `Api.kt` | Server bilan aloqa. Kirish tokeni 30 daqiqa yashaydi: eskirsa, o'zi yangisini oladi. Server rad etsagina (boshqa joyda chiqilgan, hisob o'chirilgan) kirish unutiladi; internet yo'qligida unutilmaydi |
 | `Session.kt` | Kirish va tanlangan oila (ilovaning yopiq papkasida, zaxira nusxaga kirmaydi) |
 | `Screen.kt` | Hamma ekranlar uchun umumiy: sarlavha va orqaga tugmasi, tarmoq ishi fon oqimida, "Yuklanmoqda", xato va "Qayta urinish", tanlov tugmalari, so'rov oynalari |
+| `Qr.kt` | QR kodni kutubxonasiz yasaydi (bayt rejimi, M darajasi, 1-6 versiya, 106 baytgacha). Ichida Android yo'q: `checks/QrTest.kt` uni mustaqil kodlovchi yasagan rasmlar bilan solishtiradi |
 | `Texts.kt` | Server xato kodlari o'zbekcha matnda, vaqt ("5 daqiqa oldin"), daqiqalar. Rus va ingliz tili keyin shu fayldan |
 | `LoginActivity.kt`, `MainActivity.kt`, `ChildActivity.kt`, `PairActivity.kt`, `TaskActivity.kt`, `ReviewActivity.kt`, `RewardsActivity.kt`, `AppsActivity.kt`, `AlertsActivity.kt`, `FamilyActivity.kt` | Yuqoridagi ekranlar |
 | `Ui.kt`, `res/`, `assets/fonts` | Ko'rinish: bola ilovasidan olingan (dizayn v2 ranglari, Unbounded va Onest) |
@@ -52,7 +53,7 @@ Bola ilovasi yig'ilgan kompyuterda Gradle va Android 16 platformasi allaqachon b
 Kompyuterda (PowerShell):
 
 ```powershell
-Copy-Item "$HOME\projects\famillyapp\android\parent\app\build\outputs\apk\debug\app-debug.apk" (Join-Path ([Environment]::GetFolderPath("Desktop")) "birga-ota-ona-0.1.1.apk")
+Copy-Item "$HOME\projects\famillyapp\android\parent\app\build\outputs\apk\debug\app-debug.apk" (Join-Path ([Environment]::GetFolderPath("Desktop")) "birga-ota-ona-0.2.apk")
 ```
 
 APK ni Telegram'da Saved Messages'ga tashlang va o'z telefoningizda (ota-ona telefoni) ochib o'rnating. Bu ilovaga maxsus ruxsat kerak emas: faqat internet.
@@ -61,11 +62,27 @@ APK ni Telegram'da Saved Messages'ga tashlang va o'z telefoningizda (ota-ona tel
 
 1. Kirish: `+998` dan keyingi 9 ta raqam, "Kod olish". SMS (Eskiz) ulanmaguncha kod server jurnalida turadi: `ssh famserver "journalctl -u family-api --since '10 min ago' --no-pager | grep SMS"`. Kod 5 daqiqa ishlaydi.
 2. Bosh ekranda oilangiz va Amir chiqadi (oldin `parent.ps1` bilan yaratilgan).
-3. Amir, keyin "Telefon ulash". Kodni **avval** bola telefonidagi ilovaga yozing va "Ulash"ni bosing. Bir necha soniyada shu ekranda telefon modeli chiqadi: "Tasdiqlash".
+3. Amir, keyin "Telefon ulash". Bola telefonining kamerasini QR kodga tuting (yoki kodni bola ilovasiga yozing) va bola telefonida "Ulash"ni bosing. Bir necha soniyada shu ekranda telefon modeli chiqadi: "Tasdiqlash".
 4. Bola ekranida limit va qulfni sinang: bola telefoniga 2 daqiqa ichida yetadi (bola ilovasi ochilsa, darhol).
 5. "Vazifa berish", telefonda topshiring, bosh ekranda "Tekshirish kutmoqda" chiqadi.
 
 `tools\parent.ps1` qoladi: kompyuterdan tez tekshirish uchun qulay.
+
+## 0.2 da qo'shilgani: QR bilan ulash
+
+Ulash ekranida kod ostida QR kod turadi. Unda havola bor: `https://<server>/p/<kod>`.
+
+1. Bola telefonining **o'z kamerasi** (yoki Google Lens, tezkor sozlamalardagi "QR skaner") QR'ni o'qiydi va havolani ochadi. Bola ilovasida alohida skaner va kamera ruxsati yo'q: ilova kutubxonasiz qoladi.
+2. Server sozlangan bo'lsa (`backend/README.md`, "App Links"), havola darhol bola ilovasida ochiladi. Sozlanmagan bo'lsa, brauzerda sahifa ochiladi: "Birga ilovasida ochish" tugmasi va kodning o'zi.
+3. Bola ilovasida kod maydonga o'zi yoziladi. "Ulash" bosiladi, keyin ota-ona ilovasida odatdagidek "Tasdiqlash".
+
+Kod o'zi yuborilmaydi, chunki havolani istalgan sayt ham yubora oladi: telefonni ushlab turgan odam "Ulash"ni bosadi, ota-ona esa tasdiqlaydi.
+
+QR doim oq fonda qora: qorong'i rejimda ham, kameralar shuni yaxshi o'qiydi. Tekshiruv (ilovaga kirmaydi):
+
+```powershell
+kotlinc app\src\main\java\uz\famillyapp\parent\Qr.kt checks\QrTest.kt -d out; kotlin -cp out QrTestKt
+```
 
 ## 0.1.1 da tuzatilgani (kod tekshiruvi, 2026-12-02)
 
