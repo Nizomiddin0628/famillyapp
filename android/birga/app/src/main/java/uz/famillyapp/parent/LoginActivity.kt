@@ -1,6 +1,7 @@
 package uz.famillyapp.parent
 
 import uz.famillyapp.R
+import uz.famillyapp.Ui
 
 import android.content.Intent
 import android.os.Bundle
@@ -168,6 +169,13 @@ class LoginActivity : Screen() {
         }
         codeCard.addView(resend)
         codeCard.addView(text("Kod 5 daqiqa amal qiladi.", 13f, R.color.text_second).apply { gravity = Gravity.CENTER })
+        if (uz.famillyapp.Dev.debugBuild(this)) {
+            // Until the SMS service is connected no SMS comes: say so instead of leaving the developer waiting.
+            codeCard.addView(Ui.gap(this, 8))
+            codeCard.addView(text("Sinov uchun yigʻilgan ilova: SMS xizmati ulanmaguncha kod kelmaydi. Sinov raqamining doimiy kodini yozing (serverda set-test-code.sh bilan qoʻyiladi).", 12f, R.color.text_second).apply {
+                gravity = Gravity.CENTER
+            })
+        }
         page.addView(codeCard)
 
         // --- Step 3: the name, for a new account ---
@@ -357,6 +365,7 @@ class LoginActivity : Screen() {
             }
             val json = reply.obj ?: return@work
             Session.signIn(this, json.optString("access"), json.optString("refresh"))
+            Session.setStaff(this, json.optJSONObject("user")?.optBoolean("is_staff") == true)
             val known = json.optJSONObject("user")?.optString("full_name").orEmpty()
             if (known.isBlank()) showNameStep() else home()
         }

@@ -1,6 +1,7 @@
 package uz.famillyapp.parent
 
 import uz.famillyapp.R
+import uz.famillyapp.Ui
 
 import android.os.Bundle
 import android.os.Handler
@@ -120,12 +121,14 @@ class MainActivity : Screen() {
         drawn = true
         val family = pick(home.families)
         me = home.me?.optString("id").orEmpty()
+        home.me?.let { Session.setStaff(this, it.optBoolean("is_staff")) }
         clear()
         val name = home.me?.optString("full_name").orEmpty().trim().substringBefore(' ')
         title(if (name.isNotEmpty()) "Salom, $name!" else "Salom!", back = false)
         if (family == null) {
             familyId = ""
             noFamily()
+            devEntry()
             return
         }
         val id = family.optString("id")
@@ -208,7 +211,16 @@ class MainActivity : Screen() {
             gap(12)
         }
         if (parent) page.addView(Ui.button(this, "Bola qoʻshish", primary = children.length() == 0) { addChild(id) })
+        devEntry()
+    }
+
+    /** The foot of the home screen: the version, and for a developer the way to the other part (see Dev). */
+    private fun devEntry() {
         gap(20)
+        if (uz.famillyapp.Dev.on(this)) {
+            page.addView(Ui.button(this, "Sinov rejimi", primary = false) { open(uz.famillyapp.DevActivity::class.java) })
+            gap(10)
+        }
         page.addView(text("Versiya ${Config.APP_VERSION}", 12f, R.color.text_second).apply { gravity = Gravity.CENTER })
     }
 

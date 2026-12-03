@@ -85,6 +85,9 @@
             </intent-filter>
         </activity>
 
+        <!-- The developer's mode (see Dev.kt): never reachable for a family. -->
+        <activity android:name=".DevActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
+
         <!-- ===== The child's phone ===== -->
         <activity
             android:name=".child.MainActivity"

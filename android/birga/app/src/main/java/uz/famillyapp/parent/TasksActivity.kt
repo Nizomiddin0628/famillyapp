@@ -1,6 +1,7 @@
 package uz.famillyapp.parent
 
 import uz.famillyapp.R
+import uz.famillyapp.Ui
 
 import android.os.Bundle
 import android.view.Gravity

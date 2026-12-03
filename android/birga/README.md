@@ -1,4 +1,4 @@
-# Birga ilovasi (0.4)
+# Birga ilovasi (0.5)
 
 Butun oila uchun bitta Android ilova. Birinchi ochilganda "Bu telefon kimniki?" deb so'raydi:
 
@@ -20,6 +20,22 @@ Hech qanday tashqi kutubxona ishlatilmagan: faqat Android'ning o'zi (Kotlin, `Ht
 | Ota-ona kirgan | Har doim ota-ona qismi |
 
 Tanlov telefonda saqlanadi (`StartActivity.kt`, `Role`).
+
+## Sinov rejimi (faqat ishlab chiquvchi uchun)
+
+Bitta telefonda ikkala bo'limni ko'rish uchun. Oilalarda bu rejim yo'q.
+
+| Savol | Javob |
+|---|---|
+| Kimda yoqiq | Kompyuterda yig'ilgan (debug) ilovada doim; Google Play'dan kelgan ilovada faqat admin panelda **Staff status** belgilangan hisobda (`Dev.on`) |
+| Qayerdan ochiladi | Ota-ona bo'limi, bosh ekran pastida **Sinov rejimi**. Bola bo'limida bosh ekran va ruxsatlar ekrani pastida **Sinov rejimi: ota-ona bo'limiga o'tish** |
+| Bola bo'limini ko'rish | "Sinov rejimi" ekranida **«Ism» sifatida ulash**: kod olish, kodni ishlatish va tasdiqlash o'zi bajariladi (ikki telefonda yuboriladigan so'rovlarning o'zi). Keyin bola bo'limi ruxsatlarni so'raydi |
+| Ilova qayerda ochiladi | Telefon ham kirgan, ham ulangan bo'lsa: oxirgi turgan bo'limda. Sinov rejimisiz qoida o'zgarmagan: ulangan telefon doim bola bo'limi |
+| Uzish | Ota-ona bo'limi, bola, **Telefonni uzish** |
+
+Diqqat: telefon bola sifatida ulangach, o'sha bolaga qo'yilgan limit, qulf va yopiq ilovalar shu telefonning o'ziga ham ta'sir qiladi (Birga ilovasining o'zi hech qachon yopilmaydi). Bepul tarifda bolaga bitta telefon: bolaning boshqa telefoni ulangan bo'lsa, avval uni uzing yoki admin panelda oilaga Premium bering.
+
+SMS'siz kirish: `backend/README.md`, "Sinov raqami" bo'limi (`set-test-code.sh`).
 
 ## Ota-ona qismi
 
@@ -65,6 +81,8 @@ Buvi va bobo (kuzatuvchi) hamma narsani ko'radi, lekin o'zgartiradigan tugmalar 
 | Joy | Nima |
 |---|---|
 | `StartActivity.kt` | Rol tanlash ekrani va `Role` (qayerda ochilishi) |
+| `Dev.kt` | Sinov rejimi: `Dev` (kimda yoqiq) va `DevActivity` (bo'limlar, bir tegishda ulash) |
+| `Ui.kt`, `Version.kt` | Ikkala bo'lim uchun bitta ko'rinish (shrift, karta, tugma) va ilova versiyasi (`APP_VERSION`; `app/build.gradle.kts` dagi `versionName` bilan bir xil turadi) |
 | `parent/` | Ota-ona qismi: `Api.kt`, `Session.kt`, `Screen.kt` (umumiy ekran qismlari), `Texts.kt` (xato matnlari, vaqt), `Qr.kt` (QR kutubxonasiz), har ekran o'z faylida |
 | `child/` | Bola qismi: `GuardService.kt` (fon xizmati), `Rules.kt` (qoidalar, Android'siz), `UsageCounter.kt`, `BlockOverlay.kt`, `Sync.kt`, `Receivers.kt`, `Photos.kt`, `Places.kt`, `Queues.kt`, `Store.kt` va ekranlar |
 | `res/` | Ranglar (dizayn v2), matnlar, ikonkalar |
@@ -91,7 +109,7 @@ Oxirida `BUILD SUCCESSFUL` chiqadi. Xato chiqsa, qizil qatorlarni Claude'ga yubo
 Kompyuterda (PowerShell):
 
 ```powershell
-Copy-Item "$HOME\projects\famillyapp\android\birga\app\build\outputs\apk\debug\app-debug.apk" (Join-Path ([Environment]::GetFolderPath("Desktop")) "birga-0.4.apk")
+Copy-Item "$HOME\projects\famillyapp\android\birga\app\build\outputs\apk\debug\app-debug.apk" (Join-Path ([Environment]::GetFolderPath("Desktop")) "birga-0.5.apk")
 ```
 
 APK ni Telegram'da Saved Messages'ga tashlang, telefonda ochib o'rnating. Ota-ona ham, bola telefoniga ham shu bitta APK.
@@ -100,7 +118,7 @@ APK ni Telegram'da Saved Messages'ga tashlang, telefonda ochib o'rnating. Ota-on
 
 ## 3. Birinchi sinov
 
-1. Ota-ona telefonida "Ota-onaniki", raqam, "Kod olish". SMS (Eskiz) ulanmaguncha kod server jurnalida turadi: `ssh famserver "journalctl -u family-api --since '10 min ago' --no-pager | grep SMS"`. Kod 5 daqiqa ishlaydi.
+1. Ota-ona telefonida "Ota-onaniki", raqam, "Kod olish". Sinov raqami bo'lsa (`set-test-code.sh`), doimiy kodni yozing. Aks holda SMS (Eskiz) ulanmaguncha kod server jurnalida turadi: `ssh famserver "journalctl -u family-api --since '10 min ago' --no-pager | grep SMS"`. Kod 5 daqiqa ishlaydi.
 2. Bosh ekranda oilangiz va bolangiz chiqadi.
 3. Bola, "Telefon ulash". Bola telefonida "Bolaniki", keyin kamerani QR kodga tuting yoki kodni yozing va "Ulash"ni bosing. Ota-ona telefonida "Tasdiqlash".
 4. Bola telefonida ruxsatlarni yoqing. Ota-ona qismida limit va qulfni sinang: bola telefoniga 2 daqiqa ichida yetadi.
@@ -135,6 +153,7 @@ kotlinc app\src\main\java\uz\famillyapp\parent\Qr.kt checks\QrTest.kt -d out; ko
 
 | Versiya | Nima |
 |---|---|
+| 0.5 | Sinov rejimi (bitta telefonda ikkala bo'lim, bir tegishda ulash), bitta `Ui.kt`, versiya bitta joyda, `versionCode` 2 |
 | 0.4 | Ikki ilova bittaga birlashdi, rol tanlash, yangi ikonka |
 | Ota-ona 0.3 | Hamma bo'limlar: pastki menyu, yangi bosh ekran, Vazifalar, kun davomidagi yo'l, tariflar, yordam |
 | Ota-ona 0.2.1, bola 0.3.1 | Kirish ekrani qadamlarga bo'lindi, xato sababi ekranda, ripple, maydonlar, status bar rangi |

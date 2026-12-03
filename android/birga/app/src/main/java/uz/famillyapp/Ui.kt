@@ -1,6 +1,4 @@
-package uz.famillyapp.parent
-
-import uz.famillyapp.R
+package uz.famillyapp
 
 import android.app.Activity
 import android.content.Context

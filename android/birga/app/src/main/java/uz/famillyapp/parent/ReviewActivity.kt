@@ -1,6 +1,7 @@
 package uz.famillyapp.parent
 
 import uz.famillyapp.R
+import uz.famillyapp.Ui
 
 import android.app.Dialog
 import android.graphics.Bitmap

@@ -16,7 +16,7 @@ def check_test_codes(app_configs=None, **kwargs):
             problems.append(
                 Warning(
                     f"OTP_TEST_CODES: the entry for {number} is not number:6 digits, so it is left out.",
-                    hint="Write it like +998901234567:246810 in .env, then run server-update.sh again.",
+                    hint="Set it again with deploy/set-test-code.sh, which writes the line in the right form.",
                     id="accounts.W001",
                 )
             )

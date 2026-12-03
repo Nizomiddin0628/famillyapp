@@ -1,5 +1,7 @@
 package uz.famillyapp.parent
 
+import uz.famillyapp.Ui
+
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint

@@ -44,6 +44,7 @@ class ParentAppTests(TaskTestCase):
         answer = app.post("/api/v1/auth/verify/", body, format="json")
         self.assertEqual(answer.status_code, 200, answer.data)
         has(self, answer.data, "access", "refresh", "user")
+        has(self, answer.data["user"], "full_name", "is_staff")  # is_staff: the developer's mode (Dev.kt)
         self.assertEqual(answer.data["user"]["full_name"], "")  # so the app shows the name step
         app.credentials(HTTP_AUTHORIZATION=f"Bearer {answer.data['access']}")
         named = app.patch("/api/v1/me/", {"full_name": "Dilnoza"}, format="json")
@@ -59,7 +60,7 @@ class ParentAppTests(TaskTestCase):
         has(self, renewed.data, "access")
 
     def test_home_screen(self):
-        has(self, self.client.get("/api/v1/me/").data, "full_name", "id")
+        has(self, self.client.get("/api/v1/me/").data, "full_name", "id", "is_staff")
         families = self.client.get("/api/v1/families/").data
         self.assertIsInstance(families, list)
         family = families[0]
@@ -143,6 +144,53 @@ class ParentAppTests(TaskTestCase):
         self.pair(refused_code, model="Galaxy A15")
         other = [d for d in self.client.get(f"/api/v1/children/{child_id}/devices/").data if d["status"] == "pending"][0]
         self.assertEqual(self.client.delete(f"/api/v1/devices/{other['id']}/").status_code, 204)
+
+    def test_developer_mode_connects_the_phone_itself(self):
+        """Dev.kt: one phone is the parent's and the child's. Its requests, in its order."""
+        child_id = self.child_id
+        app = APIClient()  # the child part: no sign-in until it has its device token
+
+        def pending():
+            devices = self.client.get(f"/api/v1/children/{child_id}/devices/")
+            self.assertEqual(devices.status_code, 200, devices.data)
+            for device in devices.data:
+                has(self, device, "id", "status")
+            return {d["id"] for d in devices.data if d["status"] == "pending"}
+
+        def use_code():
+            before = pending()
+            code = self.client.post(f"/api/v1/children/{child_id}/pairing-code/")
+            self.assertEqual(code.status_code, 201, code.data)
+            body = {"code": code.data["code"], "platform": "android", "manufacturer": "samsung", "model": "SM-A156",
+                    "os_version": "15", "app_version": "0.5"}
+            used = app.post("/api/v1/pair/", body, format="json")
+            self.assertEqual(used.status_code, 201, used.data)  # the app goes on only after a 201 with a token
+            has(self, used.data, "device_token")
+            new = pending() - before
+            self.assertEqual(len(new), 1)
+            return used.data["device_token"], new.pop()
+
+        # The child already has a phone and the free plan allows one: the approval is refused with
+        # the limit's name, and the app takes its half-made phone away again.
+        token, device_id = use_code()
+        refused = self.client.post(f"/api/v1/devices/{device_id}/approve/")
+        self.assertEqual((refused.status_code, refused.data["code"], refused.data["limit"]), (403, "plan_limit", "devices_per_child"))
+        self.assertEqual(self.client.delete(f"/api/v1/devices/{device_id}/").status_code, 204)
+        self.assertEqual(pending(), set())
+        app.credentials(HTTP_AUTHORIZATION=f"Device {token}")
+        self.assertEqual(app.get("/api/v1/device/me/").status_code, 401)
+        app.credentials()
+
+        # With the old phone disconnected the same steps connect this one.
+        old = [d for d in self.client.get(f"/api/v1/children/{child_id}/devices/").data if d["status"] == "active"][0]
+        self.assertEqual(self.client.delete(f"/api/v1/devices/{old['id']}/").status_code, 204)
+        token, device_id = use_code()
+        self.assertEqual(self.client.post(f"/api/v1/devices/{device_id}/approve/").status_code, 200)
+        app.credentials(HTTP_AUTHORIZATION=f"Device {token}")
+        me = app.get("/api/v1/device/me/")
+        self.assertEqual((me.status_code, me.data["status"]), (200, "active"))
+        self.assertEqual(me.data["child"]["name"], "Amir")
+        has(self, me.data["family"], "name", "timezone")
 
     def test_task_and_review_screens(self):
         templates = self.client.get("/api/v1/task-templates/").data

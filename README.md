@@ -4,9 +4,9 @@ Ota-ona va bola uchun ilova: vazifalar, sovg'alar, ekran vaqti, joylashuv.
 
 | Papka | Nima | Holat |
 |---|---|---|
-| `backend/` | Server: Django va REST API | 0.6.1: MVP uchun to'liq. Kirish (Eskiz SMS), oila va taklif, ulash (kod va QR havolasi), Bepul/Premium, vazifalar, ball va sovg'a, ekran vaqti, foydalanish, joylashuv, SOS, ogohlantirishlar, push, Telegram hisobot, murojaatlar |
+| `backend/` | Server: Django va REST API | 0.6.2: MVP uchun to'liq. Kirish (Eskiz SMS), oila va taklif, ulash (kod va QR havolasi), Bepul/Premium, vazifalar, ball va sovg'a, ekran vaqti, foydalanish, joylashuv, SOS, ogohlantirishlar, push, Telegram hisobot, murojaatlar |
 | `android/block-probe/` | Bloklash sinovi: bola telefonida ilovani yopish va fon xizmati tirikligini o'lchash (Kotlin) | 0.1: Windows'da build o'tdi, telefonda Test A o'tdi (tanlangan ilova bloklanadi); Test B (24 soat, uch telefon) kutilmoqda |
-| `android/birga/` | Birga ilovasi (Kotlin, kutubxonasiz): bitta ilova, birinchi ochilganda "Bu telefon kimniki?". Ota-ona qismi: kirish, oila va taklif, telefon ulash (kod va QR), ekran vaqti, limit va qulf, ilovalar, vazifa va tekshirish, ball va sovg'a, joylashuv va kun davomidagi yo'l, ogohlantirishlar, tariflar. Bola qismi: ulash, ruxsatlar, ekran vaqti va bloklash, vazifalar va rasm, ball va sovg'alar, SOS, joylashuv | 0.4: ikki ilova bittaga birlashdi, rol tanlash, yangi ikonka; telefonda sinov kutilmoqda |
+| `android/birga/` | Birga ilovasi (Kotlin, kutubxonasiz): bitta ilova, birinchi ochilganda "Bu telefon kimniki?". Ota-ona qismi: kirish, oila va taklif, telefon ulash (kod va QR), ekran vaqti, limit va qulf, ilovalar, vazifa va tekshirish, ball va sovg'a, joylashuv va kun davomidagi yo'l, ogohlantirishlar, tariflar. Bola qismi: ulash, ruxsatlar, ekran vaqti va bloklash, vazifalar va rasm, ball va sovg'alar, SOS, joylashuv | 0.5: bitta ilova, rol tanlash; ishlab chiquvchi uchun sinov rejimi (bitta telefonda ikkala bo'lim); telefonda sinov ketmoqda |
 | `tools/` | `apply-zip.ps1`: zipni GitHub'ga yuklash. `parent.ps1`: kompyuterdan ota-ona amallari (kirish, oila, ulash kodi, limit, qulf, bloklash, vazifa va tekshirish, sovg'a, joylashuv, ogohlantirishlar, ekran vaqti) | |
 
 Ishga tushirish va API ro'yxati: `backend/README.md`.

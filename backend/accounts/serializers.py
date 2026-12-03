@@ -39,8 +39,10 @@ class VerifyCodeSerializer(serializers.Serializer):
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ["id", "phone", "full_name", "language"]
-        read_only_fields = ["id", "phone"]
+        # is_staff: the team's own accounts ("Staff status" in the admin). The app shows them its
+        # developer's mode; it gives nothing in the API itself.
+        fields = ["id", "phone", "full_name", "language", "is_staff"]
+        read_only_fields = ["id", "phone", "is_staff"]
 
 
 class RefreshSerializer(serializers.Serializer):

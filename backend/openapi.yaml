@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Family app API
-  version: 0.6.1
+  version: 0.6.2
   description: Backend for the parent app and the child companion app.
 paths:
   /api/v1/auth/code/:
@@ -3872,8 +3872,12 @@ components:
           maxLength: 120
         language:
           $ref: '#/components/schemas/LanguageEnum'
+        is_staff:
+          type: boolean
+          readOnly: true
       required:
       - id
+      - is_staff
       - phone
     VerifyCodeRequest:
       type: object

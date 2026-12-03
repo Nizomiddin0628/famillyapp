@@ -210,6 +210,18 @@ class SessionTests(ApiTestCase):
         self.assertEqual(response.data["full_name"], "Dilnoza")
         self.assertEqual(self.client.get("/api/v1/me/").data["phone"], PHONE)
 
+    def test_staff_mark_is_told_to_the_app_and_cannot_be_taken(self):
+        session = self.sign_in()
+        self.assertIs(session["user"]["is_staff"], False)
+        # Nobody makes themselves staff through the API: the field is only read.
+        response = self.client.patch("/api/v1/me/", {"is_staff": True}, format="json")
+        self.assertEqual(response.status_code, 200)
+        self.assertIs(response.data["is_staff"], False)
+        self.assertFalse(User.objects.get(phone=PHONE).is_staff)
+        # Marked in the admin ("Staff status"): the app learns it at the next look at the profile.
+        User.objects.filter(phone=PHONE).update(is_staff=True)
+        self.assertIs(self.client.get("/api/v1/me/").data["is_staff"], True)
+
     def test_refresh_gives_a_working_access_token(self):
         session = self.sign_in()
         response = self.client.post("/api/v1/auth/refresh/", {"refresh": session["refresh"]}, format="json")

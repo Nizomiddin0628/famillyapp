@@ -70,6 +70,7 @@
     <string name="perms_button">Ruxsatlar</string>
     <string name="testing_title">Sinov uchun</string>
     <string name="journal_button">Jurnalni yuborish</string>
+    <string name="dev_button">Sinov rejimi: ota-ona boʻlimiga oʻtish</string>
     <string name="version_line">Versiya %1$s</string>
 
     <!-- The block window -->

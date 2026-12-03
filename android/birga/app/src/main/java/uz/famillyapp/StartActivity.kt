@@ -7,7 +7,6 @@ import android.os.Bundle
 import android.view.Gravity
 import android.widget.ImageView
 import android.widget.LinearLayout
-import uz.famillyapp.parent.Ui
 
 /**
  * Whose phone this is: chosen once, on the first start. A parent's phone gets the parent part
@@ -107,16 +106,25 @@ object Role {
     /**
      * Where the app opens. A connected (or connecting) child's phone is always the child's, and
      * a signed-in adult always gets the parent part; otherwise the saved choice; null = ask.
+     *
+     * Only a developer's phone can be both at once (see Dev): it opens in the part it was left in.
      */
-    fun screen(context: Context): Class<*>? = when {
-        uz.famillyapp.child.Store.status(context) != uz.famillyapp.child.Store.NONE -> uz.famillyapp.child.MainActivity::class.java
-        uz.famillyapp.parent.Session.signedIn(context) -> uz.famillyapp.parent.MainActivity::class.java
-        get(context) == CHILD -> uz.famillyapp.child.MainActivity::class.java
-        get(context) == PARENT -> uz.famillyapp.parent.MainActivity::class.java
-        else -> null
+    fun screen(context: Context): Class<*>? {
+        val child = uz.famillyapp.child.MainActivity::class.java
+        val parent = uz.famillyapp.parent.MainActivity::class.java
+        val connected = uz.famillyapp.child.Store.status(context) != uz.famillyapp.child.Store.NONE
+        val signedIn = uz.famillyapp.parent.Session.signedIn(context)
+        return when {
+            connected && signedIn && Dev.on(context) -> if (get(context) == PARENT) parent else child
+            connected -> child
+            signedIn -> parent
+            get(context) == CHILD -> child
+            get(context) == PARENT -> parent
+            else -> null
+        }
     }
 
-    /** From the sign-in or the pairing screen: the other part, alone in the app's task. */
+    /** From the sign-in, the pairing or the developer's screen: the other part, alone in the app's task. */
     fun switchTo(activity: Activity, role: String) {
         set(activity, role)
         val target = if (role == CHILD) uz.famillyapp.child.MainActivity::class.java else uz.famillyapp.parent.MainActivity::class.java

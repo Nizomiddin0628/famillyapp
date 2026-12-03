@@ -1,4 +1,4 @@
-# Oilaviy ilova: backend (0.6.1)
+# Oilaviy ilova: backend (0.6.2)
 
 Ota-ona ilovasi va bola telefonidagi ilova uchun server. Django 5.2, Django REST Framework, PostgreSQL, Redis.
 
@@ -101,7 +101,7 @@ python manage.py test
 | `POST auth/verify/` | Ota-ona ilovasi | Kodni tokenga almashtiradi; birinchi kirishda hisob yaratadi |
 | `POST auth/refresh/` | Ota-ona ilovasi | Yangi access token beradi; chiqilgan bo'lsa `401 session_ended` |
 | `POST auth/logout/` | Ota-ona ilovasi | Shu telefondagi kirishni tugatadi |
-| `GET, PATCH me/` | Ota-ona ilovasi | O'z profili |
+| `GET, PATCH me/` | Ota-ona ilovasi | O'z profili. `is_staff` (faqat o'qiladi): jamoa a'zosi, ilova unga sinov rejimini ko'rsatadi |
 | `GET families/{id}/overview/` | Ota-ona ilovasi | Bosh ekran bitta so'rovda: har bola bugun (vazifalar, ekran vaqti va bugungi limit, ball, telefon, qulf), tekshirish kutayotganlar, ko'rilmagan ogohlantirishlar |
 | `GET, POST families/` | Ota-ona ilovasi | Oilalar ro'yxati (tarif, a'zolar va bolalar bilan); oila yaratish (bir kishi bitta oila yaratadi, ikkinchisiga `409 family_exists`) |
 | `GET, POST families/{id}/children/` | Ota-ona ilovasi | Bolalar ro'yxati; bola qo'shish (tarif chegarasi bilan) |
@@ -319,11 +319,25 @@ Ota-ona ilovada "Telegram'ni ulash" tugmasini bosadi, bot ochiladi, **Start** bo
 
 Eskiz ulanmaguncha kod telefonga kelmaydi, u server jurnalida turadi (`journalctl -u family-api | grep SMS`). Har safar ssh qilmaslik uchun o'z raqamlaringizga doimiy kod qo'yish mumkin. Google Play'ga yuklashda ham kerak: ilovani tekshiradigan xodimlarga shunday raqam va kod beriladi.
 
-1. Serverda `.env` ni oching: `nano /opt/famillyapp/backend/.env`.
-2. Qator qo'shing: `OTP_TEST_CODES=+998901234567:246810` (raqam va o'zingiz tanlagan 6 raqam; bir nechta bo'lsa vergul bilan). Saqlash: Ctrl+O, Enter, Ctrl+X.
-3. `server-update.sh` ni ishga tushiring. Yozuv noto'g'ri bo'lsa, skript chiqishida `accounts.W001` ogohlantirishi va raqam chiqadi (kodning o'zi chiqmaydi).
+Server (PowerShell orqali ssh):
 
-Bu raqamga SMS yuborilmaydi va kunlik SMS chegarasiga kirmaydi. Bir raqamga cheklovlar (daqiqada 1, soatiga 5, sutkasiga 10 kod; har kodga 5 urinish) saqlanadi, shuning uchun doimiy kodni taxmin qilish oddiy SMS koddan oson emas. Sinov tugagach qatorni o'chiring.
+```powershell
+ssh -t famserver "bash /opt/famillyapp/backend/deploy/set-test-code.sh"
+```
+
+Skript raqamni va 6 raqamli kodni so'raydi (kod yozilayotganda ko'rinmaydi, ikki marta so'raladi), `.env` da faqat `OTP_TEST_CODES` qatorini o'zgartiradi va `family-api` ni qayta ishga tushiradi. Boshqa qatorlar o'zgarsa, fayl almashtirilmaydi. `.env` ni qo'lda (nano bilan) tahrirlamang: 2026-12-02 da shu yo'l bilan fayl buzilgan.
+
+| Buyruq oxiriga | Nima qiladi |
+|---|---|
+| hech narsa | Raqam qo'shadi yoki kodini almashtiradi |
+| `--list` | Doimiy kodi bor raqamlar (kodlar ko'rsatilmaydi) |
+| `--remove` | Raqamning doimiy kodini olib tashlaydi |
+
+Bu raqamga SMS yuborilmaydi va kunlik SMS chegarasiga kirmaydi. Bir raqamga cheklovlar (daqiqada 1, soatiga 5, sutkasiga 10 kod; har kodga 5 urinish) saqlanadi, shuning uchun doimiy kodni taxmin qilish oddiy SMS koddan oson emas. Kod faqat o'sha raqam uchun ishlaydi. Oson kod (123456) faqat serverda sinov ma'lumoti turgan paytda yaraydi: haqiqiy oilalar kelishidan oldin almashtiring.
+
+## Sinov rejimi: jamoa a'zosi (`is_staff`)
+
+Ilovada "Sinov rejimi" bor (`android/birga/README.md`): bitta telefonda ota-ona va bola bo'limlarini ko'rish. Kompyuterda yig'ilgan (debug) ilovada u doim yoqiq. Google Play'dan kelgan ilovada faqat admin panelda **Staff status** belgilangan hisobga ko'rinadi: `/admin/` → Users → raqam → Staff status. Bu belgi API'da hech qanday qo'shimcha huquq bermaydi va API orqali o'zgartirilmaydi.
 
 ## Eskiz SMS'ni yoqish
 

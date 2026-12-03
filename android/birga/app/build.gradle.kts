@@ -18,8 +18,10 @@ android {
         applicationId = "uz.famillyapp.app"
         minSdk = 26 // Android 8.0
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.4"
+        // One more with every version that goes out: Android and Google Play tell builds apart by it.
+        versionCode = 2
+        // The same text as APP_VERSION in Version.kt, which the screens show and the server gets.
+        versionName = "0.5"
     }
 
     buildTypes {

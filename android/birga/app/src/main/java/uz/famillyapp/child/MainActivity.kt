@@ -1,6 +1,7 @@
 package uz.famillyapp.child
 
 import uz.famillyapp.R
+import uz.famillyapp.Ui
 
 import android.app.Activity
 import android.app.AlertDialog
@@ -147,6 +148,10 @@ class MainActivity : Activity() {
         page.addView(Ui.gap(this, 6))
         page.addView(Ui.button(this, getString(R.string.journal_button), primary = false) { shareJournal() })
         page.addView(Ui.gap(this, 10))
+        if (uz.famillyapp.Dev.on(this)) {
+            page.addView(Ui.button(this, getString(R.string.dev_button), primary = false) { uz.famillyapp.Dev.toParent(this) })
+            page.addView(Ui.gap(this, 10))
+        }
         page.addView(
             Ui.label(this, getString(R.string.version_line, Config.APP_VERSION), 12f, R.color.text_second).apply {
                 gravity = Gravity.CENTER

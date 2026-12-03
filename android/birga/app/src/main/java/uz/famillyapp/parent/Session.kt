@@ -24,6 +24,13 @@ object Session {
         prefs(context).edit().putString("family", id).apply()
     }
 
+    /** Marked as staff in the admin: this adult has the developer's mode in every build (see Dev). */
+    fun staff(context: Context): Boolean = prefs(context).getBoolean("staff", false)
+
+    fun setStaff(context: Context, value: Boolean) {
+        if (value != staff(context)) prefs(context).edit().putBoolean("staff", value).apply()
+    }
+
     fun signOut(context: Context) {
         prefs(context).edit().clear().apply()
     }
