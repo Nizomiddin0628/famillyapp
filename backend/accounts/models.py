@@ -52,6 +52,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     language = models.CharField(max_length=2, choices=Language.choices, default=Language.UZBEK)
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False)
+    steps_goal = models.PositiveIntegerField(default=8000, help_text="Steps a day (Sog'lom hayot).")
     date_joined = models.DateTimeField(default=timezone.now)
     updated_at = models.DateTimeField(auto_now=True)
 

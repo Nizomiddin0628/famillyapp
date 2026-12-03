@@ -208,7 +208,7 @@ class SubmissionListView(APIView):
                 submissions = submissions.filter(task__child_id=serializers.UUIDField().to_internal_value(child_id))
             except serializers.ValidationError as exc:
                 raise ApiError("invalid_child", "child must be a child id.") from exc
-        submissions = submissions.select_related("task__child").order_by("-submitted_at")[:100]
+        submissions = submissions.select_related("task__child").prefetch_related("workouts").order_by("-submitted_at")[:100]
         return Response(SubmissionSerializer(submissions, many=True).data)
 
 

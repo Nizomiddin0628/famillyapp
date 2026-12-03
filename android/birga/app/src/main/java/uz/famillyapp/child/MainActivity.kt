@@ -157,6 +157,7 @@ class MainActivity : Activity() {
                 gravity = Gravity.CENTER
             },
         )
+        ChildMenu.show(this, page, ChildMenu.TODAY)
     }
 
     override fun onResume() {
@@ -317,7 +318,21 @@ class MainActivity : Activity() {
             card.addView(Ui.label(this, status.first, 15f, status.second, weight = 600))
         }
         val canHandIn = !sending && (task.status == null || task.status == "rejected")
-        if (canHandIn) {
+        if (canHandIn && task.exercise.isNotEmpty()) {
+            // An exercise is handed in by counting it: the phone does that on the next screen.
+            card.addView(Ui.gap(this, 12))
+            card.addView(Ui.button(this, getString(R.string.task_exercise_button)) {
+                startActivity(
+                    Intent(this, uz.famillyapp.health.ExerciseActivity::class.java)
+                        .putExtra(uz.famillyapp.health.ExerciseActivity.EXTRA_CODE, task.exercise)
+                        .putExtra(uz.famillyapp.health.ExerciseActivity.EXTRA_TARGET, task.exerciseTarget)
+                        .putExtra(uz.famillyapp.health.ExerciseActivity.EXTRA_TASK, task.id)
+                        .putExtra(uz.famillyapp.health.ExerciseActivity.EXTRA_TITLE, task.title)
+                        .putExtra(uz.famillyapp.health.ExerciseActivity.EXTRA_POINTS, task.points)
+                        .putExtra(uz.famillyapp.health.ExerciseActivity.EXTRA_WHO, uz.famillyapp.health.HealthSync.CHILD),
+                )
+            })
+        } else if (canHandIn) {
             card.addView(Ui.gap(this, 12))
             val label = when {
                 task.status == "rejected" -> getString(R.string.task_again_button)

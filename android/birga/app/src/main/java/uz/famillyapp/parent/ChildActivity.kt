@@ -39,6 +39,8 @@ class ChildActivity : Screen() {
         val location: JSONObject?,
         val day: JSONObject?,
         val problem: Reply?,
+        /** This child in the family's Sogʻlom hayot table (families/<id>/health/). */
+        val health: JSONObject? = null,
     )
 
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
@@ -64,8 +66,108 @@ class ChildActivity : Screen() {
                 Api.call(this, "GET", "children/$child/location/").obj?.optJSONObject("location"),
                 Api.call(this, "GET", "children/$child/day/").obj,
                 null,
+                Api.call(this, "GET", "families/$family/health/").obj?.optJSONArray("people")?.let { people ->
+                    (0 until people.length()).map { people.getJSONObject(it) }.firstOrNull { it.optString("kind") == "child" && it.optString("id") == child }
+                },
             )
         }) { show(it) }
+    }
+
+    /**
+     * Sogʻlom hayot of this child: today's steps and run, the morning exercises (exercise tasks)
+     * with what the phone counted, the week, and the goals the parent sets.
+     */
+    private fun health(person: JSONObject?, tasks: JSONArray, name: String): android.view.View {
+        val card = Ui.card(this, radiusDp = 28)
+        card.addView(Ui.label(this, "Sogʻlom hayot: bugun", 18f, heading = true))
+        card.addView(Ui.gap(this, 10))
+        val tiles = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.HORIZONTAL }
+        fun tile(label: String, value: String, under: String): android.view.View {
+            val box = Ui.card(this, R.color.teal_tint, 18)
+            box.setPadding(Ui.dp(this, 14), Ui.dp(this, 12), Ui.dp(this, 14), Ui.dp(this, 12))
+            box.addView(text(label, 13f, R.color.text, 600))
+            box.addView(Ui.label(this, value, 20f, heading = true))
+            box.addView(text(under, 12f, R.color.text))
+            return box
+        }
+        val steps = person?.optInt("steps_today") ?: 0
+        val stepsGoal = person?.optInt("steps_goal") ?: 6000
+        val run = person?.optInt("run_m_today") ?: 0
+        val runGoal = person?.optInt("run_goal_m") ?: 2000
+        tiles.addView(tile("Qadam", uz.famillyapp.health.Format.number(steps), "${uz.famillyapp.health.Format.number(stepsGoal)} dan"),
+            android.widget.LinearLayout.LayoutParams(0, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        tiles.addView(android.view.View(this), android.widget.LinearLayout.LayoutParams(Ui.dp(this, 10), 1))
+        tiles.addView(tile("Yugurish", "${uz.famillyapp.health.Format.km(run.toDouble())} km", "${uz.famillyapp.health.Format.km(runGoal.toDouble())} km dan"),
+            android.widget.LinearLayout.LayoutParams(0, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        card.addView(tiles)
+
+        // The morning exercises: the exercise tasks of today, with what the phone counted.
+        val exercises = (0 until tasks.length()).map { tasks.getJSONObject(it) }.filter { it.optString("exercise").isNotEmpty() }
+        val counted = person?.optJSONArray("workouts_today") ?: JSONArray()
+        card.addView(Ui.gap(this, 14))
+        val done = exercises.count { it.optJSONObject("submission") != null }
+        card.addView(text("Ertalabki mashqlar" + if (exercises.isNotEmpty()) " · $done / ${exercises.size}" else "", 15f, weight = 700))
+        if (exercises.isEmpty()) card.addView(text("Mashq berilmagan. Bola telefoni adjimaniya, oʻtirib-turish va boshqalarni oʻzi sanaydi.", 14f, R.color.text_second))
+        for (task in exercises) {
+            val code = task.optString("exercise")
+            val exercise = uz.famillyapp.health.Exercises.byCode(code)
+            val best = (0 until counted.length()).map { counted.getJSONObject(it) }.filter { it.optString("kind") == code }
+                .maxOfOrNull { if (code == "plank") it.optInt("seconds") else it.optInt("count") }
+            val target = task.optInt("exercise_target")
+            val status = task.optJSONObject("submission")?.optString("status")
+            val line = when {
+                status == "approved" -> "$target / $target · tasdiqlangan"
+                status == "pending" -> "${best ?: target} / $target · tekshirish kutmoqda"
+                best != null -> "$best / $target"
+                else -> "hali yoʻq"
+            }
+            val row = android.widget.LinearLayout(this).apply {
+                orientation = android.widget.LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                minimumHeight = Ui.dp(this@ChildActivity, 40)
+            }
+            row.addView(text(task.optString("title").ifEmpty { exercise?.name.orEmpty() }, 15f, weight = 600),
+                android.widget.LinearLayout.LayoutParams(0, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            row.addView(text(line, 14f, if (status == "approved") R.color.teal else R.color.text_second, 600))
+            card.addView(row)
+        }
+        // Exercises done without a task (practice) are shown too: the parent sees the effort.
+        val free = (0 until counted.length()).map { counted.getJSONObject(it) }.filter { it.optString("kind") != "run" && it.isNull("task") }
+        for (workout in free) {
+            val exercise = uz.famillyapp.health.Exercises.byCode(workout.optString("kind")) ?: continue
+            val amount = if (exercise.timed) workout.optInt("seconds") else workout.optInt("count")
+            card.addView(text("${exercise.name}: $amount ${exercise.unit} (oʻzi)", 14f, R.color.text_second))
+        }
+
+        person?.optJSONArray("week")?.let { week ->
+            card.addView(Ui.gap(this, 14))
+            card.addView(text("Shu hafta qadamlar", 15f, weight = 700))
+            card.addView(Ui.gap(this, 8))
+            card.addView(uz.famillyapp.health.Bars.week(this, (0 until week.length()).map { week.getJSONObject(it) }.map { "" to it.optInt("steps") }))
+        }
+        if (parent) {
+            card.addView(Ui.gap(this, 14))
+            card.addView(Ui.button(this, "Mashq berish") {
+                open(TaskActivity::class.java, "child" to child, "family" to family, "name" to name, "exercise" to "pushup")
+            })
+            card.addView(Ui.gap(this, 8))
+            card.addView(choices(listOf("steps" to "Qadam maqsadi", "run" to "Yugurish maqsadi"), "") { which ->
+                if (which == "steps") {
+                    ask("Kunlik qadam maqsadi", "6000", "Saqlash", Kind.NUMBER, stepsGoal.toString()) { value ->
+                        val goal = value.toIntOrNull()?.coerceIn(500, 50_000) ?: return@ask
+                        call("PATCH", "children/$child/", JSONObject().put("steps_goal", goal)) { reply -> if (!failed(reply)) load() }
+                    }
+                } else {
+                    ask("Kunlik yugurish maqsadi, metr", "2000", "Saqlash", Kind.NUMBER, runGoal.toString()) { value ->
+                        val goal = value.toIntOrNull()?.coerceIn(100, 42_195) ?: return@ask
+                        call("PATCH", "children/$child/", JSONObject().put("run_goal_m", goal)) { reply -> if (!failed(reply)) load() }
+                    }
+                }
+            })
+        }
+        page.addView(card)
+        gap(12)
+        return card
     }
 
     private fun show(view: Data) {
@@ -255,6 +357,12 @@ class ChildActivity : Screen() {
         if (show == "place") {
             show = ""
             place.post { (page.parent as? android.widget.ScrollView)?.smoothScrollTo(0, place.top - Ui.dp(this, 12)) }
+        }
+
+        val healthCard = health(view.health, view.day?.optJSONArray("tasks") ?: JSONArray(), name)
+        if (show == "health") {
+            show = ""
+            healthCard.post { (page.parent as? android.widget.ScrollView)?.smoothScrollTo(0, healthCard.top - Ui.dp(this, 12)) }
         }
 
         // --- Today's tasks ---

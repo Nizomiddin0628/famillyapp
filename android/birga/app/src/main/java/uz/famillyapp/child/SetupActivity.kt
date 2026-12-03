@@ -28,12 +28,14 @@ class SetupActivity : Activity() {
         private const val ASK_NOTIFICATIONS = 1
         private const val ASK_LOCATION = 2
         private const val ASK_LOCATION_ALWAYS = 3
+        private const val ASK_STEPS = 4
     }
 
     private lateinit var rows: LinearLayout
     private var askedForNotifications = false
     private var askedForLocation = false
     private var askedForLocationAlways = false
+    private var askedForSteps = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -119,6 +121,17 @@ class SetupActivity : Activity() {
                         requestPermissions(arrayOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION), ASK_LOCATION_ALWAYS)
                     }
                     else -> open(Permissions.appDetailsScreen(this))
+                }
+            }
+        }
+        // Sogʻlom hayot: Android 10 and newer ask before an app may read the step counter.
+        if (Build.VERSION.SDK_INT >= 29 && uz.famillyapp.health.Steps.available(this)) {
+            row(R.string.perm_steps, R.string.perm_steps_why, uz.famillyapp.health.Steps.allowed(this), required = false) {
+                if (!askedForSteps) {
+                    askedForSteps = true
+                    requestPermissions(arrayOf(Manifest.permission.ACTIVITY_RECOGNITION), ASK_STEPS)
+                } else {
+                    open(Permissions.appDetailsScreen(this))
                 }
             }
         }

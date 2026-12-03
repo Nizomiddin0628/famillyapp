@@ -59,7 +59,11 @@ class MainActivity : Screen() {
         super.onResume()
         // Back from another screen something may have changed (a phone approved, a review done).
         shown = ""
-        if (Session.signedIn(this)) handler.post(refresher)
+        if (Session.signedIn(this)) {
+            handler.post(refresher)
+            // The adult's own steps for Sogʻlom hayot, every hour (once the step permission is given).
+            uz.famillyapp.health.HealthSync.scheduleAdultSteps(this)
+        }
     }
 
     override fun onPause() {
@@ -379,6 +383,9 @@ class MainActivity : Screen() {
         tiles.add(tile("Ball va sovgʻalar", "Ball yigʻadi, sovgʻaga almashtiradi", R.drawable.ic_gift, R.color.saffron_tint, R.color.text) {
             pickChild(children) { open(RewardsActivity::class.java, "child" to it.optString("id"), "name" to it.optString("name"), role) }
         })
+        tiles.add(tile("Sogʻlom hayot", "Qadam, mashq, yugurish: butun oila", R.drawable.ic_heart, R.color.teal_tint, R.color.text) {
+            open(uz.famillyapp.health.HealthActivity::class.java, "who" to uz.famillyapp.health.HealthSync.ADULT, "family" to family, "me" to me)
+        })
         if (parent) {
             tiles.add(tile("Tekshirish", "Topshirilgan vazifalarni tasdiqlash", R.drawable.ic_review, R.color.saffron_tint, R.color.text) {
                 open(ReviewActivity::class.java, "family" to family)
@@ -436,7 +443,6 @@ class MainActivity : Screen() {
         card.addView(Ui.gap(this, 4))
         val coming = listOf(
             Triple("Ota-onalar uchun darslar", "Qisqa darslar: tarbiya va ekran vaqti", R.drawable.ic_book),
-            Triple("Sogʻlom oila", "Qadamlar va harakat, butun oila birga", R.drawable.ic_heart),
             Triple("Eslatmalar", "Emlash, shifokor qabuli, dori jadvali", R.drawable.ic_bell),
             Triple("Oʻqituvchi va bogʻcha", "Tarbiyachi bilan bitta joyda", R.drawable.ic_school),
         )

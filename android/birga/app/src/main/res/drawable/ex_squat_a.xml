@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Exercise picture: Squat, standing (Sog'lom hayot). Stick figure in the brand colour. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100dp"
+    android:height="72dp"
+    android:viewportWidth="100"
+    android:viewportHeight="72">
+    <path
+        android:pathData="M43,10 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0"
+        android:fillColor="@color/brand"
+        android:strokeColor="@color/brand"
+        android:strokeWidth="7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M50,19 L50,42"
+        android:strokeColor="@color/brand"
+        android:strokeWidth="7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M50,42 L46,64"
+        android:strokeColor="@color/brand"
+        android:strokeWidth="7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M50,42 L54,64"
+        android:strokeColor="@color/brand"
+        android:strokeWidth="7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M50,25 L70,27"
+        android:strokeColor="@color/brand"
+        android:strokeWidth="7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M26,66 L76,66"
+        android:strokeColor="@color/brand"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

@@ -1,4 +1,4 @@
-# Birga ilovasi (0.6)
+# Birga ilovasi (0.7)
 
 Butun oila uchun bitta Android ilova. Birinchi ochilganda "Bu telefon kimniki?" deb so'raydi:
 
@@ -37,13 +37,27 @@ Diqqat: telefon bola sifatida ulangach, o'sha bolaga qo'yilgan limit, qulf va yo
 
 SMS'siz kirish: `backend/README.md`, "Sinov raqami" bo'limi (`set-test-code.sh`).
 
+## Sogʻlom hayot (ikkala qismda)
+
+| Qism | Qanday ishlaydi |
+|---|---|
+| Qadam | Telefonning qadam sensori (`TYPE_STEP_COUNTER`, Android 10+ "Jismoniy faollik" ruxsati). Bola telefoni har 10 daqiqada, kattaniki har soatda va ilova ochilganda o'qiydi. Kun oxiridagi oxirgi o'qishdan yarim tungacha bosilgan bir necha qadam ertasiga yoziladi |
+| Mashqlar | Adjimaniya (telefon yerda, ko'krak ostida: yaqinlik sensori), o'tirib-turish, sakrab qo'l-oyoq ochish, turnikda tortilish (telefon cho'ntakda: harakat sensori), planka (vaqt). Har birida ikki rasm, qadam-baqadam yo'riqnoma va ko'p uchraydigan xato. Boshlashdan oldin 5 soniya. Cho'ntakdagi telefonda tugmalar bosib turish bilan ishlaydi. Sensor bo'lmasa yoki sezmasa: doirani bosib sanaladi (`manual`) |
+| Ertalabki mashq | Ota-ona "Vazifa berish" da mashq, necha marta va ballni tanlaydi (odatda har kuni). Bola telefoni sanaydi va maqsadga yetganda o'zi topshiradi; ota-ona "Tekshirish" da nechta va qanday sanalganini ko'rib tasdiqlaydi |
+| Yugurish | `RunService` (joylashuv turidagi foreground xizmat): GPS masofa, qadam, vaqt, tezlik; ekran o'chiq va telefon cho'ntakda ishlaydi, har kilometrda signal. Google kutubxonasisiz (`LocationManager`) |
+| Oila reytingi | Hamma bola va kattalarning bugungi qadamlari, ko'p qadam birinchi |
+| Ota-ona ko'rinishi | Bola sahifasida "Sog'lom hayot: bugun": qadam, yugurish, ertalabki mashqlar, hafta, maqsadlar va "Mashq berish" |
+| Kamera bilan (AI) | Keyingi versiyada (ML Kit Pose, telefonning o'zida). Hozir ekranda ko'rinadi, lekin tanlanmaydi |
+
+Sanash sozlamalari (`health/Exercises.kt`) kompyuterda yasalgan sensor yozuvlarida tekshirilgan (`checks/ExerciseTest.kt`); haqiqiy telefonlarda sinab, kerak bo'lsa sozlanadi.
+
 ## Ota-ona qismi
 
 | Ekran | Nima bor |
 |---|---|
 | Kirish | Uch qadam bir ekranda: telefon raqami (`+998` maydon yonida, raqam o'zi `90 123 45 67` bo'lib yoziladi), 6 raqamli kod (6-raqam yozilishi bilan tekshiriladi, "Kodni qayta olish" sanog'i, "Raqamni o'zgartirish"), yangi hisob uchun ism. Har xato o'z qadami ostida, sababi bilan |
 | Pastki menyu | Asosiy, Vazifalar, Oila |
-| Bosh ekran | Salom va bugungi sana, oila va tarif belgisi, "Tekshirish kutmoqda" va yangi ogohlantirishlar, har bola uchun rangli katta karta: bugungi ekran vaqti halqada (limit va vazifa bonusi bilan), vazifalar, ball, telefon yoki qulf. Bitta so'rov (`overview`), har 30 soniyada yangilanadi. "Boshlash": yangi oila uchun 5 qadam (oila, bola, telefon ulash, birinchi vazifa, sovg'a), keyingi qadam ajratib ko'rsatiladi, hammasi bajarilgach yo'qoladi. "Nima qila olasiz": Vazifa berish, Ekran vaqti, Ilovalar, Joylashuv, Ball va sovg'alar, Tekshirish (bir nechta bola bo'lsa, qaysi biri deb so'raydi). "Tez orada": keyingi bosqich bo'limlari (darslar, sog'lom oila, eslatmalar, o'qituvchi va bog'cha), hali ishlamaydi |
+| Bosh ekran | Salom va bugungi sana, oila va tarif belgisi, "Tekshirish kutmoqda" va yangi ogohlantirishlar, har bola uchun rangli katta karta: bugungi ekran vaqti halqada (limit va vazifa bonusi bilan), vazifalar, ball, telefon yoki qulf. Bitta so'rov (`overview`), har 30 soniyada yangilanadi. "Boshlash": yangi oila uchun 5 qadam (oila, bola, telefon ulash, birinchi vazifa, sovg'a), keyingi qadam ajratib ko'rsatiladi, hammasi bajarilgach yo'qoladi. "Nima qila olasiz": Vazifa berish, Ekran vaqti, Ilovalar, Joylashuv, Ball va sovg'alar, Sog'lom hayot, Tekshirish (bir nechta bola bo'lsa, qaysi biri deb so'raydi). "Tez orada": keyingi bosqich bo'limlari (darslar, eslatmalar, o'qituvchi va bog'cha), hali ishlamaydi |
 | Vazifalar | Haftalik maqsad, mening bugungi vazifalarim, har bolaning vazifalari: bosib o'zgartirish yoki olib tashlash, "Vazifa berish" |
 | Oila yo'q bo'lsa | Oila yaratish (birinchi bola bilan birga) yoki taklif kodi bilan qo'shilish |
 | Bola | Ism, vazifa uchun bonus, telefonlar, bugungi ekran vaqti va eng ko'p ishlatilgan ilovalar, kunlik limit (-15/+15 daqiqa), "hozir qulflash" (30 daqiqa, 1 soat, 2 soat), oxirgi joylashuv, kun davomidagi yo'l, bugungi vazifalar, bolani o'chirish |
@@ -81,6 +95,8 @@ Buvi va bobo (kuzatuvchi) hamma narsani ko'radi, lekin o'zgartiradigan tugmalar 
 | Joy | Nima |
 |---|---|
 | `StartActivity.kt` | Rol tanlash ekrani va `Role` (qayerda ochilishi) |
+| `health/` | Sog'lom hayot: `Exercises.kt` (mashqlar va sanagichlar, Android'siz), `Steps.kt`, `HealthSync.kt` (yuborish va navbat, kattaning soatlik qadam alarmi), `RunService.kt`, `HealthActivity`, `ExerciseActivity`, `CountActivity`, `RunActivity`, `Pictures.kt` (`res/drawable/ex_*.xml` rasmlari) |
+| `child/Menu.kt` | Bola qismining pastki menyusi: Bugun, Sog'lom hayot, Sovg'alar |
 | `Dev.kt` | Sinov rejimi: `Dev` (kimda yoqiq) va `DevActivity` (bo'limlar, bir tegishda ulash) |
 | `Ui.kt`, `Version.kt` | Ikkala bo'lim uchun bitta ko'rinish (shrift, karta, tugma) va ilova versiyasi (`APP_VERSION`; `app/build.gradle.kts` dagi `versionName` bilan bir xil turadi) |
 | `parent/` | Ota-ona qismi: `Api.kt`, `Session.kt`, `Screen.kt` (umumiy ekran qismlari), `Texts.kt` (xato matnlari, vaqt), `Qr.kt` (QR kutubxonasiz), har ekran o'z faylida |
@@ -109,7 +125,7 @@ Oxirida `BUILD SUCCESSFUL` chiqadi. Xato chiqsa, qizil qatorlarni Claude'ga yubo
 Kompyuterda (PowerShell):
 
 ```powershell
-Copy-Item "$HOME\projects\famillyapp\android\birga\app\build\outputs\apk\debug\app-debug.apk" (Join-Path ([Environment]::GetFolderPath("Desktop")) "birga-0.6.apk")
+Copy-Item "$HOME\projects\famillyapp\android\birga\app\build\outputs\apk\debug\app-debug.apk" (Join-Path ([Environment]::GetFolderPath("Desktop")) "birga-0.7.apk")
 ```
 
 APK ni Telegram'da Saved Messages'ga tashlang, telefonda ochib o'rnating. Ota-ona ham, bola telefoniga ham shu bitta APK.
@@ -137,6 +153,7 @@ APK ni Telegram'da Saved Messages'ga tashlang, telefonda ochib o'rnating. Ota-on
 cd $HOME\projects\famillyapp\android\birga
 kotlinc app\src\main\java\uz\famillyapp\child\Rules.kt checks\RulesTest.kt -d out; kotlin -cp out RulesTestKt
 kotlinc app\src\main\java\uz\famillyapp\parent\Qr.kt checks\QrTest.kt -d out; kotlin -cp out QrTestKt
+kotlinc app\src\main\java\uz\famillyapp\health\Exercises.kt checks\ExerciseTest.kt -d out; kotlin -cp out ExerciseTestKt
 ```
 
 ## Ma'lum cheklovlar
@@ -148,11 +165,13 @@ kotlinc app\src\main\java\uz\famillyapp\parent\Qr.kt checks\QrTest.kt -d out; ko
 - Telefon, sozlamalar va bosh ekran hech qachon yopilmaydi.
 - Ikonkani xira qilish va ilovani umuman ochtirmaslik 2-bosqichda (o'z bosh ekranimiz yoki Device Owner).
 - To'lov hali yo'q: Premium admin panelda beriladi. Til hozircha faqat o'zbekcha.
+- Sog'lom hayot: ba'zi telefonlarda (masalan, yangi Xiaomi) yaqinlik sensori haqiqiy emas va qo'ng'iroqdan tashqari sezmaydi; unda adjimaniya doirani bosib sanaladi. Cho'ntakdagi sanash sozlamalari telefonda sinalmagan. Ovozli tushuntirish yo'q (ko'p telefonlarda o'zbekcha ovoz yo'q): faqat signal. Google Play'da qadam va joylashuv ruxsatlari uchun "Health apps" e'loni to'ldiriladi.
 
 ## Tarix
 
 | Versiya | Nima |
 |---|---|
+| 0.7 | Sog'lom hayot: qadam, 5 mashq (sanash va o'rgatish), yugurish, oila reytingi; ertalabki mashq vazifasi; bola qismida pastki menyu |
 | 0.6 | Bosh ekran to'ldirildi: "Boshlash" qadamlari, "Nima qila olasiz" (olti amal), "Tez orada"; yangi ikonkalar |
 | 0.5 | Sinov rejimi (bitta telefonda ikkala bo'lim, bir tegishda ulash), bitta `Ui.kt`, versiya bitta joyda, `versionCode` 2 |
 | 0.4 | Ikki ilova bittaga birlashdi, rol tanlash, yangi ikonka |

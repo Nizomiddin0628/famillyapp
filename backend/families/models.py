@@ -45,6 +45,9 @@ class Child(BaseModel):
     # Running total of the points ledger (rewards.PointEntry). Kept here so reading a balance is one
     # row, not a sum over years of entries; it changes only together with a ledger entry.
     points_balance = models.IntegerField(default=0)
+    # Sog'lom hayot: the parents set them on the child's page.
+    steps_goal = models.PositiveIntegerField(default=6000)
+    run_goal_m = models.PositiveIntegerField(default=2000)
 
     class Meta:
         verbose_name_plural = "children"

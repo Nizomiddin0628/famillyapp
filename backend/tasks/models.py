@@ -13,6 +13,16 @@ class Category(models.TextChoices):
     FAMILY = "family", "Family time"
 
 
+class Exercise(models.TextChoices):
+    """What the phone can count (health app). Plank is held, so it is counted in seconds."""
+
+    PUSHUP = "pushup", "Push-ups"
+    SQUAT = "squat", "Squats"
+    JUMPING_JACK = "jumping_jack", "Jumping jacks"
+    PULLUP = "pullup", "Pull-ups"
+    PLANK = "plank", "Plank (seconds)"
+
+
 class Audience(models.TextChoices):
     CHILD = "child", "Child"
     PARENT = "parent", "Parent"
@@ -63,6 +73,10 @@ class Task(BaseModel):
     start_date = models.DateField()
     end_date = models.DateField(null=True, blank=True)
     due_time = models.TimeField(null=True, blank=True)
+    # An exercise task is handed in by the phone itself once it has counted the target
+    # (POST device/workouts/ with the task): no photo, and no "done" button.
+    exercise = models.CharField(max_length=12, choices=Exercise.choices, blank=True, default="")
+    exercise_target = models.PositiveSmallIntegerField(default=0, help_text="Times, or seconds for the plank.")
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
     is_active = models.BooleanField(default=True)
 

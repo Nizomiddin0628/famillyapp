@@ -21,6 +21,7 @@ urlpatterns = [
     path("api/v1/", include("rewards.urls")),
     path("api/v1/", include("rules.urls")),
     path("api/v1/", include("activity.urls")),
+    path("api/v1/", include("health.urls")),
     path("api/v1/", include("tgbot.urls")),
     path("api/v1/", include("support.urls")),
 ]

@@ -1,0 +1,464 @@
+package uz.famillyapp.health
+
+import uz.famillyapp.R
+import uz.famillyapp.Ui
+
+import android.Manifest
+import android.app.Activity
+import android.content.Intent
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.view.Gravity
+import android.view.View
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
+import org.json.JSONArray
+import org.json.JSONObject
+import uz.famillyapp.child.ChildMenu
+import uz.famillyapp.child.Lists
+import uz.famillyapp.child.Queues
+import uz.famillyapp.child.Store
+import uz.famillyapp.child.TaskItem
+import uz.famillyapp.parent.Ring
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.util.concurrent.Executors
+
+/**
+ * Sogʻlom hayot, the same page for a child and for an adult: today's steps on a ring, the
+ * morning exercises a parent gave (the child's), every exercise to do on one's own, the run,
+ * the week's steps and the family's table. The child reaches it from the bottom menu, an adult
+ * from "Nima qila olasiz" on the home screen.
+ */
+class HealthActivity : Activity() {
+
+    companion object {
+        const val EXTRA_WHO = "who"
+        const val EXTRA_FAMILY = "family"
+
+        /** The adult's user id, to find "me" in the family's table. */
+        const val EXTRA_ME = "me"
+        private const val ASK_STEPS = 21
+        private const val REFRESH_MS = 30_000L
+    }
+
+    private val who by lazy { intent.getStringExtra(EXTRA_WHO) ?: HealthSync.CHILD }
+    private val family by lazy { intent.getStringExtra(EXTRA_FAMILY).orEmpty() }
+    private val me by lazy { intent.getStringExtra(EXTRA_ME).orEmpty() }
+    private val child get() = who == HealthSync.CHILD
+
+    private val handler = Handler(Looper.getMainLooper())
+    private val network = Executors.newSingleThreadExecutor()
+    private lateinit var body: LinearLayout
+    private var shown = ""
+    private var alive = false
+
+    private val refresher = object : Runnable {
+        override fun run() {
+            refresh()
+            handler.postDelayed(this, REFRESH_MS)
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val page = Ui.page(this)
+        val head = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        if (!child) {
+            val back = ImageView(this).apply {
+                setImageResource(R.drawable.ic_back)
+                scaleType = ImageView.ScaleType.CENTER
+                background = Ui.rounded(this@HealthActivity, R.color.card, 22)
+                contentDescription = "Orqaga"
+            }
+            Ui.tap(back, 22) { finish() }
+            head.addView(back, LinearLayout.LayoutParams(Ui.dp(this, 44), Ui.dp(this, 44)))
+            head.addView(View(this), LinearLayout.LayoutParams(Ui.dp(this, 12), 1))
+        }
+        head.addView(Ui.label(this, "Sogʻlom hayot", 22f, heading = true), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        page.addView(head)
+        page.addView(Ui.gap(this, 16))
+        body = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        page.addView(body)
+        if (child) ChildMenu.show(this, page, ChildMenu.HEALTH)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        alive = true
+        shown = ""
+        draw(HealthSync.cached(this, who))
+        handler.post(refresher)
+    }
+
+    override fun onPause() {
+        alive = false
+        handler.removeCallbacks(refresher)
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        network.shutdown()
+        super.onDestroy()
+    }
+
+    private fun refresh() {
+        if (network.isShutdown) return
+        // The child's exercise tasks come with the task list: a hand-in shows as "Tekshirilmoqda".
+        if (child) uz.famillyapp.child.Sync.lists(this) { runOnUiThread { if (alive) draw(HealthSync.cached(this, who)) } }
+        network.execute {
+            HealthSync.stepsNow(this, who)
+            HealthSync.flushNow(this, who)
+            val page = HealthSync.load(this, who, family)
+            runOnUiThread { if (alive) draw(page ?: HealthSync.cached(this, who)) }
+        }
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != ASK_STEPS) return
+        if (!child) HealthSync.scheduleAdultSteps(this)
+        shown = ""
+        refresh()
+    }
+
+    // --- Drawing ---------------------------------------------------------------------------------
+
+    private fun mine(page: JSONObject?): JSONObject? {
+        if (page == null) return null
+        if (child) return page.optJSONObject("me")
+        val people = page.optJSONArray("people") ?: return null
+        return (0 until people.length()).map { people.getJSONObject(it) }.firstOrNull { it.optString("kind") == "adult" && it.optString("id") == me }
+    }
+
+    private fun exerciseTasks(): List<TaskItem> =
+        if (child) Lists.tasks(Queues.parse(Store.getString(this, Store.TASKS))).filter { it.exercise.isNotEmpty() } else emptyList()
+
+    private fun draw(page: JSONObject?) {
+        val tasks = if (child) Store.getString(this, Store.TASKS) else ""
+        val key = "${page}|${Steps.today(this)}|${Steps.allowed(this)}|$tasks|${RunService.running}"
+        if (key == shown) return
+        shown = key
+        body.removeAllViews()
+        val mine = mine(page)
+        body.addView(stepsCard(mine))
+        body.addView(Ui.gap(this, 12))
+        if (child) {
+            body.addView(morningCard(exerciseTasks()))
+            body.addView(Ui.gap(this, 12))
+        }
+        body.addView(exercisesCard())
+        body.addView(Ui.gap(this, 12))
+        body.addView(runCard(mine))
+        body.addView(Ui.gap(this, 12))
+        mine?.optJSONArray("week")?.let {
+            body.addView(weekCard(it))
+            body.addView(Ui.gap(this, 12))
+        }
+        page?.optJSONArray("people")?.let { if (it.length() > 1) body.addView(tableCard(it, mine?.optString("id").orEmpty())) }
+        if (page == null) {
+            body.addView(Ui.label(this, "Internet boʻlganda oila jadvali va haftalik qadamlar ham chiqadi.", 14f, R.color.text_second))
+        }
+    }
+
+    private fun stepsCard(mine: JSONObject?): View {
+        val card = Ui.card(this, radiusDp = 28)
+        val steps = maxOf(Steps.today(this), mine?.optInt("steps_today") ?: 0)
+        val goal = mine?.optInt("steps_goal")?.takeIf { it > 0 } ?: if (child) 6000 else 8000
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val box = FrameLayout(this)
+        box.addView(Ring(this).apply {
+            trackColor = getColor(R.color.teal_tint)
+            arcColor = getColor(R.color.teal)
+            strokePx = Ui.dp(this@HealthActivity, 12).toFloat()
+            fraction = steps / goal.toFloat()
+        }, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        val inside = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+        }
+        inside.addView(Ui.label(this, Format.number(steps), 20f, heading = true).apply { gravity = Gravity.CENTER })
+        inside.addView(Ui.label(this, "qadam", 12f, R.color.text_second, weight = 600).apply { gravity = Gravity.CENTER })
+        box.addView(inside, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        box.contentDescription = "Bugun ${Format.number(steps)} qadam, maqsad ${Format.number(goal)}"
+        row.addView(box, LinearLayout.LayoutParams(Ui.dp(this, 120), Ui.dp(this, 120)))
+        val words = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(Ui.dp(this@HealthActivity, 18), 0, 0, 0)
+        }
+        words.addView(Ui.label(this, "Bugun", 14f, R.color.text_second, weight = 600))
+        words.addView(
+            Ui.label(
+                this,
+                if (steps >= goal) "Maqsad bajarildi!" else "${Format.number(goal)} qadamgacha ${Format.number(goal - steps)} qoldi",
+                17f,
+                weight = 700,
+            ),
+        )
+        words.addView(Ui.label(this, "Taxminan ${Format.km(steps * 0.65)} km", 14f, R.color.text_second))
+        row.addView(words, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        card.addView(row)
+        when {
+            !Steps.available(this) -> {
+                card.addView(Ui.gap(this, 12))
+                card.addView(Ui.label(this, "Bu telefonda qadam sensori yoʻq: qadamlar sanalmaydi.", 14f, R.color.text_second))
+            }
+            !Steps.allowed(this) -> {
+                card.addView(Ui.gap(this, 12))
+                card.addView(Ui.label(this, "Telefon qadamlarni oʻzi sanaydi: buning uchun ruxsat bering.", 14f, R.color.text_second))
+                card.addView(Ui.gap(this, 10))
+                card.addView(Ui.button(this, "Qadamlarni sanashni yoqish") {
+                    if (Build.VERSION.SDK_INT >= 29) requestPermissions(arrayOf(Manifest.permission.ACTIVITY_RECOGNITION), ASK_STEPS)
+                })
+            }
+        }
+        return card
+    }
+
+    /** A tinted box with the exercise's first picture. */
+    private fun picture(code: String, tint: Int): View = ImageView(this).apply {
+        setImageResource(Pictures.of(code).first().first)
+        scaleType = ImageView.ScaleType.FIT_CENTER
+        val inset = Ui.dp(this@HealthActivity, 5)
+        setPadding(inset, inset, inset, inset)
+        background = Ui.rounded(this@HealthActivity, tint, 14)
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        layoutParams = LinearLayout.LayoutParams(Ui.dp(this@HealthActivity, 64), Ui.dp(this@HealthActivity, 48))
+    }
+
+    private fun exerciseRow(code: String, name: String, line: String, state: String, stateColor: Int, tint: Int, onTap: (() -> Unit)?): View {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = Ui.dp(this@HealthActivity, 64)
+            setPadding(0, Ui.dp(this@HealthActivity, 4), 0, Ui.dp(this@HealthActivity, 4))
+        }
+        row.addView(picture(code, tint))
+        val words = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(Ui.dp(this@HealthActivity, 12), 0, Ui.dp(this@HealthActivity, 8), 0)
+        }
+        words.addView(Ui.label(this, name, 16f, weight = 700))
+        words.addView(Ui.label(this, line, 13f, R.color.text_second))
+        row.addView(words, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        row.addView(Ui.label(this, state, if (state == "›") 22f else 14f, stateColor, weight = 700))
+        row.contentDescription = "$name. $line. ${if (state == "›") "" else state}"
+        if (onTap != null) Ui.tap(row, 16) { onTap() }
+        return row
+    }
+
+    private fun openExercise(code: String, target: Int, task: TaskItem?) {
+        val open = Intent(this, ExerciseActivity::class.java)
+            .putExtra(ExerciseActivity.EXTRA_CODE, code)
+            .putExtra(ExerciseActivity.EXTRA_TARGET, target)
+            .putExtra(ExerciseActivity.EXTRA_WHO, who)
+        if (task != null) {
+            open.putExtra(ExerciseActivity.EXTRA_TASK, task.id)
+                .putExtra(ExerciseActivity.EXTRA_TITLE, task.title)
+                .putExtra(ExerciseActivity.EXTRA_POINTS, task.points)
+        }
+        startActivity(open)
+    }
+
+    /** The exercises a parent gave as tasks: the phone counts them and hands them in itself. */
+    private fun morningCard(tasks: List<TaskItem>): View {
+        val card = Ui.card(this, radiusDp = 28)
+        val done = tasks.count { it.status == "approved" || it.status == "pending" }
+        val head = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        head.addView(Ui.label(this, "Ertalabki mashqlar", 18f, heading = true), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        if (tasks.isNotEmpty()) head.addView(Ui.label(this, "$done / ${tasks.size}", 14f, R.color.text_second, weight = 600))
+        card.addView(head)
+        card.addView(Ui.gap(this, 4))
+        if (tasks.isEmpty()) {
+            card.addView(Ui.label(this, "Ota-onang hali mashq bermagan. Pastdagi mashqlardan istaganingni qil.", 14f, R.color.text_second))
+            return card
+        }
+        card.addView(Ui.label(this, "Ota-onang bergan mashqlar: telefon oʻzi sanaydi.", 14f, R.color.text_second))
+        card.addView(Ui.gap(this, 6))
+        for (task in tasks) {
+            val exercise = Exercises.byCode(task.exercise) ?: continue
+            val (state, color) = when (task.status) {
+                "approved" -> "+${task.pointsAwarded} ball" to R.color.teal
+                "pending" -> "Tekshirilmoqda" to R.color.brand
+                "rejected" -> "Qaytarildi" to R.color.danger
+                else -> "›" to R.color.brand
+            }
+            val canDo = task.status == null || task.status == "rejected"
+            val line = "${task.exerciseTarget} ${exercise.unit} · +${task.points} ball"
+            card.addView(exerciseRow(exercise.code, task.title, line, state, color, if (canDo) R.color.brand_tint else R.color.teal_tint, if (canDo) {
+                { openExercise(exercise.code, task.exerciseTarget, task) }
+            } else {
+                null
+            }))
+        }
+        return card
+    }
+
+    private fun exercisesCard(): View {
+        val card = Ui.card(this, radiusDp = 28)
+        card.addView(Ui.label(this, if (child) "Boshqa mashqlar" else "Mashqlar", 17f, heading = true))
+        card.addView(Ui.label(this, "Oʻzing uchun: telefon sanaydi va qanday qilishni koʻrsatadi.", 14f, R.color.text_second))
+        card.addView(Ui.gap(this, 6))
+        for (exercise in Exercises.all) {
+            card.addView(exerciseRow(exercise.code, exercise.name, "${exercise.defaultTarget} ${exercise.unit}", "›", R.color.brand, R.color.bg) {
+                openExercise(exercise.code, exercise.defaultTarget, null)
+            })
+        }
+        return card
+    }
+
+    private fun runCard(mine: JSONObject?): View {
+        val card = Ui.card(this, R.color.teal, 28)
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val words = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        words.addView(Ui.label(this, "Yugurish", 18f, R.color.on_saffron, heading = true))
+        val today = mine?.optInt("run_m_today") ?: 0
+        val goal = mine?.optInt("run_goal_m") ?: 0
+        val line = when {
+            RunService.running -> "Davom etmoqda: ${Format.km(RunService.distanceM)} km"
+            today > 0 -> "Bugun: ${Format.km(today.toDouble())} km" + if (goal > 0) " / ${Format.km(goal.toDouble())} km" else ""
+            goal > 0 -> "Bugungi maqsad: ${Format.km(goal.toDouble())} km"
+            else -> "Ekran oʻchsa ham sanaydi"
+        }
+        words.addView(Ui.label(this, line, 14f, R.color.on_saffron, weight = 500))
+        row.addView(words, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        row.addView(Ui.label(this, if (RunService.running) "Ochish" else "Boshlash", 15f, R.color.on_brand, weight = 700).apply {
+            gravity = Gravity.CENTER
+            minHeight = Ui.dp(this@HealthActivity, 44)
+            setPadding(Ui.dp(this@HealthActivity, 14), 0, Ui.dp(this@HealthActivity, 14), 0)
+            background = Ui.rounded(this@HealthActivity, R.color.on_saffron, 16)
+        })
+        card.addView(row)
+        card.contentDescription = "Yugurish. $line"
+        Ui.tap(card, 28) {
+            startActivity(Intent(this, RunActivity::class.java).putExtra(RunActivity.EXTRA_WHO, who).putExtra(RunActivity.EXTRA_GOAL, goal))
+        }
+        return card
+    }
+
+    private fun dayName(date: String): String = try {
+        when (LocalDate.parse(date).dayOfWeek) {
+            DayOfWeek.MONDAY -> "Du"
+            DayOfWeek.TUESDAY -> "Se"
+            DayOfWeek.WEDNESDAY -> "Ch"
+            DayOfWeek.THURSDAY -> "Pa"
+            DayOfWeek.FRIDAY -> "Ju"
+            DayOfWeek.SATURDAY -> "Sh"
+            else -> "Ya"
+        }
+    } catch (e: Exception) {
+        ""
+    }
+
+    private fun weekCard(week: JSONArray): View {
+        val card = Ui.card(this, radiusDp = 28)
+        val days = (0 until week.length()).map { week.getJSONObject(it) }
+        val total = days.sumOf { it.optInt("steps") }
+        val head = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        head.addView(Ui.label(this, "Shu hafta qadamlar", 16f, weight = 700), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        head.addView(Ui.label(this, "oʻrtacha ${Format.number(if (days.isEmpty()) 0 else total / days.size)}", 13f, R.color.text_second, weight = 600))
+        card.addView(head)
+        card.addView(Ui.gap(this, 12))
+        card.addView(Bars.week(this, days.map { dayName(it.optString("date")) to it.optInt("steps") }))
+        return card
+    }
+
+    private fun tableCard(people: JSONArray, mineId: String): View {
+        val card = Ui.card(this, radiusDp = 28)
+        val head = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        head.addView(Ui.label(this, "Oila reytingi", 17f, heading = true), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        head.addView(Ui.label(this, "bugungi qadamlar", 13f, R.color.text_second, weight = 600))
+        card.addView(head)
+        card.addView(Ui.gap(this, 8))
+        val list = (0 until people.length()).map { people.getJSONObject(it) }
+        val most = maxOf(1, list.maxOf { it.optInt("steps_today") })
+        for ((index, person) in list.withIndex()) {
+            val isMe = person.optString("id") == mineId
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                minimumHeight = Ui.dp(this@HealthActivity, 48)
+            }
+            row.addView(Ui.label(this, "${index + 1}", 15f, if (index == 0) R.color.on_saffron else R.color.text_second, weight = 700).apply {
+                gravity = Gravity.CENTER
+                background = Ui.rounded(this@HealthActivity, if (index == 0) R.color.saffron else R.color.bg, 14)
+            }, LinearLayout.LayoutParams(Ui.dp(this, 28), Ui.dp(this, 28)))
+            val words = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(Ui.dp(this@HealthActivity, 12), 0, Ui.dp(this@HealthActivity, 8), 0)
+            }
+            words.addView(Ui.label(this, person.optString("name") + if (isMe) " (siz)" else "", 15f, weight = if (isMe) 700 else 600))
+            words.addView(Bars.line(this, person.optInt("steps_today") / most.toFloat(), if (isMe) R.color.brand else R.color.brand_tint))
+            row.addView(words, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            row.addView(Ui.label(this, Format.number(person.optInt("steps_today")), 15f, weight = 700))
+            card.addView(row)
+        }
+        return card
+    }
+}
+
+/** Simple bars made of views (no drawing code): the week's steps, and one line in the family's table. */
+object Bars {
+    fun week(activity: Activity, days: List<Pair<String, Int>>): View {
+        val row = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            contentDescription = "Hafta kunlari boʻyicha qadamlar: " + days.joinToString(", ") { "${it.first} ${it.second}" }
+        }
+        val most = maxOf(1, days.maxOfOrNull { it.second } ?: 1)
+        for ((index, day) in days.withIndex()) {
+            val column = LinearLayout(activity).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_HORIZONTAL
+            }
+            val box = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
+            val filled = (day.second * 100 / most).coerceIn(if (day.second > 0) 4 else 0, 100)
+            box.addView(View(activity), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, (100 - filled).toFloat()))
+            box.addView(View(activity).apply {
+                background = Ui.rounded(activity, if (index == days.size - 1) R.color.brand else R.color.brand_tint, 8)
+            }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, filled.toFloat()))
+            column.addView(box, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(activity, 70)))
+            column.addView(Ui.label(activity, day.first, 12f, R.color.text_second, weight = 600).apply {
+                gravity = Gravity.CENTER
+                setPadding(0, Ui.dp(activity, 6), 0, 0)
+            })
+            row.addView(column, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                leftMargin = Ui.dp(activity, 4)
+                rightMargin = Ui.dp(activity, 4)
+            })
+        }
+        return row
+    }
+
+    fun line(activity: Activity, fraction: Float, color: Int): View {
+        val track = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            background = Ui.rounded(activity, R.color.bg, 3)
+        }
+        val part = (fraction * 100).toInt().coerceIn(0, 100)
+        track.addView(View(activity).apply { background = Ui.rounded(activity, color, 3) }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, part.toFloat()))
+        track.addView(View(activity), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, (100 - part).toFloat()))
+        track.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(activity, 6)).apply { topMargin = Ui.dp(activity, 6) }
+        return track
+    }
+}

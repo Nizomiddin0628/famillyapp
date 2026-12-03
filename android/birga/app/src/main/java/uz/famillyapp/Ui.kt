@@ -113,6 +113,67 @@ object Ui {
         button.alpha = if (busy) 0.6f else 1f
     }
 
+    /** One place of a bottom menu: its name and icon, whether it is this screen, and what a tap does. */
+    class Place(val name: String, val icon: Int, val current: Boolean, val onTap: () -> Unit)
+
+    /**
+     * The floating bottom menu of design v2, for the screens that are not parent.Screen (the
+     * child's part; parent.Screen has its own tabs). The page's last lines keep clear of it.
+     */
+    fun menu(activity: Activity, page: LinearLayout, places: List<Place>) {
+        val root = activity.findViewById<View>(android.R.id.content) as? android.widget.FrameLayout ?: return
+        val bar = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER
+            background = rounded(activity, R.color.card, 28)
+            elevation = dp(activity, 8).toFloat()
+            setPadding(dp(activity, 6), dp(activity, 6), dp(activity, 6), dp(activity, 6))
+        }
+        for (place in places) {
+            val color = activity.getColor(if (place.current) R.color.brand else R.color.text_second)
+            val item = LinearLayout(activity).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = android.view.Gravity.CENTER
+                background = if (place.current) rounded(activity, R.color.brand_tint, 22) else null
+                setPadding(dp(activity, 6), dp(activity, 6), dp(activity, 6), dp(activity, 6))
+                contentDescription = place.name
+            }
+            item.addView(android.widget.ImageView(activity).apply {
+                setImageResource(place.icon)
+                imageTintList = ColorStateList.valueOf(color)
+            }, LinearLayout.LayoutParams(dp(activity, 24), dp(activity, 24)))
+            item.addView(label(activity, place.name, 12f, if (place.current) R.color.brand else R.color.text_second, weight = 600).apply {
+                maxLines = 1
+            })
+            tap(item, 22) { place.onTap() }
+            bar.addView(item, LinearLayout.LayoutParams(0, dp(activity, 56), 1f).apply {
+                leftMargin = dp(activity, 2)
+                rightMargin = dp(activity, 2)
+            })
+        }
+        val side = dp(activity, 20)
+        val params = android.widget.FrameLayout.LayoutParams(
+            android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+            android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
+            android.view.Gravity.BOTTOM,
+        )
+        params.setMargins(side, 0, side, dp(activity, 14))
+        root.addView(bar, params)
+        // Above the navigation bar from Android 15, where the app draws behind it.
+        bar.setOnApplyWindowInsetsListener { view, insets ->
+            val bottom = if (Build.VERSION.SDK_INT >= 30) {
+                insets.getInsets(WindowInsets.Type.systemBars()).bottom
+            } else {
+                @Suppress("DEPRECATION")
+                insets.systemWindowInsetBottom
+            }
+            (view.layoutParams as android.widget.FrameLayout.LayoutParams).bottomMargin = dp(activity, 14) + bottom
+            view.requestLayout()
+            insets
+        }
+        page.setPadding(page.paddingLeft, page.paddingTop, page.paddingRight, dp(activity, 108))
+    }
+
     /** Space between two views of a column. */
     fun gap(context: Context, heightDp: Int): View =
         View(context).apply { layoutParams = LinearLayout.LayoutParams(1, dp(context, heightDp)) }

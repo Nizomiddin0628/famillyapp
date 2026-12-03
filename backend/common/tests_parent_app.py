@@ -192,6 +192,45 @@ class ParentAppTests(TaskTestCase):
         self.assertEqual(me.data["child"]["name"], "Amir")
         has(self, me.data["family"], "name", "timezone")
 
+    def test_health_screens(self):
+        """Sog'lom hayot: the family's table, the adult's own steps and runs, an exercise task, the goals."""
+        import uuid
+
+        from django.utils import timezone
+
+        day = self.today.isoformat()
+        self.assertEqual(self.client.put("/api/v1/me/steps/", {"date": day, "steps": 4200}, format="json").status_code, 204)
+        run = {"client_id": str(uuid.uuid4()), "kind": "run", "method": "gps", "date": day,
+               "started_at": timezone.now().isoformat(), "seconds": 600, "distance_m": 1500, "steps": 1800}
+        saved = self.client.post("/api/v1/me/workouts/", run, format="json")
+        self.assertEqual(saved.status_code, 201, saved.data)
+        has(self, saved.data, "workout", "task_problem")
+        page = self.client.get(f"/api/v1/families/{self.family_id}/health/").data
+        has(self, page, "date", "people")
+        person = page["people"][0]
+        has(self, person, "kind", "id", "name", "steps_goal", "run_goal_m", "steps_today", "week", "run_m_today", "run_m_week", "workouts_today")
+        has(self, person["week"][0], "date", "steps")
+        has(self, person["workouts_today"][0], "kind", "count", "seconds", "distance_m", "steps", "method", "started_at")
+        self.assertEqual(self.client.patch("/api/v1/me/", {"steps_goal": 9000}, format="json").data["steps_goal"], 9000)
+        goals = self.client.patch(f"/api/v1/children/{self.child_id}/", {"steps_goal": 7000, "run_goal_m": 1500}, format="json")
+        has(self, goals.data, "steps_goal", "run_goal_m")
+
+        # "Vazifa berish", Mashq: what to do and how many times; no photo.
+        task = self.client.post(
+            f"/api/v1/families/{self.family_id}/tasks/",
+            {"child": self.child_id, "title": "Adjimaniya", "exercise": "pushup", "exercise_target": 10, "repeat": "daily", "points": 5},
+            format="json",
+        )
+        self.assertEqual(task.status_code, 201, task.data)
+        has(self, task.data, "exercise", "exercise_target")
+        day_list = self.client.get(f"/api/v1/children/{self.child_id}/day/").data["tasks"]
+        has(self, next(t for t in day_list if t["id"] == task.data["id"]), "exercise", "exercise_target")
+        done = {**run, "client_id": str(uuid.uuid4()), "kind": "pushup", "method": "sensor", "count": 10, "task": task.data["id"]}
+        self.assertEqual(self.phone.post("/api/v1/device/workouts/", done, format="json").data["task_problem"], "")
+        waiting = self.client.get(f"/api/v1/families/{self.family_id}/submissions/").data
+        has(self, waiting[0], "workout")
+        has(self, waiting[0]["workout"], "kind", "count", "seconds", "method")
+
     def test_task_and_review_screens(self):
         templates = self.client.get("/api/v1/task-templates/").data
         has(self, templates[0], "id", "title_uz", "points", "bonus_minutes", "requires_photo")

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Exercise picture: Plank (Sog'lom hayot). Stick figure in the brand colour. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100dp"
+    android:height="72dp"
+    android:viewportWidth="100"
+    android:viewportHeight="72">
+    <path
+        android:pathData="M77,34 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0"
+        android:fillColor="@color/brand"
+        android:strokeColor="@color/brand"
+        android:strokeWidth="7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M74,40 L16,54"
+        android:strokeColor="@color/brand"
+        android:strokeWidth="7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M70,42 L68,58 L80,58"
+        android:strokeColor="@color/brand"
+        android:strokeWidth="7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M16,54 L12,60"
+        android:strokeColor="@color/brand"
+        android:strokeWidth="7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M6,63 L94,63"
+        android:strokeColor="@color/brand"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

@@ -1,0 +1,361 @@
+package uz.famillyapp.health
+
+import uz.famillyapp.R
+
+import android.Manifest
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.content.pm.ServiceInfo
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
+import android.location.Location
+import android.location.LocationListener
+import android.location.LocationManager
+import android.media.AudioManager
+import android.media.ToneGenerator
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.IBinder
+import android.os.Looper
+import android.os.SystemClock
+import org.json.JSONObject
+import java.time.Instant
+import java.util.UUID
+
+/**
+ * A run, kept going while the phone is in a pocket with the screen off: a foreground service of
+ * the "location" kind with its own notification. Distance from GPS fixes (no Google libraries:
+ * the phone's own LocationManager), steps from the step counter. The run screen (RunActivity)
+ * reads the numbers from here.
+ */
+class RunService : Service() {
+
+    companion object {
+        const val ACTION_START = "start"
+        const val ACTION_PAUSE = "pause"
+        const val ACTION_RESUME = "resume"
+        const val ACTION_STOP = "stop"
+        const val EXTRA_WHO = "who"
+
+        private const val CHANNEL = "run"
+        private const val NOTIFICATION = 3
+
+        /** A fix worse than this (metres) is not used: in a city it is often 50 m off. */
+        private const val WORST_ACCURACY_M = 25f
+
+        /** Faster than this between two fixes (m/s, 43 km/h) is GPS jumping, not running. */
+        private const val FASTEST_MPS = 12f
+
+        @Volatile
+        var running = false
+            private set
+
+        @Volatile
+        var paused = false
+            private set
+
+        @Volatile
+        var distanceM = 0.0
+            private set
+
+        @Volatile
+        var steps = 0
+            private set
+
+        /** Whether GPS has given a usable fix yet. */
+        @Volatile
+        var located = false
+            private set
+
+        @Volatile
+        private var activeMs = 0L
+
+        @Volatile
+        private var resumedAt = 0L
+
+        /** The run that ended last, as sent to the server; the run screen shows it until a new run starts. */
+        @Volatile
+        var finished: JSONObject? = null
+            private set
+
+        /** What the server said about [finished]: null = not sent yet (no internet). */
+        @Volatile
+        var finishedProblem: String? = null
+            private set
+
+        @Volatile
+        var finishedSent = false
+            private set
+
+        /** When [finished] ended (elapsedRealtime): the run screen shows it for a while only. */
+        @Volatile
+        var finishedAt = 0L
+            private set
+
+        fun seconds(): Int {
+            val now = if (running && !paused) SystemClock.elapsedRealtime() - resumedAt else 0L
+            return ((activeMs + now) / 1000L).toInt()
+        }
+
+        fun command(context: Context, action: String, who: String = HealthSync.CHILD) {
+            val intent = Intent(context, RunService::class.java).setAction(action).putExtra(EXTRA_WHO, who)
+            if (action == ACTION_START) context.startForegroundService(intent) else context.startService(intent)
+        }
+
+        fun canStart(context: Context): Boolean =
+            context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+
+        fun gpsOn(context: Context): Boolean =
+            context.getSystemService(LocationManager::class.java)?.isProviderEnabled(LocationManager.GPS_PROVIDER) == true
+    }
+
+    private val handler = Handler(Looper.getMainLooper())
+    private var who = HealthSync.CHILD
+    private var startedAt = ""
+    private var last: Location? = null
+    private var lastCounter = -1L
+    private var kilometres = 0
+    private var tones: ToneGenerator? = null
+
+    private val location = object : LocationListener {
+        override fun onLocationChanged(location: Location) = moved(location)
+
+        // Before Android 11 these are not optional: a phone turning GPS off would crash the app.
+        override fun onProviderEnabled(provider: String) {}
+
+        override fun onProviderDisabled(provider: String) {}
+
+        @Deprecated("Called by Android 10 and older only.")
+        override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
+    }
+
+    private val stepCounter = object : SensorEventListener {
+        override fun onSensorChanged(event: SensorEvent) {
+            val value = event.values[0].toLong()
+            if (lastCounter >= 0 && value >= lastCounter && !paused) steps += (value - lastCounter).toInt()
+            lastCounter = value
+        }
+
+        override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+    }
+
+    private val ticker = object : Runnable {
+        override fun run() {
+            if (!running) return
+            notifyNow()
+            handler.postDelayed(this, 5_000L)
+        }
+    }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        when (intent?.action) {
+            ACTION_START -> start(intent.getStringExtra(EXTRA_WHO) ?: HealthSync.CHILD)
+            ACTION_PAUSE -> if (running && !paused) {
+                activeMs += SystemClock.elapsedRealtime() - resumedAt
+                paused = true
+                last = null // the walk back from a break is not part of the run
+                notifyNow()
+            }
+            ACTION_RESUME -> if (running && paused) {
+                resumedAt = SystemClock.elapsedRealtime()
+                paused = false
+                notifyNow()
+            }
+            ACTION_STOP -> stop()
+            // Restarted by Android after it had to stop the app: that run is gone.
+            else -> if (!running) stopSelf()
+        }
+        return START_NOT_STICKY
+    }
+
+    private fun start(forWho: String) {
+        if (running) return
+        who = forWho
+        // Android wants the notification within seconds of the start, and refuses a "location"
+        // service without the location permission (the run screen asks for it first).
+        try {
+            startForegroundNow(notification())
+        } catch (e: Exception) {
+            stopSelf()
+            return
+        }
+        if (!canStart(this)) {
+            stopSelfNow()
+            return
+        }
+        running = true
+        paused = false
+        distanceM = 0.0
+        steps = 0
+        located = false
+        activeMs = 0L
+        resumedAt = SystemClock.elapsedRealtime()
+        startedAt = Instant.now().toString()
+        finished = null
+        finishedProblem = null
+        finishedSent = false
+        last = null
+        lastCounter = -1L
+        kilometres = 0
+        tones = try {
+            ToneGenerator(AudioManager.STREAM_NOTIFICATION, 90)
+        } catch (e: Exception) {
+            null
+        }
+        try {
+            getSystemService(LocationManager::class.java)?.requestLocationUpdates(LocationManager.GPS_PROVIDER, 2_000L, 0f, location, Looper.getMainLooper())
+        } catch (e: SecurityException) {
+            stopSelfNow()
+            return
+        }
+        if (Steps.allowed(this)) {
+            val sensors = getSystemService(SensorManager::class.java)
+            sensors?.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)?.let { sensors.registerListener(stepCounter, it, SensorManager.SENSOR_DELAY_NORMAL) }
+        }
+        handler.post(ticker)
+    }
+
+    private fun moved(fix: Location) {
+        if (!running || paused) return
+        if (fix.hasAccuracy() && fix.accuracy > WORST_ACCURACY_M) return
+        located = true
+        val before = last
+        if (before == null) {
+            last = fix
+            return
+        }
+        val metres = before.distanceTo(fix)
+        val seconds = (fix.time - before.time) / 1000f
+        if (seconds <= 0f || metres / seconds > FASTEST_MPS) return
+        // Small moves are mostly GPS noise while standing: they add up only once they are real.
+        if (metres < 3f) return
+        distanceM += metres
+        last = fix
+        val km = (distanceM / 1000).toInt()
+        if (km > kilometres) {
+            kilometres = km
+            tones?.startTone(ToneGenerator.TONE_PROP_ACK, 400) // every kilometre, heard from the pocket
+        }
+    }
+
+    private fun stop() {
+        if (!running) {
+            stopSelfNow()
+            return
+        }
+        if (!paused) activeMs += SystemClock.elapsedRealtime() - resumedAt
+        running = false
+        paused = false
+        val body = JSONObject()
+            .put("client_id", UUID.randomUUID().toString())
+            .put("kind", "run")
+            .put("method", "gps")
+            .put("date", Steps.day())
+            .put("started_at", startedAt)
+            .put("seconds", (activeMs / 1000L).toInt())
+            .put("distance_m", distanceM.toInt())
+            .put("steps", steps)
+        finished = body
+        finishedAt = SystemClock.elapsedRealtime()
+        HealthSync.saveWorkout(this, who, body) { problem ->
+            finishedProblem = problem
+            finishedSent = problem != null
+        }
+        stopSelfNow()
+    }
+
+    private fun stopSelfNow() {
+        handler.removeCallbacks(ticker)
+        try {
+            getSystemService(LocationManager::class.java)?.removeUpdates(location)
+        } catch (e: Exception) {
+            // Never started.
+        }
+        getSystemService(SensorManager::class.java)?.unregisterListener(stepCounter)
+        tones?.release()
+        tones = null
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        stopSelf()
+    }
+
+    override fun onDestroy() {
+        handler.removeCallbacks(ticker)
+        super.onDestroy()
+    }
+
+    private fun notifyNow() {
+        getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION, notification())
+    }
+
+    private fun notification(): Notification {
+        val manager = getSystemService(NotificationManager::class.java)
+        manager?.createNotificationChannel(NotificationChannel(CHANNEL, "Yugurish", NotificationManager.IMPORTANCE_LOW))
+        val open = PendingIntent.getActivity(
+            this,
+            3,
+            Intent(this, RunActivity::class.java).putExtra(RunActivity.EXTRA_WHO, who).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val line = "${Format.km(distanceM)} km · ${Format.clock(seconds())}" + if (paused) " · pauza" else ""
+        return Notification.Builder(this, CHANNEL)
+            .setSmallIcon(R.drawable.ic_notify)
+            .setContentTitle("Yugurish")
+            .setContentText(line)
+            .setContentIntent(open)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .build()
+    }
+
+    private fun startForegroundNow(notification: Notification) {
+        if (Build.VERSION.SDK_INT >= 29) {
+            startForeground(NOTIFICATION, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
+        } else {
+            startForeground(NOTIFICATION, notification)
+        }
+    }
+}
+
+/** Numbers the way Uzbek screens write them. */
+object Format {
+    /** 1240.0 → "1,24". */
+    fun km(metres: Double): String {
+        val hundredths = (metres / 10).toInt()
+        return "${hundredths / 100},${"%02d".format(hundredths % 100)}"
+    }
+
+    /** 511 → "08:31"; an hour or more → "1:02:05". */
+    fun clock(seconds: Int): String {
+        val s = seconds.coerceAtLeast(0)
+        return if (s >= 3600) "${s / 3600}:${"%02d".format(s / 60 % 60)}:${"%02d".format(s % 60)}" else "${"%02d".format(s / 60)}:${"%02d".format(s % 60)}"
+    }
+
+    /** Minutes a kilometre: 511 s for 1240 m → "6:52"; "–" before there is a distance. */
+    fun pace(seconds: Int, metres: Double): String {
+        if (metres < 50) return "–"
+        val perKm = (seconds / (metres / 1000)).toInt()
+        return "${perKm / 60}:${"%02d".format(perKm % 60)}"
+    }
+
+    /** 12430 → "12 430". */
+    fun number(value: Int): String {
+        val text = value.toString()
+        val out = StringBuilder()
+        for ((i, c) in text.withIndex()) {
+            if (i > 0 && (text.length - i) % 3 == 0) out.append(' ')
+            out.append(c)
+        }
+        return out.toString()
+    }
+}

@@ -71,7 +71,7 @@ object Queues {
     fun size(context: Context, name: String): Int = items(context, name).size
 
     fun clearAll(context: Context) = synchronized(lock) {
-        for (name in listOf(SUBMISSIONS, LOCATIONS, SOS)) file(context, name).delete()
+        for (name in listOf(SUBMISSIONS, LOCATIONS, SOS, uz.famillyapp.health.HealthSync.CHILD_QUEUE)) file(context, name).delete()
         Photos.deleteAll(context)
     }
 
@@ -94,6 +94,10 @@ data class TaskItem(
     val status: String?,
     val note: String,
     val pointsAwarded: Int,
+    /** An exercise the phone counts (health.Exercises code), "" for an ordinary task. */
+    val exercise: String = "",
+    /** Times, or seconds for the plank. */
+    val exerciseTarget: Int = 0,
 )
 
 /** One reward of the child (GET device/rewards/). */
@@ -121,6 +125,8 @@ object Lists {
                 status = submission?.optString("status")?.takeIf { it.isNotEmpty() },
                 note = submission?.optString("review_note").orEmpty(),
                 pointsAwarded = submission?.optInt("points_awarded") ?: 0,
+                exercise = task.optString("exercise"),
+                exerciseTarget = task.optInt("exercise_target"),
             )
         }
     }

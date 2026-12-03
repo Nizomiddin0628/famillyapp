@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     "rewards",
     "rules",
     "activity",
+    "health",
     "billing",
     "push",
     "tgbot",
@@ -179,7 +180,7 @@ DOCS_PUBLIC = env_bool("DOCS_PUBLIC", DEBUG)
 SPECTACULAR_SETTINGS = {
     "TITLE": "Family app API",
     "DESCRIPTION": "Backend for the parent app and the child companion app.",
-    "VERSION": "0.6.3",
+    "VERSION": "0.7.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
     "SERVE_PERMISSIONS": [
@@ -193,6 +194,8 @@ SPECTACULAR_SETTINGS = {
         "RewardStatusEnum": "rewards.models.Reward.Status",
         "SupportKindEnum": "support.models.SupportRequest.Kind",
         "DeviceAlertKindEnum": ["protection_off", "uninstall_attempt"],
+        "WorkoutKindEnum": "health.models.Kind",
+        "PersonKindEnum": ["child", "adult"],
     },
 }
 

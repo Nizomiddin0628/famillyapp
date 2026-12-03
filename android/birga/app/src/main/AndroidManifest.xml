@@ -18,12 +18,25 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    <!-- Sogʻlom hayot: the phone's step counter (Android 10+ asks), and a run tracked with the screen off. -->
+    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <!-- Not CAMERA: the phone's own camera app takes task photos, which needs no permission. -->
     <uses-feature
         android:name="android.hardware.location"
         android:required="false" />
     <uses-feature
         android:name="android.hardware.camera"
+        android:required="false" />
+    <!-- Counting exercises and steps: a phone without these counts by hand. -->
+    <uses-feature
+        android:name="android.hardware.sensor.stepcounter"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.sensor.proximity"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.sensor.accelerometer"
         android:required="false" />
 
     <queries>
@@ -164,6 +177,20 @@
         </receiver>
         <receiver
             android:name=".child.HeartbeatReceiver"
+            android:exported="false" />
+
+        <!-- ===== Sogʻlom hayot: both parts (health/) ===== -->
+        <activity android:name=".health.HealthActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
+        <activity android:name=".health.ExerciseActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
+        <!-- A turn of the phone must not lose the count. -->
+        <activity android:name=".health.CountActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
+        <activity android:name=".health.RunActivity" android:exported="false" android:launchMode="singleTop" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
+        <service
+            android:name=".health.RunService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
+        <receiver
+            android:name=".health.StepsReceiver"
             android:exported="false" />
 
         <!-- ===== A parent's (or grandparent's) phone ===== -->

@@ -32,6 +32,7 @@ class RewardsActivity : Activity() {
 
         list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         page.addView(list)
+        ChildMenu.show(this, page, ChildMenu.REWARDS)
     }
 
     override fun onResume() {

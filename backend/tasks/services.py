@@ -19,7 +19,7 @@ from rewards.models import PointEntry
 from rules import services as rules
 
 from . import photos
-from .models import Task, TaskSubmission, TaskTemplate
+from .models import Category, Task, TaskSubmission, TaskTemplate
 
 OPEN_STATUSES = [TaskSubmission.Status.PENDING, TaskSubmission.Status.APPROVED]
 
@@ -78,6 +78,7 @@ def create_adult_task(family, assignee, user, data: dict) -> Task:
         fields.update(title=getattr(template, f"title_{lang}", "") or template.title_uz, category=template.category)
     fields.update({k: v for k, v in data.items() if k not in {"template", "child", "assignee"}})
     fields["requires_photo"] = False  # adults mark their own tasks done
+    fields["exercise"], fields["exercise_target"] = "", 0  # an adult's own exercise is a plain task
     if not fields.get("title"):
         raise ApiError("title_required", "Give a title or choose a template.")
     fields.setdefault("start_date", family_today(family))
@@ -197,6 +198,9 @@ def create_task(child: Child, user, data: dict) -> Task:
     else:
         fields["bonus_minutes"] = rules.rule_for(child).bonus_per_task_minutes
     fields.update({k: v for k, v in data.items() if k not in {"template", "child"}})
+    if fields.get("exercise"):
+        fields.setdefault("category", Category.SPORT)
+    _check_exercise(fields)
     if not fields.get("title"):
         raise ApiError("title_required", "Give a title or choose a template.")
     fields.setdefault("start_date", family_today(child.family))
@@ -206,9 +210,23 @@ def create_task(child: Child, user, data: dict) -> Task:
     return task
 
 
+def _check_exercise(fields: dict) -> None:
+    """An exercise task needs a target, and the phone's count is its proof: no photo."""
+    if not fields.get("exercise"):
+        fields["exercise_target"] = 0
+        return
+    if fields.get("exercise_target", 0) < 1:
+        raise ApiError("target_required", "Say how many times (or seconds) the exercise is done.")
+    fields["requires_photo"] = False
+
+
 def update_task(task: Task, data: dict) -> Task:
     for name, value in data.items():
         setattr(task, name, value)
+    if task.child_id:
+        fields = {"exercise": task.exercise, "exercise_target": task.exercise_target, "requires_photo": task.requires_photo}
+        _check_exercise(fields)
+        task.exercise_target, task.requires_photo = fields["exercise_target"], fields["requires_photo"]
     _check_dates(task.start_date, task.end_date)
     task.save()
     if task.child_id:
@@ -229,11 +247,13 @@ def archive_task(task: Task) -> None:
 
 
 @transaction.atomic
-def submit(device, task_id, for_date: date, photo_key: str) -> tuple[TaskSubmission, bool]:
+def submit(device, task_id, for_date: date, photo_key: str, counted: bool = False) -> tuple[TaskSubmission, bool]:
     """Hand in a task for a day. Returns the submission and whether it was newly created.
 
     Sending the same hand-in again (the phone retries after a lost answer) changes nothing.
     A rejected task may be handed in again; a pending one may get a new photo.
+    An exercise task is handed in only by a workout that reached its target ([counted], from
+    health.services.record_workout), never by the plain "done" request.
     """
     child = device.child
     task = Task.objects.select_for_update().filter(pk=task_id, child=child).first()
@@ -245,6 +265,8 @@ def submit(device, task_id, for_date: date, photo_key: str) -> tuple[TaskSubmiss
     existing = TaskSubmission.objects.select_for_update().filter(task=task, for_date=for_date).first()
     if existing is None and (not falls_on(task, for_date) or _once_done_before(task, for_date)):
         raise ApiError("task_not_due", "This task is not due on that day.")
+    if task.exercise and not counted:
+        raise ApiError("workout_required", "An exercise task is handed in by counting it (POST device/workouts/).")
     if task.requires_photo and not photo_key:
         raise ApiError("photo_required", "This task needs a photo.")
     if photo_key and not photos.belongs_to(photo_key, child.pk):

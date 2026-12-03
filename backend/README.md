@@ -1,4 +1,4 @@
-# Oilaviy ilova: backend (0.6.3)
+# Oilaviy ilova: backend (0.7.0)
 
 Ota-ona ilovasi va bola telefonidagi ilova uchun server. Django 5.2, Django REST Framework, PostgreSQL, Redis.
 
@@ -29,6 +29,7 @@ Ota-ona ilovasi va bola telefonidagi ilova uchun server. Django 5.2, Django REST
 | Server xatolari va yangi murojaatlar jamoa Telegram guruhiga | Tayyor (0.5) |
 | Murojaatlar (ota-ona va bola ilovasidan), admin'da ko'rish | API tayyor (0.5) |
 | Pilot ko'rsatkichlari: `manage.py pilot_metrics` | Tayyor (0.5) |
+| Sog'lom hayot (`health`): har kunlik qadam (bola va kattalar), yugurish va mashqlar, oila reytingi, bola va katta uchun maqsad; "Ertalabki mashq" vazifasi (`Task.exercise`): bola telefoni sanab, maqsadga yetganda o'zi topshiradi, ota-ona odatdagidek tasdiqlaydi | API tayyor (0.7) |
 | Payme/Click, rasmlar uchun Cloudflare R2 | Keyin (qaror bo'yicha) |
 
 ## Bepul va Premium
@@ -154,6 +155,11 @@ python manage.py test
 | `PUT device/usage/` | Bola ilovasi | Kunlik foydalanish vaqti (7 kun orqagacha) |
 | `POST device/locations/` | Bola ilovasi | Joylashuvlar (bir yuborishda 100 tagacha). Qayta yuborish xavfsiz: bir telefonning bir vaqtdagi nuqtasi bir marta saqlanadi |
 | `POST device/sos/` | Bola ilovasi | SOS tugmasi: hamma kattalarga shoshilinch xabar |
+| `PUT device/steps/` | Bola ilovasi | Bugungi (yoki 7 kun ichidagi) qadamlar jami. Faqat oshadi |
+| `POST device/workouts/` | Bola ilovasi | Yugurish yoki mashq (`client_id` bilan, qayta yuborish xavfsiz). `task` bilan: maqsadga yetgan mashq vazifani topshiradi; `task_problem` nima uchun topshirilmaganini aytadi |
+| `GET device/health/` | Bola ilovasi | Bolaning o'z haftasi (`me`) va oila reytingi (`people`) |
+| `PUT me/steps/`, `POST me/workouts/` | Ota-ona ilovasi | Kattaning o'z qadamlari, yugurishi va mashqlari |
+| `GET families/{id}/health/` | Ota-ona ilovasi | Butun oila: har bola va katta bugun va hafta bo'yicha qadam, yugurish, bugungi mashqlar; ko'p qadam birinchi. Maqsadlar: `PATCH children/{id}/` (`steps_goal`, `run_goal_m`), `PATCH me/` (`steps_goal`) |
 | `POST device/alerts/` | Bola ilovasi | Himoya kuchsizlandi: ruxsat olib tashlandi yoki ilovani o'chirishga urinish |
 | `GET, POST, PATCH, DELETE me/telegram/` | Ota-ona ilovasi | Telegram holati; ulash havolasi; haftalik hisobotni yoqish/o'chirish; uzish |
 | `POST support/` | Ota-ona ilovasi | Jamoaga murojaat: savol, muammo yoki g'oya |

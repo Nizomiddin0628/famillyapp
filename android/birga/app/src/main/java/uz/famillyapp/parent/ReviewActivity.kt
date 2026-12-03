@@ -79,6 +79,21 @@ class ReviewActivity : Screen() {
                     }
                 }
             }
+        } else if (item.optJSONObject("workout") != null) {
+            // An exercise task: what the child's phone counted is the proof.
+            val workout = item.optJSONObject("workout") ?: JSONObject()
+            val exercise = uz.famillyapp.health.Exercises.byCode(workout.optString("kind"))
+            val amount = if (exercise?.timed == true) workout.optInt("seconds") else workout.optInt("count")
+            val how = when (workout.optString("method")) {
+                "manual" -> "qoʻlda sanalgan (telefonda sensor yoʻq)"
+                "camera" -> "kamera bilan sanalgan"
+                else -> "telefon sensori sanagan"
+            }
+            val box = Ui.card(this, R.color.teal_tint, 18)
+            box.addView(text("${exercise?.name ?: "Mashq"}: $amount ${exercise?.unit ?: "marta"}", 17f, weight = 700))
+            box.addView(text("${uz.famillyapp.health.Format.clock(workout.optInt("seconds"))} ichida · $how", 14f))
+            card.addView(Ui.gap(this, 10))
+            card.addView(box)
         } else {
             card.addView(text("Rasmsiz vazifa", 14f, R.color.text_second))
         }

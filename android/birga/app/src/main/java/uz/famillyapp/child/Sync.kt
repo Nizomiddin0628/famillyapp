@@ -199,10 +199,16 @@ object Sync {
             if (location != null) place(context, location)
             Journal.add(context, "PLACE", if (location != null) "taken" else "none")
         }
-        if (!online) return
+        // Steps are read offline too: the counter keeps them until they can be sent.
+        if (!online) {
+            uz.famillyapp.health.Steps.read(context, 3_000L)
+            return
+        }
         sosNow(context)
         locationsNow(context)
         usageNow(context)
+        uz.famillyapp.health.HealthSync.stepsNow(context, uz.famillyapp.health.HealthSync.CHILD)
+        uz.famillyapp.health.HealthSync.flushNow(context, uz.famillyapp.health.HealthSync.CHILD)
     }
 
     /** The apps with an icon, so the parent can choose which ones to block. Sent when the list changes, or once a day. */
@@ -251,6 +257,7 @@ object Sync {
         submissionsNow(context)
         locationsNow(context)
         usageNow(context)
+        uz.famillyapp.health.HealthSync.flushNow(context, uz.famillyapp.health.HealthSync.CHILD)
     }
 
     private fun listsNow(context: Context) {

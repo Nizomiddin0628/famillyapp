@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Family app API
-  version: 0.6.3
+  version: 0.7.0
   description: Backend for the parent app and the child companion app.
 paths:
   /api/v1/auth/code/:
@@ -600,6 +600,21 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/device/health/:
+    get:
+      operationId: v1_device_health_retrieve
+      description: The child's own week and the family's table (everyone's steps today).
+      tags:
+      - health
+      security:
+      - deviceToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceHealth'
+          description: ''
   /api/v1/device/heartbeat/:
     post:
       operationId: v1_device_heartbeat_create
@@ -727,6 +742,24 @@ paths:
       responses:
         '201':
           description: No response body
+  /api/v1/device/steps/:
+    put:
+      operationId: v1_device_steps_update
+      description: 'The child''s steps today (or a day of the last week): the day''s
+        total so far.'
+      tags:
+      - health
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StepsRequest'
+        required: true
+      security:
+      - deviceToken: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/device/support/:
     post:
       operationId: v1_device_support_create
@@ -824,6 +857,35 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/device/workouts/:
+    post:
+      operationId: v1_device_workouts_create
+      description: |-
+        A run or an exercise. With task (an exercise task) that reached its target, the task is
+        handed in for the parents to review. 201 = saved, 200 = already saved (safe to retry).
+      tags:
+      - health
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceWorkoutUploadRequest'
+        required: true
+      security:
+      - deviceToken: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkoutResult'
+          description: ''
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkoutResult'
+          description: ''
   /api/v1/devices/{device_id}/:
     delete:
       operationId: v1_devices_destroy
@@ -1036,6 +1098,30 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Child'
+          description: ''
+  /api/v1/families/{family_id}/health/:
+    get:
+      operationId: v1_families_health_retrieve
+      description: |-
+        Sog'lom hayot for the whole family: every child's and adult's steps, runs and today's
+        workouts, most steps first. Any member.
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - health
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyHealth'
           description: ''
   /api/v1/families/{family_id}/invites/:
     get:
@@ -1448,6 +1534,24 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/me/steps/:
+    put:
+      operationId: v1_me_steps_update
+      description: 'The signed-in adult''s own steps: the day''s total so far, from
+        the adult''s phone.'
+      tags:
+      - health
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StepsRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/me/telegram/:
     get:
       operationId: v1_me_telegram_retrieve
@@ -1507,6 +1611,33 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/me/workouts/:
+    post:
+      operationId: v1_me_workouts_create
+      description: The adult's own run or exercise. 201 = saved, 200 = already saved.
+      tags:
+      - health
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkoutUploadRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkoutResult'
+          description: ''
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkoutResult'
+          description: ''
   /api/v1/pair/:
     post:
       operationId: v1_pair_create
@@ -1978,6 +2109,9 @@ components:
       description: |-
         * `child` - Child
         * `parent` - Parent
+    BlankEnum:
+      enum:
+      - ''
     CategoryEnum:
       enum:
       - home
@@ -2024,6 +2158,16 @@ components:
           nullable: true
           readOnly: true
           description: Last contact from any of the child's phones.
+        steps_goal:
+          type: integer
+          maximum: 50000
+          minimum: 500
+          description: Steps a day (Sog'lom hayot).
+        run_goal_m:
+          type: integer
+          maximum: 42195
+          minimum: 100
+          description: Metres to run a day.
       required:
       - id
       - is_paired
@@ -2081,6 +2225,16 @@ components:
           minLength: 1
           description: Key of a built-in avatar picture.
           maxLength: 32
+        steps_goal:
+          type: integer
+          maximum: 50000
+          minimum: 500
+          description: Steps a day (Sog'lom hayot).
+        run_goal_m:
+          type: integer
+          maximum: 42195
+          minimum: 100
+          description: Metres to run a day.
       required:
       - name
     ChildRewards:
@@ -2127,6 +2281,16 @@ components:
           nullable: true
           readOnly: true
           description: Last contact from any of the child's phones.
+        steps_goal:
+          type: integer
+          maximum: 50000
+          minimum: 500
+          description: Steps a day (Sog'lom hayot).
+        run_goal_m:
+          type: integer
+          maximum: 42195
+          minimum: 100
+          description: Metres to run a day.
         tasks_total:
           type: integer
           readOnly: true
@@ -2229,6 +2393,17 @@ components:
       required:
       - date
       - tasks
+    DaySteps:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        steps:
+          type: integer
+      required:
+      - date
+      - steps
     DayTask:
       type: object
       description: One task on one day, with that day's hand-in (null = not handed
@@ -2253,6 +2428,11 @@ components:
           type: string
           format: time
           nullable: true
+        exercise:
+          type: string
+          description: '"" = an ordinary task.'
+        exercise_target:
+          type: integer
         submission:
           allOf:
           - $ref: '#/components/schemas/SubmissionBrief'
@@ -2261,6 +2441,8 @@ components:
       - bonus_minutes
       - category
       - due_time
+      - exercise
+      - exercise_target
       - id
       - points
       - repeat
@@ -2357,6 +2539,26 @@ components:
       required:
       - id
       - name
+    DeviceHealth:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+          description: Today in the family's time zone.
+        people:
+          type: array
+          items:
+            $ref: '#/components/schemas/Person'
+          description: Most steps today first.
+        me:
+          allOf:
+          - $ref: '#/components/schemas/Person'
+          description: This phone's child.
+      required:
+      - date
+      - me
+      - people
     DeviceMe:
       type: object
       description: What the child app knows about itself. Child and family stay hidden
@@ -2445,6 +2647,54 @@ components:
         * `pending` - Waiting for a parent
         * `active` - Connected
         * `revoked` - Disconnected
+    DeviceWorkoutUploadRequest:
+      type: object
+      properties:
+        client_id:
+          type: string
+          format: uuid
+          description: Made by the phone once; send the same one when retrying.
+        kind:
+          $ref: '#/components/schemas/WorkoutKindEnum'
+        method:
+          allOf:
+          - $ref: '#/components/schemas/MethodEnum'
+          default: sensor
+        date:
+          type: string
+          format: date
+        started_at:
+          type: string
+          format: date-time
+        count:
+          type: integer
+          maximum: 5000
+          minimum: 0
+          default: 0
+        seconds:
+          type: integer
+          maximum: 86400
+          minimum: 0
+          default: 0
+        distance_m:
+          type: integer
+          maximum: 200000
+          minimum: 0
+          default: 0
+        steps:
+          type: integer
+          maximum: 300000
+          minimum: 0
+          default: 0
+        task:
+          type: string
+          format: uuid
+          description: The exercise task this was done for.
+      required:
+      - client_id
+      - date
+      - kind
+      - started_at
     DoneRequest:
       type: object
       properties:
@@ -2459,6 +2709,20 @@ components:
       - shutdown
       type: string
       description: '* `shutdown` - shutdown'
+    ExerciseEnum:
+      enum:
+      - pushup
+      - squat
+      - jumping_jack
+      - pullup
+      - plank
+      type: string
+      description: |-
+        * `pushup` - Push-ups
+        * `squat` - Squats
+        * `jumping_jack` - Jumping jacks
+        * `pullup` - Pull-ups
+        * `plank` - Plank (seconds)
     Family:
       type: object
       properties:
@@ -2497,6 +2761,21 @@ components:
       - name
       - plan
       - role
+    FamilyHealth:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+          description: Today in the family's time zone.
+        people:
+          type: array
+          items:
+            $ref: '#/components/schemas/Person'
+          description: Most steps today first.
+      required:
+      - date
+      - people
     FamilyPlan:
       type: object
       description: The plan the family has now. The app shows or hides features by
@@ -2825,6 +3104,18 @@ components:
       - due
       - full_name
       - user_id
+    MethodEnum:
+      enum:
+      - sensor
+      - camera
+      - gps
+      - manual
+      type: string
+      description: |-
+        * `sensor` - Phone sensor
+        * `camera` - Camera (AI)
+        * `gps` - GPS
+        * `manual` - Typed in
     ModeEnum:
       enum:
       - blocked
@@ -2990,6 +3281,16 @@ components:
           minLength: 1
           description: Key of a built-in avatar picture.
           maxLength: 32
+        steps_goal:
+          type: integer
+          maximum: 50000
+          minimum: 500
+          description: Steps a day (Sog'lom hayot).
+        run_goal_m:
+          type: integer
+          maximum: 42195
+          minimum: 100
+          description: Metres to run a day.
     PatchedFamilyUpdateRequest:
       type: object
       properties:
@@ -3081,6 +3382,23 @@ components:
           type: string
           format: time
           nullable: true
+        exercise:
+          description: |-
+            Set for an exercise the phone counts; then exercise_target is needed and no photo.
+
+            * `pushup` - Push-ups
+            * `squat` - Squats
+            * `jumping_jack` - Jumping jacks
+            * `pullup` - Pull-ups
+            * `plank` - Plank (seconds)
+          oneOf:
+          - $ref: '#/components/schemas/ExerciseEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        exercise_target:
+          type: integer
+          maximum: 1000
+          minimum: 0
+          description: Times, or seconds for the plank.
     PatchedTelegramSettingsRequest:
       type: object
       properties:
@@ -3094,6 +3412,62 @@ components:
           maxLength: 120
         language:
           $ref: '#/components/schemas/LanguageEnum'
+        steps_goal:
+          type: integer
+          maximum: 50000
+          minimum: 500
+          description: Steps a day (Sog'lom hayot).
+    Person:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/PersonKindEnum'
+        id:
+          type: string
+          format: uuid
+          description: The child's id, or the adult's user id.
+        name:
+          type: string
+        steps_goal:
+          type: integer
+        run_goal_m:
+          type: integer
+          nullable: true
+          description: Children only.
+        steps_today:
+          type: integer
+        week:
+          type: array
+          items:
+            $ref: '#/components/schemas/DaySteps'
+          description: The last 7 days, oldest first; the last one is today.
+        run_m_today:
+          type: integer
+        run_m_week:
+          type: integer
+        workouts_today:
+          type: array
+          items:
+            $ref: '#/components/schemas/Workout'
+      required:
+      - id
+      - kind
+      - name
+      - run_goal_m
+      - run_m_today
+      - run_m_week
+      - steps_goal
+      - steps_today
+      - week
+      - workouts_today
+    PersonKindEnum:
+      enum:
+      - child
+      - adult
+      type: string
+      description: |-
+        * `child` - child
+        * `adult` - adult
     PhotoKey:
       type: object
       properties:
@@ -3450,6 +3824,21 @@ components:
           maximum: 100
           minimum: 0
           nullable: true
+    StepsRequest:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+          description: The phone's day.
+        steps:
+          type: integer
+          maximum: 100000
+          minimum: 0
+          description: The day's total so far.
+      required:
+      - date
+      - steps
     Submission:
       type: object
       description: A hand-in as the parent reviews it.
@@ -3502,6 +3891,12 @@ components:
           maximum: 9223372036854775807
           minimum: 0
           format: int64
+        workout:
+          allOf:
+          - $ref: '#/components/schemas/WorkoutBrief'
+          nullable: true
+          readOnly: true
+          description: What the phone counted for an exercise task; null otherwise.
       required:
       - child
       - child_name
@@ -3511,6 +3906,7 @@ components:
       - submitted_at
       - task
       - task_title
+      - workout
     SubmissionBrief:
       type: object
       description: The hand-in of one day, as shown inside a day's task list.
@@ -3712,6 +4108,23 @@ components:
           type: string
           format: time
           nullable: true
+        exercise:
+          description: |-
+            Set for an exercise the phone counts; then exercise_target is needed and no photo.
+
+            * `pushup` - Push-ups
+            * `squat` - Squats
+            * `jumping_jack` - Jumping jacks
+            * `pullup` - Pull-ups
+            * `plank` - Plank (seconds)
+          oneOf:
+          - $ref: '#/components/schemas/ExerciseEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        exercise_target:
+          type: integer
+          maximum: 1000
+          minimum: 0
+          description: Times, or seconds for the plank.
         is_active:
           type: boolean
           readOnly: true
@@ -3778,6 +4191,23 @@ components:
           type: string
           format: time
           nullable: true
+        exercise:
+          description: |-
+            Set for an exercise the phone counts; then exercise_target is needed and no photo.
+
+            * `pushup` - Push-ups
+            * `squat` - Squats
+            * `jumping_jack` - Jumping jacks
+            * `pullup` - Pull-ups
+            * `plank` - Plank (seconds)
+          oneOf:
+          - $ref: '#/components/schemas/ExerciseEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        exercise_target:
+          type: integer
+          maximum: 1000
+          minimum: 0
+          description: Times, or seconds for the plank.
     TaskTemplate:
       type: object
       properties:
@@ -3884,6 +4314,11 @@ components:
         is_staff:
           type: boolean
           readOnly: true
+        steps_goal:
+          type: integer
+          maximum: 50000
+          minimum: 500
+          description: Steps a day (Sog'lom hayot).
       required:
       - id
       - is_staff
@@ -3928,6 +4363,167 @@ components:
       - adults
       - children
       - week_start
+    Workout:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        client_id:
+          type: string
+          format: uuid
+          description: Made by the phone, so a retry after a lost answer saves nothing
+            twice.
+        kind:
+          $ref: '#/components/schemas/WorkoutKindEnum'
+        method:
+          $ref: '#/components/schemas/MethodEnum'
+        date:
+          type: string
+          format: date
+          description: The day it was done, on the phone.
+        started_at:
+          type: string
+          format: date-time
+        count:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          description: Times (exercises).
+        seconds:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          description: How long; for the plank, the hold.
+        distance_m:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          description: Runs.
+        steps:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          description: Steps taken during a run.
+        task:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        submission:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+      required:
+      - client_id
+      - date
+      - id
+      - kind
+      - started_at
+      - submission
+      - task
+    WorkoutBrief:
+      type: object
+      description: An exercise as the phone counted it (health.Workout), shown with
+        the hand-in it made.
+      properties:
+        kind:
+          type: string
+        count:
+          type: integer
+        seconds:
+          type: integer
+        method:
+          type: string
+          description: sensor, camera or manual.
+        started_at:
+          type: string
+          format: date-time
+      required:
+      - count
+      - kind
+      - method
+      - seconds
+      - started_at
+    WorkoutKindEnum:
+      enum:
+      - run
+      - pushup
+      - squat
+      - jumping_jack
+      - pullup
+      - plank
+      type: string
+      description: |-
+        * `run` - Run
+        * `pushup` - Push-ups
+        * `squat` - Squats
+        * `jumping_jack` - Jumping jacks
+        * `pullup` - Pull-ups
+        * `plank` - Plank (seconds)
+    WorkoutResult:
+      type: object
+      properties:
+        workout:
+          $ref: '#/components/schemas/Workout'
+        task_problem:
+          type: string
+          description: 'Why the named task was not handed in: "" (it was, or none
+            was named), target_not_reached, wrong_exercise, not_found, task_not_due,
+            already_approved.'
+      required:
+      - task_problem
+      - workout
+    WorkoutUploadRequest:
+      type: object
+      properties:
+        client_id:
+          type: string
+          format: uuid
+          description: Made by the phone once; send the same one when retrying.
+        kind:
+          $ref: '#/components/schemas/WorkoutKindEnum'
+        method:
+          allOf:
+          - $ref: '#/components/schemas/MethodEnum'
+          default: sensor
+        date:
+          type: string
+          format: date
+        started_at:
+          type: string
+          format: date-time
+        count:
+          type: integer
+          maximum: 5000
+          minimum: 0
+          default: 0
+        seconds:
+          type: integer
+          maximum: 86400
+          minimum: 0
+          default: 0
+        distance_m:
+          type: integer
+          maximum: 200000
+          minimum: 0
+          default: 0
+        steps:
+          type: integer
+          maximum: 300000
+          minimum: 0
+          default: 0
+      required:
+      - client_id
+      - date
+      - kind
+      - started_at
   securitySchemes:
     deviceToken:
       type: apiKey

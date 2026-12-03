@@ -1,4 +1,5 @@
 from django.urls import reverse
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from .models import Task, TaskSubmission, TaskTemplate
@@ -42,6 +43,8 @@ class TaskSerializer(serializers.ModelSerializer):
             "start_date",
             "end_date",
             "due_time",
+            "exercise",
+            "exercise_target",
             "is_active",
             "created_at",
         ]
@@ -51,6 +54,8 @@ class TaskSerializer(serializers.ModelSerializer):
             "bonus_minutes": {"max_value": 240},
             "title": {"required": False},
             "start_date": {"required": False, "help_text": "Default: today in the family's time zone."},
+            "exercise": {"help_text": "Set for an exercise the phone counts; then exercise_target is needed and no photo."},
+            "exercise_target": {"max_value": 1000},
         }
 
 
@@ -119,12 +124,24 @@ class DayTaskSerializer(serializers.Serializer):
     requires_photo = serializers.BooleanField(source="task.requires_photo")
     repeat = serializers.CharField(source="task.repeat")
     due_time = serializers.TimeField(source="task.due_time", allow_null=True)
+    exercise = serializers.CharField(source="task.exercise", help_text='"" = an ordinary task.')
+    exercise_target = serializers.IntegerField(source="task.exercise_target")
     submission = SubmissionBriefSerializer(allow_null=True)
 
 
 class DayListSerializer(serializers.Serializer):
     date = serializers.DateField()
     tasks = DayTaskSerializer(many=True)
+
+
+class WorkoutBriefSerializer(serializers.Serializer):
+    """An exercise as the phone counted it (health.Workout), shown with the hand-in it made."""
+
+    kind = serializers.CharField()
+    count = serializers.IntegerField()
+    seconds = serializers.IntegerField()
+    method = serializers.CharField(help_text="sensor, camera or manual.")
+    started_at = serializers.DateTimeField()
 
 
 class SubmissionSerializer(serializers.ModelSerializer):
@@ -135,6 +152,7 @@ class SubmissionSerializer(serializers.ModelSerializer):
     child = serializers.UUIDField(source="task.child_id", read_only=True)
     child_name = serializers.CharField(source="task.child.name", read_only=True)
     photo_url = serializers.SerializerMethodField(help_text="null when there is no photo or it was already deleted (7 days).")
+    workout = serializers.SerializerMethodField(help_text="What the phone counted for an exercise task; null otherwise.")
 
     class Meta:
         model = TaskSubmission
@@ -152,7 +170,14 @@ class SubmissionSerializer(serializers.ModelSerializer):
             "review_note",
             "points_awarded",
             "bonus_minutes_awarded",
+            "workout",
         ]
+
+    @extend_schema_field(WorkoutBriefSerializer(allow_null=True))
+    def get_workout(self, submission) -> dict | None:
+        # The list view prefetches them; newest first, the one that reached the target.
+        workouts = sorted(submission.workouts.all(), key=lambda w: w.created_at, reverse=True)
+        return WorkoutBriefSerializer(workouts[0]).data if workouts else None
 
     def get_photo_url(self, submission) -> str | None:
         if not submission.photo_key:
