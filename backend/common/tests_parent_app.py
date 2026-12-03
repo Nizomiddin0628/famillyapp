@@ -314,6 +314,7 @@ class ParentAppScreensTests(TaskTestCase):
         self.hand_in(task["id"])
         page = self.client.get(f"/api/v1/families/{self.family_id}/overview/").data
         has(self, page, "date", "pending_reviews", "unseen_alerts", "children")
+        has(self, page, "has_tasks", "has_rewards")  # the "Boshlash" list of first steps
         has(
             self, page["children"][0],
             "id", "name", "points_balance", "is_paired", "last_seen_at",

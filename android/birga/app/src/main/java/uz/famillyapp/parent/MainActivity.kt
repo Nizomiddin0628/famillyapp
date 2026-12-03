@@ -8,7 +8,12 @@ import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
 import android.view.View
+import android.app.AlertDialog
+import android.content.res.ColorStateList
+import android.graphics.Paint
+import android.graphics.drawable.GradientDrawable
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import org.json.JSONArray
@@ -18,6 +23,10 @@ import org.json.JSONObject
  * The home screen of design v2: a big coloured card for every child with today's screen time on
  * a ring, tasks and points; what waits for the parent above them; the bottom menu. With no
  * family yet: make one, or join one with an invite code.
+ *
+ * A new family's home screen has little to show, so it also says what to do and what there is:
+ * "Boshlash" (the first steps, until all are done), "Nima qila olasiz" (the app's parts, one tap
+ * away instead of inside the child's card) and "Tez orada" (what comes after the pilot).
  */
 class MainActivity : Screen() {
     private val handler = Handler(Looper.getMainLooper())
@@ -196,9 +205,16 @@ class MainActivity : Screen() {
             gap(12)
         }
 
+        val children = overview.optJSONArray("children") ?: JSONArray()
+        if (parent) {
+            firstSteps(overview, children, id)?.let {
+                page.addView(it)
+                gap(12)
+            }
+        }
+
         // --- The children ---
         section("Bolalar")
-        val children = overview.optJSONArray("children") ?: JSONArray()
         for (i in 0 until children.length()) {
             page.addView(childCard(children.getJSONObject(i), i, id))
             gap(12)
@@ -211,7 +227,237 @@ class MainActivity : Screen() {
             gap(12)
         }
         if (parent) page.addView(Ui.button(this, "Bola qoʻshish", primary = children.length() == 0) { addChild(id) })
+        if (children.length() > 0) {
+            gap(12)
+            section("Nima qila olasiz")
+            parts(children, id, parent)
+        }
+        gap(12)
+        page.addView(soon())
         devEntry()
+    }
+
+    // --- "Boshlash": the first steps -------------------------------------------------------------
+
+    private class Step(val todo: String, val done: String, val hint: String, val isDone: Boolean, val go: () -> Unit)
+
+    /**
+     * What a new family does first, in order, with the next step standing out. Null once all of
+     * it is done: then the card has nothing more to say and leaves the screen.
+     */
+    private fun firstSteps(overview: JSONObject, children: JSONArray, family: String): View? {
+        val list = (0 until children.length()).map { children.getJSONObject(it) }
+        val first = list.firstOrNull()
+        val unpaired = list.firstOrNull { !it.optBoolean("is_paired") } ?: first
+        // A step that needs a child starts with adding one.
+        fun withChild(child: JSONObject?, then: (JSONObject) -> Unit): () -> Unit = { if (child == null) addChild(family) else then(child) }
+        val steps = listOf(
+            Step("Oila yarating", "Oila yaratildi", "", true) {},
+            Step("Bola qoʻshing", "Bola qoʻshildi", "Faqat ismi kerak", first != null) { addChild(family) },
+            Step("Bola telefonini ulang", "Bola telefoni ulandi", "QR kod yoki 6 raqamli kod bilan", list.any { it.optBoolean("is_paired") }, withChild(unpaired) {
+                open(PairActivity::class.java, "child" to it.optString("id"), "name" to it.optString("name"))
+            }),
+            Step("Birinchi vazifani bering", "Vazifa berildi", "Tayyor vazifalardan tanlang", overview.optBoolean("has_tasks"), withChild(first) {
+                open(TaskActivity::class.java, "child" to it.optString("id"), "family" to family, "name" to it.optString("name"))
+            }),
+            Step("Sovgʻa qoʻying", "Sovgʻa qoʻyildi", "Bola yigʻgan ballini shunga almashtiradi", overview.optBoolean("has_rewards"), withChild(first) {
+                open(RewardsActivity::class.java, "child" to it.optString("id"), "name" to it.optString("name"), "parent" to "1")
+            }),
+        )
+        val done = steps.count { it.isDone }
+        if (done == steps.size) return null
+
+        val card = Ui.card(this, radiusDp = 28)
+        val head = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        head.addView(Ui.label(this, "Boshlash", 18f, heading = true), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        head.addView(text("${steps.size} dan $done tasi", 14f, R.color.text_second, 600))
+        card.addView(head)
+        card.addView(Ui.gap(this, 10))
+        val bar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            background = Ui.rounded(this@MainActivity, R.color.brand_tint, 4)
+            contentDescription = "${steps.size} qadamdan $done tasi bajarildi"
+        }
+        bar.addView(View(this).apply { background = Ui.rounded(this@MainActivity, R.color.teal, 4) }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, done.toFloat()))
+        bar.addView(View(this), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, (steps.size - done).toFloat()))
+        card.addView(bar, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 8)))
+        card.addView(Ui.gap(this, 10))
+        val next = steps.first { !it.isDone }
+        for (step in steps) card.addView(stepRow(step, step === next))
+        return card
+    }
+
+    private fun stepRow(step: Step, next: Boolean): View {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = Ui.dp(this@MainActivity, if (next) 60 else 48)
+        }
+        val mark = Ui.dp(this, 28)
+        if (step.isDone) {
+            row.addView(ImageView(this).apply {
+                setImageResource(R.drawable.ic_check)
+                imageTintList = ColorStateList.valueOf(getColor(R.color.on_brand))
+                setPadding(Ui.dp(this@MainActivity, 5), Ui.dp(this@MainActivity, 5), Ui.dp(this@MainActivity, 5), Ui.dp(this@MainActivity, 5))
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(getColor(R.color.teal))
+                }
+            }, LinearLayout.LayoutParams(mark, mark))
+            row.addView(text(step.done, 15f, R.color.text_second).apply {
+                paintFlags = paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+                setPadding(Ui.dp(this@MainActivity, 12), 0, 0, 0)
+            }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            row.contentDescription = "${step.done}, bajarildi"
+            return row
+        }
+        row.addView(View(this).apply {
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setStroke(Ui.dp(this@MainActivity, 2), getColor(if (next) R.color.brand else R.color.text_second))
+            }
+        }, LinearLayout.LayoutParams(mark, mark))
+        val words = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(Ui.dp(this@MainActivity, 12), 0, Ui.dp(this@MainActivity, 8), 0)
+        }
+        words.addView(text(step.todo, if (next) 16f else 15f, weight = if (next) 700 else 600))
+        if (step.hint.isNotEmpty()) words.addView(text(step.hint, 13f, R.color.text_second))
+        row.addView(words, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        if (next) {
+            // The next step is the one to see first: a tinted row with an arrow.
+            row.addView(Ui.label(this, "›", 24f, R.color.brand, weight = 600))
+            row.background = Ui.rounded(this, R.color.brand_tint, 16)
+            row.setPadding(Ui.dp(this, 12), Ui.dp(this, 8), Ui.dp(this, 12), Ui.dp(this, 8))
+            row.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                setMargins(-Ui.dp(this@MainActivity, 12), Ui.dp(this@MainActivity, 4), -Ui.dp(this@MainActivity, 12), Ui.dp(this@MainActivity, 4))
+            }
+        }
+        Ui.tap(row, 16) { step.go() }
+        return row
+    }
+
+    // --- "Nima qila olasiz": the app's parts -----------------------------------------------------
+
+    /** With one child the tile goes straight to that child; with more it asks which one. */
+    private fun pickChild(children: JSONArray, then: (JSONObject) -> Unit) {
+        val list = (0 until children.length()).map { children.getJSONObject(it) }
+        if (list.size == 1) {
+            then(list[0])
+            return
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Qaysi bola?")
+            .setItems(list.map { it.optString("name") }.toTypedArray()) { _, which -> then(list[which]) }
+            .show()
+    }
+
+    private fun parts(children: JSONArray, family: String, parent: Boolean) {
+        val role = "parent" to if (parent) "1" else "0"
+        fun childPage(child: JSONObject, show: String) = open(
+            ChildActivity::class.java,
+            "child" to child.optString("id"), "family" to family, role, "phones" to phones, "plan" to plan, "show" to show,
+        )
+        val tiles = ArrayList<View>()
+        if (parent) {
+            tiles.add(tile("Vazifa berish", "Tayyor vazifalar, rasm bilan topshirish", R.drawable.ic_tasks, R.color.brand_tint, R.color.brand) {
+                pickChild(children) { open(TaskActivity::class.java, "child" to it.optString("id"), "family" to family, "name" to it.optString("name")) }
+            })
+        }
+        tiles.add(tile("Ekran vaqti", "Kunlik limit va qulf", R.drawable.ic_time, R.color.teal_tint, R.color.text) {
+            pickChild(children) { childPage(it, "time") }
+        })
+        tiles.add(tile("Ilovalar", "Yopish yoki doim ochiq qoldirish", R.drawable.ic_apps, R.color.brand_tint, R.color.brand) {
+            pickChild(children) { open(AppsActivity::class.java, "child" to it.optString("id"), "name" to it.optString("name"), role) }
+        })
+        tiles.add(tile("Joylashuv", "Hozir qayerda, kun davomidagi yoʻl", R.drawable.ic_place, R.color.teal_tint, R.color.text) {
+            pickChild(children) { childPage(it, "place") }
+        })
+        tiles.add(tile("Ball va sovgʻalar", "Ball yigʻadi, sovgʻaga almashtiradi", R.drawable.ic_gift, R.color.saffron_tint, R.color.text) {
+            pickChild(children) { open(RewardsActivity::class.java, "child" to it.optString("id"), "name" to it.optString("name"), role) }
+        })
+        if (parent) {
+            tiles.add(tile("Tekshirish", "Topshirilgan vazifalarni tasdiqlash", R.drawable.ic_review, R.color.saffron_tint, R.color.text) {
+                open(ReviewActivity::class.java, "family" to family)
+            })
+        }
+        // Two in a row, both as tall as the taller one.
+        for (pair in tiles.chunked(2)) {
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                isBaselineAligned = false
+            }
+            row.addView(pair[0], LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
+            row.addView(View(this), LinearLayout.LayoutParams(Ui.dp(this, 10), 1))
+            row.addView(pair.getOrNull(1) ?: View(this), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
+            page.addView(row)
+            gap(10)
+        }
+    }
+
+    /** An icon in a tinted, rounded square: the same on the tiles and in "Tez orada". */
+    private fun iconBox(icon: Int, tint: Int, ink: Int, sizeDp: Int): ImageView = ImageView(this).apply {
+        setImageResource(icon)
+        imageTintList = ColorStateList.valueOf(getColor(ink))
+        val inset = Ui.dp(this@MainActivity, sizeDp / 4)
+        setPadding(inset, inset, inset, inset)
+        background = Ui.rounded(this@MainActivity, tint, 14)
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+    }
+
+    private fun tile(name: String, hint: String, icon: Int, tint: Int, ink: Int, onTap: () -> Unit): View {
+        val card = Ui.card(this)
+        card.setPadding(Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14))
+        card.minimumHeight = Ui.dp(this, 104)
+        card.addView(iconBox(icon, tint, ink, 40), LinearLayout.LayoutParams(Ui.dp(this, 40), Ui.dp(this, 40)))
+        card.addView(Ui.gap(this, 8))
+        card.addView(text(name, 15f, weight = 700))
+        card.addView(text(hint, 13f, R.color.text_second))
+        card.contentDescription = "$name. $hint"
+        Ui.tap(card, 22) { onTap() }
+        return card
+    }
+
+    // --- "Tez orada": what comes after the pilot -------------------------------------------------
+
+    /** The parts of the big idea that are not built yet: named, so a family sees where the app is going. */
+    private fun soon(): View {
+        val card = Ui.card(this)
+        val head = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        head.addView(text("Tez orada", 15f, weight = 700), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        head.addView(chip("Keyingi bosqich", getColor(R.color.bg), getColor(R.color.text_second)))
+        card.addView(head)
+        card.addView(Ui.gap(this, 4))
+        val coming = listOf(
+            Triple("Ota-onalar uchun darslar", "Qisqa darslar: tarbiya va ekran vaqti", R.drawable.ic_book),
+            Triple("Sogʻlom oila", "Qadamlar va harakat, butun oila birga", R.drawable.ic_heart),
+            Triple("Eslatmalar", "Emlash, shifokor qabuli, dori jadvali", R.drawable.ic_bell),
+            Triple("Oʻqituvchi va bogʻcha", "Tarbiyachi bilan bitta joyda", R.drawable.ic_school),
+        )
+        for ((name, hint, icon) in coming) {
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                minimumHeight = Ui.dp(this@MainActivity, 52)
+                contentDescription = "$name. $hint. Tez orada"
+            }
+            row.addView(iconBox(icon, R.color.bg, R.color.text_second, 36), LinearLayout.LayoutParams(Ui.dp(this, 36), Ui.dp(this, 36)))
+            val words = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(Ui.dp(this@MainActivity, 12), 0, 0, 0)
+            }
+            words.addView(text(name, 15f, weight = 600))
+            words.addView(text(hint, 13f, R.color.text_second))
+            row.addView(words, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            card.addView(row)
+        }
+        return card
     }
 
     /** The foot of the home screen: the version, and for a developer the way to the other part (see Dev). */

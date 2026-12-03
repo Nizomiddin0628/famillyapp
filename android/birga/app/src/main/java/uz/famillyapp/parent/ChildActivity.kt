@@ -28,6 +28,9 @@ class ChildActivity : Screen() {
     }
     private var drawn = false
 
+    /** The part a tile of the home screen asked for ("time", "place"): the page opens scrolled to it, once. */
+    private var show = ""
+
     private class Data(
         val child: JSONObject?,
         val devices: JSONArray,
@@ -40,6 +43,7 @@ class ChildActivity : Screen() {
 
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
         super.onCreate(savedInstanceState)
+        show = intent.getStringExtra("show").orEmpty()
         loading("Bola")
     }
 
@@ -194,6 +198,10 @@ class ChildActivity : Screen() {
             time.addView(text("Qoidalar bola telefoniga 2 daqiqa ichida yetadi.", 13f, R.color.text_second))
         }
         page.addView(time)
+        if (show == "time") {
+            show = ""
+            time.post { (page.parent as? android.widget.ScrollView)?.smoothScrollTo(0, time.top - Ui.dp(this, 12)) }
+        }
         gap(12)
 
         // --- Screen time for tasks ---
@@ -244,6 +252,10 @@ class ChildActivity : Screen() {
         })
         page.addView(place)
         gap(12)
+        if (show == "place") {
+            show = ""
+            place.post { (page.parent as? android.widget.ScrollView)?.smoothScrollTo(0, place.top - Ui.dp(this, 12)) }
+        }
 
         // --- Today's tasks ---
         section("Bugungi vazifalar")

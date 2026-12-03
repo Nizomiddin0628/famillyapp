@@ -52,6 +52,23 @@ class OverviewTests(TaskTestCase):
         self.client.post(f"/api/v1/families/{self.family_id}/alerts/seen/")
         self.assertEqual(self.overview()["unseen_alerts"], 0)
 
+    def test_first_steps(self):
+        """The home screen's "Boshlash" list: a task and a reward count once they were ever made."""
+        page = self.overview()
+        self.assertEqual((page["has_tasks"], page["has_rewards"]), (False, False))
+        # An adult's own task is not a task for a child.
+        own = {"title": "Yugurish", "assignee": self.client.get("/api/v1/me/").data["id"]}
+        self.assertEqual(self.client.post(f"/api/v1/families/{self.family_id}/tasks/", own, format="json").status_code, 201)
+        self.assertFalse(self.overview()["has_tasks"])
+        task = self.give_task(title="Kitob")
+        reward = self.client.post(f"/api/v1/children/{self.child_id}/rewards/", {"title": "Muzqaymoq", "cost_points": 5}, format="json")
+        self.assertEqual(reward.status_code, 201, reward.data)
+        page = self.overview()
+        self.assertEqual((page["has_tasks"], page["has_rewards"]), (True, True))
+        # Taken away again: the step stays done.
+        self.assertEqual(self.client.delete(f"/api/v1/tasks/{task['id']}/").status_code, 204)
+        self.assertTrue(self.overview()["has_tasks"])
+
     def test_who_may_look(self):
         self.assertEqual(len(self.overview(self.guardian())["children"]), 1)  # a grandparent sees it too
         self.assertEqual(self.other_adult().get(f"/api/v1/families/{self.family_id}/overview/").status_code, 404)

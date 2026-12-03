@@ -1,4 +1,4 @@
-# Birga ilovasi (0.5)
+# Birga ilovasi (0.6)
 
 Butun oila uchun bitta Android ilova. Birinchi ochilganda "Bu telefon kimniki?" deb so'raydi:
 
@@ -43,7 +43,7 @@ SMS'siz kirish: `backend/README.md`, "Sinov raqami" bo'limi (`set-test-code.sh`)
 |---|---|
 | Kirish | Uch qadam bir ekranda: telefon raqami (`+998` maydon yonida, raqam o'zi `90 123 45 67` bo'lib yoziladi), 6 raqamli kod (6-raqam yozilishi bilan tekshiriladi, "Kodni qayta olish" sanog'i, "Raqamni o'zgartirish"), yangi hisob uchun ism. Har xato o'z qadami ostida, sababi bilan |
 | Pastki menyu | Asosiy, Vazifalar, Oila |
-| Bosh ekran | Salom va bugungi sana, oila va tarif belgisi, "Tekshirish kutmoqda" va yangi ogohlantirishlar, har bola uchun rangli katta karta: bugungi ekran vaqti halqada (limit va vazifa bonusi bilan), vazifalar, ball, telefon yoki qulf. Bitta so'rov (`overview`), har 30 soniyada yangilanadi |
+| Bosh ekran | Salom va bugungi sana, oila va tarif belgisi, "Tekshirish kutmoqda" va yangi ogohlantirishlar, har bola uchun rangli katta karta: bugungi ekran vaqti halqada (limit va vazifa bonusi bilan), vazifalar, ball, telefon yoki qulf. Bitta so'rov (`overview`), har 30 soniyada yangilanadi. "Boshlash": yangi oila uchun 5 qadam (oila, bola, telefon ulash, birinchi vazifa, sovg'a), keyingi qadam ajratib ko'rsatiladi, hammasi bajarilgach yo'qoladi. "Nima qila olasiz": Vazifa berish, Ekran vaqti, Ilovalar, Joylashuv, Ball va sovg'alar, Tekshirish (bir nechta bola bo'lsa, qaysi biri deb so'raydi). "Tez orada": keyingi bosqich bo'limlari (darslar, sog'lom oila, eslatmalar, o'qituvchi va bog'cha), hali ishlamaydi |
 | Vazifalar | Haftalik maqsad, mening bugungi vazifalarim, har bolaning vazifalari: bosib o'zgartirish yoki olib tashlash, "Vazifa berish" |
 | Oila yo'q bo'lsa | Oila yaratish (birinchi bola bilan birga) yoki taklif kodi bilan qo'shilish |
 | Bola | Ism, vazifa uchun bonus, telefonlar, bugungi ekran vaqti va eng ko'p ishlatilgan ilovalar, kunlik limit (-15/+15 daqiqa), "hozir qulflash" (30 daqiqa, 1 soat, 2 soat), oxirgi joylashuv, kun davomidagi yo'l, bugungi vazifalar, bolani o'chirish |
@@ -109,7 +109,7 @@ Oxirida `BUILD SUCCESSFUL` chiqadi. Xato chiqsa, qizil qatorlarni Claude'ga yubo
 Kompyuterda (PowerShell):
 
 ```powershell
-Copy-Item "$HOME\projects\famillyapp\android\birga\app\build\outputs\apk\debug\app-debug.apk" (Join-Path ([Environment]::GetFolderPath("Desktop")) "birga-0.5.apk")
+Copy-Item "$HOME\projects\famillyapp\android\birga\app\build\outputs\apk\debug\app-debug.apk" (Join-Path ([Environment]::GetFolderPath("Desktop")) "birga-0.6.apk")
 ```
 
 APK ni Telegram'da Saved Messages'ga tashlang, telefonda ochib o'rnating. Ota-ona ham, bola telefoniga ham shu bitta APK.
@@ -153,6 +153,7 @@ kotlinc app\src\main\java\uz\famillyapp\parent\Qr.kt checks\QrTest.kt -d out; ko
 
 | Versiya | Nima |
 |---|---|
+| 0.6 | Bosh ekran to'ldirildi: "Boshlash" qadamlari, "Nima qila olasiz" (olti amal), "Tez orada"; yangi ikonkalar |
 | 0.5 | Sinov rejimi (bitta telefonda ikkala bo'lim, bir tegishda ulash), bitta `Ui.kt`, versiya bitta joyda, `versionCode` 2 |
 | 0.4 | Ikki ilova bittaga birlashdi, rol tanlash, yangi ikonka |
 | Ota-ona 0.3 | Hamma bo'limlar: pastki menyu, yangi bosh ekran, Vazifalar, kun davomidagi yo'l, tariflar, yordam |

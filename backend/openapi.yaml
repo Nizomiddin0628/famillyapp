@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Family app API
-  version: 0.6.2
+  version: 0.6.3
   description: Backend for the parent app and the child companion app.
 paths:
   /api/v1/auth/code/:
@@ -2848,6 +2848,13 @@ components:
           description: Children's hand-ins waiting for a parent.
         unseen_alerts:
           type: integer
+        has_tasks:
+          type: boolean
+          description: A child was given a task at least once (the home screen's first
+            steps).
+        has_rewards:
+          type: boolean
+          description: A reward was set for a child at least once.
         children:
           type: array
           items:
@@ -2855,6 +2862,8 @@ components:
       required:
       - children
       - date
+      - has_rewards
+      - has_tasks
       - pending_reviews
       - unseen_alerts
     PairRequestRequest:

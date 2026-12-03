@@ -45,13 +45,16 @@ class OverviewSerializer(serializers.Serializer):
     date = serializers.DateField(help_text="Today in the family's time zone.")
     pending_reviews = serializers.IntegerField(help_text="Children's hand-ins waiting for a parent.")
     unseen_alerts = serializers.IntegerField()
+    has_tasks = serializers.BooleanField(help_text="A child was given a task at least once (the home screen's first steps).")
+    has_rewards = serializers.BooleanField(help_text="A reward was set for a child at least once.")
     children = ChildTodaySerializer(many=True)
 
 
 def overview(family) -> dict:
     from activity.models import Alert, DeviceDailyUsage
+    from rewards.models import Reward
     from rules.services import bonus_minutes_on, rule_for
-    from tasks.models import TaskSubmission
+    from tasks.models import Task, TaskSubmission
     from tasks.services import day_list
 
     today = family_today(family)
@@ -75,6 +78,9 @@ def overview(family) -> dict:
             task__family=family, task__child__isnull=False, status=TaskSubmission.Status.PENDING
         ).count(),
         "unseen_alerts": Alert.objects.filter(family=family, seen_at__isnull=True).count(),
+        # Ever, not "now": a first step that was done stays done when the task is archived or the reward given.
+        "has_tasks": Task.objects.filter(family=family, child__isnull=False).exists(),
+        "has_rewards": Reward.objects.filter(child__family=family).exists(),
         "children": children,
     }
 
