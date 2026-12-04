@@ -18,6 +18,9 @@ import android.widget.LinearLayout
 class StartActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // The channels before any push can come; the token for whichever part this phone is.
+        PushInbox.channels(this)
+        uz.famillyapp.lib.Push.refresh(this)
         val known = Role.screen(this)
         if (known != null) {
             startActivity(Intent(this, known))

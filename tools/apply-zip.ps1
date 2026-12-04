@@ -3,7 +3,7 @@ Applies a project zip from Claude to this repository, then commits and pushes it
 
 Each zip holds the whole project, so afterwards the folder matches the zip exactly and files
 missing from the zip are deleted. Local-only things are never touched: .git, .venv, .env,
-db.sqlite3, task photos (media), build output, IDE folders.
+db.sqlite3, task photos (media), build output, IDE folders, the app's google-services.json.
 
 Run it from the repository folder:
     powershell -ExecutionPolicy Bypass -File tools\apply-zip.ps1 "$HOME\Downloads\famillyapp-0.1.2.zip"
@@ -94,7 +94,7 @@ if (Test-Path -LiteralPath $zipMsg) {
 # --- 3. Make the folder match the zip ----------------------------------------------------
 Write-Host "3/4 Copying the files into $Repo..."
 $keepDirs = @(".git", ".venv", "venv", "__pycache__", ".idea", ".vscode", ".gradle", "build", ".kotlin", "staticfiles", "media", "node_modules")
-$keepFiles = @(".env", "db.sqlite3", "db.sqlite3-wal", "db.sqlite3-shm", "local.properties")
+$keepFiles = @(".env", "db.sqlite3", "db.sqlite3-wal", "db.sqlite3-shm", "local.properties", "google-services.json")
 # /MIR deletes what the zip no longer has; names in /XD and /XF are neither copied nor deleted.
 # /IS /IT copy every file even when size and time look the same, so no change can be skipped.
 robocopy $src $Repo /MIR /IS /IT /XD $keepDirs /XF $keepFiles /R:1 /W:1 /NFL /NDL /NJH /NJS /NP | Out-Null

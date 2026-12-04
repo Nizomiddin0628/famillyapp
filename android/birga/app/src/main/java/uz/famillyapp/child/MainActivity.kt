@@ -4,9 +4,11 @@ import uz.famillyapp.BaseActivity
 import uz.famillyapp.R
 import uz.famillyapp.Ui
 
+import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
@@ -34,6 +36,7 @@ class MainActivity : BaseActivity() {
 
     private companion object {
         const val REQUEST_PHOTO = 7
+        const val ASK_CAMERA = 8
         /** The permissions screen is shown again once when a version asks for something new (0.2: location). */
         const val SETUP_VERSION = 2L
     }
@@ -54,6 +57,8 @@ class MainActivity : BaseActivity() {
     private var shownLists = ""
     private var listsAskedAt = 0L
     private var sosBusy = false
+    /** The task whose photo waits for the camera permission. */
+    private var waitingPhoto: Pair<TaskItem, String>? = null
 
     private val refresher = object : Runnable {
         override fun run() {
@@ -177,6 +182,8 @@ class MainActivity : BaseActivity() {
                 return
             }
         }
+        // Push: the token goes with the next heartbeat.
+        uz.famillyapp.lib.Push.refresh(this)
         // If Android or the phone maker killed the service, opening the app brings it back.
         if (!GuardService.isRunning) GuardService.start(this, "app opened")
         HeartbeatReceiver.schedule(this)
@@ -373,6 +380,13 @@ class MainActivity : BaseActivity() {
             Toast.makeText(this, getString(R.string.no_camera), Toast.LENGTH_LONG).show()
             return
         }
+        // Since 0.9 the app may use the camera itself (counting exercises), so its manifest asks for
+        // CAMERA. Android then lets the phone's camera app take a photo for it only once that is allowed.
+        if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+            waitingPhoto = task to day
+            requestPermissions(arrayOf(Manifest.permission.CAMERA), ASK_CAMERA)
+            return
+        }
         val (file, uri) = Photos.newPhoto(this)
         capture.putExtra(MediaStore.EXTRA_OUTPUT, uri)
         capture.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION)
@@ -385,6 +399,18 @@ class MainActivity : BaseActivity() {
         } catch (e: Exception) {
             GuardService.endPass()
             Toast.makeText(this, getString(R.string.no_camera), Toast.LENGTH_LONG).show()
+        }
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != ASK_CAMERA) return
+        val waiting = waitingPhoto ?: return
+        waitingPhoto = null
+        if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
+            takePhoto(waiting.first, waiting.second)
+        } else {
+            Toast.makeText(this, getString(R.string.photo_needs_camera), Toast.LENGTH_LONG).show()
         }
     }
 

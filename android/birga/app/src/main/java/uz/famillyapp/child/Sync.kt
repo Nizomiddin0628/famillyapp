@@ -22,8 +22,8 @@ import java.util.concurrent.Executors
  *
  * What has to reach the server (a hand-in, an SOS, a location) is first put in a queue on the
  * phone (see Queues) and sent from there, so it survives a missing internet connection.
- * Firebase push is not connected yet, so the rules are asked for every couple of minutes while
- * the screen is on. The answer carries an ETag: when nothing changed the server sends an empty 304.
+ * The rules are asked for every couple of minutes while the screen is on, and at once when a push
+ * says they changed (PushInbox). The answer carries an ETag: when nothing changed the server sends an empty 304.
  */
 object Sync {
     private val worker = Executors.newSingleThreadExecutor()
@@ -57,6 +57,21 @@ object Sync {
             listsNow(app)
             then?.invoke()
         }
+    }
+
+    /** A push asked where the phone is now ("Hozir yangila" on the parent's phone): a location at once, if allowed. */
+    fun locate(context: Context) {
+        val app = context.applicationContext
+        worker.execute {
+            if (Places.allowed(app)) Places.current(app, 8_000)?.let { place(app, it) }
+            locationsNow(app)
+        }
+    }
+
+    /** A push said this phone may have been disconnected: the server's answer decides (a 401 unpairs it). */
+    fun check(context: Context) {
+        val app = context.applicationContext
+        worker.execute { heartbeatNow(app) }
     }
 
     /** Send what waits in the queues. */
@@ -175,6 +190,8 @@ object Sync {
             .put("os_version", Build.VERSION.RELEASE ?: "")
         battery(context)?.let { body.put("battery_percent", it) }
         if (event != null) body.put("event", event)
+        // The push token rides along: the server keeps the newest one.
+        uz.famillyapp.PushInbox.saved(context).takeIf { it.isNotEmpty() }?.let { body.put("fcm_token", it) }
         val reply = Api.call("POST", "device/heartbeat/", token, body, timeoutMs = timeoutMs)
         if (!seen(context, reply)) return false
         val json = reply.json

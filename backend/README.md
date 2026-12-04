@@ -1,4 +1,4 @@
-# Oilaviy ilova: backend (0.8.0)
+# Oilaviy ilova: backend (0.8.1)
 
 Ota-ona ilovasi va bola telefonidagi ilova uchun server. Django 5.2, Django REST Framework, PostgreSQL, Redis.
 
@@ -292,13 +292,16 @@ Foydali buyruqlar:
 - Vazifa rasmlari hozircha serverning o'z diskida (`/var/lib/famillyapp/media`) saqlanadi. Cloudflare R2 ulanganda faqat sozlama o'zgaradi: kod Django storage API orqali ishlaydi.
 - Firebase kaliti qo'yilmaguncha push xabarlar faqat server jurnaliga yoziladi (`journalctl -u family-api`). Ulash tartibi pastda.
 
-## Firebase push'ni yoqish (ilovalar Firebase'ga ulangach)
+## Firebase push'ni yoqish
 
-1. Firebase konsolida loyiha oching va ikkala Android ilovani qo'shing.
-2. **Project settings → Service accounts → Generate new private key** ni bosing. JSON kalit fayli yuklab olinadi.
-3. Faylni serverga `/var/lib/famillyapp/fcm.json` qilib qo'ying, egasi `root:www-data`, ruxsat `640`.
-4. `.env` ga ikki qator yozing: `PUSH_BACKEND=push.backends.FcmBackend` va `FCM_CREDENTIALS_FILE=/var/lib/famillyapp/fcm.json`.
-5. `server-update.sh` ni qayta ishga tushiring.
+Ilova 0.9 dan push'ni qabul qiladi (`android/birga/README.md`, "Push"). Server tomoni:
+
+1. Firebase konsolida loyiha oching (masalan `birga`) va unga Android ilova qo'shing: paket `uz.famillyapp.app`. Ilova uchun `google-services.json` ni yuklab oling (u ilova yig'iladigan kompyuterga kerak, serverga emas).
+2. **Project settings → Service accounts → Generate new private key**: serverga kerak bo'lgan kalit (`.json`) yuklab olinadi.
+3. Kompyuterda (PowerShell): `scp "$HOME\Downloads\<fayl nomi>.json" famserver:/root/fcm-key.json`
+4. Server: `ssh -t famserver "bash /opt/famillyapp/backend/deploy/set-firebase.sh /root/fcm-key.json"`
+
+Skript kalitni tekshiradi (service account bo'lishi kerak), uni `/var/lib/famillyapp/fcm.json` ga qo'yadi (`root:www-data`, 640), `/root` dagi nusxani o'chiradi, `.env` da faqat `PUSH_BACKEND` va `FCM_CREDENTIALS_FILE` qatorlarini o'zgartiradi (qolganlari o'zgarmasligini tekshiradi) va `family-api` ni qayta ishga tushiradi. Kalit hech qayerda ko'rsatilmaydi. `--off` push'ni o'chiradi (xabarlar yana jurnalga yoziladi). `.env` ni qo'lda tahrirlamang.
 
 Firebase "bu token endi yo'q" desa, server o'sha tokenni o'zi o'chiradi.
 

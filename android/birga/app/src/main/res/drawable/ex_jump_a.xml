@@ -1,45 +1,76 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Exercise picture: Jumping jack, together (Sog'lom hayot). Stick figure in the brand colour. -->
+<!-- Exercise picture (Sogʻlom hayot): Jumping jack: legs together, arms down. Made by store/exercises.py: change it there. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="100dp"
-    android:height="72dp"
-    android:viewportWidth="100"
-    android:viewportHeight="72">
+    android:width="120dp"
+    android:height="80dp"
+    android:viewportWidth="120"
+    android:viewportHeight="80">
     <path
-        android:pathData="M43,10 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0"
-        android:fillColor="@color/brand"
-        android:strokeColor="@color/brand"
-        android:strokeWidth="7"
+        android:pathData="M46,72.5 a14,2.6 0 1,0 28,0 a14,2.6 0 1,0 -28,0 Z"
+        android:fillColor="@color/text_second"
+        android:fillAlpha="0.14" />
+    <path
+        android:pathData="M8,73 L112,73"
+        android:strokeColor="@color/text_second"
+        android:strokeWidth="2"
+        android:strokeAlpha="0.5"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
     <path
-        android:pathData="M50,19 L50,42"
+        android:pathData="M55,46 L55,59 L56,71"
         android:strokeColor="@color/brand"
-        android:strokeWidth="7"
+        android:strokeWidth="6.5"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
     <path
-        android:pathData="M50,24 L44,44"
+        android:pathData="M65,46 L65,59 L64,71"
         android:strokeColor="@color/brand"
-        android:strokeWidth="7"
+        android:strokeWidth="6.5"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
     <path
-        android:pathData="M50,24 L56,44"
+        android:pathData="M60,24 L60,45"
         android:strokeColor="@color/brand"
-        android:strokeWidth="7"
+        android:strokeWidth="10"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
     <path
-        android:pathData="M50,42 L47,66"
+        android:pathData="M53,25 L50,36 L49,47"
         android:strokeColor="@color/brand"
-        android:strokeWidth="7"
+        android:strokeWidth="6.5"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
     <path
-        android:pathData="M50,42 L53,66"
+        android:pathData="M67,25 L70,36 L71,47"
         android:strokeColor="@color/brand"
-        android:strokeWidth="7"
+        android:strokeWidth="6.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M53.4,13 a6.6,6.6 0 1,0 13.2,0 a6.6,6.6 0 1,0 -13.2,0 Z"
+        android:fillColor="@color/brand" />
+    <path
+        android:pathData="M84,44 L92,30"
+        android:strokeColor="@color/saffron"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M92.34,34.19 L92,30 L88.22,31.83"
+        android:strokeColor="@color/saffron"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M36,44 L28,30"
+        android:strokeColor="@color/saffron"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M31.78,31.83 L28,30 L27.66,34.19"
+        android:strokeColor="@color/saffron"
+        android:strokeWidth="2.6"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
 </vector>

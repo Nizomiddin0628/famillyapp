@@ -30,6 +30,10 @@ class Exercise(
     val steps: List<String>,
     /** The mistake to watch for. */
     val mistake: String,
+    /** Where the phone stands when the camera counts, in one sentence. */
+    val camera: String = "",
+    /** The camera sees this move best with the phone on its side (the body lies along the picture). */
+    val cameraWide: Boolean = false,
     /** MOTION only: the counter's settings (see MotionCounter). */
     val high: Float = 0f,
     val low: Float = 0f,
@@ -55,6 +59,8 @@ object Exercises {
                 "Qoʻllaringizni toʻgʻrilab, yuqoriga chiqing. Bu bir marta.",
             ),
             mistake = "Belni pastga osiltirmang va dumbani koʻtarmang. Qiyin boʻlsa, tizzada qiling.",
+            camera = "Telefonni 2 metr narida, yon tomoningizga yerga qoʻying: yotiq holatda, biror narsaga suyab tik turgʻizing. Kamera sizni yon tomondan koʻrsin.",
+            cameraWide = true,
         ),
         Exercise(
             code = "squat",
@@ -69,6 +75,7 @@ object Exercises {
                 "Tovoningizga tayanib, turing. Bu bir marta.",
             ),
             mistake = "Tizzalar oyoq uchidan oldinga chiqmasin, orqa toʻgʻri tursin.",
+            camera = "Telefonni yon tomoningizga, 2–3 metr narida, bel balandligida tik qoʻying: kamera sizni yon tomondan koʻrsin.",
             high = 1.3f,
             low = 0.2f,
             minGapMs = 900L,
@@ -85,6 +92,7 @@ object Exercises {
                 "Yana sakrab, boshlangʻich holatga qayting. Bu bir marta.",
             ),
             mistake = "Tovonga emas, oyoq uchiga tushing; tizzalarni biroz bukib turing.",
+            camera = "Telefonni roʻparangizga, 2–3 metr narida tik qoʻying: boshdan oyoqqacha kadrga sigʻing.",
             high = 4.0f,
             low = 0.5f,
             minGapMs = 280L,
@@ -103,6 +111,7 @@ object Exercises {
                 "Sekin pastga tushing. Bu bir marta.",
             ),
             mistake = "Oyoqlarni silkitmang: tana tebranmasdan torting.",
+            camera = "Telefonni turnikdan 2–3 metr narida, roʻparangizga tik qoʻying: turnik va butun tanangiz kadrda koʻrinsin.",
             high = 1.0f,
             low = 0.2f,
             minGapMs = 1200L,
@@ -119,6 +128,8 @@ object Exercises {
                 "Qorinni tortib, shu holatda turing.",
             ),
             mistake = "Dumbani koʻtarmang va belni osiltirmang. Nafasni ushlamang.",
+            camera = "Telefonni 2 metr narida, yon tomoningizga yerga qoʻying: yotiq holatda, biror narsaga suyab tik turgʻizing. Kamera sizni yon tomondan koʻrsin.",
+            cameraWide = true,
         ),
     )
 

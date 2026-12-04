@@ -19,6 +19,11 @@ class NotificationsActivity : Screen() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         loading("Bildirishnomalar")
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Also after the phone's notification settings: the notice above the switches may change.
         load()
     }
 
@@ -36,11 +41,29 @@ class NotificationsActivity : Screen() {
         title("Bildirishnomalar")
         page.addView(text("Qaysi xabarlar telefoningizga kelishini tanlang. Har bir katta oʻzi uchun sozlaydi.", 15f, R.color.text_second))
         gap(10)
-        // Until the push service is connected nothing arrives on the phone; the choice is kept.
-        val soon = Ui.card(this, R.color.saffron_tint)
-        soon.addView(text("Telefonga xabar yuborish xizmati ulanmoqda", 15f, weight = 700))
-        soon.addView(text("Tanlovingiz saqlanadi va xizmat ulangach ishlaydi. Hozircha hamma ogohlantirish bosh ekranda va «Ogohlantirishlar» roʻyxatida koʻrinadi.", 13f, R.color.text_second))
-        page.addView(soon)
+        // What stands between a notification and this phone, if anything.
+        when {
+            !uz.famillyapp.lib.Push.ready(this) -> {
+                val soon = Ui.card(this, R.color.saffron_tint)
+                soon.addView(text("Telefonga xabar yuborish xizmati ulanmoqda", 15f, weight = 700))
+                soon.addView(text("Tanlovingiz saqlanadi va xizmat ulangach ishlaydi. Hozircha hamma ogohlantirish bosh ekranda va «Ogohlantirishlar» roʻyxatida koʻrinadi.", 13f, R.color.text_second))
+                page.addView(soon)
+            }
+            !uz.famillyapp.PushInbox.allowed(this) -> {
+                val off = Ui.card(this, R.color.saffron_tint)
+                off.addView(text("Telefonda Birga bildirishnomalari oʻchirilgan", 15f, weight = 700))
+                off.addView(text("Shuning uchun SOS ham telefonga kelmaydi. Yoqish uchun pastdagi tugmani bosing.", 13f, R.color.text_second))
+                off.addView(Ui.gap(this, 10))
+                off.addView(Ui.button(this, "Telefon sozlamalarini ochish") {
+                    try {
+                        startActivity(android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName))
+                    } catch (e: Exception) {
+                        notice("Sozlamalar ochilmadi: Telefon sozlamalari, Ilovalar, Birga, Bildirishnomalar.", error = true)
+                    }
+                })
+                page.addView(off)
+            }
+        }
 
         groupTitle("Shoshilinch")
         val urgent = group()

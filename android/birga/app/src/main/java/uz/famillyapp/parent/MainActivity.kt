@@ -63,6 +63,10 @@ class MainActivity : Screen() {
             handler.post(refresher)
             // The adult's own steps for Sogʻlom hayot, every hour (once the step permission is given).
             uz.famillyapp.health.HealthSync.scheduleAdultSteps(this)
+            // Push: the token for this sign-in, and Android's yes to notifications (asked once).
+            uz.famillyapp.lib.Push.refresh(this)
+            uz.famillyapp.PushInbox.parentCheck(this)
+            uz.famillyapp.PushInbox.askOnce(this)
         }
     }
 

@@ -1,11 +1,11 @@
-# Birga ilovasi (0.8)
+# Birga ilovasi (0.9)
 
 Butun oila uchun bitta Android ilova. Birinchi ochilganda "Bu telefon kimniki?" deb so'raydi:
 
 - **Ota-onaniki**: oila, bolalar, telefon ulash, ekran vaqti va qoidalar, vazifalar va tekshirish, ball va sovg'alar, joylashuv, ogohlantirishlar. Buvi va bobo ham shuni tanlaydi.
 - **Bolaniki**: bola telefonidagi yordamchi. Ota-ona qo'ygan qoidalarni shu telefonda bajaradi. Yashirin ishlamaydi: "Himoya yoqilgan" bildirishnomasi doim turadi va ichida "Ota-onam nimani ko'radi" sahifasi bor.
 
-Hech qanday tashqi kutubxona ishlatilmagan: faqat Android'ning o'zi (Kotlin, `HttpURLConnection`, `org.json`). Ilova nomi ("Birga") va identifikatori (`uz.famillyapp.app`) vaqtincha: Google Play'ga birinchi yuklashdan oldin yakuniysi qo'yiladi.
+Faqat ikki tashqi kutubxona, har biri bitta faylda: Firebase Cloud Messaging (push, `lib/Push.kt`) va ML Kit pose detection (kamera bilan mashq sanash, `lib/PoseKit.kt`). Qolgan hammasi Android'ning o'zi (Kotlin, `HttpURLConnection`, `org.json`, camera2). Ilova nomi ("Birga") va identifikatori (`uz.famillyapp.app`) vaqtincha: Google Play'ga birinchi yuklashdan oldin yakuniysi qo'yiladi.
 
 0.3 gacha ikki alohida ilova edi (`android/child`, `uz.famillyapp.child` va `android/parent`, `uz.famillyapp.parent`). 0.4 da ular shu bitta ilovaga birlashdi; kod `child/` va `parent/` paketlarida qoldi.
 
@@ -47,9 +47,20 @@ SMS'siz kirish: `backend/README.md`, "Sinov raqami" bo'limi (`set-test-code.sh`)
 | Yugurish | `RunService` (joylashuv turidagi foreground xizmat): GPS masofa, qadam, vaqt, tezlik; ekran o'chiq va telefon cho'ntakda ishlaydi, har kilometrda signal. Google kutubxonasisiz (`LocationManager`) |
 | Oila reytingi | Hamma bola va kattalarning bugungi qadamlari, ko'p qadam birinchi |
 | Ota-ona ko'rinishi | Bola sahifasida "Sog'lom hayot: bugun": qadam, yugurish, ertalabki mashqlar, hafta, maqsadlar va "Mashq berish" |
-| Kamera bilan (AI) | Keyingi versiyada (ML Kit Pose, telefonning o'zida). Hozir ekranda ko'rinadi, lekin tanlanmaydi |
+| Kamera bilan (AI) | 0.9 dan. Mashq ekranida "Kamera bilan (AI)" tanlanadi (tanlov har mashq uchun telefonda eslab qolinadi), kamera ruxsati bir marta so'raladi. Telefon 2–3 metr narida turadi: o'tirib-turish, sakrash va tortilishda tik, adjimaniya va plankada yotiq (ekran o'zi yotiq ochiladi). ML Kit tananing 13 nuqtasini topadi (telefonning o'zida; tasvir saqlanmaydi va hech qayerga ketmaydi), `PoseCounter` takrorlashni sanaydi va xatoni aytadi: adjimaniyada tirsak burchagi va bel, o'tirib-turishda tizza burchagi va ko'krak, sakrashda qo'l va oyoq, tortilishda iyak turnikdan oshishi, plankada tana to'g'riligi (faqat to'g'ri ushlangan soniyalar sanaladi). Xato bilan qilingan takrorlash sanalmaydi. Ekranda xira kulrang tasvir ustida skelet (to'g'ri: feruza, xato: za'faron). Butun tana kadrga kirgach 5 soniya sanoq, keyin sanash. Natija `method=camera` bilan yuboriladi |
 
-Sanash sozlamalari (`health/Exercises.kt`) kompyuterda yasalgan sensor yozuvlarida tekshirilgan (`checks/ExerciseTest.kt`); haqiqiy telefonlarda sinab, kerak bo'lsa sozlanadi.
+Sensor sozlamalari (`health/Exercises.kt`) kompyuterda yasalgan sensor yozuvlarida (`checks/ExerciseTest.kt`), kamera qoidalari (`health/PoseRules.kt`) yasalgan tana nuqtalarida (`checks/PoseTest.kt`) tekshirilgan; haqiqiy telefonlarda sinab, kerak bo'lsa burchak chegaralari sozlanadi.
+
+Mashq rasmlari (`res/drawable/ex_*.xml`) `store/exercises.py` dan yasaladi (0.9 uslubi: to'ldirilgan tana, uzoqdagi qo'l-oyoq och, pol va soya, za'faron strelka harakat yo'nalishi); ko'rish uchun `store/exercises-preview.png`.
+
+## Push (0.9)
+
+| Qism | Qanday ishlaydi |
+|---|---|
+| Yoqish | Firebase konsolida Android ilova `uz.famillyapp.app` qo'shiladi, `google-services.json` yuklab olinadi va `android\birga\app\google-services.json` ga qo'yiladi (har yig'adigan kompyuterda). Fayl git'ga va zipga kirmaydi (repo ochiq); `apply-zip.ps1` unga tegmaydi. Faylsiz ilova yig'iladi va ishlaydi, faqat push'siz. Server tomoni: `backend/README.md`, "Firebase push'ni yoqish" |
+| Ota-ona | Kirgandan keyin token `PUT me/push-token/` bilan yuboriladi. Android 13+ da bildirishnoma ruxsati bosh ekranda bir marta so'raladi. Kanallar: SOS (baland), Vazifalar va sovg'alar, Ogohlantirishlar. Ilova yopiq bo'lsa Android o'zi ko'rsatadi, ochiq bo'lsa `PushInbox` ko'rsatadi; bosilganda ilova ochiladi. Profil, Bildirishnomalar'da qaysi turlar kelishi tanlanadi |
+| Bola telefoni | Token har heartbeat bilan ketadi. Yashirin xabarlar: `sync` (qoida, vazifa yoki sovg'a o'zgardi: darhol so'raydi), `locate_now` (ota-ona "Hozir yangila": darhol joylashuv), `unpaired` (server javobi hal qiladi) |
+| Kod | `lib/Push.kt` (Firebase bilan ishlaydigan yagona fayl), `PushInbox.kt` (xabar nimani bildiradi, Firebase'siz) |
 
 ## Ota-ona qismi
 
@@ -101,7 +112,9 @@ Buvi va bobo (kuzatuvchi) hamma narsani ko'radi, lekin o'zgartiradigan tugmalar 
 | Joy | Nima |
 |---|---|
 | `StartActivity.kt` | Rol tanlash ekrani va `Role` (qayerda ochilishi) |
-| `health/` | Sog'lom hayot: `Exercises.kt` (mashqlar va sanagichlar, Android'siz), `Steps.kt`, `HealthSync.kt` (yuborish va navbat, kattaning soatlik qadam alarmi), `RunService.kt`, `HealthActivity`, `ExerciseActivity`, `CountActivity`, `RunActivity`, `Pictures.kt` (`res/drawable/ex_*.xml` rasmlari) |
+| `lib/` | Kutubxonaga tegadigan ikki fayl: `Push.kt` (Firebase), `PoseKit.kt` (ML Kit). Qolgan kod ular orqali ishlaydi |
+| `PushInbox.kt` | Push nimani bildiradi: kanallar, ota-ona tokeni, bola telefoniga signallar, ochiq ilovada bildirishnoma |
+| `health/` | Sog'lom hayot: `Exercises.kt` (mashqlar va sanagichlar, Android'siz), `PoseRules.kt` (kamera bilan sanash va xato qoidalari, Android'siz), `CameraFeed.kt` (camera2), `PoseView.kt` (tasvir va skelet), `CameraCountActivity` (kamera bilan sanash), `Sets.kt` (tugagan mashqni yuborish, ikkala sanash ekrani uchun), `Steps.kt`, `HealthSync.kt` (yuborish va navbat, kattaning soatlik qadam alarmi), `RunService.kt`, `HealthActivity`, `ExerciseActivity`, `CountActivity`, `RunActivity`, `Pictures.kt` (`res/drawable/ex_*.xml` rasmlari) |
 | `child/Menu.kt` | Bola qismining pastki menyusi: Bugun, Sog'lom hayot, Sovg'alar |
 | `Dev.kt` | Sinov rejimi: `Dev` (kimda yoqiq) va `DevActivity` (bo'limlar, bir tegishda ulash) |
 | `Look.kt` | Ko'rinish tanlovi (`Look`) va hamma ekranlarning asosi `BaseActivity`: tanlangan rejimni konfiguratsiyaga qo'yadi, tanlov o'zgarsa ekran qayta chiziladi |
@@ -113,7 +126,8 @@ Buvi va bobo (kuzatuvchi) hamma narsani ko'radi, lekin o'zgartiradigan tugmalar 
 | `res/` | Ranglar (dizayn v2; 0.7.1 da ikki yangi rang: `on_brand_soft` #DDE3FF, asosiy rang ustidagi ikkinchi darajali matn; `line` #DCE0F2, qorong'ida #262B52, ingichka chiziqlar; 0.8 da harf-belgi uchun yana ikki rang: `rose_tint` #FADADB → #4A2226, `violet_tint` #E4DCFA → #2E2552), matnlar, ikonkalar (`ic_*`: `store/icons.py` yasaydi) |
 | `assets/fonts`, `licenses/` | Unbounded va Onest shriftlari va litsenziyalari |
 | `store/icon.svg`, `store/icon-512.png` | Ikonkaning asl nusxasi va Google Play uchun 512×512 PNG |
-| `checks/` | `RulesTest.kt`, `QrTest.kt`, `ExerciseTest.kt`, `RowsTest.kt` (ilovaga kirmaydi) |
+| `checks/` | `RulesTest.kt`, `QrTest.kt`, `ExerciseTest.kt`, `RowsTest.kt`, `PoseTest.kt`; `checks/libs/`: Firebase va ML Kit'ning bo'sh o'rinbosarlari, butun ilovani Gradle'siz `-Werror` bilan tekshirish uchun (ilovaga kirmaydi) |
+| `store/exercises.py` | Mashq rasmlarining yagona manbai |
 
 Ikonka: ota-ona (oq) va bola (sariq) quchoqlashgan, ikkalasi birga yurak. `ic_launcher_background.xml` (ko'k fon), `ic_launcher_foreground.xml` (belgi), `ic_launcher_monochrome.xml` (Android 13+ mavzuli ikonka), `ic_notify.xml` (bildirishnoma), `ic_logo.xml` (kirish ekranidagi logotip). Telefon ikonkaning faqat o'rtadagi 72 dp qismini ko'rsatadi, shuning uchun belgi u yerda `store/icon.svg` dagidan kichikroq.
 
@@ -134,7 +148,7 @@ Oxirida `BUILD SUCCESSFUL` chiqadi. Xato chiqsa, qizil qatorlarni Claude'ga yubo
 Kompyuterda (PowerShell):
 
 ```powershell
-Copy-Item "$HOME\projects\famillyapp\android\birga\app\build\outputs\apk\debug\app-debug.apk" (Join-Path ([Environment]::GetFolderPath("Desktop")) "birga-0.8.apk")
+Copy-Item "$HOME\projects\famillyapp\android\birga\app\build\outputs\apk\debug\app-debug.apk" (Join-Path ([Environment]::GetFolderPath("Desktop")) "birga-0.9.apk")
 ```
 
 APK ni Telegram'da Saved Messages'ga tashlang, telefonda ochib o'rnating. Ota-ona ham, bola telefoniga ham shu bitta APK.
@@ -164,11 +178,13 @@ kotlinc app\src\main\java\uz\famillyapp\child\Rules.kt checks\RulesTest.kt -d ou
 kotlinc app\src\main\java\uz\famillyapp\parent\Qr.kt checks\QrTest.kt -d out; kotlin -cp out QrTestKt
 kotlinc app\src\main\java\uz\famillyapp\health\Exercises.kt checks\ExerciseTest.kt -d out; kotlin -cp out ExerciseTestKt
 kotlinc app\src\main\java\uz\famillyapp\Rows.kt checks\RowsTest.kt -d out; kotlin -cp out RowsTestKt
+kotlinc app\src\main\java\uz\famillyapp\health\PoseRules.kt checks\PoseTest.kt -d out; kotlin -cp out PoseTestKt
 ```
 
 ## Ma'lum cheklovlar
 
-- Push (Firebase) hali ulanmagan: qoida o'zgarishi bola telefoniga 2 daqiqa ichida yetadi; SOS va topshirilgan vazifa haqida ota-onaga bildirishnoma kelmaydi, bosh ekranda ko'rinadi.
+- Push faqat `google-services.json` bilan yig'ilgan ilovada va server kaliti qo'yilganda ishlaydi; unga qadar qoida o'zgarishi bola telefoniga 2 daqiqa ichida yetadi, SOS va topshirilgan vazifa bosh ekranda ko'rinadi. Google Play xizmatlari yo'q telefonda push bo'lmaydi.
+- Kamera bilan sanash: burchak chegaralari yasalgan nuqtalarda sinalgan, haqiqiy telefonda va bolalarda sozlanadi. Kam yorug'likda va kiyim tanaga o'xshash rangda bo'lsa, nuqtalar yo'qolishi mumkin; unda "Kameraga ko'rining" chiqadi. ML Kit ilova hajmini taxminan 10 MB ga oshiradi.
 - Ilova yopiq paytda Android joylashuvni soatiga bir necha martagina beradi; ba'zi telefonlar eski nuqtani qaytaradi.
 - Google Play'ga chiqarishda "Joylashuv: har doim" uchun alohida ariza va video kerak.
 - Ekran o'chiq paytda xizmat ilovalarni tekshirmaydi (batareya uchun), lekin tirik turadi. Ikki oynali rejimda faqat oxirgi tanlangan ilova ko'riladi.
@@ -181,6 +197,7 @@ kotlinc app\src\main\java\uz\famillyapp\Rows.kt checks\RowsTest.kt -d out; kotli
 
 | Versiya | Nima |
 |---|---|
+| 0.9 | Kamera bilan mashq sanash (ML Kit, camera2) va to'g'ri bajarish maslahati; push (Firebase): ota-onaga bildirishnomalar, bola telefoniga darhol signal; mashq rasmlari qayta chizildi (`store/exercises.py`); kamera ruxsati manifestga qo'shilgani uchun bola vazifa rasmidan oldin ham kamera ruxsatini bir marta beradi (aks holda Android telefon kamera ilovasini ochmaydi) |
 | 0.8 | Profil bo'limi (pastki menyuda 4-joy): shaxsiy ma'lumotlar va harf-belgi rangi, bildirishnomalar va tinch vaqt, Telegram hisobot, ko'rinish (tizim/yorug'/qorong'i) va til, yordam, maxfiylik siyosati va shartlar, ilova haqida, chiqish va hisobni o'chirish; Telegram, chiqish va hisobni o'chirish "Oila" dan ko'chdi. Hamma ikonkalar yangi, o'zimiz chizgan bitta to'plam (`store/icons.py`) |
 | 0.7.1 | Telefondagi birinchi ko'rikdan keyingi tuzatishlar: bosh ekrandagi "Nima qila olasiz" plitkalari ko'rinmas edi (balandligi 1 piksel); "Vazifa berish" da beshinchi mashq (planka) va toq sondagi oxirgi tayyor vazifa ham shunday yashiringan edi; takrorlanish tugmalari ikki qatorga sinib kesilar edi (endi sig'magani keyingi qatorga o'tadi); pastki menyu sahifa ustida suzib, kartalar bilan qo'shilib ketar edi (endi yaxlit panel); qorong'i rejimda Premium va ulash kodi kartalaridagi ikkinchi darajali matn o'qilmas edi |
 | 0.7 | Sog'lom hayot: qadam, 5 mashq (sanash va o'rgatish), yugurish, oila reytingi; ertalabki mashq vazifasi; bola qismida pastki menyu |

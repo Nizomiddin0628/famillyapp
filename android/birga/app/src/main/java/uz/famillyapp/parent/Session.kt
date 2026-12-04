@@ -31,6 +31,13 @@ object Session {
         if (value != staff(context)) prefs(context).edit().putBoolean("staff", value).apply()
     }
 
+    /** The push token this sign-in already gave the server (PushInbox). Cleared with the sign-in. */
+    fun pushSent(context: Context): String = prefs(context).getString("push_sent", "") ?: ""
+
+    fun setPushSent(context: Context, token: String) {
+        prefs(context).edit().putString("push_sent", token).apply()
+    }
+
     fun signOut(context: Context) {
         prefs(context).edit().clear().apply()
     }

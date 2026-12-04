@@ -23,10 +23,8 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
-import org.json.JSONObject
 import uz.famillyapp.parent.Ring
 import java.time.Instant
-import java.util.UUID
 
 /**
  * Counting one set: a few seconds to put the phone in place, then every repetition (or second,
@@ -371,15 +369,7 @@ class CountActivity : BaseActivity(), SensorEventListener {
         }
         val reached = done >= target
         beep(if (reached) ToneGenerator.TONE_CDMA_CONFIRM else ToneGenerator.TONE_PROP_ACK, 600)
-        val body = JSONObject()
-            .put("client_id", UUID.randomUUID().toString())
-            .put("kind", exercise.code)
-            .put("method", if (manual || tapped) "manual" else "sensor")
-            .put("date", Steps.day())
-            .put("started_at", startedAt)
-            .put("count", if (exercise.timed) 0 else done)
-            .put("seconds", seconds)
-        if (task.isNotEmpty()) body.put("task", task)
+        val body = Sets.body(exercise, if (manual || tapped) "manual" else "sensor", startedAt, done, seconds, task)
 
         number.text = done.toString()
         of.text = exercise.unit + " · " + Format.clock(seconds)
@@ -388,18 +378,9 @@ class CountActivity : BaseActivity(), SensorEventListener {
         hint.text = "Yuborilmoqda…"
         buttons.visibility = View.GONE
         showButtons()
-        HealthSync.saveWorkout(this, who, body) { problem -> runOnUiThread { if (!isFinishing) hint.text = said(problem, reached) } }
-    }
-
-    /** What the server's answer means for the child (or adult), in one line. */
-    private fun said(problem: String?, reached: Boolean): String = when {
-        problem == null -> "Saqlandi. Internet paydo boʻlganda yuboriladi."
-        task.isEmpty() -> "Saqlandi."
-        problem.isEmpty() -> "Ota-onangga yuborildi: tasdiqlasa" + (if (points > 0) " +$points ball." else " ball olasan.")
-        problem == "target_not_reached" || !reached -> "Maqsadga $target ${exercise.unit} kerak edi. Yana urinib koʻr!"
-        problem == "already_approved" -> "Bu mashq bugun tasdiqlangan. Barakalla!"
-        problem == "task_not_due" -> "Bu mashq bugun uchun emas. Natija saqlandi."
-        else -> "Natija saqlandi."
+        HealthSync.saveWorkout(this, who, body) { problem ->
+            runOnUiThread { if (!isFinishing) hint.text = Sets.said(problem, reached, task, points, target, exercise.unit) }
+        }
     }
 
     private fun showButtons() {

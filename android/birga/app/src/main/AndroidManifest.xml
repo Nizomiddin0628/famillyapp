@@ -21,12 +21,23 @@
     <!-- Sogʻlom hayot: the phone's step counter (Android 10+ asks), and a run tracked with the screen off. -->
     <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
-    <!-- Not CAMERA: the phone's own camera app takes task photos, which needs no permission. -->
+    <!--
+        CAMERA only for counting exercises with the camera (0.9, health/CameraCountActivity): the
+        pictures stay on the phone. Task photos are still taken by the phone's own camera app.
+    -->
+    <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature
         android:name="android.hardware.location"
         android:required="false" />
     <uses-feature
         android:name="android.hardware.camera"
+        android:required="false" />
+    <!-- The CAMERA permission alone would make Google Play show the app only to phones with these. -->
+    <uses-feature
+        android:name="android.hardware.camera.front"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.camera.autofocus"
         android:required="false" />
     <!-- Counting exercises and steps: a phone without these counts by hand. -->
     <uses-feature
@@ -184,6 +195,9 @@
         <activity android:name=".health.ExerciseActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
         <!-- A turn of the phone must not lose the count. -->
         <activity android:name=".health.CountActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
+        <!-- Counting with the camera: standing moves upright, moves seen from the side (push-ups, plank) with the phone on its side. -->
+        <activity android:name=".health.CameraCountActivity" android:exported="false" android:screenOrientation="portrait" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
+        <activity android:name=".health.CameraCountWideActivity" android:exported="false" android:screenOrientation="sensorLandscape" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
         <activity android:name=".health.RunActivity" android:exported="false" android:launchMode="singleTop" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
         <service
             android:name=".health.RunService"
@@ -215,5 +229,22 @@
         <activity android:name=".parent.TelegramActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".parent.LookActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".parent.AppInfoActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" android:windowSoftInputMode="adjustResize" />
+
+        <!-- Push (Firebase Cloud Messaging, lib/Push.kt). Without app/google-services.json at build time it stays idle. -->
+        <service android:name=".lib.PushService" android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+        <!-- How Android shows a push while the app is closed: the app's own small icon, colour and channel. -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_notify" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/brand" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="alerts" />
     </application>
 </manifest>

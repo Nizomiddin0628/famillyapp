@@ -22,6 +22,8 @@ Thumbs.db
 .kotlin/
 build/
 local.properties
+# Firebase settings of the app (push): kept on each laptop, never in the public repository.
+google-services.json
 *.keystore
 *.jks
 

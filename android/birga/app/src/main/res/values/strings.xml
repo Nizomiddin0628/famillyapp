@@ -132,6 +132,7 @@
     <string name="task_rejected">Qaytarildi. Yana bir bor bajarib koʻr.</string>
     <string name="task_rejected_note">Qaytarildi: %1$s</string>
     <string name="no_camera">Bu telefonda kamera ilovasi topilmadi</string>
+    <string name="photo_needs_camera">Rasm olish uchun kameraga ruxsat ber. Soʻralmasa: Sozlamalar → Ilovalar → Birga → Ruxsatlar → Kamera.</string>
     <string name="photo_failed">Rasm saqlanmadi. Yana bir bor urinib koʻr.</string>
 
     <!-- Points and rewards -->

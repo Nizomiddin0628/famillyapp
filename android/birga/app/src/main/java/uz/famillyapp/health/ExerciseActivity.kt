@@ -4,7 +4,10 @@ import uz.famillyapp.BaseActivity
 import uz.famillyapp.R
 import uz.famillyapp.Ui
 
+import android.Manifest
+import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
@@ -26,11 +29,18 @@ class ExerciseActivity : BaseActivity() {
         const val EXTRA_TASK = "task"
         const val EXTRA_TITLE = "title"
         const val EXTRA_POINTS = "points"
+        private const val ASK_CAMERA = 51
     }
 
     private lateinit var exercise: Exercise
     private var target = 0
     private lateinit var targetView: TextView
+    private lateinit var methods: LinearLayout
+
+    /** Count with the camera (chosen once per exercise, kept on this phone). */
+    private var camera = false
+    private val hasCamera by lazy { packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY) }
+    private fun prefs() = getSharedPreferences("health", Context.MODE_PRIVATE)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -115,12 +125,13 @@ class ExerciseActivity : BaseActivity() {
         page.addView(Ui.gap(this, 12))
 
         // --- How it is counted ---
+        camera = hasCamera && prefs().getBoolean("camera_${exercise.code}", false)
         val counted = Ui.card(this, radiusDp = 28)
         counted.addView(Ui.label(this, "Qanday sanaladi", 15f, weight = 700))
         counted.addView(Ui.gap(this, 8))
-        counted.addView(method("Telefon bilan", exercise.phone, chosen = true))
-        counted.addView(Ui.gap(this, 8))
-        counted.addView(method("Kamera bilan (AI)", "Telefonni 2 metr narida qoʻyasiz, toʻgʻri bajarishni ham tekshiradi. Keyingi versiyada.", chosen = false))
+        methods = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        counted.addView(methods)
+        drawMethods()
         page.addView(counted)
         page.addView(Ui.gap(this, 14))
 
@@ -140,14 +151,51 @@ class ExerciseActivity : BaseActivity() {
         page.addView(goal)
         setTarget(target)
         page.addView(Ui.gap(this, 12))
-        page.addView(Ui.button(this, "Boshlash") {
-            startActivity(
-                Intent(this, CountActivity::class.java)
-                    .putExtras(intent)
-                    .putExtra(CountActivity.EXTRA_TARGET, target),
-            )
-            finish()
-        })
+        page.addView(Ui.button(this, "Boshlash") { start() })
+    }
+
+    private fun start() {
+        if (camera && checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(Manifest.permission.CAMERA), ASK_CAMERA)
+            return
+        }
+        val screen = when {
+            !camera -> CountActivity::class.java
+            exercise.cameraWide -> CameraCountWideActivity::class.java
+            else -> CameraCountActivity::class.java
+        }
+        startActivity(Intent(this, screen).putExtras(intent).putExtra(CountActivity.EXTRA_TARGET, target))
+        finish()
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != ASK_CAMERA) return
+        if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
+            start()
+        } else {
+            // No camera: the phone counts as before.
+            pick(false)
+            android.widget.Toast.makeText(this, "Kamera ruxsati berilmadi: telefon bilan sanaymiz", android.widget.Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun pick(withCamera: Boolean) {
+        camera = withCamera && hasCamera
+        prefs().edit().putBoolean("camera_${exercise.code}", camera).apply()
+        drawMethods()
+    }
+
+    private fun drawMethods() {
+        methods.removeAllViews()
+        methods.addView(method("Telefon bilan", exercise.phone, chosen = !camera, enabled = true) { pick(false) })
+        methods.addView(Ui.gap(this, 8))
+        val line = if (hasCamera) {
+            exercise.camera + " Toʻgʻri bajarishni ham tekshiradi; video hech qayerga yuborilmaydi va saqlanmaydi."
+        } else {
+            "Bu telefonda kamera topilmadi."
+        }
+        methods.addView(method("Kamera bilan (AI)", line, chosen = camera, enabled = hasCamera) { pick(true) })
     }
 
     private fun setTarget(value: Int) {
@@ -164,17 +212,34 @@ class ExerciseActivity : BaseActivity() {
         Ui.tap(this, 16) { onTap() }
     }
 
-    /** One way of counting; the camera is shown but not chosen until it comes (0.8). */
-    private fun method(name: String, line: String, chosen: Boolean): View {
+    /** One way of counting: the chosen one in the brand tint with a mark; a tap chooses it. */
+    private fun method(name: String, line: String, chosen: Boolean, enabled: Boolean, onPick: () -> Unit): View {
         val box = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
             background = Ui.rounded(this@ExerciseActivity, if (chosen) R.color.brand_tint else R.color.bg, 16)
-            setPadding(Ui.dp(this@ExerciseActivity, 14), Ui.dp(this@ExerciseActivity, 10), Ui.dp(this@ExerciseActivity, 14), Ui.dp(this@ExerciseActivity, 10))
-            alpha = if (chosen) 1f else 0.6f
+            setPadding(Ui.dp(this@ExerciseActivity, 14), Ui.dp(this@ExerciseActivity, 10), Ui.dp(this@ExerciseActivity, 12), Ui.dp(this@ExerciseActivity, 10))
+            alpha = if (enabled) 1f else 0.55f
             contentDescription = "$name. $line" + if (chosen) ". Tanlangan" else ""
         }
-        box.addView(Ui.label(this, name, 15f, if (chosen) R.color.brand else R.color.text, weight = 700))
-        box.addView(Ui.label(this, line, 13f, R.color.text_second))
+        val words = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        words.addView(Ui.label(this, name, 15f, if (chosen) R.color.brand else R.color.text, weight = 700))
+        words.addView(Ui.label(this, line, 13f, R.color.text_second))
+        box.addView(words, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        val mark = View(this).apply {
+            background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                if (chosen) {
+                    setColor(getColor(R.color.card))
+                    setStroke(Ui.dp(this@ExerciseActivity, 6), getColor(R.color.brand))
+                } else {
+                    setColor(android.graphics.Color.TRANSPARENT)
+                    setStroke(Ui.dp(this@ExerciseActivity, 2), getColor(R.color.text_second))
+                }
+            }
+        }
+        box.addView(mark, LinearLayout.LayoutParams(Ui.dp(this, 22), Ui.dp(this, 22)).apply { leftMargin = Ui.dp(this@ExerciseActivity, 10) })
+        if (enabled) Ui.tap(box, 16) { onPick() }
         return box
     }
 }
