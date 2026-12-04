@@ -1,4 +1,4 @@
-# Birga ilovasi (0.9.1)
+# Birga ilovasi (0.9.2)
 
 Butun oila uchun bitta Android ilova. Birinchi ochilganda "Bu telefon kimniki?" deb so'raydi:
 
@@ -172,10 +172,13 @@ Oxirida `BUILD SUCCESSFUL` chiqadi. Xato chiqsa, qizil qatorlarni Claude'ga yubo
 Kompyuterda (PowerShell):
 
 ```powershell
-Copy-Item "$HOME\projects\famillyapp\android\birga\app\build\outputs\apk\debug\app-debug.apk" (Join-Path ([Environment]::GetFolderPath("Desktop")) "birga-0.9.1.apk")
+$apk = "$HOME\projects\famillyapp\android\birga\app\build\outputs\apk\debug"; $desk = [Environment]::GetFolderPath("Desktop")
+Copy-Item "$apk\app-arm64-v8a-debug.apk" "$desk\birga-0.9.2.apk"; Copy-Item "$apk\app-armeabi-v7a-debug.apk" "$desk\birga-0.9.2-32bit.apk"
 ```
 
-APK ni Telegram'da Saved Messages'ga tashlang, telefonda ochib o'rnating. Ota-ona ham, bola telefoniga ham shu bitta APK.
+`birga-0.9.2.apk` ni Telegram'da Saved Messages'ga tashlang, telefonda ochib o'rnating. Ota-ona ham, bola telefoniga ham shu bitta APK. `birga-0.9.2-32bit.apk` faqat eski 32-bitli telefonlar uchun (2017 yilgacha chiqqan arzon modellar): asosiy APK "ilova o'rnatilmadi" desa, shuni o'rnating.
+
+**Hajm (0.9.2 dan).** Hajmning deyarli hammasi kamera AI (ML Kit) ning mashina kodi: u 4 xil protsessor uchun keladi, telefonga bittasi kerak. Shuning uchun APK protsessor bo'yicha bo'linadi (`splits.abi`: arm64-v8a, armeabi-v7a; x86 faqat emulyator uchun) va sinov APK'sida bu kod siqilgan holda turadi. Google Play'ga App Bundle (`bundleRelease`) yuklanadi: Play har telefonga faqat uning qismini yuboradi; release'da R8 ishlatilmagan kod va resurslarni olib tashlaydi (`app/proguard-rules.pro`). Keyingi qadam (Play bosqichida): kamera AI ni talab bo'yicha yuklanadigan modulga ajratish, shunda u faqat "Kamera bilan (AI)" ni tanlagan telefonga tushadi.
 
 0.3 dan o'tishda: eski ikki ilova ("Birga" va "Birga ota-ona") boshqa identifikatorda, shuning uchun yangi ilova ularning ustiga yozilmaydi. Ikkalasini telefondan o'chiring. Bola telefoni oilaga eski ilova bilan ulangan bo'lsa, ota-ona qismida bola sahifasida o'sha telefonni uzing va yangi ilova bilan qayta ulang.
 
@@ -221,6 +224,7 @@ kotlinc app\src\main\java\uz\famillyapp\health\PoseRules.kt checks\PoseTest.kt -
 
 | Versiya | Nima |
 |---|---|
+| 0.9.2 | Hajm: APK protsessor bo'yicha bo'lindi (arm64-v8a va 32-bit), sinov APK'sida mashina kodi siqilgan; release'da R8 |
 | 0.9.1 | Sinov oilasi va sinov rejimida hisob almashtirish (ota-ona, buvi, bola bitta telefonda); buvi "Tekshirish" ni tugmalarsiz ko'radi |
 | 0.9 | Kamera bilan mashq sanash (ML Kit, camera2) va to'g'ri bajarish maslahati; push (Firebase): ota-onaga bildirishnomalar, bola telefoniga darhol signal; mashq rasmlari qayta chizildi (`store/exercises.py`); kamera ruxsati manifestga qo'shilgani uchun bola vazifa rasmidan oldin ham kamera ruxsatini bir marta beradi (aks holda Android telefon kamera ilovasini ochmaydi) |
 | 0.8 | Profil bo'limi (pastki menyuda 4-joy): shaxsiy ma'lumotlar va harf-belgi rangi, bildirishnomalar va tinch vaqt, Telegram hisobot, ko'rinish (tizim/yorug'/qorong'i) va til, yordam, maxfiylik siyosati va shartlar, ilova haqida, chiqish va hisobni o'chirish; Telegram, chiqish va hisobni o'chirish "Oila" dan ko'chdi. Hamma ikonkalar yangi, o'zimiz chizgan bitta to'plam (`store/icons.py`) |

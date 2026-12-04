@@ -52,9 +52,9 @@ android {
         minSdk = 26 // Android 8.0
         targetSdk = 36
         // One more with every version that goes out: Android and Google Play tell builds apart by it.
-        versionCode = 8
+        versionCode = 9
         // The same text as APP_VERSION in Version.kt, which the screens show and the server gets.
-        versionName = "0.9.1"
+        versionName = "0.9.2"
         for ((name, value) in firebase) resValue("string", name, value)
     }
 
@@ -62,15 +62,41 @@ android {
         resValues = true
     }
 
+    // Size. Nearly all of it is the camera model's machine code (ML Kit), made for four kinds of
+    // processor; a phone needs one. So the APKs built here are one per processor: arm64-v8a for
+    // every phone of the last years, armeabi-v7a for old 32-bit ones. x86 and x86_64 are for
+    // emulators only. Google Play gets an App Bundle (bundleRelease) and itself sends each phone
+    // only its own part, so this block does not touch what Play gets.
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a", "armeabi-v7a")
+            isUniversalApk = false
+        }
+    }
+
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // R8: unused code of the libraries and unused resources are left out, names shortened.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+// The test APKs (debug) are passed around by hand (Telegram): their machine code is packed
+// compressed, which makes the file much smaller; Android unpacks it once on install. Release builds
+// keep Google's choice for Play (stored uncompressed, smaller on the phone).
+androidComponents {
+    onVariants(selector().withBuildType("debug")) { variant ->
+        variant.packaging.jniLibs.useLegacyPackaging.set(true)
     }
 }
 
