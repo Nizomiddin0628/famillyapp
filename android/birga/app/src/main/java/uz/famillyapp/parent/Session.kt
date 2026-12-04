@@ -1,6 +1,7 @@
 package uz.famillyapp.parent
 
 import android.content.Context
+import org.json.JSONObject
 
 /** The parent's sign-in and the family the screens work on, in the app's private folder (no backup). */
 object Session {
@@ -40,5 +41,29 @@ object Session {
 
     fun signOut(context: Context) {
         prefs(context).edit().clear().apply()
+    }
+
+    /** This whole sign-in, to be put back later: the developer's account switch (Dev.kt, DevAccounts). */
+    fun snapshot(context: Context): JSONObject {
+        val saved = JSONObject()
+        for ((key, value) in prefs(context).all) {
+            when (value) {
+                is String -> saved.put(key, value)
+                is Boolean -> saved.put(key, value)
+            }
+        }
+        return saved
+    }
+
+    /** Puts back a sign-in from [snapshot] in place of the current one. */
+    fun restore(context: Context, saved: JSONObject) {
+        val edit = prefs(context).edit().clear()
+        for (key in saved.keys()) {
+            when (val value = saved.get(key)) {
+                is String -> edit.putString(key, value)
+                is Boolean -> edit.putBoolean(key, value)
+            }
+        }
+        edit.commit()
     }
 }

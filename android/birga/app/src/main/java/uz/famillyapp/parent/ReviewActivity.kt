@@ -11,9 +11,13 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import org.json.JSONObject
 
-/** Hand-ins waiting for the parent: the photo, then approve (points and bonus minutes) or send back with a note. */
+/**
+ * Hand-ins waiting for the parent: the photo, then approve (points and bonus minutes) or send back
+ * with a note. A grandparent (guardian) sees the same list without the buttons.
+ */
 class ReviewActivity : Screen() {
     private val family by lazy { intent.getStringExtra("family").orEmpty() }
+    private val parent by lazy { intent.getStringExtra("parent") != "0" }
 
     /** Photos already fetched, by hand-in: the list is drawn again after every decision. */
     private val pictures = HashMap<String, Bitmap>()
@@ -98,6 +102,10 @@ class ReviewActivity : Screen() {
             card.addView(text("Rasmsiz vazifa", 14f, R.color.text_second))
         }
         card.addView(Ui.gap(this, 12))
+        if (!parent) {
+            card.addView(text("Ota-ona tekshiradi: tasdiqlaydi yoki izoh bilan qaytaradi.", 14f, R.color.text_second))
+            return card
+        }
         val buttons = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         buttons.addView(Ui.button(this, "Tasdiqlash") {
             call("POST", "submissions/$id/approve/", JSONObject().put("note", "")) { reply ->

@@ -64,6 +64,11 @@ class StartActivity : BaseActivity() {
         page.addView(Ui.label(this, "Telefon oilaga ulanmaguncha tanlovni oʻzgartirsa boʻladi.", 13f, R.color.text_second).apply {
             gravity = Gravity.CENTER
         })
+        if (Dev.on(this)) {
+            // The developer's way in: the test family's accounts and the child part on this phone.
+            page.addView(Ui.gap(this, 20))
+            page.addView(Ui.button(this, "Sinov rejimi: sinov oilasi", primary = false) { Dev.open(this) })
+        }
     }
 
     private fun wide() = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)

@@ -26,6 +26,11 @@ import org.json.JSONObject
  * account only) the name. Every problem is written under the step it belongs to, with the reason.
  */
 class LoginActivity : Screen() {
+    companion object {
+        /** A number to show in the first step already (+998 and nine digits). */
+        const val EXTRA_PHONE = "phone"
+    }
+
     private val handler = Handler(Looper.getMainLooper())
 
     private lateinit var phoneCard: LinearLayout
@@ -200,6 +205,8 @@ class LoginActivity : Screen() {
         })
         page.addView(nameCard)
 
+        // The developer's account switch (Dev.kt) opens this screen with the number already in.
+        intent.getStringExtra(EXTRA_PHONE)?.let { phone.setText(digits(it)) }
         phone.requestFocus()
     }
 

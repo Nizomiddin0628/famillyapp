@@ -155,7 +155,7 @@ class MainActivity : BaseActivity() {
         page.addView(Ui.button(this, getString(R.string.journal_button), primary = false) { shareJournal() })
         page.addView(Ui.gap(this, 10))
         if (uz.famillyapp.Dev.on(this)) {
-            page.addView(Ui.button(this, getString(R.string.dev_button), primary = false) { uz.famillyapp.Dev.toParent(this) })
+            page.addView(Ui.button(this, getString(R.string.dev_button), primary = false) { uz.famillyapp.Dev.open(this) })
             page.addView(Ui.gap(this, 10))
         }
         page.addView(

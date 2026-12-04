@@ -66,7 +66,7 @@ class SetupActivity : BaseActivity() {
             // The home screen of the child part opens only with the required permissions on: a
             // developer who is not giving them now must still be able to leave this part.
             page.addView(Ui.gap(this, 10))
-            page.addView(Ui.button(this, getString(R.string.dev_button), primary = false) { uz.famillyapp.Dev.toParent(this) })
+            page.addView(Ui.button(this, getString(R.string.dev_button), primary = false) { uz.famillyapp.Dev.open(this) })
         }
     }
 

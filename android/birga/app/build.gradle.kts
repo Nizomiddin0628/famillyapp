@@ -52,9 +52,9 @@ android {
         minSdk = 26 // Android 8.0
         targetSdk = 36
         // One more with every version that goes out: Android and Google Play tell builds apart by it.
-        versionCode = 7
+        versionCode = 8
         // The same text as APP_VERSION in Version.kt, which the screens show and the server gets.
-        versionName = "0.9"
+        versionName = "0.9.1"
         for ((name, value) in firebase) resValue("string", name, value)
     }
 

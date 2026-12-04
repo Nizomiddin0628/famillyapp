@@ -1,4 +1,4 @@
-# Oilaviy ilova: backend (0.8.1)
+# Oilaviy ilova: backend (0.8.2)
 
 Ota-ona ilovasi va bola telefonidagi ilova uchun server. Django 5.2, Django REST Framework, PostgreSQL, Redis.
 
@@ -346,6 +346,8 @@ Skript raqamni va 6 raqamli kodni so'raydi (kod yozilayotganda ko'rinmaydi, ikki
 | hech narsa | Raqam qo'shadi yoki kodini almashtiradi |
 | `--list` | Doimiy kodi bor raqamlar (kodlar ko'rsatilmaydi) |
 | `--remove` | Raqamning doimiy kodini olib tashlaydi |
+| `--demo` | Sinov oilasi (`families/demo.py`): ikki raqamiga (+998 00 000 00 01 ota-ona, +998 00 000 00 02 buvi) bitta kod beradi va oilani yasaydi (bor bo'lsa, tegmaydi) |
+| `--demo-reset` | Shu, va oila bugungi sanalar bilan qaytadan yasaladi |
 
 Bu raqamga SMS yuborilmaydi va kunlik SMS chegarasiga kirmaydi. Bir raqamga cheklovlar (daqiqada 1, soatiga 5, sutkasiga 10 kod; har kodga 5 urinish) saqlanadi, shuning uchun doimiy kodni taxmin qilish oddiy SMS koddan oson emas. Kod faqat o'sha raqam uchun ishlaydi. Oson kod (123456) faqat serverda sinov ma'lumoti turgan paytda yaraydi: haqiqiy oilalar kelishidan oldin almashtiring.
 

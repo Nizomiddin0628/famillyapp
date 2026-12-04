@@ -7,12 +7,18 @@
 #   bash /opt/famillyapp/backend/deploy/set-test-code.sh            add a number or change its code
 #   bash /opt/famillyapp/backend/deploy/set-test-code.sh --list     the numbers that have a code
 #   bash /opt/famillyapp/backend/deploy/set-test-code.sh --remove   take a number's code away
+#   bash /opt/famillyapp/backend/deploy/set-test-code.sh --demo     the test family (Sinov oilasi, families/demo.py):
+#        one code for its two numbers, then the family is made (or kept, when it is already there)
+#   bash /opt/famillyapp/backend/deploy/set-test-code.sh --demo-reset   the same, and the family made anew
 set -euo pipefail
 
 APP="${FAMILY_APP_DIR:-/opt/famillyapp/backend}"  # another folder only for trying the script out
 ENV_FILE="$APP/.env"
 KEY=OTP_TEST_CODES
 PORT=8020
+# The test family's adults (families/demo.py; a test checks they are the same). No operator uses 00.
+DEMO_PARENT=+998000000001
+DEMO_GUARDIAN=+998000000002
 
 fail() {
     echo "STOP: $*" >&2
@@ -80,7 +86,46 @@ restart() {
     echo "family-api restarted: $health"
 }
 
+ask_code() {  # $1 = what the code is for; sets CODE (typed unseen, twice)
+    read -r -s -p "The code for $1 (6 digits, not shown as you type): " CODE
+    echo
+    [[ "$CODE" =~ ^[0-9]{6}$ ]] || fail "the code must be exactly 6 digits; nothing was changed"
+    read -r -s -p "The same code once more: " AGAIN
+    echo
+    [[ "$CODE" == "$AGAIN" ]] || fail "the two codes differ; nothing was changed"
+    case "$CODE" in
+        123456 | 654321 | 000000 | 111111 | 121212 | 112233)
+            echo "Note: this code is easy to guess. Fine while only test data is on the server; choose another before real families come."
+            ;;
+    esac
+}
+
 case "${1:-}" in
+    --demo | --demo-reset)
+        [[ -t 0 ]] || fail "this asks questions: run it with a terminal (ssh -t ...)"
+        echo "The test family: parent $DEMO_PARENT, grandmother $DEMO_GUARDIAN (view only)."
+        has_both=1
+        for number in "$DEMO_PARENT" "$DEMO_GUARDIAN"; do
+            current | grep -q "^$number:" || has_both=0
+        done
+        if [[ $has_both -eq 1 ]]; then
+            read -r -p "Both numbers already have a code. Change it? (y/N): " change
+        else
+            change=y
+        fi
+        if [[ "$change" == "y" || "$change" == "Y" ]]; then
+            ask_code "both numbers"
+            save "$(current | grep -v -e "^$DEMO_PARENT:" -e "^$DEMO_GUARDIAN:" || true; printf '%s:%s\n%s:%s\n' "$DEMO_PARENT" "$CODE" "$DEMO_GUARDIAN" "$CODE")"
+            unset CODE AGAIN
+            restart
+        fi
+        reset=""
+        [[ "$1" == "--demo-reset" ]] && reset="--reset"
+        cd "$APP"
+        runuser -u www-data -- .venv/bin/python manage.py demo_family $reset
+        echo "Done. In the app: sign in with one of the two numbers and the code you typed."
+        exit 0
+        ;;
     --list)
         show_numbers
         exit 0
@@ -97,23 +142,13 @@ case "${1:-}" in
         exit 0
         ;;
     "") ;;
-    *) fail "unknown option $1 (use --list, --remove or nothing)" ;;
+    *) fail "unknown option $1 (use --list, --remove, --demo, --demo-reset or nothing)" ;;
 esac
 
 [[ -t 0 ]] || fail "this asks questions: run it with a terminal (ssh -t ...)"
 show_numbers
 ask_number
-read -r -s -p "The code for $NUMBER (6 digits, not shown as you type): " CODE
-echo
-[[ "$CODE" =~ ^[0-9]{6}$ ]] || fail "the code must be exactly 6 digits; nothing was changed"
-read -r -s -p "The same code once more: " AGAIN
-echo
-[[ "$CODE" == "$AGAIN" ]] || fail "the two codes differ; nothing was changed"
-case "$CODE" in
-    123456 | 654321 | 000000 | 111111 | 121212 | 112233)
-        echo "Note: this code is easy to guess. Fine while only test data is on the server; choose another before real families come."
-        ;;
-esac
+ask_code "$NUMBER"
 
 save "$(current | grep -v "^$NUMBER:" || true; printf '%s:%s\n' "$NUMBER" "$CODE")"
 unset CODE AGAIN

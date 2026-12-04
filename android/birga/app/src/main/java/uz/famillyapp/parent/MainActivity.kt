@@ -142,6 +142,7 @@ class MainActivity : Screen() {
         clear()
         val name = home.me?.optString("full_name").orEmpty().trim().substringBefore(' ')
         title(if (name.isNotEmpty()) "Salom, $name!" else "Salom!", back = false)
+        devBar(family)
         if (family == null) {
             familyId = ""
             noFamily()
@@ -197,9 +198,9 @@ class MainActivity : Screen() {
         val pending = overview.optInt("pending_reviews")
         if (pending > 0) {
             val card = Ui.card(this, R.color.saffron_tint)
-            Ui.tap(card, 22) { open(ReviewActivity::class.java, "family" to id) }
+            Ui.tap(card, 22) { open(ReviewActivity::class.java, "family" to id, "parent" to role) }
             card.addView(text("Tekshirish kutmoqda: $pending", 17f, R.color.text, 700))
-            card.addView(text("Bolalar topshirgan vazifalar. Tasdiqlasangiz ball va bonus daqiqa beriladi  ›", 14f, R.color.text_second))
+            card.addView(text(if (parent) "Bolalar topshirgan vazifalar. Tasdiqlasangiz ball va bonus daqiqa beriladi  ›" else "Bolalar topshirgan vazifalar: ota-ona tekshiradi  ›", 14f, R.color.text_second))
             page.addView(card)
             gap(12)
         }
@@ -463,13 +464,34 @@ class MainActivity : Screen() {
         return card
     }
 
-    /** The foot of the home screen: the version, and for a developer the way to the other part (see Dev). */
+    /**
+     * For a developer, at the top: who this phone is now, and the way to the other accounts and to
+     * the child part (Sinov rejimi, see Dev). Families never see it.
+     */
+    private fun devBar(family: JSONObject?) {
+        if (!uz.famillyapp.Dev.on(this)) return
+        val who = when (family?.optString("role")) {
+            "parent" -> "ota-ona"
+            "guardian" -> "buvi-bobo (faqat koʻradi)"
+            else -> "oilasiz hisob"
+        }
+        val bar = Ui.card(this, R.color.violet_tint, 18)
+        bar.setPadding(Ui.dp(this, 16), Ui.dp(this, 12), Ui.dp(this, 16), Ui.dp(this, 12))
+        val line = row(
+            text("Sinov rejimi: hozir $who. Almashtirish", 14f, R.color.text, 600).also {
+                it.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            },
+            text("›", 22f, R.color.text, 600),
+        )
+        bar.addView(line)
+        Ui.tap(bar, 18) { open(uz.famillyapp.DevActivity::class.java) }
+        page.addView(bar)
+        gap(12)
+    }
+
+    /** The foot of the home screen: the version. */
     private fun devEntry() {
         gap(20)
-        if (uz.famillyapp.Dev.on(this)) {
-            page.addView(Ui.button(this, "Sinov rejimi", primary = false) { open(uz.famillyapp.DevActivity::class.java) })
-            gap(10)
-        }
         page.addView(text("Versiya ${Config.APP_VERSION}", 12f, R.color.text_second).apply { gravity = Gravity.CENTER })
     }
 

@@ -1,4 +1,4 @@
-# Birga ilovasi (0.9)
+# Birga ilovasi (0.9.1)
 
 Butun oila uchun bitta Android ilova. Birinchi ochilganda "Bu telefon kimniki?" deb so'raydi:
 
@@ -21,21 +21,45 @@ Faqat ikki tashqi kutubxona, har biri bitta faylda: Firebase Cloud Messaging (pu
 
 Tanlov telefonda saqlanadi (`StartActivity.kt`, `Role`).
 
-## Sinov rejimi (faqat ishlab chiquvchi uchun)
+## Sinov rejimi va sinov oilasi (faqat ishlab chiquvchi uchun)
 
-Bitta telefonda ikkala bo'limni ko'rish uchun. Oilalarda bu rejim yo'q.
+Bitta telefonda uchala qismni ko'rish uchun: ota-ona, buvi-bobo (faqat ko'radi) va bola. Oilalarda bu rejim yo'q.
+
+**Bir martalik tayyorlov (server).** Serverda "Sinov oilasi" yasaladi va uning ikki kattasiga bitta doimiy kod beriladi:
+
+```powershell
+ssh -t famserver "bash /opt/famillyapp/backend/deploy/set-test-code.sh --demo"
+```
+
+Skript 6 raqamli kodni ikki marta so'raydi (yozilayotganda ko'rinmaydi), uni ikkala raqamga beradi va oilani yasaydi. `--demo-reset` oilani bugungi sanalar bilan qaytadan yasaydi (eskisi o'chadi, bu telefon bola sifatida ulangan bo'lsa uziladi).
+
+| Kim | Kirish | Nima ko'radi |
+|---|---|---|
+| Ota-ona ("Sinov Ota") | +998 00 000 00 01 va siz qo'ygan kod | Hamma narsa: vazifa berish, tekshirish (2 ta kutmoqda), qoidalar, sovg'alar, Sog'lom hayot |
+| Buvi ("Sinov Buvi") | +998 00 000 00 02 va o'sha kod | Hamma narsani ko'radi, tugmalar yo'q (server ham rad etadi) |
+| Bola (Ali) | Kod kerak emas: "Sinov rejimi", **«Ali» sifatida ulash** (ota-ona hisobida turib) | Bola qismi: bugungi vazifalar, ball, sovg'alar, SOS, Sog'lom hayot |
+
+Oilada: Ali (10 yosh, ekran vaqti cheklanmagan, chunki bu telefon sizniki) va Laylo (7 yosh, 90 daqiqa); kitob o'qish, tish yuvish, xona yig'ishtirish (rasm bilan), ertalabki mashq (kamera bilan sanash) vazifalari; ball, "Kino kechasi" sovg'asiga yetilgan; bir haftalik qadamlar; ota-onaning o'z vazifasi.
+
+**Telefonda.** Kompyuterda yig'ilgan (debug) ilovada:
+
+1. Birinchi ekranda (yoki ota-ona bosh ekrani tepasidagi binafsha qatorda) **Sinov rejimi**.
+2. "Kim bo'lib ko'rasiz?": **Ota-ona**. Raqam tayyor turadi, kodni yozasiz.
+3. Yana "Sinov rejimi": **Bola**, **«Ali» sifatida ulash**. Bola qismi ruxsatlarni so'raydi.
+4. Bola qismidan qaytish: pastdagi **Sinov rejimi: kim bo'lib ko'rish**.
+5. **Buvi (faqat ko'radi)**: birinchi marta kod bilan kirasiz.
+
+Har hisobga bir marta kirilgach, telefon uni eslab qoladi: keyin almashtirish bir tegishda. Oldin kirgan haqiqiy hisobingiz ham "Boshqa hisoblar" ro'yxatida qoladi.
 
 | Savol | Javob |
 |---|---|
 | Kimda yoqiq | Kompyuterda yig'ilgan (debug) ilovada doim; Google Play'dan kelgan ilovada faqat admin panelda **Staff status** belgilangan hisobda (`Dev.on`) |
-| Qayerdan ochiladi | Ota-ona bo'limi, bosh ekran pastida **Sinov rejimi**. Bola bo'limida bosh ekran va ruxsatlar ekrani pastida **Sinov rejimi: ota-ona bo'limiga o'tish** |
-| Bola bo'limini ko'rish | "Sinov rejimi" ekranida **«Ism» sifatida ulash**: kod olish, kodni ishlatish va tasdiqlash o'zi bajariladi (ikki telefonda yuboriladigan so'rovlarning o'zi). Keyin bola bo'limi ruxsatlarni so'raydi |
 | Ilova qayerda ochiladi | Telefon ham kirgan, ham ulangan bo'lsa: oxirgi turgan bo'limda. Sinov rejimisiz qoida o'zgarmagan: ulangan telefon doim bola bo'limi |
 | Uzish | Ota-ona bo'limi, bola, **Telefonni uzish** |
 
-Diqqat: telefon bola sifatida ulangach, o'sha bolaga qo'yilgan limit, qulf va yopiq ilovalar shu telefonning o'ziga ham ta'sir qiladi (Birga ilovasining o'zi hech qachon yopilmaydi). Bepul tarifda bolaga bitta telefon: bolaning boshqa telefoni ulangan bo'lsa, avval uni uzing yoki admin panelda oilaga Premium bering.
+Diqqat: telefon bola sifatida ulangach, o'sha bolaga qo'yilgan limit, qulf va yopiq ilovalar shu telefonning o'ziga ham ta'sir qiladi (Birga ilovasining o'zi, telefon va sozlamalar hech qachon yopilmaydi). Qulfni sinab ko'rsangiz, keyin ota-ona qismida qaytarib oching.
 
-SMS'siz kirish: `backend/README.md`, "Sinov raqami" bo'limi (`set-test-code.sh`).
+SMS'siz kirish (o'z raqamlaringiz uchun): `backend/README.md`, "Sinov raqami" bo'limi.
 
 ## Sogʻlom hayot (ikkala qismda)
 
@@ -148,7 +172,7 @@ Oxirida `BUILD SUCCESSFUL` chiqadi. Xato chiqsa, qizil qatorlarni Claude'ga yubo
 Kompyuterda (PowerShell):
 
 ```powershell
-Copy-Item "$HOME\projects\famillyapp\android\birga\app\build\outputs\apk\debug\app-debug.apk" (Join-Path ([Environment]::GetFolderPath("Desktop")) "birga-0.9.apk")
+Copy-Item "$HOME\projects\famillyapp\android\birga\app\build\outputs\apk\debug\app-debug.apk" (Join-Path ([Environment]::GetFolderPath("Desktop")) "birga-0.9.1.apk")
 ```
 
 APK ni Telegram'da Saved Messages'ga tashlang, telefonda ochib o'rnating. Ota-ona ham, bola telefoniga ham shu bitta APK.
@@ -197,6 +221,7 @@ kotlinc app\src\main\java\uz\famillyapp\health\PoseRules.kt checks\PoseTest.kt -
 
 | Versiya | Nima |
 |---|---|
+| 0.9.1 | Sinov oilasi va sinov rejimida hisob almashtirish (ota-ona, buvi, bola bitta telefonda); buvi "Tekshirish" ni tugmalarsiz ko'radi |
 | 0.9 | Kamera bilan mashq sanash (ML Kit, camera2) va to'g'ri bajarish maslahati; push (Firebase): ota-onaga bildirishnomalar, bola telefoniga darhol signal; mashq rasmlari qayta chizildi (`store/exercises.py`); kamera ruxsati manifestga qo'shilgani uchun bola vazifa rasmidan oldin ham kamera ruxsatini bir marta beradi (aks holda Android telefon kamera ilovasini ochmaydi) |
 | 0.8 | Profil bo'limi (pastki menyuda 4-joy): shaxsiy ma'lumotlar va harf-belgi rangi, bildirishnomalar va tinch vaqt, Telegram hisobot, ko'rinish (tizim/yorug'/qorong'i) va til, yordam, maxfiylik siyosati va shartlar, ilova haqida, chiqish va hisobni o'chirish; Telegram, chiqish va hisobni o'chirish "Oila" dan ko'chdi. Hamma ikonkalar yangi, o'zimiz chizgan bitta to'plam (`store/icons.py`) |
 | 0.7.1 | Telefondagi birinchi ko'rikdan keyingi tuzatishlar: bosh ekrandagi "Nima qila olasiz" plitkalari ko'rinmas edi (balandligi 1 piksel); "Vazifa berish" da beshinchi mashq (planka) va toq sondagi oxirgi tayyor vazifa ham shunday yashiringan edi; takrorlanish tugmalari ikki qatorga sinib kesilar edi (endi sig'magani keyingi qatorga o'tadi); pastki menyu sahifa ustida suzib, kartalar bilan qo'shilib ketar edi (endi yaxlit panel); qorong'i rejimda Premium va ulash kodi kartalaridagi ikkinchi darajali matn o'qilmas edi |
