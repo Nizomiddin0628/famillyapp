@@ -181,8 +181,8 @@ class TaskActivity : Screen() {
         exercisesBox.removeAllViews()
         val all = uz.famillyapp.health.Exercises.all
         for (pair in all.chunked(2)) {
-            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-            for ((index, item) in pair.withIndex()) {
+            val buttons = ArrayList<View>()
+            for (item in pair) {
                 val picked = item.code == exercise
                 val button = LinearLayout(this).apply {
                     orientation = LinearLayout.HORIZONTAL
@@ -201,12 +201,10 @@ class TaskActivity : Screen() {
                     setPadding(Ui.dp(this@TaskActivity, 8), 0, 0, 0)
                 }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
                 Ui.tap(button, 16, onDark = picked) { if (picked) clearExercise() else useExercise(item) }
-                val params = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f)
-                if (index == 1) params.leftMargin = Ui.dp(this, 8)
-                row.addView(button, params)
+                buttons.add(button)
             }
-            if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f).apply { leftMargin = Ui.dp(this@TaskActivity, 8) })
-            exercisesBox.addView(row)
+            // Ui.pair: the fifth exercise, alone in its row, keeps its height.
+            exercisesBox.addView(Ui.pair(this, buttons[0], buttons.getOrNull(1), 8))
             exercisesBox.addView(Ui.gap(this, 8))
         }
     }
@@ -243,14 +241,9 @@ class TaskActivity : Screen() {
 
     private fun drawTemplates() {
         templatesBox.removeAllViews()
-        var row: LinearLayout? = null
+        val buttons = ArrayList<View>()
         for (i in 0 until templates.length()) {
             val item = templates.getJSONObject(i)
-            if (i % 2 == 0) {
-                row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-                templatesBox.addView(row)
-                templatesBox.addView(Ui.gap(this, 8))
-            }
             val picked = item.optString("id") == template
             val button = Ui.label(this, item.optString("title_uz"), 14f, if (picked) R.color.on_brand else R.color.text, weight = 600).apply {
                 gravity = Gravity.CENTER_VERTICAL
@@ -259,11 +252,12 @@ class TaskActivity : Screen() {
                 background = Ui.rounded(this@TaskActivity, if (picked) R.color.brand else R.color.card, 16)
             }
             Ui.tap(button, 16, onDark = picked) { useTemplate(item) }
-            val params = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f)
-            if (i % 2 == 1) params.leftMargin = Ui.dp(this, 8)
-            row?.addView(button, params)
+            buttons.add(button)
         }
-        if (templates.length() % 2 == 1) row?.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f).apply { leftMargin = Ui.dp(this@TaskActivity, 8) })
+        for (pair in buttons.chunked(2)) {
+            templatesBox.addView(Ui.pair(this, pair[0], pair.getOrNull(1), 8))
+            templatesBox.addView(Ui.gap(this, 8))
+        }
     }
 
     private fun useTemplate(item: JSONObject) {

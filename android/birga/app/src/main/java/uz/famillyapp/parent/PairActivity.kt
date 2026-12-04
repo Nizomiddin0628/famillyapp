@@ -47,10 +47,10 @@ class PairActivity : Screen() {
         page.addView(text("$name uchun", 15f, R.color.text_second))
         gap(12)
         val card = Ui.card(this, R.color.brand, 28)
-        card.addView(Ui.label(this, "Ulash kodi", 14f, R.color.brand_tint, weight = 600))
+        card.addView(Ui.label(this, "Ulash kodi", 14f, R.color.on_brand_soft, weight = 600))
         codeView = Ui.label(this, "······", 44f, R.color.on_brand, heading = true).apply { letterSpacing = 0.12f }
         card.addView(codeView)
-        leftView = Ui.label(this, "", 14f, R.color.brand_tint, weight = 600)
+        leftView = Ui.label(this, "", 14f, R.color.on_brand_soft, weight = 600)
         card.addView(leftView)
         // The same code as a link in a QR code. It is always dark on white, in dark mode too:
         // that is what cameras read best.
@@ -62,7 +62,7 @@ class PairActivity : Screen() {
         }
         card.addView(Ui.gap(this, 14))
         card.addView(qrView, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { gravity = Gravity.CENTER_HORIZONTAL })
-        qrHint = Ui.label(this, "Bola telefonining kamerasini shu QR kodga tuting", 14f, R.color.brand_tint, weight = 600).apply {
+        qrHint = Ui.label(this, "Bola telefonining kamerasini shu QR kodga tuting", 14f, R.color.on_brand_soft, weight = 600).apply {
             gravity = Gravity.CENTER
             setPadding(0, Ui.dp(this@PairActivity, 10), 0, 0)
             visibility = View.GONE

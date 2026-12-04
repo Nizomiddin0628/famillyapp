@@ -59,7 +59,7 @@ class PlanActivity : Screen() {
         val mine = code == current
         val card = Ui.card(this, if (premium) R.color.brand else R.color.card, 28)
         val ink = if (premium) R.color.on_brand else R.color.text
-        val soft = if (premium) R.color.brand_tint else R.color.text_second
+        val soft = if (premium) R.color.on_brand_soft else R.color.text_second
         card.addView(row(
             Ui.label(this, Texts.plan(code), 22f, ink, heading = true).also {
                 it.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)

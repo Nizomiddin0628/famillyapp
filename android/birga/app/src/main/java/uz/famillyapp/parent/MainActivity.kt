@@ -393,14 +393,7 @@ class MainActivity : Screen() {
         }
         // Two in a row, both as tall as the taller one.
         for (pair in tiles.chunked(2)) {
-            val row = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                isBaselineAligned = false
-            }
-            row.addView(pair[0], LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
-            row.addView(View(this), LinearLayout.LayoutParams(Ui.dp(this, 10), 1))
-            row.addView(pair.getOrNull(1) ?: View(this), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
-            page.addView(row)
+            page.addView(Ui.pair(this, pair[0], pair.getOrNull(1), 10))
             gap(10)
         }
     }

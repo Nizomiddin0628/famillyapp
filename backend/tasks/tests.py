@@ -90,10 +90,18 @@ class TemplateAndCreateTests(TaskTestCase):
         self.assertTrue(all(t["title_uz"] and t["title_ru"] and t["title_en"] for t in templates))
         self.assertEqual({t["category"] for t in templates}, {"home", "study", "sport", "hygiene", "family"})
 
+    def test_uzbek_names_use_the_right_letters(self):
+        """oʻ and gʻ with U+02BB, as in the app's own texts: no plain or curly apostrophe."""
+        names = list(TaskTemplate.objects.values_list("title_uz", flat=True))
+        self.assertEqual(len(names), 30)
+        self.assertFalse([name for name in names if "'" in name or "\u2019" in name or "\u2018" in name])
+        self.assertTrue(TaskTemplate.objects.filter(title_uz="20 daqiqa kitob o\u02bbqish").exists())
+        self.assertTrue(TaskTemplate.objects.filter(title_uz="Buvi yoki bobosiga qo\u02bbng\u02bbiroq qilish").exists())
+
     def test_task_from_template_copies_its_values(self):
         template = TaskTemplate.objects.get(title_en="Tidy your room")
         task = self.give_task(template=str(template.pk), title=None, requires_photo=None)
-        self.assertEqual(task["title"], "Xonani yig'ishtirish")  # the parent's language is Uzbek
+        self.assertEqual(task["title"], "Xonani yig\u02bbishtirish")  # the parent's language is Uzbek
         self.assertEqual(task["points"], 10)
         self.assertTrue(task["requires_photo"])
         self.assertEqual(task["start_date"], self.today.isoformat())

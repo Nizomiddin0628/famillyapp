@@ -1,4 +1,4 @@
-# Birga ilovasi (0.7)
+# Birga ilovasi (0.7.1)
 
 Butun oila uchun bitta Android ilova. Birinchi ochilganda "Bu telefon kimniki?" deb so'raydi:
 
@@ -56,7 +56,7 @@ Sanash sozlamalari (`health/Exercises.kt`) kompyuterda yasalgan sensor yozuvlari
 | Ekran | Nima bor |
 |---|---|
 | Kirish | Uch qadam bir ekranda: telefon raqami (`+998` maydon yonida, raqam o'zi `90 123 45 67` bo'lib yoziladi), 6 raqamli kod (6-raqam yozilishi bilan tekshiriladi, "Kodni qayta olish" sanog'i, "Raqamni o'zgartirish"), yangi hisob uchun ism. Har xato o'z qadami ostida, sababi bilan |
-| Pastki menyu | Asosiy, Vazifalar, Oila |
+| Pastki menyu | Asosiy, Vazifalar, Oila. Ekran pastiga yopishgan yaxlit panel (ustida ingichka chiziq, tanlangan joy ikonkasi ostida rangli belgi): sahifa uning ostidan ko'rinmaydi |
 | Bosh ekran | Salom va bugungi sana, oila va tarif belgisi, "Tekshirish kutmoqda" va yangi ogohlantirishlar, har bola uchun rangli katta karta: bugungi ekran vaqti halqada (limit va vazifa bonusi bilan), vazifalar, ball, telefon yoki qulf. Bitta so'rov (`overview`), har 30 soniyada yangilanadi. "Boshlash": yangi oila uchun 5 qadam (oila, bola, telefon ulash, birinchi vazifa, sovg'a), keyingi qadam ajratib ko'rsatiladi, hammasi bajarilgach yo'qoladi. "Nima qila olasiz": Vazifa berish, Ekran vaqti, Ilovalar, Joylashuv, Ball va sovg'alar, Sog'lom hayot, Tekshirish (bir nechta bola bo'lsa, qaysi biri deb so'raydi). "Tez orada": keyingi bosqich bo'limlari (darslar, eslatmalar, o'qituvchi va bog'cha), hali ishlamaydi |
 | Vazifalar | Haftalik maqsad, mening bugungi vazifalarim, har bolaning vazifalari: bosib o'zgartirish yoki olib tashlash, "Vazifa berish" |
 | Oila yo'q bo'lsa | Oila yaratish (birinchi bola bilan birga) yoki taklif kodi bilan qo'shilish |
@@ -98,13 +98,14 @@ Buvi va bobo (kuzatuvchi) hamma narsani ko'radi, lekin o'zgartiradigan tugmalar 
 | `health/` | Sog'lom hayot: `Exercises.kt` (mashqlar va sanagichlar, Android'siz), `Steps.kt`, `HealthSync.kt` (yuborish va navbat, kattaning soatlik qadam alarmi), `RunService.kt`, `HealthActivity`, `ExerciseActivity`, `CountActivity`, `RunActivity`, `Pictures.kt` (`res/drawable/ex_*.xml` rasmlari) |
 | `child/Menu.kt` | Bola qismining pastki menyusi: Bugun, Sog'lom hayot, Sovg'alar |
 | `Dev.kt` | Sinov rejimi: `Dev` (kimda yoqiq) va `DevActivity` (bo'limlar, bir tegishda ulash) |
-| `Ui.kt`, `Version.kt` | Ikkala bo'lim uchun bitta ko'rinish (shrift, karta, tugma) va ilova versiyasi (`APP_VERSION`; `app/build.gradle.kts` dagi `versionName` bilan bir xil turadi) |
+| `Rows.kt` | Tanlov qatorining hisobi (qaysi tugma qaysi qatorga tushadi, eni qancha), Android'siz |
+| `Ui.kt`, `Version.kt` | Ikkala bo'lim uchun bitta ko'rinish (shrift, karta, tugma, pastki menyu `Ui.menu`, juft qator `Ui.pair`, o'raladigan tanlov qatori `Flow`) va ilova versiyasi (`APP_VERSION`; `app/build.gradle.kts` dagi `versionName` bilan bir xil turadi) |
 | `parent/` | Ota-ona qismi: `Api.kt`, `Session.kt`, `Screen.kt` (umumiy ekran qismlari), `Texts.kt` (xato matnlari, vaqt), `Qr.kt` (QR kutubxonasiz), har ekran o'z faylida |
 | `child/` | Bola qismi: `GuardService.kt` (fon xizmati), `Rules.kt` (qoidalar, Android'siz), `UsageCounter.kt`, `BlockOverlay.kt`, `Sync.kt`, `Receivers.kt`, `Photos.kt`, `Places.kt`, `Queues.kt`, `Store.kt` va ekranlar |
-| `res/` | Ranglar (dizayn v2), matnlar, ikonkalar |
+| `res/` | Ranglar (dizayn v2; 0.7.1 da ikki yangi rang: `on_brand_soft` #DDE3FF, asosiy rang ustidagi ikkinchi darajali matn; `line` #DCE0F2, qorong'ida #262B52, ingichka chiziqlar), matnlar, ikonkalar |
 | `assets/fonts`, `licenses/` | Unbounded va Onest shriftlari va litsenziyalari |
 | `store/icon.svg`, `store/icon-512.png` | Ikonkaning asl nusxasi va Google Play uchun 512×512 PNG |
-| `checks/` | `RulesTest.kt` va `QrTest.kt` (ilovaga kirmaydi) |
+| `checks/` | `RulesTest.kt`, `QrTest.kt`, `ExerciseTest.kt`, `RowsTest.kt` (ilovaga kirmaydi) |
 
 Ikonka: ota-ona (oq) va bola (sariq) quchoqlashgan, ikkalasi birga yurak. `ic_launcher_background.xml` (ko'k fon), `ic_launcher_foreground.xml` (belgi), `ic_launcher_monochrome.xml` (Android 13+ mavzuli ikonka), `ic_notify.xml` (bildirishnoma), `ic_logo.xml` (kirish ekranidagi logotip). Telefon ikonkaning faqat o'rtadagi 72 dp qismini ko'rsatadi, shuning uchun belgi u yerda `store/icon.svg` dagidan kichikroq.
 
@@ -125,7 +126,7 @@ Oxirida `BUILD SUCCESSFUL` chiqadi. Xato chiqsa, qizil qatorlarni Claude'ga yubo
 Kompyuterda (PowerShell):
 
 ```powershell
-Copy-Item "$HOME\projects\famillyapp\android\birga\app\build\outputs\apk\debug\app-debug.apk" (Join-Path ([Environment]::GetFolderPath("Desktop")) "birga-0.7.apk")
+Copy-Item "$HOME\projects\famillyapp\android\birga\app\build\outputs\apk\debug\app-debug.apk" (Join-Path ([Environment]::GetFolderPath("Desktop")) "birga-0.7.1.apk")
 ```
 
 APK ni Telegram'da Saved Messages'ga tashlang, telefonda ochib o'rnating. Ota-ona ham, bola telefoniga ham shu bitta APK.
@@ -154,6 +155,7 @@ cd $HOME\projects\famillyapp\android\birga
 kotlinc app\src\main\java\uz\famillyapp\child\Rules.kt checks\RulesTest.kt -d out; kotlin -cp out RulesTestKt
 kotlinc app\src\main\java\uz\famillyapp\parent\Qr.kt checks\QrTest.kt -d out; kotlin -cp out QrTestKt
 kotlinc app\src\main\java\uz\famillyapp\health\Exercises.kt checks\ExerciseTest.kt -d out; kotlin -cp out ExerciseTestKt
+kotlinc app\src\main\java\uz\famillyapp\Rows.kt checks\RowsTest.kt -d out; kotlin -cp out RowsTestKt
 ```
 
 ## Ma'lum cheklovlar
@@ -171,6 +173,7 @@ kotlinc app\src\main\java\uz\famillyapp\health\Exercises.kt checks\ExerciseTest.
 
 | Versiya | Nima |
 |---|---|
+| 0.7.1 | Telefondagi birinchi ko'rikdan keyingi tuzatishlar: bosh ekrandagi "Nima qila olasiz" plitkalari ko'rinmas edi (balandligi 1 piksel); "Vazifa berish" da beshinchi mashq (planka) va toq sondagi oxirgi tayyor vazifa ham shunday yashiringan edi; takrorlanish tugmalari ikki qatorga sinib kesilar edi (endi sig'magani keyingi qatorga o'tadi); pastki menyu sahifa ustida suzib, kartalar bilan qo'shilib ketar edi (endi yaxlit panel); qorong'i rejimda Premium va ulash kodi kartalaridagi ikkinchi darajali matn o'qilmas edi |
 | 0.7 | Sog'lom hayot: qadam, 5 mashq (sanash va o'rgatish), yugurish, oila reytingi; ertalabki mashq vazifasi; bola qismida pastki menyu |
 | 0.6 | Bosh ekran to'ldirildi: "Boshlash" qadamlari, "Nima qila olasiz" (olti amal), "Tez orada"; yangi ikonkalar |
 | 0.5 | Sinov rejimi (bitta telefonda ikkala bo'lim, bir tegishda ulash), bitta `Ui.kt`, versiya bitta joyda, `versionCode` 2 |

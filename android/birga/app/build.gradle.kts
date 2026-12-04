@@ -19,9 +19,9 @@ android {
         minSdk = 26 // Android 8.0
         targetSdk = 36
         // One more with every version that goes out: Android and Google Play tell builds apart by it.
-        versionCode = 4
+        versionCode = 5
         // The same text as APP_VERSION in Version.kt, which the screens show and the server gets.
-        versionName = "0.7"
+        versionName = "0.7.1"
     }
 
     buildTypes {

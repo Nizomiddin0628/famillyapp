@@ -140,7 +140,7 @@ abstract class Screen : Activity() {
         val scroll = page.parent as? ScrollView
         val side = Ui.dp(this, 16)
         val params = view.layoutParams as FrameLayout.LayoutParams
-        val lift = if (menuShown) Ui.dp(this, 82) else 0
+        val lift = if (menuShown) Ui.dp(this, Ui.MENU_HEIGHT) else 0
         params.setMargins(side + (scroll?.paddingLeft ?: 0), 0, side + (scroll?.paddingRight ?: 0), side + lift + (scroll?.paddingBottom ?: 0))
         view.layoutParams = params
         view.text = text
@@ -170,64 +170,18 @@ abstract class Screen : Activity() {
     // --- The bottom menu ---------------------------------------------------------------------------
 
     /**
-     * The floating menu of design v2 at the bottom: Asosiy, Vazifalar, Oila. The home screen
-     * stays underneath the other two, so Back from them returns home and the stack never grows.
-     * [extras] go to the screen that is opened (the family, the adult's role); asked at the tap,
-     * because on the home screen the family can be switched.
+     * The bottom menu: Asosiy, Vazifalar, Oila (drawn by Ui.menu, the same bar as in the child's
+     * part). The home screen stays underneath the other two, so Back from them returns home and
+     * the stack never grows. [extras] go to the screen that is opened (the family, the adult's
+     * role); asked at the tap, because on the home screen the family can be switched.
      */
     protected fun tabs(current: Tab, extras: () -> List<Pair<String, String>>) {
-        val root = findViewById<View>(android.R.id.content) as? FrameLayout ?: return
-        val bar = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-            background = Ui.rounded(this@Screen, R.color.card, 28)
-            elevation = Ui.dp(this@Screen, 8).toFloat()
-            setPadding(Ui.dp(this@Screen, 6), Ui.dp(this@Screen, 6), Ui.dp(this@Screen, 6), Ui.dp(this@Screen, 6))
-        }
         val places = listOf(
             Triple(Tab.HOME, "Asosiy", R.drawable.ic_home),
             Triple(Tab.TASKS, "Vazifalar", R.drawable.ic_tasks),
             Triple(Tab.FAMILY, "Oila", R.drawable.ic_family),
         )
-        for ((tab, name, icon) in places) {
-            val on = tab == current
-            val color = getColor(if (on) R.color.brand else R.color.text_second)
-            val item = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER
-                background = if (on) Ui.rounded(this@Screen, R.color.brand_tint, 22) else null
-                setPadding(Ui.dp(this@Screen, 8), Ui.dp(this@Screen, 6), Ui.dp(this@Screen, 8), Ui.dp(this@Screen, 6))
-                contentDescription = name
-            }
-            item.addView(ImageView(this).apply {
-                setImageResource(icon)
-                imageTintList = android.content.res.ColorStateList.valueOf(color)
-            }, LinearLayout.LayoutParams(Ui.dp(this, 24), Ui.dp(this, 24)))
-            item.addView(Ui.label(this, name, 12f, if (on) R.color.brand else R.color.text_second, weight = 600))
-            Ui.tap(item, 22) { go(current, tab, extras) }
-            bar.addView(item, LinearLayout.LayoutParams(0, Ui.dp(this, 56), 1f).apply {
-                leftMargin = Ui.dp(this@Screen, 2)
-                rightMargin = Ui.dp(this@Screen, 2)
-            })
-        }
-        val side = Ui.dp(this, 20)
-        val params = FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM)
-        params.setMargins(side, 0, side, Ui.dp(this, 14))
-        root.addView(bar, params)
-        // Above the navigation bar from Android 15, where the app draws behind it.
-        bar.setOnApplyWindowInsetsListener { view, insets ->
-            val bottom = if (android.os.Build.VERSION.SDK_INT >= 30) {
-                insets.getInsets(android.view.WindowInsets.Type.systemBars()).bottom
-            } else {
-                @Suppress("DEPRECATION")
-                insets.systemWindowInsetBottom
-            }
-            (view.layoutParams as FrameLayout.LayoutParams).bottomMargin = Ui.dp(this, 14) + bottom
-            view.requestLayout()
-            insets
-        }
-        // The last lines of the page must not hide behind the menu.
-        page.setPadding(page.paddingLeft, page.paddingTop, page.paddingRight, Ui.dp(this, 108))
+        Ui.menu(this, page, places.map { (tab, name, icon) -> Ui.Place(name, icon, tab == current) { go(current, tab, extras) } })
         menuShown = true
     }
 
@@ -366,22 +320,23 @@ abstract class Screen : Activity() {
 
     /**
      * A row of choices; the chosen one is filled with the brand colour, the others are light
-     * brand buttons, so they read as buttons on a white card and on the page alike.
+     * brand buttons, so they read as buttons on a white card and on the page alike. Each choice
+     * is one line; the ones that do not fit go to a second row (see Flow).
      */
-    protected fun choices(options: List<Pair<String, String>>, chosen: String, onPick: (String) -> Unit): LinearLayout {
-        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        for ((index, option) in options.withIndex()) {
+    protected fun choices(options: List<Pair<String, String>>, chosen: String, onPick: (String) -> Unit): View {
+        val row = uz.famillyapp.Flow(this, 6)
+        for (option in options) {
             val picked = option.first == chosen
             val button = Ui.label(this, option.second, 14f, if (picked) R.color.on_brand else R.color.brand, weight = 600).apply {
                 gravity = Gravity.CENTER
+                maxLines = 1
                 minHeight = Ui.dp(this@Screen, 44)
-                setPadding(Ui.dp(this@Screen, 6), 0, Ui.dp(this@Screen, 6), 0)
+                minWidth = Ui.dp(this@Screen, 56)
+                setPadding(Ui.dp(this@Screen, 14), 0, Ui.dp(this@Screen, 14), 0)
                 background = Ui.rounded(this@Screen, if (picked) R.color.brand else R.color.brand_tint, 12)
             }
             Ui.tap(button, 12, onDark = picked) { onPick(option.first) }
-            val params = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-            if (index > 0) params.leftMargin = Ui.dp(this, 6)
-            row.addView(button, params)
+            row.addView(button)
         }
         return row
     }

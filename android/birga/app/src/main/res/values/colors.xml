@@ -13,6 +13,11 @@
     <color name="saffron_tint">#FFEDC7</color>
     <color name="danger">#D13438</color>
     <color name="on_brand">#FFFFFF</color>
+    <!-- Second-rank text on the brand colour (the Premium card, the pairing code card). The same in
+         both modes: brand_tint turns dark at night and could not be read there. -->
+    <color name="on_brand_soft">#DDE3FF</color>
+    <!-- Hairlines: the edge above the bottom menu. -->
+    <color name="line">#DCE0F2</color>
     <!-- Dark ink in both modes: text on the bright saffron and teal cards, and the QR code's modules. -->
     <color name="on_saffron">#121735</color>
     <!-- The block window looks the same in both modes: the dark background of the design. -->

@@ -1,4 +1,4 @@
-# Oilaviy ilova: backend (0.7.0)
+# Oilaviy ilova: backend (0.7.1)
 
 Ota-ona ilovasi va bola telefonidagi ilova uchun server. Django 5.2, Django REST Framework, PostgreSQL, Redis.
 
@@ -92,7 +92,7 @@ python manage.py runserver
 python manage.py test
 ```
 
-251 ta test. Ular GitHub'da har push'da ikki marta yuradi: SQLite'da, hamda PostgreSQL va Redis bilan. Beshtasi bir vaqtda kelgan so'rovlarni sinaydi (`accounts/tests_races.py`); ularga haqiqiy qator qulfi kerak, shuning uchun faqat PostgreSQL'da yuradi, SQLite'da o'tkazib yuboriladi.
+272 ta test. Ular GitHub'da har push'da ikki marta yuradi: SQLite'da, hamda PostgreSQL va Redis bilan. Beshtasi bir vaqtda kelgan so'rovlarni sinaydi (`accounts/tests_races.py`); ularga haqiqiy qator qulfi kerak, shuning uchun faqat PostgreSQL'da yuradi, SQLite'da o'tkazib yuboriladi.
 
 ## API (hammasi `/api/v1/` ostida)
 
@@ -112,7 +112,7 @@ python manage.py test
 | `POST devices/{id}/approve/` | Ota-ona ilovasi | Kutayotgan telefonni tasdiqlaydi |
 | `DELETE devices/{id}/` | Ota-ona ilovasi | Telefonni uzadi yoki rad etadi |
 | `GET plans/` | Ota-ona ilovasi | Tariflar, narxlar va imkoniyatlar (Premium taklifi ekrani uchun) |
-| `GET task-templates/` | Ota-ona ilovasi | 20 ta tayyor vazifa (o'zbek, rus, ingliz) |
+| `GET task-templates/` | Ota-ona ilovasi | 20 ta tayyor vazifa (o'zbek, rus, ingliz). O'zbekcha nomlar ilovadagi matnlar kabi `ʻ` (U+02BB) va `ʼ` (U+02BC) bilan yoziladi (0.7.1) |
 | `GET, POST families/{id}/tasks/` | Ota-ona ilovasi | Vazifalar ro'yxati (`?child=`, `?archived=true`); vazifa berish (shablondan yoki o'zi yozib) |
 | `GET, PATCH, DELETE tasks/{id}/` | Ota-ona ilovasi | Vazifani ko'rish, o'zgartirish, arxivga olish (tarix saqlanadi) |
 | `GET children/{id}/day/` | Ota-ona ilovasi | Bolaning bir kunlik vazifalari va nima topshirgani (`?date=`) |

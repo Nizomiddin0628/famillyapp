@@ -10,8 +10,12 @@ import android.graphics.drawable.RippleDrawable
 import android.graphics.drawable.StateListDrawable
 import android.os.Build
 import android.util.TypedValue
+import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowInsets
+import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -99,7 +103,7 @@ object Ui {
     /** The main button of a screen. At least 52 dp tall (the design asks for 44 or more). */
     fun button(context: Context, value: CharSequence, primary: Boolean = true, onClick: () -> Unit): TextView =
         label(context, value, 16f, if (primary) R.color.on_brand else R.color.brand, weight = 600).apply {
-            gravity = android.view.Gravity.CENTER
+            gravity = Gravity.CENTER
             minHeight = dp(context, 52)
             setPadding(dp(context, 20), dp(context, 8), dp(context, 20), dp(context, 8))
             background = rounded(context, if (primary) R.color.brand else R.color.brand_tint, 16)
@@ -116,50 +120,56 @@ object Ui {
     /** One place of a bottom menu: its name and icon, whether it is this screen, and what a tap does. */
     class Place(val name: String, val icon: Int, val current: Boolean, val onTap: () -> Unit)
 
+    /** The height of the bottom menu above the navigation bar, in dp. */
+    const val MENU_HEIGHT = 72
+
     /**
-     * The floating bottom menu of design v2, for the screens that are not parent.Screen (the
-     * child's part; parent.Screen has its own tabs). The page's last lines keep clear of it.
+     * The bottom menu of both parts: a solid bar across the bottom edge, a hairline above it, the
+     * place of this screen marked by a tinted pill behind its icon. Until 0.7 it floated over the
+     * page in the colour of the cards, so a card scrolled under it ran into it; now nothing shows
+     * through. The page's last lines keep clear of it.
      */
     fun menu(activity: Activity, page: LinearLayout, places: List<Place>) {
-        val root = activity.findViewById<View>(android.R.id.content) as? android.widget.FrameLayout ?: return
+        val root = activity.findViewById<View>(android.R.id.content) as? FrameLayout ?: return
         val bar = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(activity.getColor(R.color.card))
+            elevation = dp(activity, 12).toFloat()
+            // A tap between two places must not reach the page underneath.
+            isClickable = true
+        }
+        bar.addView(View(activity).apply { setBackgroundColor(activity.getColor(R.color.line)) }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(activity, 1)))
+        val row = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
-            gravity = android.view.Gravity.CENTER
-            background = rounded(activity, R.color.card, 28)
-            elevation = dp(activity, 8).toFloat()
-            setPadding(dp(activity, 6), dp(activity, 6), dp(activity, 6), dp(activity, 6))
+            setPadding(dp(activity, 8), 0, dp(activity, 8), 0)
         }
         for (place in places) {
-            val color = activity.getColor(if (place.current) R.color.brand else R.color.text_second)
+            val ink = if (place.current) R.color.brand else R.color.text_second
             val item = LinearLayout(activity).apply {
                 orientation = LinearLayout.VERTICAL
-                gravity = android.view.Gravity.CENTER
-                background = if (place.current) rounded(activity, R.color.brand_tint, 22) else null
-                setPadding(dp(activity, 6), dp(activity, 6), dp(activity, 6), dp(activity, 6))
+                gravity = Gravity.CENTER
                 contentDescription = place.name
             }
-            item.addView(android.widget.ImageView(activity).apply {
+            item.addView(ImageView(activity).apply {
                 setImageResource(place.icon)
-                imageTintList = ColorStateList.valueOf(color)
-            }, LinearLayout.LayoutParams(dp(activity, 24), dp(activity, 24)))
-            item.addView(label(activity, place.name, 12f, if (place.current) R.color.brand else R.color.text_second, weight = 600).apply {
+                imageTintList = ColorStateList.valueOf(activity.getColor(ink))
+                scaleType = ImageView.ScaleType.CENTER_INSIDE
+                setPadding(0, dp(activity, 4), 0, dp(activity, 4))
+                background = if (place.current) rounded(activity, R.color.brand_tint, 16) else null
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }, LinearLayout.LayoutParams(dp(activity, 60), dp(activity, 32)))
+            item.addView(label(activity, place.name, 12f, ink, weight = if (place.current) 700 else 500).apply {
                 maxLines = 1
+                gravity = Gravity.CENTER
+                setPadding(0, dp(activity, 4), 0, 0)
             })
-            tap(item, 22) { place.onTap() }
-            bar.addView(item, LinearLayout.LayoutParams(0, dp(activity, 56), 1f).apply {
-                leftMargin = dp(activity, 2)
-                rightMargin = dp(activity, 2)
-            })
+            tap(item, 16) { place.onTap() }
+            row.addView(item, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
         }
-        val side = dp(activity, 20)
-        val params = android.widget.FrameLayout.LayoutParams(
-            android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
-            android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
-            android.view.Gravity.BOTTOM,
-        )
-        params.setMargins(side, 0, side, dp(activity, 14))
-        root.addView(bar, params)
-        // Above the navigation bar from Android 15, where the app draws behind it.
+        bar.addView(row, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(activity, MENU_HEIGHT - 1)))
+        root.addView(bar, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
+        // From Android 15 the app draws behind the navigation bar: the bar's colour goes down to
+        // the edge of the screen and its places stay above the navigation bar.
         bar.setOnApplyWindowInsetsListener { view, insets ->
             val bottom = if (Build.VERSION.SDK_INT >= 30) {
                 insets.getInsets(WindowInsets.Type.systemBars()).bottom
@@ -167,11 +177,26 @@ object Ui {
                 @Suppress("DEPRECATION")
                 insets.systemWindowInsetBottom
             }
-            (view.layoutParams as android.widget.FrameLayout.LayoutParams).bottomMargin = dp(activity, 14) + bottom
-            view.requestLayout()
+            view.setPadding(0, 0, 0, bottom)
             insets
         }
-        page.setPadding(page.paddingLeft, page.paddingTop, page.paddingRight, dp(activity, 108))
+        // A menu added after the first layout would otherwise wait for the next change of the bars.
+        bar.requestApplyInsets()
+        // The scrolling frame already keeps clear of the navigation bar; the page adds the menu.
+        page.setPadding(page.paddingLeft, page.paddingTop, page.paddingRight, dp(activity, MENU_HEIGHT + 24))
+    }
+
+    /**
+     * [left] and [right] side by side, each half the width and both as tall as the taller one.
+     * Every child of such a row has MATCH_PARENT height. One child of another height (a 1 px
+     * spacer, say) and LinearLayout gives the whole row that height: in 0.7 that made the tiles
+     * of the home screen 1 px tall. So the space between the two is a margin, not a view.
+     */
+    fun pair(context: Context, left: View, right: View?, gapDp: Int): LinearLayout = LinearLayout(context).apply {
+        orientation = LinearLayout.HORIZONTAL
+        isBaselineAligned = false
+        addView(left, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
+        addView(right ?: View(context), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply { leftMargin = dp(context, gapDp) })
     }
 
     /** Space between two views of a column. */
@@ -210,5 +235,55 @@ object Ui {
         }
         activity.setContentView(scroll)
         return column
+    }
+}
+
+/**
+ * Children side by side at their own width; one that does not fit starts a new row. A full row is
+ * stretched to the whole width, the last of several rows is not. For rows of choices: with equal
+ * shares of the width "Bir marta" broke into two lines and the row cut it off.
+ */
+class Flow(context: Context, private val gapDp: Int = 8) : ViewGroup(context) {
+    private var rows: List<List<View>> = emptyList()
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val gap = Ui.dp(context, gapDp)
+        val bounded = MeasureSpec.getMode(widthMeasureSpec) != MeasureSpec.UNSPECIFIED
+        val free = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+        val kids = (0 until childCount).map { getChildAt(it) }.filter { it.visibility != View.GONE }
+        var inner = MeasureSpec.getSize(widthMeasureSpec) - paddingLeft - paddingRight
+        for (kid in kids) kid.measure(if (bounded) MeasureSpec.makeMeasureSpec(inner, MeasureSpec.AT_MOST) else free, free)
+        if (!bounded) inner = kids.sumOf { it.measuredWidth } + gap * (kids.size - 1).coerceAtLeast(0)
+        rows = Rows.split(kids.map { it.measuredWidth }, inner, gap).map { row -> row.map { kids[it] } }
+        var height = paddingTop + paddingBottom
+        for ((index, row) in rows.withIndex()) {
+            val widths = if (index < rows.size - 1 || rows.size == 1) {
+                Rows.fill(row.map { it.measuredWidth }, inner, gap)
+            } else {
+                row.map { it.measuredWidth }
+            }
+            for ((kid, width) in row.zip(widths)) kid.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), free)
+            val tall = row.maxOf { it.measuredHeight }
+            for (kid in row) {
+                if (kid.measuredHeight != tall) {
+                    kid.measure(MeasureSpec.makeMeasureSpec(kid.measuredWidth, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(tall, MeasureSpec.EXACTLY))
+                }
+            }
+            height += tall + if (index > 0) gap else 0
+        }
+        setMeasuredDimension(inner + paddingLeft + paddingRight, resolveSize(height, heightMeasureSpec))
+    }
+
+    override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+        val gap = Ui.dp(context, gapDp)
+        var y = paddingTop
+        for (row in rows) {
+            var x = paddingLeft
+            for (kid in row) {
+                kid.layout(x, y, x + kid.measuredWidth, y + kid.measuredHeight)
+                x += kid.measuredWidth + gap
+            }
+            y += row.maxOf { it.measuredHeight } + gap
+        }
     }
 }
