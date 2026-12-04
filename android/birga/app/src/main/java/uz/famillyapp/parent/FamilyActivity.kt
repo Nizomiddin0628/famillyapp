@@ -4,7 +4,6 @@ import uz.famillyapp.R
 import uz.famillyapp.Ui
 
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.view.Gravity
 import android.widget.LinearLayout
@@ -12,15 +11,16 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * The family: its adults and their roles, invite codes for the second parent and the grandparents,
- * the Telegram weekly report, signing out and deleting the account.
+ * The family: its name and plan, its adults and their roles, invite codes for the second parent
+ * and the grandparents, leaving the family. The adult's own settings (Telegram, signing out,
+ * deleting the account) are on Profil since 0.8.
  */
 class FamilyActivity : Screen() {
     private val family by lazy { intent.getStringExtra("family").orEmpty() }
 
     private var drawn = false
 
-    private class Data(val family: JSONObject?, val me: JSONObject?, val invites: JSONArray, val telegram: JSONObject?, val problem: Reply?)
+    private class Data(val family: JSONObject?, val me: JSONObject?, val invites: JSONArray, val problem: Reply?)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -37,15 +37,14 @@ class FamilyActivity : Screen() {
         work({
             // The family comes from the list: the family's own address only takes changes.
             val list = Api.call(this, "GET", "families/")
-            if (!list.ok) return@work Data(null, null, JSONArray(), null, list)
+            if (!list.ok) return@work Data(null, null, JSONArray(), list)
             val info = (0 until list.arr.length()).map { list.arr.getJSONObject(it) }.firstOrNull { it.optString("id") == family }
-                ?: return@work Data(null, null, JSONArray(), null, null)
+                ?: return@work Data(null, null, JSONArray(), null)
             val parent = info.optString("role") == "parent"
             Data(
                 info,
                 Api.call(this, "GET", "me/").obj,
                 if (parent) Api.call(this, "GET", "families/$family/invites/").arr else JSONArray(),
-                Api.call(this, "GET", "me/telegram/").obj,
                 null,
             )
         }) { show(it) }
@@ -112,7 +111,7 @@ class FamilyActivity : Screen() {
             val name = member.optString("full_name").ifEmpty { member.optString("phone") }
             words.addView(text(name + if (id == me) " (siz)" else "", 16f, weight = 600))
             words.addView(text("$role · ${member.optString("phone")}", 13f, R.color.text_second))
-            card.addView(row(avatar(name, R.color.teal_tint, 40), words))
+            card.addView(row(avatar(name, Ui.avatarColor(member.optInt("avatar")), 40), words))
             if (parent && id != me) {
                 card.addView(Ui.gap(this, 8))
                 val other = if (member.optString("role") == "parent") "guardian" else "parent"
@@ -154,57 +153,11 @@ class FamilyActivity : Screen() {
             }
         }
 
-        // --- Telegram ---
-        gap(6)
-        section("Telegram")
-        val telegram = data.telegram
-        val tg = Ui.card(this)
-        if (telegram?.optBoolean("linked") == true) {
-            val who = telegram.optString("username")
-            tg.addView(text("Ulangan" + if (who.isNotEmpty()) ": @$who" else "", 16f, weight = 600))
-            tg.addView(Ui.gap(this, 8))
-            val weekly = telegram.optBoolean("weekly_report")
-            tg.addView(choices(listOf("on" to "Haftalik hisobot: bor", "off" to "Hisobotsiz"), if (weekly) "on" else "off") { pick ->
-                call("PATCH", "me/telegram/", JSONObject().put("weekly_report", pick == "on")) { reply -> if (!failed(reply)) load() }
-            })
-            tg.addView(Ui.gap(this, 8))
-            tg.addView(Ui.button(this, "Telegramni uzish", primary = false) {
-                call("DELETE", "me/telegram/") { reply -> if (!failed(reply)) load() }
-            })
-        } else {
-            tg.addView(text("Har yakshanba kechqurun oila haqida qisqa hisobot Telegramga keladi: vazifalar, ball, ekran vaqti va SOS.", 14f, R.color.text_second))
-            tg.addView(Ui.gap(this, 10))
-            tg.addView(Ui.button(this, "Telegramga ulash") {
-                call("POST", "me/telegram/") { reply ->
-                    if (failed(reply)) return@call
-                    val link = reply.obj?.optString("link").orEmpty()
-                    try {
-                        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link)))
-                    } catch (e: Exception) {
-                        toast("Telegram topilmadi")
-                    }
-                }
-            })
-        }
-        page.addView(tg)
-        gap(20)
-
-        // --- Help ---
-        page.addView(Ui.button(this, "Yordam va fikr", primary = false) {
-            open(SupportActivity::class.java, "family" to family)
+        gap(14)
+        page.addView(text("Telegram hisobot, chiqish va hisob sozlamalari «Profil» boʻlimida.", 13f, R.color.text_second).apply {
+            gravity = Gravity.CENTER
         })
-        gap(12)
-
-        // --- Account ---
-        page.addView(Ui.button(this, "Chiqish", primary = false) {
-            confirm("Bu telefondan chiqilsinmi?", "Chiqish") {
-                work({ Api.call(this, "POST", "auth/logout/") }) { _ ->
-                    Session.signOut(this)
-                    toSignIn()
-                }
-            }
-        })
-        gap(12)
+        gap(8)
         if (members.length() > 1 || !parent) {
             page.addView(link("Oiladan chiqish", R.color.danger) {
                 confirm("${info.optString("name")} oilasidan chiqasizmi?", "Chiqish") {
@@ -216,18 +169,6 @@ class FamilyActivity : Screen() {
                 }
             })
         }
-        page.addView(link("Hisobni butunlay oʻchirish", R.color.danger) {
-            confirm(
-                "Hisobingiz, siz yaratgan oila (boshqa ota-ona boʻlmasa), vazifalar, rasmlar va joylashuvlar oʻchiriladi. Bu qaytarilmaydi.",
-                "Oʻchirish",
-            ) {
-                call("POST", "me/delete/", JSONObject().put("confirm", true)) { reply ->
-                    if (failed(reply)) return@call
-                    Session.signOut(this)
-                    toSignIn()
-                }
-            }
-        })
     }
 
     private fun link(value: String, color: Int, onClick: () -> Unit) = text(value, 15f, color, 600).apply {

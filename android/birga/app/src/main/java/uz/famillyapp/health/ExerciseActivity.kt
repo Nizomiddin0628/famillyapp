@@ -1,9 +1,9 @@
 package uz.famillyapp.health
 
+import uz.famillyapp.BaseActivity
 import uz.famillyapp.R
 import uz.famillyapp.Ui
 
-import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.view.Gravity
@@ -17,7 +17,7 @@ import android.widget.TextView
  * mistake to avoid, where the phone goes, how it is counted and the target. "Boshlash" opens the
  * counting screen. A task's target is the parent's; for one's own practice it can be changed.
  */
-class ExerciseActivity : Activity() {
+class ExerciseActivity : BaseActivity() {
 
     companion object {
         const val EXTRA_CODE = "code"

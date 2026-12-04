@@ -210,6 +210,27 @@ class SessionTests(ApiTestCase):
         self.assertEqual(response.data["full_name"], "Dilnoza")
         self.assertEqual(self.client.get("/api/v1/me/").data["phone"], PHONE)
 
+    def test_profile_settings(self):
+        """Profil: the avatar's colour and which notifications come. One switch changes only itself."""
+        self.sign_in()
+        me = self.client.get("/api/v1/me/").data
+        self.assertEqual(me["avatar"], 0)
+        everything = {"protection": True, "silent": True, "tasks": True, "rewards": True, "pairing": True, "members": True, "quiet_hours": False}
+        self.assertEqual(dict(me["notifications"]), everything)
+        changed = self.client.patch("/api/v1/me/", {"avatar": 3, "notifications": {"tasks": False}}, format="json")
+        self.assertEqual(changed.status_code, 200, changed.data)
+        self.assertEqual(changed.data["avatar"], 3)
+        self.assertEqual(dict(changed.data["notifications"]), {**everything, "tasks": False})
+        quiet = self.client.patch("/api/v1/me/", {"notifications": {"quiet_hours": True}}, format="json")
+        self.assertEqual(dict(quiet.data["notifications"]), {**everything, "tasks": False, "quiet_hours": True})
+        # A name alone leaves the switches as they are.
+        named = self.client.patch("/api/v1/me/", {"full_name": "Dilnoza"}, format="json")
+        self.assertEqual(dict(named.data["notifications"]), {**everything, "tasks": False, "quiet_hours": True})
+        # Five colours: 0 to 4. SOS has no switch.
+        self.assertEqual(self.client.patch("/api/v1/me/", {"avatar": 5}, format="json").status_code, 400)
+        self.assertEqual(self.client.patch("/api/v1/me/", {"notifications": {"tasks": "maybe"}}, format="json").status_code, 400)
+        self.assertNotIn("sos", me["notifications"])
+
     def test_staff_mark_is_told_to_the_app_and_cannot_be_taken(self):
         session = self.sign_in()
         self.assertIs(session["user"]["is_staff"], False)

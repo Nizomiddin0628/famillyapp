@@ -15,7 +15,7 @@ import android.widget.LinearLayout
  * Once a child's phone is connected to a family it always opens as the child's: only a parent
  * can let it go (by disconnecting it), so a child cannot leave the rules by choosing again.
  */
-class StartActivity : Activity() {
+class StartActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val known = Role.screen(this)

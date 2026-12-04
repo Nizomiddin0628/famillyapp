@@ -1,10 +1,10 @@
 package uz.famillyapp.health
 
+import uz.famillyapp.BaseActivity
 import uz.famillyapp.R
 import uz.famillyapp.Ui
 
 import android.Manifest
-import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
 import android.os.Bundle
@@ -23,7 +23,7 @@ import android.widget.TextView
  * time, pace and steps from RunService, with Pauza and Tugatish; after it, the summary.
  * The run goes on in the service with this screen closed and the phone in a pocket.
  */
-class RunActivity : Activity() {
+class RunActivity : BaseActivity() {
 
     companion object {
         const val EXTRA_WHO = "who"

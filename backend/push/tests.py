@@ -55,6 +55,61 @@ class PushTests(PushTestCase):
         self.assertEqual(message.channel, "tasks")
         self.assertEqual(message.data["child"], self.child_id)
 
+    def test_a_switched_off_kind_does_not_come_but_the_others_do(self):
+        self.register_token()
+        self.assertEqual(self.client.patch("/api/v1/me/", {"notifications": {"tasks": False}}, format="json").status_code, 200)
+        task = self.give_task()
+        with self.captureOnCommitCallbacks(execute=True):
+            submission = self.hand_in(task["id"])
+        self.assertEqual(self.pushes("submission_new"), [])
+        # Nothing is lost: the handed-in task waits on the home screen as before.
+        waiting = self.client.get(f"/api/v1/families/{self.family_id}/submissions/").data
+        self.assertEqual([item["id"] for item in waiting], [submission])
+        # The second parent kept the switch on and hears about the next one.
+        from families.models import Membership
+
+        other = self.adult_client()
+        Membership.objects.create(family=self.family, user=AuthSession.objects.latest("created_at").user, role=Membership.Role.PARENT)
+        self.register_token(other, "other-token")
+        again = self.give_task(title="Kitob")
+        with self.captureOnCommitCallbacks(execute=True):
+            self.hand_in(again["id"])
+        self.assertEqual([m.token for m in self.pushes("submission_new")], ["other-token"])
+
+    def test_quiet_hours_keep_everything_but_sos_away_at_night(self):
+        from datetime import datetime, timezone as tz
+
+        from . import services
+
+        self.register_token()
+        self.client.patch("/api/v1/me/", {"notifications": {"quiet_hours": True}}, format="json")
+        user = AuthSession.objects.get(fcm_token="parent-token").user
+        night = datetime(2026, 12, 4, 18, 30, tzinfo=tz.utc)  # 23:30 in Tashkent
+        day = datetime(2026, 12, 4, 7, 0, tzinfo=tz.utc)  # 12:00 in Tashkent
+        early = datetime(2026, 12, 4, 1, 59, tzinfo=tz.utc)  # 06:59
+        morning = datetime(2026, 12, 4, 2, 0, tzinfo=tz.utc)  # 07:00
+        for moment, quiet in [(night, True), (day, False), (early, True), (morning, False)]:
+            with mock.patch.object(services, "timezone") as clock:
+                clock.now.return_value = moment
+                self.assertEqual(services._quiet_now(self.family_id), quiet, moment)
+                self.assertEqual(services._wanted(user, "submission_new", lambda: services._quiet_now(self.family_id)), not quiet)
+                self.assertTrue(services._wanted(user, "sos", lambda: services._quiet_now(self.family_id)))
+        # In the night the push itself stays away, an SOS does not.
+        task = self.give_task()
+        with mock.patch.object(services, "timezone") as clock:
+            clock.now.return_value = night
+            with self.captureOnCommitCallbacks(execute=True):
+                self.hand_in(task["id"])
+                services.notify_parents(self.family_id, "sos", {"child": "Amir"}, roles=services.ALL_ADULTS)
+        self.assertEqual([m.data["kind"] for m in self.pushes() if m.title], ["sos"])
+
+    def test_every_kind_with_a_text_has_a_switch_or_is_sos(self):
+        """A new kind of notification must be given a switch (or be left out on purpose, like SOS)."""
+        from . import services
+        from .texts import TEXTS
+
+        self.assertEqual(set(TEXTS) - set(services.SWITCHES), {"sos"})
+
     def test_child_phone_is_told_to_refresh(self):
         self.phone_token()
         with self.captureOnCommitCallbacks(execute=True):

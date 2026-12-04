@@ -1,0 +1,92 @@
+package uz.famillyapp.parent
+
+import uz.famillyapp.R
+import uz.famillyapp.Ui
+
+import android.os.Bundle
+import android.widget.LinearLayout
+import android.widget.Switch
+import org.json.JSONObject
+
+/**
+ * Bildirishnomalar: which notifications reach this adult. Each switch is saved the moment it is
+ * turned. SOS has no switch: it always comes. The switches stop the notification only; the event
+ * itself stays in the family's "Ogohlantirishlar" list and on the home screen.
+ */
+class NotificationsActivity : Screen() {
+    private val switches = HashMap<String, Switch>()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        loading("Bildirishnomalar")
+        load()
+    }
+
+    private fun load() {
+        call("GET", "me/") { reply ->
+            val settings = reply.obj?.optJSONObject("notifications")
+            if (!reply.ok || settings == null) return@call trouble("Bildirishnomalar", reply) { load() }
+            draw(settings)
+        }
+    }
+
+    private fun draw(settings: JSONObject) {
+        clear()
+        switches.clear()
+        title("Bildirishnomalar")
+        page.addView(text("Qaysi xabarlar telefoningizga kelishini tanlang. Har bir katta oʻzi uchun sozlaydi.", 15f, R.color.text_second))
+        gap(10)
+        // Until the push service is connected nothing arrives on the phone; the choice is kept.
+        val soon = Ui.card(this, R.color.saffron_tint)
+        soon.addView(text("Telefonga xabar yuborish xizmati ulanmoqda", 15f, weight = 700))
+        soon.addView(text("Tanlovingiz saqlanadi va xizmat ulangach ishlaydi. Hozircha hamma ogohlantirish bosh ekranda va «Ogohlantirishlar» roʻyxatida koʻrinadi.", 13f, R.color.text_second))
+        page.addView(soon)
+
+        groupTitle("Shoshilinch")
+        val urgent = group()
+        urgent.addView(line(R.drawable.ic_bell, R.color.rose_tint, "SOS", "Har doim keladi, oʻchirib boʻlmaydi", end = switch(true, locked = true)))
+        urgent.addView(toggle(settings, "protection", R.drawable.ic_shield, R.color.saffron_tint, "Himoya oʻchirildi", "Ruxsat olib tashlandi yoki ilovani oʻchirishga urinish"))
+        urgent.addView(toggle(settings, "silent", R.drawable.ic_time, R.color.saffron_tint, "Telefon jim qoldi", "30 daqiqa aloqa boʻlmasa va qaytganda", last = true))
+        page.addView(urgent)
+
+        groupTitle("Kundalik")
+        val daily = group()
+        daily.addView(toggle(settings, "tasks", R.drawable.ic_tasks, R.color.brand_tint, "Vazifa topshirildi", "Tekshirish kutmoqda"))
+        daily.addView(toggle(settings, "rewards", R.drawable.ic_star, R.color.brand_tint, "Sovgʻaga yetildi", "Bolaning bali sovgʻaga yetganda"))
+        daily.addView(toggle(settings, "pairing", R.drawable.ic_family, R.color.brand_tint, "Yangi telefon ulanmoqchi", "Tasdiqlashingiz kerak boʻlganda"))
+        daily.addView(toggle(settings, "members", R.drawable.ic_person, R.color.brand_tint, "Oilaga katta qoʻshildi", "Taklif kodi ishlatilganda", last = true))
+        page.addView(daily)
+
+        groupTitle("Vaqt")
+        val time = group()
+        time.addView(toggle(settings, "quiet_hours", R.drawable.ic_dark, R.color.teal_tint, "Tinch vaqt", "22:00 dan 07:00 gacha faqat SOS keladi", last = true))
+        page.addView(time)
+        gap(8)
+        page.addView(text("Haftalik hisobot Telegram orqali keladi: Profil, «Telegram hisobot».", 13f, R.color.text_second))
+    }
+
+    private fun toggle(settings: JSONObject, key: String, icon: Int, tint: Int, name: String, hint: String, last: Boolean = false): LinearLayout {
+        val view = switch(settings.optBoolean(key))
+        switches[key] = view
+        return line(icon, tint, name, hint, last = last, end = view) { turn(key) }
+    }
+
+    /** Turns one switch and saves it. Refused: the switch goes back and the reason is shown. */
+    private fun turn(key: String) {
+        val view = switches[key] ?: return
+        val wanted = !view.isChecked
+        view.isChecked = wanted
+        val body = JSONObject().put("notifications", JSONObject().put(key, wanted))
+        // Not call(): that drops a second change while one is on its way, and two switches may be
+        // turned one after another. The requests go one by one, in the order of the taps.
+        work({ Api.call(this, "PATCH", "me/", body) }) { reply ->
+            val saved = reply.obj?.optJSONObject("notifications")
+            if (!reply.ok || saved == null) {
+                view.isChecked = !wanted
+                failed(reply)
+                return@work
+            }
+            view.isChecked = saved.optBoolean(key)
+        }
+    }
+}

@@ -1,5 +1,6 @@
 package uz.famillyapp.child
 
+import uz.famillyapp.BaseActivity
 import uz.famillyapp.R
 import uz.famillyapp.Ui
 
@@ -29,7 +30,7 @@ import java.util.Locale
  * page that says what the parents see. It also decides which screen comes first: pairing,
  * permissions or this one.
  */
-class MainActivity : Activity() {
+class MainActivity : BaseActivity() {
 
     private companion object {
         const val REQUEST_PHOTO = 7

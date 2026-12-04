@@ -1,10 +1,10 @@
 package uz.famillyapp.child
 
+import uz.famillyapp.BaseActivity
 import uz.famillyapp.R
 import uz.famillyapp.Ui
 
 import android.Manifest
-import android.app.Activity
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
@@ -16,7 +16,7 @@ import android.widget.Toast
  * The permissions the protection needs, each with the reason for it and a button that opens the
  * right settings page. Required ones first; the phone maker's own "autostart" settings last.
  */
-class SetupActivity : Activity() {
+class SetupActivity : BaseActivity() {
 
     companion object {
         /** Opened from the home screen to look the permissions over, not as a step of the first start. */

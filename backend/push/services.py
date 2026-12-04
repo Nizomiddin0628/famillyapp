@@ -14,6 +14,7 @@ from concurrent.futures import wait as wait_futures
 
 from django.conf import settings
 from django.db import close_old_connections, transaction
+from django.utils import timezone
 
 from .backends import Message, get_backend
 from .texts import render
@@ -28,6 +29,42 @@ ALL_ADULTS = ("parent", "guardian")
 
 # Android notification channel per kind; the parent app creates these channels.
 CHANNELS = {"sos": "sos", "submission_new": "tasks", "reward_reached": "tasks"}
+
+# The adult's own switch for each kind (Profil, Bildirishnomalar). A kind that is not here, SOS
+# above all, has no switch and always comes.
+SWITCHES = {
+    "protection_off": "notify_protection",
+    "uninstall_attempt": "notify_protection",
+    "device_silent": "notify_silent",
+    "device_back": "notify_silent",
+    "submission_new": "notify_tasks",
+    "reward_reached": "notify_rewards",
+    "device_pending": "notify_pairing",
+    "member_joined": "notify_members",
+}
+QUIET_FROM, QUIET_UNTIL = 22, 7
+
+
+def _quiet_now(family_id) -> bool:
+    """Is it between 22:00 and 07:00 for this family?"""
+    from common.dates import family_zone
+    from families.models import Family
+
+    family = Family.objects.filter(pk=family_id).only("timezone").first()
+    if family is None:
+        return False
+    hour = timezone.now().astimezone(family_zone(family)).hour
+    return hour >= QUIET_FROM or hour < QUIET_UNTIL
+
+
+def _wanted(user, kind: str, quiet) -> bool:
+    """Does this adult want a push of this kind now? [quiet] is asked only when someone uses quiet hours."""
+    if kind == "sos":
+        return True
+    switch = SWITCHES.get(kind)
+    if switch and not getattr(user, switch):
+        return False
+    return not (user.quiet_hours and quiet())
 
 
 def _send_now(messages: list[Message]) -> None:
@@ -89,9 +126,15 @@ def notify_parents(family_id, kind: str, params: dict, *, roles=PARENTS, data=No
     )
     if exclude_user is not None:
         sessions = sessions.exclude(user=exclude_user)
-    messages, seen = [], set()
+    messages, seen, quiet = [], set(), []
+
+    def is_quiet() -> bool:
+        if not quiet:
+            quiet.append(_quiet_now(family_id))
+        return quiet[0]
+
     for session in sessions:
-        if session.fcm_token in seen:
+        if session.fcm_token in seen or not _wanted(session.user, kind, is_quiet):
             continue
         seen.add(session.fcm_token)
         title, body = render(kind, session.user.language, params)

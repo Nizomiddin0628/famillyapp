@@ -1,0 +1,163 @@
+package uz.famillyapp.parent
+
+import uz.famillyapp.Look
+import uz.famillyapp.R
+import uz.famillyapp.Ui
+
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
+import android.os.Bundle
+import android.view.Gravity
+import android.view.View
+import android.widget.ImageView
+import android.widget.LinearLayout
+
+/**
+ * Koʻrinish va til: light or dark (or as the phone is set), kept on this phone, and the app's
+ * language. Only Uzbek exists so far; Russian and English are named as coming.
+ */
+class LookActivity : Screen() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        title("Koʻrinish va til")
+
+        groupTitle("Koʻrinish")
+        val mode = Look.mode(this)
+        val modes = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            isBaselineAligned = false
+        }
+        val choices = listOf(Look.SYSTEM to "Tizim", Look.LIGHT to "Yorugʻ", Look.DARK to "Qorongʻi")
+        for ((index, choice) in choices.withIndex()) {
+            val params = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            if (index > 0) params.leftMargin = Ui.dp(this, 10)
+            modes.addView(modeCard(choice.first, choice.second, choice.first == mode), params)
+        }
+        page.addView(modes)
+        gap(8)
+        page.addView(text("«Tizim» tanlansa, ilova telefon sozlamasiga qarab oʻzi almashadi. Tanlov shu telefonda saqlanadi.", 13f, R.color.text_second))
+
+        groupTitle("Til")
+        val languages = group()
+        languages.addView(line(R.drawable.ic_language, R.color.brand_tint, "Oʻzbekcha", "Lotin yozuvi", end = mark()))
+        languages.addView(line(R.drawable.ic_language, R.color.bg, "Русский", "Rus tili", end = soon()))
+        languages.addView(line(R.drawable.ic_language, R.color.bg, "English", "Ingliz tili", last = true, end = soon()))
+        page.addView(languages)
+    }
+
+    /** One of the three looks: a small picture of a screen in that look, its name and a radio mark. */
+    private fun modeCard(code: String, name: String, picked: Boolean): LinearLayout {
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            background = GradientDrawable().apply {
+                cornerRadius = Ui.dp(this@LookActivity, 18).toFloat()
+                setColor(getColor(R.color.card))
+                setStroke(Ui.dp(this@LookActivity, if (picked) 2 else 1), getColor(if (picked) R.color.brand else R.color.line))
+            }
+            setPadding(Ui.dp(this@LookActivity, 10), Ui.dp(this@LookActivity, 10), Ui.dp(this@LookActivity, 10), Ui.dp(this@LookActivity, 12))
+            contentDescription = name + if (picked) ", tanlangan" else ""
+        }
+        card.addView(preview(code), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 84)))
+        card.addView(text(name, 14f, weight = 600).apply {
+            gravity = Gravity.CENTER
+            maxLines = 1
+            setPadding(0, Ui.dp(this@LookActivity, 10), 0, Ui.dp(this@LookActivity, 8))
+        })
+        card.addView(View(this).apply {
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                if (picked) {
+                    setColor(getColor(R.color.card))
+                    setStroke(Ui.dp(this@LookActivity, 6), getColor(R.color.brand))
+                } else {
+                    setColor(Color.TRANSPARENT)
+                    setStroke(Ui.dp(this@LookActivity, 2), getColor(R.color.text_second))
+                }
+            }
+        }, LinearLayout.LayoutParams(Ui.dp(this, 22), Ui.dp(this, 22)))
+        Ui.tap(card, 18) {
+            if (code != Look.mode(this)) {
+                Look.set(this, code)
+                // This screen draws itself again in the new look; the ones under it do so when they come back.
+                recreate()
+            }
+        }
+        return card
+    }
+
+    /**
+     * A tiny screen in the colours of that look: a heading, a card and a button. The colours are
+     * the palette's own values, not resources, because the picture must show the other look too.
+     */
+    private fun preview(code: String): View {
+        fun half(night: Boolean): LinearLayout {
+            val ground = if (night) NIGHT_BG else DAY_BG
+            val card = if (night) NIGHT_CARD else DAY_CARD
+            val ink = if (night) NIGHT_TEXT else DAY_TEXT
+            val box = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setBackgroundColor(ground)
+                setPadding(Ui.dp(this@LookActivity, 8), Ui.dp(this@LookActivity, 9), Ui.dp(this@LookActivity, 8), Ui.dp(this@LookActivity, 8))
+            }
+            box.addView(View(this).apply { background = bar(ink, 3) }, LinearLayout.LayoutParams(Ui.dp(this, 26), Ui.dp(this, 6)))
+            box.addView(View(this).apply { background = bar(card, 6) }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f).apply {
+                topMargin = Ui.dp(this@LookActivity, 6)
+                bottomMargin = Ui.dp(this@LookActivity, 6)
+            })
+            box.addView(View(this).apply { background = bar(BRAND, 5) }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 12)))
+            return box
+        }
+        val frame = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            isBaselineAligned = false
+            background = Ui.rounded(this@LookActivity, R.color.line, 12)
+            clipToOutline = true
+        }
+        val tall = LinearLayout.LayoutParams.MATCH_PARENT
+        when (code) {
+            Look.LIGHT -> frame.addView(half(false), LinearLayout.LayoutParams(0, tall, 1f))
+            Look.DARK -> frame.addView(half(true), LinearLayout.LayoutParams(0, tall, 1f))
+            else -> {
+                frame.addView(half(false), LinearLayout.LayoutParams(0, tall, 1f))
+                frame.addView(half(true), LinearLayout.LayoutParams(0, tall, 1f))
+            }
+        }
+        return frame
+    }
+
+    private fun bar(color: Int, radiusDp: Int) = GradientDrawable().apply {
+        cornerRadius = Ui.dp(this@LookActivity, radiusDp).toFloat()
+        setColor(color)
+    }
+
+    /** The mark of the language in use. */
+    private fun mark(): ImageView = ImageView(this).apply {
+        setImageResource(R.drawable.ic_check)
+        imageTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.on_brand))
+        val inset = Ui.dp(this@LookActivity, 4)
+        setPadding(inset, inset, inset, inset)
+        background = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(getColor(R.color.brand))
+        }
+        contentDescription = "Tanlangan"
+        layoutParams = LinearLayout.LayoutParams(Ui.dp(this@LookActivity, 24), Ui.dp(this@LookActivity, 24))
+    }
+
+    private fun soon() = text("Tez orada", 12f, R.color.text_second, 700).apply {
+        background = Ui.rounded(this@LookActivity, R.color.bg, 10)
+        setPadding(Ui.dp(this@LookActivity, 10), Ui.dp(this@LookActivity, 5), Ui.dp(this@LookActivity, 10), Ui.dp(this@LookActivity, 5))
+    }
+
+    private companion object {
+        // Design v2: res/values/colors.xml and res/values-night/colors.xml.
+        val DAY_BG = Color.parseColor("#EEF0FB")
+        val DAY_CARD = Color.parseColor("#FFFFFF")
+        val DAY_TEXT = Color.parseColor("#121735")
+        val NIGHT_BG = Color.parseColor("#0B0E22")
+        val NIGHT_CARD = Color.parseColor("#161A36")
+        val NIGHT_TEXT = Color.parseColor("#F2F3FB")
+        val BRAND = Color.parseColor("#2B45D9")
+    }
+}

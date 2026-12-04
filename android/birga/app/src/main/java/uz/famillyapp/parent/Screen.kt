@@ -1,9 +1,9 @@
 package uz.famillyapp.parent
 
+import uz.famillyapp.BaseActivity
 import uz.famillyapp.R
 import uz.famillyapp.Ui
 
-import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
 import android.os.Bundle
@@ -24,14 +24,14 @@ import java.util.concurrent.Executors
 /** What a field holds: it decides the keyboard, what may be typed and what Android may fill in. */
 enum class Kind { TEXT, NAME, NUMBER, SIGNED, PHONE, CODE, INVITE }
 
-/** The three places of the bottom menu. */
-enum class Tab { HOME, TASKS, FAMILY }
+/** The four places of the bottom menu. */
+enum class Tab { HOME, TASKS, FAMILY, PROFILE }
 
 /**
  * What every screen shares: a scrolling column, a title with a back button, network work on a
  * background thread with the result back on the screen, and the server's refusals in words.
  */
-abstract class Screen : Activity() {
+abstract class Screen : BaseActivity() {
     protected lateinit var page: LinearLayout
     private val pool: ExecutorService = Executors.newSingleThreadExecutor()
 
@@ -170,9 +170,9 @@ abstract class Screen : Activity() {
     // --- The bottom menu ---------------------------------------------------------------------------
 
     /**
-     * The bottom menu: Asosiy, Vazifalar, Oila (drawn by Ui.menu, the same bar as in the child's
-     * part). The home screen stays underneath the other two, so Back from them returns home and
-     * the stack never grows. [extras] go to the screen that is opened (the family, the adult's
+     * The bottom menu: Asosiy, Vazifalar, Oila, Profil (drawn by Ui.menu, the same bar as in the
+     * child's part). The home screen stays underneath the other three, so Back from them returns
+     * home and the stack never grows. [extras] go to the screen that is opened (the family, the adult's
      * role); asked at the tap, because on the home screen the family can be switched.
      */
     protected fun tabs(current: Tab, extras: () -> List<Pair<String, String>>) {
@@ -180,6 +180,7 @@ abstract class Screen : Activity() {
             Triple(Tab.HOME, "Asosiy", R.drawable.ic_home),
             Triple(Tab.TASKS, "Vazifalar", R.drawable.ic_tasks),
             Triple(Tab.FAMILY, "Oila", R.drawable.ic_family),
+            Triple(Tab.PROFILE, "Profil", R.drawable.ic_person),
         )
         Ui.menu(this, page, places.map { (tab, name, icon) -> Ui.Place(name, icon, tab == current) { go(current, tab, extras) } })
         menuShown = true
@@ -197,11 +198,17 @@ abstract class Screen : Activity() {
             return
         }
         val given = extras()
-        if (given.none { it.first == "family" && it.second.isNotEmpty() }) {
+        // The profile is the adult's own: it needs no family. The other two show the family's.
+        if (target != Tab.PROFILE && given.none { it.first == "family" && it.second.isNotEmpty() }) {
             notice("Avval oila yarating yoki taklif kodi bilan qoʻshiling.")
             return
         }
-        open(if (target == Tab.TASKS) TasksActivity::class.java else FamilyActivity::class.java, *given.toTypedArray(), "tab" to "1")
+        val screen = when (target) {
+            Tab.TASKS -> TasksActivity::class.java
+            Tab.FAMILY -> FamilyActivity::class.java
+            else -> ProfileActivity::class.java
+        }
+        open(screen, *given.toTypedArray(), "tab" to "1")
         if (current != Tab.HOME) finish()
     }
 
@@ -265,6 +272,122 @@ abstract class Screen : Activity() {
 
     protected fun section(value: String) {
         page.addView(Ui.label(this, value, 17f, heading = true).apply { setPadding(0, Ui.dp(this@Screen, 8), 0, Ui.dp(this@Screen, 8)) })
+    }
+
+    // --- Settings: groups of lines (Profil and the screens behind it) -----------------------------
+
+    /** The small heading over a group of settings lines. */
+    protected fun groupTitle(value: String) {
+        page.addView(text(value.uppercase(), 13f, R.color.text_second, 700).apply {
+            letterSpacing = 0.04f
+            setPadding(Ui.dp(this@Screen, 4), Ui.dp(this@Screen, 10), 0, Ui.dp(this@Screen, 8))
+        })
+    }
+
+    /** A card for settings lines: add [line]s to it, the last one with last = true. */
+    protected fun group(): LinearLayout = Ui.card(this).apply {
+        setPadding(Ui.dp(this@Screen, 16), Ui.dp(this@Screen, 4), Ui.dp(this@Screen, 16), Ui.dp(this@Screen, 4))
+    }
+
+    /** An icon in a tinted, rounded square: the start of a settings line. */
+    protected fun iconBox(icon: Int, tint: Int, sizeDp: Int = 40): ImageView = ImageView(this).apply {
+        setImageResource(icon)
+        imageTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.text))
+        val inset = Ui.dp(this@Screen, (sizeDp - 22) / 2)
+        setPadding(inset, inset, inset, inset)
+        background = Ui.rounded(this@Screen, tint, 12)
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        layoutParams = LinearLayout.LayoutParams(Ui.dp(this@Screen, sizeDp), Ui.dp(this@Screen, sizeDp))
+    }
+
+    /**
+     * One settings line: an icon, a name with an optional [hint] under it, an optional [value]
+     * and what stands at the end: [end] (a switch, a mark), else a chevron when the line can be
+     * tapped and [chevron] is not switched off. A hairline separates it from the next line unless
+     * it is the [last] of its group.
+     */
+    protected fun line(
+        icon: Int,
+        tint: Int,
+        name: String,
+        hint: String = "",
+        value: String = "",
+        last: Boolean = false,
+        end: View? = null,
+        chevron: Boolean = true,
+        onTap: (() -> Unit)? = null,
+    ): LinearLayout {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            isBaselineAligned = false
+            minimumHeight = Ui.dp(this@Screen, 60)
+            setPadding(0, Ui.dp(this@Screen, 8), 0, Ui.dp(this@Screen, 8))
+            contentDescription = listOf(name, hint, value).filter { it.isNotEmpty() }.joinToString(". ")
+        }
+        row.addView(iconBox(icon, tint))
+        val words = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        words.addView(text(name, 16f, weight = 600))
+        if (hint.isNotEmpty()) words.addView(text(hint, 13f, R.color.text_second))
+        row.addView(words, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { leftMargin = Ui.dp(this@Screen, 12) })
+        if (value.isNotEmpty()) {
+            row.addView(text(value, 14f, R.color.text_second).apply { maxLines = 1 }, wrap().apply { leftMargin = Ui.dp(this@Screen, 8) })
+        }
+        val tail = end ?: if (onTap != null && chevron) {
+            ImageView(this).apply {
+                setImageResource(R.drawable.ic_chevron)
+                imageTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.text_second))
+                layoutParams = LinearLayout.LayoutParams(Ui.dp(this@Screen, 20), Ui.dp(this@Screen, 20))
+            }
+        } else {
+            null
+        }
+        if (tail != null) {
+            val params = (tail.layoutParams as? LinearLayout.LayoutParams) ?: wrap()
+            params.leftMargin = Ui.dp(this, 8)
+            row.addView(tail, params)
+        }
+        if (onTap != null) Ui.tap(row, 12) { onTap() }
+        val holder = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        holder.addView(row)
+        if (!last) {
+            holder.addView(View(this).apply { setBackgroundColor(getColor(R.color.line)) }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 1)))
+        }
+        return holder
+    }
+
+    private fun wrap() = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+
+    /**
+     * A switch in the app's colours for the end of a settings line. The line itself is tapped,
+     * not the switch, so the whole line is the target. [locked] = shown on, cannot be changed.
+     */
+    protected fun switch(on: Boolean, locked: Boolean = false): android.widget.Switch = android.widget.Switch(this).apply {
+        isChecked = on
+        isClickable = false
+        isFocusable = false
+        val states = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
+        // The thumb is always darker than its track: on = brand on its tint, off = grey on a hairline grey.
+        trackTintList = android.content.res.ColorStateList(states, intArrayOf(getColor(R.color.brand_tint), getColor(R.color.line)))
+        thumbTintList = android.content.res.ColorStateList(states, intArrayOf(getColor(R.color.brand), getColor(R.color.text_second)))
+        if (locked) alpha = 0.55f
+    }
+
+    /** "+998901234567" as "+998 90 123 45 67"; any other number as it is. */
+    protected fun phone(value: String): String =
+        if (value.length == 13 && value.startsWith("+998")) {
+            "+998 ${value.substring(4, 6)} ${value.substring(6, 9)} ${value.substring(9, 11)} ${value.substring(11, 13)}"
+        } else {
+            value
+        }
+
+    /** Opens a page of the server in the phone's browser (the privacy policy, the terms). */
+    protected fun browse(address: String) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(address)))
+        } catch (e: Exception) {
+            notice("Brauzer topilmadi. Manzil: $address", error = true)
+        }
     }
 
     /**

@@ -1,9 +1,9 @@
 package uz.famillyapp.child
 
+import uz.famillyapp.BaseActivity
 import uz.famillyapp.R
 import uz.famillyapp.Ui
 
-import android.app.Activity
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
@@ -26,7 +26,7 @@ import java.util.concurrent.Executors
  * phone's camera reads it from the QR code there, see LinkActivity), then approves the phone
  * there. Until that approval the phone knows nothing about the family.
  */
-class PairActivity : Activity() {
+class PairActivity : BaseActivity() {
 
     companion object {
         /** Six digits that came with a pairing link. */
@@ -71,7 +71,7 @@ class PairActivity : Activity() {
             letterSpacing = 0.3f
             typeface = Ui.typeface(this@PairActivity, true, 600)
             setTextColor(getColor(R.color.text))
-            setHintTextColor(getColor(R.color.brand_tint))
+            setHintTextColor(getColor(R.color.text_second))
             background = null
             imeOptions = EditorInfo.IME_ACTION_DONE
             setOnEditorActionListener { _, action, _ ->

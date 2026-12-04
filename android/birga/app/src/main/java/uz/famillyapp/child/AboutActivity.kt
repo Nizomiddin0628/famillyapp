@@ -1,9 +1,9 @@
 package uz.famillyapp.child
 
+import uz.famillyapp.BaseActivity
 import uz.famillyapp.R
 import uz.famillyapp.Ui
 
-import android.app.Activity
 import android.os.Bundle
 
 /**
@@ -12,7 +12,7 @@ import android.os.Bundle
  * version starts sending something new, it is added here in the same release. It is also the
  * "prominent disclosure" Google Play asks for before background location.
  */
-class AboutActivity : Activity() {
+class AboutActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

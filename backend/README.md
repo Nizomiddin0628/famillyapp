@@ -1,4 +1,4 @@
-# Oilaviy ilova: backend (0.7.1)
+# Oilaviy ilova: backend (0.8.0)
 
 Ota-ona ilovasi va bola telefonidagi ilova uchun server. Django 5.2, Django REST Framework, PostgreSQL, Redis.
 
@@ -30,6 +30,8 @@ Ota-ona ilovasi va bola telefonidagi ilova uchun server. Django 5.2, Django REST
 | Murojaatlar (ota-ona va bola ilovasidan), admin'da ko'rish | API tayyor (0.5) |
 | Pilot ko'rsatkichlari: `manage.py pilot_metrics` | Tayyor (0.5) |
 | Sog'lom hayot (`health`): har kunlik qadam (bola va kattalar), yugurish va mashqlar, oila reytingi, bola va katta uchun maqsad; "Ertalabki mashq" vazifasi (`Task.exercise`): bola telefoni sanab, maqsadga yetganda o'zi topshiradi, ota-ona odatdagidek tasdiqlaydi | API tayyor (0.7) |
+| Profil sozlamalari: harf-belgi rangi (`avatar`), qaysi bildirishnoma kelishi (`notifications`), tinch vaqt 22:00–07:00 (faqat SOS). SOS'ni o'chirib bo'lmaydi | API tayyor (0.8) |
+| Maxfiylik siyosati `/privacy/` va foydalanish shartlari `/terms/` (Google Play ham so'raydi) | Tayyor (0.8). Matn dastlabki; xizmat egasi va aloqa `.env` da (`OPERATOR_NAME`, `SUPPORT_CONTACT`) |
 | Payme/Click, rasmlar uchun Cloudflare R2 | Keyin (qaror bo'yicha) |
 
 ## Bepul va Premium
@@ -92,7 +94,7 @@ python manage.py runserver
 python manage.py test
 ```
 
-272 ta test. Ular GitHub'da har push'da ikki marta yuradi: SQLite'da, hamda PostgreSQL va Redis bilan. Beshtasi bir vaqtda kelgan so'rovlarni sinaydi (`accounts/tests_races.py`); ularga haqiqiy qator qulfi kerak, shuning uchun faqat PostgreSQL'da yuradi, SQLite'da o'tkazib yuboriladi.
+280 ta test. Ular GitHub'da har push'da ikki marta yuradi: SQLite'da, hamda PostgreSQL va Redis bilan. Beshtasi bir vaqtda kelgan so'rovlarni sinaydi (`accounts/tests_races.py`); ularga haqiqiy qator qulfi kerak, shuning uchun faqat PostgreSQL'da yuradi, SQLite'da o'tkazib yuboriladi.
 
 ## API (hammasi `/api/v1/` ostida)
 
@@ -102,7 +104,7 @@ python manage.py test
 | `POST auth/verify/` | Ota-ona ilovasi | Kodni tokenga almashtiradi; birinchi kirishda hisob yaratadi |
 | `POST auth/refresh/` | Ota-ona ilovasi | Yangi access token beradi; chiqilgan bo'lsa `401 session_ended` |
 | `POST auth/logout/` | Ota-ona ilovasi | Shu telefondagi kirishni tugatadi |
-| `GET, PATCH me/` | Ota-ona ilovasi | O'z profili. `is_staff` (faqat o'qiladi): jamoa a'zosi, ilova unga sinov rejimini ko'rsatadi |
+| `GET, PATCH me/` | Ota-ona ilovasi | O'z profili: ism, qadam maqsadi, `avatar` (harf-belgi rangi, 0–4), `notifications` (`protection`, `silent`, `tasks`, `rewards`, `pairing`, `members`, `quiet_hours`; PATCH'da istalgan birini yuborish mumkin, qolganlari o'zgarmaydi). `is_staff` (faqat o'qiladi): jamoa a'zosi, ilova unga sinov rejimini ko'rsatadi |
 | `GET families/{id}/overview/` | Ota-ona ilovasi | Bosh ekran bitta so'rovda: har bola bugun (vazifalar, ekran vaqti va bugungi limit, ball, telefon, qulf), tekshirish kutayotganlar, ko'rilmagan ogohlantirishlar, birinchi qadamlar uchun `has_tasks` va `has_rewards` |
 | `GET, POST families/` | Ota-ona ilovasi | Oilalar ro'yxati (tarif, a'zolar va bolalar bilan); oila yaratish (bir kishi bitta oila yaratadi, ikkinchisiga `409 family_exists`) |
 | `GET, POST families/{id}/children/` | Ota-ona ilovasi | Bolalar ro'yxati; bola qo'shish (tarif chegarasi bilan) |
@@ -167,6 +169,8 @@ python manage.py test
 
 To'liq shartnoma `openapi.yaml` faylida. Ilovalar shu fayl bo'yicha yoziladi.
 
+**Maxfiylik siyosati va shartlar** (ochiq sahifalar, `/api/v1/` ostida emas): `GET /privacy/` va `GET /terms/`. Ilovaning Profil bo'limi ularni brauzerda ochadi; Google Play'ga ham `/privacy/` manzili beriladi. Matn `common/pages.py` da: server yoki ilova nima yig'ishi o'zgarsa, matn va `UPDATED` sanasi ham o'zgaradi. Xizmat egasi va aloqa `.env` da: `OPERATOR_NAME` (masalan, ro'yxatdan o'tgan nom), `SUPPORT_CONTACT` (e-pochta yoki Telegram). Bo'sh bo'lsa "Birga jamoasi" va ilovadagi "Yordam va fikr" yoziladi. Play'ga yuklashdan oldin ikkalasini to'ldiring va matnni yurist bilan ko'rib chiqing.
+
 **QR bilan ulash** (bu ikki manzil `/api/v1/` ostida emas):
 
 | Manzil | Nima qiladi |
@@ -203,6 +207,7 @@ Bola telefoni `device/rules/` ni ishga tushganda va har bir necha daqiqada so'ra
 **Push xabarlar:**
 - Ota-ona ilovasi kirgandan keyin Firebase tokenini `PUT me/push-token/` ga yuboradi. Matn ota-onaning tilida keladi (o'zbek, rus, ingliz).
 - Ota-ona quyidagi hollarda xabar oladi: yangi telefon ulanmoqchi, vazifa topshirildi, sovg'aga yetildi, SOS, telefon jim qoldi yoki qaytdi, himoya o'chirildi, oilaga yangi a'zo qo'shildi.
+- Har katta o'zi uchun tanlaydi (`me/` dagi `notifications`, ilovada Profil, Bildirishnomalar). O'chirilgan tur faqat push'ni to'xtatadi: hodisa ogohlantirishlar ro'yxatida va bosh ekranda qoladi. "Tinch vaqt" yoqilsa, oila vaqti bilan 22:00 dan 07:00 gacha faqat SOS keladi. SOS'ni o'chirib bo'lmaydi. Yangi turdagi xabar qo'shilsa, `push/services.py` dagi `SWITCHES` ga ham yoziladi (test buni tekshiradi).
 - Bola telefoni ko'rinmas `sync` signalini oladi (`what` = tasks, rules, rewards): tegishli ro'yxatni qayta so'raydi. `locate_now` kelsa, joylashuvni darhol yuboradi; `unpaired` kelsa, qayta ulanish ekranini ochadi.
 
 **Jim telefon:** bola telefoni "tirikman" signalini yuborib turadi (har 5–15 daqiqada). Server har 5 daqiqada tekshiradi: 30 daqiqadan beri signal bo'lmasa, oiladagi hamma kattalar bir marta xabar oladi, telefon qaytganda yana bir marta. Telefon o'chirilayotganda `event: "shutdown"` yuboradi, shunda o'chiq telefon uchun ogohlantirish chiqmaydi.

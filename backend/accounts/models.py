@@ -53,6 +53,16 @@ class User(AbstractBaseUser, PermissionsMixin):
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False)
     steps_goal = models.PositiveIntegerField(default=8000, help_text="Steps a day (Sog'lom hayot).")
+    avatar = models.PositiveSmallIntegerField(default=0, help_text="Colour of the letter avatar in the app: 0 to 4.")
+    # Which notifications reach this adult's phones (Profil, Bildirishnomalar). SOS has no switch:
+    # it always comes. The alert itself is recorded for the family either way; these only stop the push.
+    notify_protection = models.BooleanField(default=True, help_text="Protection switched off, uninstall attempt.")
+    notify_silent = models.BooleanField(default=True, help_text="A child's phone went silent or came back.")
+    notify_tasks = models.BooleanField(default=True, help_text="A task was handed in.")
+    notify_rewards = models.BooleanField(default=True, help_text="A child reached a reward.")
+    notify_pairing = models.BooleanField(default=True, help_text="A new phone waits for approval.")
+    notify_members = models.BooleanField(default=True, help_text="An adult joined the family.")
+    quiet_hours = models.BooleanField(default=False, help_text="22:00 to 07:00, family time: only SOS comes.")
     date_joined = models.DateTimeField(default=timezone.now)
     updated_at = models.DateTimeField(auto_now=True)
 

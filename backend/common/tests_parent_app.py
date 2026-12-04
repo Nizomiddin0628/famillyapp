@@ -59,6 +59,29 @@ class ParentAppTests(TaskTestCase):
         self.assertEqual(renewed.status_code, 200, renewed.data)
         has(self, renewed.data, "access")
 
+    def test_profile_screens(self):
+        """Profil, Shaxsiy maʼlumotlar, Bildirishnomalar: what the app reads and what it sends."""
+        me = self.client.get("/api/v1/me/").data
+        has(self, me, "id", "full_name", "phone", "steps_goal", "avatar", "notifications")
+        has(self, me["notifications"], "protection", "silent", "tasks", "rewards", "pairing", "members", "quiet_hours")
+        # "Saqlash" on Shaxsiy maʼlumotlar sends the three together.
+        saved = self.client.patch("/api/v1/me/", {"full_name": "Dilnoza Karimova", "avatar": 2, "steps_goal": 8500}, format="json")
+        self.assertEqual(saved.status_code, 200, saved.data)
+        self.assertEqual((saved.data["full_name"], saved.data["avatar"], saved.data["steps_goal"]), ("Dilnoza Karimova", 2, 8500))
+        # A switch on Bildirishnomalar sends itself alone and reads the answer.
+        switched = self.client.patch("/api/v1/me/", {"notifications": {"silent": False}}, format="json")
+        self.assertEqual(switched.status_code, 200, switched.data)
+        self.assertIs(switched.data["notifications"]["silent"], False)
+        self.assertIs(switched.data["notifications"]["tasks"], True)
+        # The family list gives each adult's colour (Oila, Profil).
+        member = self.client.get("/api/v1/families/").data[0]["members"][0]
+        has(self, member, "user_id", "full_name", "phone", "role", "avatar")
+        self.assertEqual(member["avatar"], 2)
+        # Telegram's row and the two public pages.
+        has(self, self.client.get("/api/v1/me/telegram/").data, "linked")
+        self.assertEqual(self.client.get("/privacy/").status_code, 200)
+        self.assertEqual(self.client.get("/terms/").status_code, 200)
+
     def test_home_screen(self):
         has(self, self.client.get("/api/v1/me/").data, "full_name", "id", "is_staff")
         families = self.client.get("/api/v1/families/").data

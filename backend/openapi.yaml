@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Family app API
-  version: 0.7.1
+  version: 0.8.0
   description: Backend for the parent app and the child companion app.
 paths:
   /api/v1/auth/code/:
@@ -3077,7 +3077,12 @@ components:
           readOnly: true
         role:
           $ref: '#/components/schemas/RoleEnum'
+        avatar:
+          type: integer
+          readOnly: true
+          description: 'Colour of the letter avatar: 0 to 4.'
       required:
+      - avatar
       - full_name
       - phone
       - user_id
@@ -3124,6 +3129,58 @@ components:
       description: |-
         * `blocked` - Never allowed
         * `always` - Always allowed, not counted
+    Notifications:
+      type: object
+      description: 'Which notifications this adult gets. SOS is not here: it always
+        comes.'
+      properties:
+        protection:
+          type: boolean
+          description: Protection off, uninstall attempt.
+        silent:
+          type: boolean
+          description: A child's phone went silent or came back.
+        tasks:
+          type: boolean
+          description: A task was handed in.
+        rewards:
+          type: boolean
+          description: A reward was reached.
+        pairing:
+          type: boolean
+          description: A new phone waits for approval.
+        members:
+          type: boolean
+          description: An adult joined the family.
+        quiet_hours:
+          type: boolean
+          description: '22:00 to 07:00 (family time): only SOS.'
+    NotificationsRequest:
+      type: object
+      description: 'Which notifications this adult gets. SOS is not here: it always
+        comes.'
+      properties:
+        protection:
+          type: boolean
+          description: Protection off, uninstall attempt.
+        silent:
+          type: boolean
+          description: A child's phone went silent or came back.
+        tasks:
+          type: boolean
+          description: A task was handed in.
+        rewards:
+          type: boolean
+          description: A reward was reached.
+        pairing:
+          type: boolean
+          description: A new phone waits for approval.
+        members:
+          type: boolean
+          description: An adult joined the family.
+        quiet_hours:
+          type: boolean
+          description: '22:00 to 07:00 (family time): only SOS.'
     NullEnum:
       enum:
       - null
@@ -3417,6 +3474,13 @@ components:
           maximum: 50000
           minimum: 500
           description: Steps a day (Sog'lom hayot).
+        avatar:
+          type: integer
+          maximum: 4
+          minimum: 0
+          description: 'Colour of the letter avatar in the app: 0 to 4.'
+        notifications:
+          $ref: '#/components/schemas/NotificationsRequest'
     Person:
       type: object
       properties:
@@ -4319,6 +4383,13 @@ components:
           maximum: 50000
           minimum: 500
           description: Steps a day (Sog'lom hayot).
+        avatar:
+          type: integer
+          maximum: 4
+          minimum: 0
+          description: 'Colour of the letter avatar in the app: 0 to 4.'
+        notifications:
+          $ref: '#/components/schemas/Notifications'
       required:
       - id
       - is_staff

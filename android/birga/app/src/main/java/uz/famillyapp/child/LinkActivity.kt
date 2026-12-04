@@ -1,8 +1,8 @@
 package uz.famillyapp.child
 
+import uz.famillyapp.BaseActivity
 import uz.famillyapp.R
 
-import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
@@ -16,7 +16,7 @@ import android.widget.Toast
  * «Ulash». A link alone connects nothing: any web page or app can send one, so the person holding
  * the phone decides, and the parent approves the phone in the parent app as with a typed code.
  */
-class LinkActivity : Activity() {
+class LinkActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val code = intent?.data?.lastPathSegment.orEmpty()

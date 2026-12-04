@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A value that cannot be changed here: the phone number. Made by store/icons.py: change it there. Tinted in code. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M7.2,10.5 H16.8 A2.4,2.4 0 0,1 19.2,12.9 V18.2 A2.4,2.4 0 0,1 16.8,20.6 H7.2 A2.4,2.4 0 0,1 4.8,18.2 V12.9 A2.4,2.4 0 0,1 7.2,10.5 Z"
+        android:fillColor="@color/text"
+        android:fillAlpha="0.22" />
+    <path
+        android:pathData="M7.2,10.5 H16.8 A2.4,2.4 0 0,1 19.2,12.9 V18.2 A2.4,2.4 0 0,1 16.8,20.6 H7.2 A2.4,2.4 0 0,1 4.8,18.2 V12.9 A2.4,2.4 0 0,1 7.2,10.5 Z"
+        android:strokeColor="@color/text"
+        android:strokeWidth="1.9"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M8,10.5 V7.8 A4,4 0 0,1 16,7.8 V10.5"
+        android:strokeColor="@color/text"
+        android:strokeWidth="1.9"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M12,14.6 V16.6"
+        android:strokeColor="@color/text"
+        android:strokeWidth="1.9"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

@@ -1,5 +1,6 @@
 package uz.famillyapp.health
 
+import uz.famillyapp.BaseActivity
 import uz.famillyapp.R
 import uz.famillyapp.Ui
 
@@ -33,7 +34,7 @@ import java.util.concurrent.Executors
  * the week's steps and the family's table. The child reaches it from the bottom menu, an adult
  * from "Nima qila olasiz" on the home screen.
  */
-class HealthActivity : Activity() {
+class HealthActivity : BaseActivity() {
 
     companion object {
         const val EXTRA_WHO = "who"

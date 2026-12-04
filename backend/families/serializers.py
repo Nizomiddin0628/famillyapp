@@ -14,10 +14,11 @@ class MemberSerializer(serializers.ModelSerializer):
     user_id = serializers.UUIDField(source="user.id", read_only=True)
     full_name = serializers.CharField(source="user.full_name", read_only=True)
     phone = serializers.CharField(source="user.phone", read_only=True)
+    avatar = serializers.IntegerField(source="user.avatar", read_only=True, help_text="Colour of the letter avatar: 0 to 4.")
 
     class Meta:
         model = Membership
-        fields = ["user_id", "full_name", "phone", "role"]
+        fields = ["user_id", "full_name", "phone", "role", "avatar"]
 
 
 class ChildSerializer(serializers.ModelSerializer):

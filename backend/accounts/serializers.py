@@ -36,14 +36,29 @@ class VerifyCodeSerializer(serializers.Serializer):
     language = serializers.ChoiceField(choices=User.Language.choices, required=False)
 
 
+class NotificationsSerializer(serializers.Serializer):
+    """Which notifications this adult gets. SOS is not here: it always comes."""
+
+    protection = serializers.BooleanField(source="notify_protection", required=False, help_text="Protection off, uninstall attempt.")
+    silent = serializers.BooleanField(source="notify_silent", required=False, help_text="A child's phone went silent or came back.")
+    tasks = serializers.BooleanField(source="notify_tasks", required=False, help_text="A task was handed in.")
+    rewards = serializers.BooleanField(source="notify_rewards", required=False, help_text="A reward was reached.")
+    pairing = serializers.BooleanField(source="notify_pairing", required=False, help_text="A new phone waits for approval.")
+    members = serializers.BooleanField(source="notify_members", required=False, help_text="An adult joined the family.")
+    quiet_hours = serializers.BooleanField(required=False, help_text="22:00 to 07:00 (family time): only SOS.")
+
+
 class UserSerializer(serializers.ModelSerializer):
+    # source="*": the switches are columns of the user; a PATCH may send any of them.
+    notifications = NotificationsSerializer(source="*", required=False)
+
     class Meta:
         model = User
         # is_staff: the team's own accounts ("Staff status" in the admin). The app shows them its
         # developer's mode; it gives nothing in the API itself.
-        fields = ["id", "phone", "full_name", "language", "is_staff", "steps_goal"]
+        fields = ["id", "phone", "full_name", "language", "is_staff", "steps_goal", "avatar", "notifications"]
         read_only_fields = ["id", "phone", "is_staff"]
-        extra_kwargs = {"steps_goal": {"min_value": 500, "max_value": 50_000}}
+        extra_kwargs = {"steps_goal": {"min_value": 500, "max_value": 50_000}, "avatar": {"min_value": 0, "max_value": 4}}
 
 
 class RefreshSerializer(serializers.Serializer):

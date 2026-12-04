@@ -1,11 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Home screen, "Tez orada": teachers and kindergartens (Material "school"). Tinted in code. -->
+<!-- Tez orada: teachers and kindergartens. Made by store/icons.py: change it there. Tinted in code. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
+        android:pathData="M2.5,9.4 L12,4.8 L21.5,9.4 L12,14 Z"
         android:fillColor="@color/text"
-        android:pathData="M5,13.18v4L12,21l7,-3.82v-4L12,17l-7,-3.82zM12,3L1,9l11,6 9,-4.91V17h2V9L12,3z" />
+        android:fillAlpha="0.22" />
+    <path
+        android:pathData="M2.5,9.4 L12,4.8 L21.5,9.4 L12,14 Z"
+        android:strokeColor="@color/text"
+        android:strokeWidth="1.9"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M6.4,11.3 V15.8 C6.4,17.6 9,19.2 12,19.2 C15,19.2 17.6,17.6 17.6,15.8 V11.3"
+        android:strokeColor="@color/text"
+        android:strokeWidth="1.9"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M21.5,9.4 V14.4"
+        android:strokeColor="@color/text"
+        android:strokeWidth="1.9"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
 </vector>

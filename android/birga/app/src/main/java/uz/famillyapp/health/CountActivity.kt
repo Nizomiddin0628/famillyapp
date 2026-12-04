@@ -1,9 +1,9 @@
 package uz.famillyapp.health
 
+import uz.famillyapp.BaseActivity
 import uz.famillyapp.R
 import uz.famillyapp.Ui
 
-import android.app.Activity
 import android.content.Intent
 import android.graphics.drawable.GradientDrawable
 import android.hardware.Sensor
@@ -36,7 +36,7 @@ import java.util.UUID
  * With the phone in a pocket the screen is pressed by accident: there the buttons need a long press.
  * A phone without the sensor the exercise needs is counted by hand: a tap on the ring is one time.
  */
-class CountActivity : Activity(), SensorEventListener {
+class CountActivity : BaseActivity(), SensorEventListener {
 
     companion object {
         const val EXTRA_TARGET = ExerciseActivity.EXTRA_TARGET

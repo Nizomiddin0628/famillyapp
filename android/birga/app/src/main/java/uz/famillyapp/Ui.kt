@@ -199,6 +199,11 @@ object Ui {
         addView(right ?: View(context), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply { leftMargin = dp(context, gapDp) })
     }
 
+    /** The colour of an adult's letter avatar: the number the server keeps (0 to 4), as a colour. */
+    fun avatarColor(index: Int): Int = AVATAR_COLORS[index.coerceIn(0, AVATAR_COLORS.size - 1)]
+
+    val AVATAR_COLORS = intArrayOf(R.color.teal_tint, R.color.brand_tint, R.color.saffron_tint, R.color.rose_tint, R.color.violet_tint)
+
     /** Space between two views of a column. */
     fun gap(context: Context, heightDp: Int): View =
         View(context).apply { layoutParams = LinearLayout.LayoutParams(1, dp(context, heightDp)) }

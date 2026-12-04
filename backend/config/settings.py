@@ -180,7 +180,7 @@ DOCS_PUBLIC = env_bool("DOCS_PUBLIC", DEBUG)
 SPECTACULAR_SETTINGS = {
     "TITLE": "Family app API",
     "DESCRIPTION": "Backend for the parent app and the child companion app.",
-    "VERSION": "0.7.1",
+    "VERSION": "0.8.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
     "SERVE_PERMISSIONS": [
@@ -255,6 +255,10 @@ PAIRING_CODE_TTL_SECONDS = env_int("PAIRING_CODE_TTL_SECONDS", 600)
 # opens the link straight in the app.
 ANDROID_APP_PACKAGE = env("ANDROID_APP_PACKAGE", "uz.famillyapp.app")
 ANDROID_APP_CERT_SHA256 = env_list("ANDROID_APP_CERT_SHA256", "")
+
+# Who runs the service and how to reach them: shown on /privacy/ and /terms/.
+OPERATOR_NAME = env("OPERATOR_NAME", "")
+SUPPORT_CONTACT = env("SUPPORT_CONTACT", "")
 # A phone that used a code waits this long for a parent to approve it, then it has to pair again.
 PENDING_DEVICE_TTL_SECONDS = env_int("PENDING_DEVICE_TTL_SECONDS", 900)
 # A heartbeat writes to the database at most this often unless something changed.

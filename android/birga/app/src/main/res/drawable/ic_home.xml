@@ -1,11 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Bottom menu: "Asosiy" (Material "home"). Tinted in code. -->
+<!-- Bottom menu: Asosiy; the child's Bugun. Made by store/icons.py: change it there. Tinted in code. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
+        android:pathData="M4.5,10.2 L12,3.8 L19.5,10.2 V18.5 A2,2 0 0,1 17.5,20.5 H6.5 A2,2 0 0,1 4.5,18.5 Z"
         android:fillColor="@color/text"
-        android:pathData="M10,20v-6h4v6h5v-8h3L12,3 2,12h3v8z" />
+        android:fillAlpha="0.22" />
+    <path
+        android:pathData="M3,11.4 L12,3.8 L21,11.4"
+        android:strokeColor="@color/text"
+        android:strokeWidth="1.9"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M4.5,10.2 V18.5 A2,2 0 0,0 6.5,20.5 H17.5 A2,2 0 0,0 19.5,18.5 V10.2"
+        android:strokeColor="@color/text"
+        android:strokeWidth="1.9"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M9.8,20.5 V15.8 A2.2,2.2 0 0,1 14.2,15.8 V20.5"
+        android:strokeColor="@color/text"
+        android:strokeWidth="1.9"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
 </vector>

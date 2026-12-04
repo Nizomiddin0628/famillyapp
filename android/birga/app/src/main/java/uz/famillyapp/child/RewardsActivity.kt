@@ -1,16 +1,16 @@
 package uz.famillyapp.child
 
+import uz.famillyapp.BaseActivity
 import uz.famillyapp.R
 import uz.famillyapp.Ui
 
-import android.app.Activity
 import android.os.Bundle
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 
 /** The child's points and the rewards the parents promised, each with how much is left to collect. */
-class RewardsActivity : Activity() {
+class RewardsActivity : BaseActivity() {
 
     private lateinit var balance: TextView
     private lateinit var list: LinearLayout

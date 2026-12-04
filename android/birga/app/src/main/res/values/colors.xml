@@ -25,4 +25,8 @@
     <color name="block_text">#F2F3FB</color>
     <color name="block_text_second">#A4AACB</color>
     <color name="block_button">#3852F0</color>
+    <!-- The five colours an adult can pick for the letter avatar (Profil): teal_tint, brand_tint,
+         saffron_tint and these two. Ui.avatarColor gives them by number, as the server keeps them. -->
+    <color name="rose_tint">#FADADB</color>
+    <color name="violet_tint">#E4DCFA</color>
 </resources>
