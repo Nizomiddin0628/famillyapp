@@ -27,6 +27,7 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.SystemClock
+import org.json.JSONArray
 import org.json.JSONObject
 import java.time.Instant
 import java.util.UUID
@@ -34,8 +35,9 @@ import java.util.UUID
 /**
  * A run, kept going while the phone is in a pocket with the screen off: a foreground service of
  * the "location" kind with its own notification. Distance from GPS fixes (no Google libraries:
- * the phone's own LocationManager), steps from the step counter. The run screen (RunActivity)
- * reads the numbers from here.
+ * the phone's own LocationManager), steps from the step counter. Every fix that counts is kept as
+ * a point of the route (0.10): the map shows it live, and it goes to the server with the run.
+ * The run screen (RunActivity) reads the numbers from here.
  */
 class RunService : Service() {
 
@@ -69,6 +71,11 @@ class RunService : Service() {
 
         @Volatile
         var steps = 0
+            private set
+
+        /** The run's route so far: a new list at every point, so the screen reads it safely. */
+        @Volatile
+        var route: List<RoutePoint> = emptyList()
             private set
 
         /** Whether GPS has given a usable fix yet. */
@@ -206,6 +213,7 @@ class RunService : Service() {
         finishedProblem = null
         finishedSent = false
         last = null
+        route = emptyList()
         lastCounter = -1L
         kilometres = 0
         tones = try {
@@ -232,7 +240,9 @@ class RunService : Service() {
         located = true
         val before = last
         if (before == null) {
+            // The first fix, or the first after a pause: where the line (re)starts.
             last = fix
+            keep(fix)
             return
         }
         val metres = before.distanceTo(fix)
@@ -242,11 +252,17 @@ class RunService : Service() {
         if (metres < 3f) return
         distanceM += metres
         last = fix
+        keep(fix)
         val km = (distanceM / 1000).toInt()
         if (km > kilometres) {
             kilometres = km
             tones?.startTone(ToneGenerator.TONE_PROP_ACK, 400) // every kilometre, heard from the pocket
         }
+    }
+
+    private fun keep(fix: Location) {
+        if (route.size >= Route.MAX_POINTS * 2) route = Route.thin(route, Route.MAX_POINTS)
+        route = route + RoutePoint(fix.latitude, fix.longitude, seconds())
     }
 
     private fun stop() {
@@ -266,6 +282,9 @@ class RunService : Service() {
             .put("seconds", (activeMs / 1000L).toInt())
             .put("distance_m", distanceM.toInt())
             .put("steps", steps)
+        val points = JSONArray()
+        for (p in Route.thin(route)) points.put(JSONArray().put(p.lat).put(p.lng).put(p.seconds))
+        if (points.length() > 0) body.put("route", points)
         finished = body
         finishedAt = SystemClock.elapsedRealtime()
         HealthSync.saveWorkout(this, who, body) { problem ->

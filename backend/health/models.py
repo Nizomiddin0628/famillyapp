@@ -65,6 +65,11 @@ class Workout(BaseModel):
     seconds = models.PositiveIntegerField(default=0, help_text="How long; for the plank, the hold.")
     distance_m = models.PositiveIntegerField(default=0, help_text="Runs.")
     steps = models.PositiveIntegerField(default=0, help_text="Steps taken during a run.")
+    route = models.JSONField(
+        default=list, blank=True,
+        help_text="Runs: [[latitude, longitude, seconds from the start], ...] as the phone's GPS gave them.",
+    )
+    kcal = models.PositiveIntegerField(default=0, help_text="Estimated when saved, from the weight of that day.")
     task = models.ForeignKey("tasks.Task", on_delete=models.SET_NULL, null=True, blank=True, related_name="workouts")
     submission = models.ForeignKey(
         "tasks.TaskSubmission", on_delete=models.SET_NULL, null=True, blank=True, related_name="workouts",

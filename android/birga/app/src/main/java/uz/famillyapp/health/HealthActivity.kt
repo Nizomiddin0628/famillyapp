@@ -29,10 +29,11 @@ import java.time.LocalDate
 import java.util.concurrent.Executors
 
 /**
- * Sogʻlom hayot, the same page for a child and for an adult: today's steps on a ring, the
- * morning exercises a parent gave (the child's), every exercise to do on one's own, the run,
- * the week's steps and the family's table. The child reaches it from the bottom menu, an adult
- * from "Nima qila olasiz" on the home screen.
+ * Sogʻlom hayot, the same page for a child and for an adult: today's steps on a ring with the
+ * metres walked and run and the calories, today's run on the map with the way to the days'
+ * history (0.10), the morning exercises a parent gave (the child's), every exercise to do on
+ * one's own, the run, the week's steps and the family's table. The child reaches it from the
+ * bottom menu, an adult from "Nima qila olasiz" on the home screen.
  */
 class HealthActivity : BaseActivity() {
 
@@ -53,6 +54,7 @@ class HealthActivity : BaseActivity() {
 
     private val handler = Handler(Looper.getMainLooper())
     private val network = Executors.newSingleThreadExecutor()
+    private val maps by lazy { MapSlot(this) }
     private lateinit var body: LinearLayout
     private var shown = ""
     private var alive = false
@@ -94,6 +96,7 @@ class HealthActivity : BaseActivity() {
         super.onResume()
         alive = true
         shown = ""
+        maps.resume()
         draw(HealthSync.cached(this, who))
         handler.post(refresher)
     }
@@ -101,12 +104,19 @@ class HealthActivity : BaseActivity() {
     override fun onPause() {
         alive = false
         handler.removeCallbacks(refresher)
+        maps.pause()
         super.onPause()
     }
 
     override fun onDestroy() {
         network.shutdown()
+        maps.destroy()
         super.onDestroy()
+    }
+
+    override fun onLowMemory() {
+        super.onLowMemory()
+        maps.lowMemory()
     }
 
     private fun refresh() {
@@ -117,6 +127,8 @@ class HealthActivity : BaseActivity() {
             HealthSync.stepsNow(this, who)
             HealthSync.flushNow(this, who)
             val page = HealthSync.load(this, who, family)
+            // Today's run on the map: the routes come with the day, fetched only when there was a run.
+            if ((mine(page)?.optInt("run_m_today") ?: 0) > 0) HealthSync.day(this, who, "", "")
             runOnUiThread { if (alive) draw(page ?: HealthSync.cached(this, who)) }
         }
     }
@@ -143,12 +155,16 @@ class HealthActivity : BaseActivity() {
 
     private fun draw(page: JSONObject?) {
         val tasks = if (child) Store.getString(this, Store.TASKS) else ""
-        val key = "${page}|${Steps.today(this)}|${Steps.allowed(this)}|$tasks|${RunService.running}"
+        val today = HealthSync.cachedDay(this, who, "")
+        val key = "${page}|${Steps.today(this)}|${Steps.allowed(this)}|$tasks|${RunService.running}|${today?.optString("date")}|${today?.optInt("run_m")}"
         if (key == shown) return
         shown = key
         body.removeAllViews()
         val mine = mine(page)
+        mine?.optInt("weight_kg")?.let { HealthSync.rememberWeight(this, who, it) }
         body.addView(stepsCard(mine))
+        body.addView(Ui.gap(this, 12))
+        body.addView(todayCard(mine, today?.takeIf { it.optString("date") == page?.optString("date") }))
         body.addView(Ui.gap(this, 12))
         if (child) {
             body.addView(morningCard(exerciseTasks()))
@@ -205,9 +221,30 @@ class HealthActivity : BaseActivity() {
                 weight = 700,
             ),
         )
-        words.addView(Ui.label(this, "Taxminan ${Format.km(steps * 0.65)} km", 14f, R.color.text_second))
         row.addView(words, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         card.addView(row)
+        // Walked, run and burnt today: the server works them out from the steps, the runs and the weight.
+        if (mine != null) {
+            card.addView(Ui.gap(this, 14))
+            val tiles = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            fun tile(label: String, value: String, tint: Int, color: Int): View {
+                val box = Ui.card(this, tint, 18)
+                box.setPadding(Ui.dp(this, 12), Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10))
+                box.addView(Ui.label(this, label, 12f, color, weight = 600))
+                box.addView(Ui.label(this, value, 17f, heading = true))
+                return box
+            }
+            tiles.addView(tile("Yurdi", "${Format.km(mine.optInt("walk_m_today").toDouble())} km", R.color.brand_tint, R.color.brand), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            tiles.addView(View(this), LinearLayout.LayoutParams(Ui.dp(this, 8), 1))
+            tiles.addView(tile("Yugurdi", "${Format.km(mine.optInt("run_m_today").toDouble())} km", R.color.teal_tint, R.color.text), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            tiles.addView(View(this), LinearLayout.LayoutParams(Ui.dp(this, 8), 1))
+            tiles.addView(tile("Sarfladi", "${Format.number(mine.optInt("kcal_today"))} kkal", R.color.saffron_tint, R.color.saffron_text), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            card.addView(tiles)
+            if (!mine.optBoolean("body_known", true)) {
+                card.addView(Ui.gap(this, 8))
+                card.addView(Ui.label(this, Days.bodyNote(who), 13f, R.color.text_second))
+            }
+        }
         when {
             !Steps.available(this) -> {
                 card.addView(Ui.gap(this, 12))
@@ -222,6 +259,39 @@ class HealthActivity : BaseActivity() {
                 })
             }
         }
+        return card
+    }
+
+    /** Today's run on the map (when there was one) and the way to the days' history. */
+    private fun todayCard(mine: JSONObject?, today: JSONObject?): View {
+        val card = Ui.card(this, radiusDp = 28)
+        card.addView(Ui.label(this, "Bugungi yoʻlim", 17f, heading = true))
+        card.addView(Ui.gap(this, 10))
+        val routes = HealthSync.routes(today)
+        if (routes.isNotEmpty()) {
+            val surface = maps.make(lite = true)
+            val frame = FrameLayout(this).apply {
+                background = Ui.rounded(this@HealthActivity, R.color.map_ground, 20)
+                clipToOutline = true
+            }
+            frame.addView(surface.view, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+            card.addView(frame, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 170)))
+            surface.show(routes, live = false)
+            card.addView(Ui.gap(this, 6))
+            card.addView(Ui.label(this, "Yugurish: ${Format.km(routes.sumOf { Route.length(it) })} km", 13f, R.color.text_second))
+        } else {
+            maps.destroy()
+            val ran = (mine?.optInt("run_m_today") ?: 0) > 0
+            card.addView(Ui.label(this, if (ran) "Yoʻl internet boʻlganda chiqadi." else "Yugursang, yoʻling shu yerda xaritada chiqadi.", 14f, R.color.text_second))
+        }
+        card.addView(Ui.gap(this, 10))
+        val buttons = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        buttons.addView(Ui.button(this, "Bugun batafsil", primary = false) { DayActivity.open(this, who, "", "") },
+            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        buttons.addView(View(this), LinearLayout.LayoutParams(Ui.dp(this, 8), 1))
+        buttons.addView(Ui.button(this, "Kunlar tarixi", primary = false) { HistoryActivity.open(this, who) },
+            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        card.addView(buttons)
         return card
     }
 

@@ -25,6 +25,8 @@ class AccountActivity : Screen() {
     private lateinit var picture: LinearLayout
     private lateinit var dots: LinearLayout
     private lateinit var goalView: TextView
+    private lateinit var weightField: EditText
+    private lateinit var heightField: EditText
     private lateinit var save: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -120,6 +122,24 @@ class AccountActivity : Screen() {
         steps.addView(counter)
         page.addView(steps)
         changeGoal(0)
+        gap(12)
+
+        // --- Weight and height: only for the calories and the metres walked (0.10) ---
+        val body = Ui.card(this)
+        body.addView(text("Vazn va boʻy", 16f, weight = 600))
+        body.addView(text("Faqat sarflangan kaloriya va yurilgan masofani hisoblash uchun. Boʻsh qolsa, oʻrtacha olinadi.", 13f, R.color.text_second))
+        body.addView(Ui.gap(this, 12))
+        fun known(key: String) = if (me.isNull(key)) "" else me.optInt(key).toString()
+        weightField = field("Vazn, kg", known("weight_kg"), Kind.NUMBER)
+        heightField = field("Boʻy, sm", known("height_cm"), Kind.NUMBER)
+        fun column(label: String, input: EditText): LinearLayout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(text(label, 14f, R.color.text_second, 600))
+            addView(Ui.gap(this@AccountActivity, 6))
+            addView(input)
+        }
+        body.addView(Ui.pair(this, column("Vazn, kg", weightField), column("Boʻy, sm", heightField), 10))
+        page.addView(body)
         gap(16)
 
         save = Ui.button(this, "Saqlash") { submit() }
@@ -172,8 +192,21 @@ class AccountActivity : Screen() {
             notice("Ismingizni yozing.", error = true)
             return
         }
+        val weightText = weightField.text.toString().trim()
+        val heightText = heightField.text.toString().trim()
+        val weight = weightText.toIntOrNull()
+        val height = heightText.toIntOrNull()
+        if (weightText.isNotEmpty() && (weight == null || weight !in 20..300)) {
+            notice("Vazn 20 dan 300 kg gacha boʻlsin.", error = true)
+            return
+        }
+        if (heightText.isNotEmpty() && (height == null || height !in 100..250)) {
+            notice("Boʻy 100 dan 250 sm gacha boʻlsin.", error = true)
+            return
+        }
         Ui.busy(save, true, "Saqlanmoqda…")
         val body = JSONObject().put("full_name", name.take(120)).put("avatar", color).put("steps_goal", goal)
+            .put("weight_kg", weight ?: JSONObject.NULL).put("height_cm", height ?: JSONObject.NULL)
         call("PATCH", "me/", body) { reply ->
             Ui.busy(save, false, "Saqlash")
             if (failed(reply)) return@call

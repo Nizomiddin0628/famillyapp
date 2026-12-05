@@ -6,6 +6,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.SystemClock
+import org.json.JSONArray
 import org.json.JSONObject
 import uz.famillyapp.child.Journal
 import uz.famillyapp.child.Queues
@@ -22,6 +23,9 @@ import java.util.concurrent.Executors
 object HealthSync {
     const val CHILD = "child"
     const val ADULT = "adult"
+
+    /** A parent (or grandparent) looking at a child's days: children/<id>/health/... with the sign-in. */
+    const val PARENT = "parent"
 
     /** The queue of the child's workouts; Queues.clearAll removes it with the pairing. */
     const val CHILD_QUEUE = "queue-workouts-child.json"
@@ -46,7 +50,8 @@ object HealthSync {
             return Answer(reply.status, reply.json)
         }
         if (!Session.signedIn(context)) return null
-        val reply = uz.famillyapp.parent.Api.call(context, method, if (path.startsWith("families/")) path else "me/$path", body)
+        val whole = path.startsWith("families/") || path.startsWith("children/")
+        val reply = uz.famillyapp.parent.Api.call(context, method, if (whole) path else "me/$path", body)
         return Answer(reply.status, reply.obj)
     }
 
@@ -142,6 +147,72 @@ object HealthSync {
         pagePrefs(context).edit().putString("page_$who", page.toString()).apply()
         return page
     }
+
+    // --- History: days, and one day with its routes (0.10) --------------------------------------------
+
+    private fun healthPath(who: String, child: String, rest: String) =
+        if (who == PARENT) "children/$child/health/$rest" else "health/$rest"
+
+    private fun sender(who: String) = if (who == PARENT) ADULT else who
+
+    /** The last [count] days (oldest first), or null without an answer. Blocking; cached for offline. */
+    fun days(context: Context, who: String, child: String, count: Int): JSONObject? {
+        val key = "days_${who}_${child}_$count"
+        val reply = send(context, sender(who), "GET", healthPath(who, child, "days/?days=$count"), null)
+        val page = reply?.json?.takeIf { reply.ok }
+        if (page != null) pagePrefs(context).edit().putString(key, page.toString()).apply()
+        return page ?: try {
+            pagePrefs(context).getString(key, null)?.let { JSONObject(it) }
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    /** One day with its runs' routes ([date] "" = today), or null. Blocking; today's is cached. */
+    fun day(context: Context, who: String, child: String, date: String): JSONObject? {
+        val key = "day_${who}_$child"
+        val reply = send(context, sender(who), "GET", healthPath(who, child, "day/" + if (date.isEmpty()) "" else "?date=$date"), null)
+        val page = reply?.json?.takeIf { reply.ok }
+        if (page != null && date.isEmpty()) pagePrefs(context).edit().putString(key, page.toString()).apply()
+        if (page != null || date.isNotEmpty()) return page
+        return cachedDay(context, who, child)
+    }
+
+    fun cachedDay(context: Context, who: String, child: String): JSONObject? = try {
+        pagePrefs(context).getString("day_${who}_$child", null)?.let { JSONObject(it) }
+    } catch (e: Exception) {
+        null
+    }
+
+    /** The routes of a day's runs, in the order run. */
+    fun routes(day: JSONObject?): List<List<RoutePoint>> {
+        val workouts = day?.optJSONArray("workouts") ?: return emptyList()
+        val out = ArrayList<List<RoutePoint>>()
+        for (i in 0 until workouts.length()) {
+            val points = workouts.optJSONObject(i)?.optJSONArray("route") ?: continue
+            parse(points).takeIf { it.isNotEmpty() }?.let { out.add(it) }
+        }
+        return out
+    }
+
+    fun parse(points: JSONArray): List<RoutePoint> {
+        val out = ArrayList<RoutePoint>(points.length())
+        for (i in 0 until points.length()) {
+            val p = points.optJSONArray(i) ?: continue
+            out.add(RoutePoint(p.optDouble(0), p.optDouble(1), p.optInt(2)))
+        }
+        return out
+    }
+
+    // --- The weight for the calories the phone shows at once -------------------------------------------
+
+    /** Kept from the last health page: the run screen shows a run's calories before the server's. */
+    fun rememberWeight(context: Context, who: String, kg: Int) {
+        if (kg > 0) pagePrefs(context).edit().putInt("weight_$who", kg).apply()
+    }
+
+    fun weight(context: Context, who: String): Int =
+        pagePrefs(context).getInt("weight_$who", Burn.usualWeight(who == CHILD))
 }
 
 /** The adult's hourly step upload (see HealthSync.scheduleAdultSteps). */

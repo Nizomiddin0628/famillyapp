@@ -47,6 +47,13 @@ class DemoFamilyTests(ApiTestCase):
         self.assertIsNone(ScreenRule.objects.get(child=ali).daily_limit_minutes)  # the developer's own phone
         self.assertEqual(ScreenRule.objects.get(child=laylo).daily_limit_minutes, 90)
         self.assertEqual(MemorySmsBackend.outbox, [])
+        # Runs on the map today (Ali), the calories from a typed-in weight.
+        from health.models import Workout
+
+        run = Workout.objects.get(child=ali, kind="run", date=Workout.objects.filter(child=ali).latest("date").date)
+        self.assertEqual((run.distance_m, run.kcal, ali.weight_kg), (1800, 58, 32))  # 1 kcal x 32 kg x 1.8 km
+        self.assertGreater(len(run.route), 200)
+        self.assertEqual(Workout.objects.filter(kind="run", route=[]).count(), 0)
 
         again, created = demo.build(reset=True)
         self.assertTrue(created)
@@ -92,13 +99,15 @@ class DemoFamilyTests(ApiTestCase):
         f = f"/api/v1/families/{family.pk}"
         reads = [
             "/api/v1/me/", "/api/v1/families/", "/api/v1/me/telegram/", "/api/v1/task-templates/", "/api/v1/plans/",
+            "/api/v1/me/health/days/", "/api/v1/me/health/day/",
             f"{f}/overview/", f"{f}/week/", f"{f}/tasks/", f"{f}/submissions/", f"{f}/my-day/", f"{f}/health/", f"{f}/alerts/",
         ]
         today = family.created_at.date().isoformat()
         for child in Child.objects.filter(family=family):
             c = f"/api/v1/children/{child.pk}"
             reads += [f"{c}/", f"{c}/devices/", f"{c}/usage/", f"{c}/screen-rule/", f"{c}/rewards/", f"{c}/points/",
-                      f"{c}/locations/?date={today}", f"{c}/location/", f"{c}/day/", f"{c}/apps/"]
+                      f"{c}/locations/?date={today}", f"{c}/location/", f"{c}/day/", f"{c}/apps/",
+                      f"{c}/health/days/?days=7", f"{c}/health/day/"]
         refused = [(url, answer.status_code) for url in reads if (answer := grandmother.get(url)).status_code != 200]
         self.assertEqual(refused, [])
         self.assertEqual(grandmother.get(f"{f}/invites/").status_code, 403)  # the app does not ask for them

@@ -53,6 +53,9 @@ class User(AbstractBaseUser, PermissionsMixin):
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False)
     steps_goal = models.PositiveIntegerField(default=8000, help_text="Steps a day (Sog'lom hayot).")
+    # For the calorie and walking estimates only; empty = an adult's usual.
+    weight_kg = models.PositiveSmallIntegerField(null=True, blank=True)
+    height_cm = models.PositiveSmallIntegerField(null=True, blank=True)
     avatar = models.PositiveSmallIntegerField(default=0, help_text="Colour of the letter avatar in the app: 0 to 4.")
     # Which notifications reach this adult's phones (Profil, Bildirishnomalar). SOS has no switch:
     # it always comes. The alert itself is recorded for the family either way; these only stop the push.

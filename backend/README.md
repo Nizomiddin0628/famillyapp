@@ -1,4 +1,4 @@
-# Oilaviy ilova: backend (0.8.2)
+# Oilaviy ilova: backend (0.9.0)
 
 Ota-ona ilovasi va bola telefonidagi ilova uchun server. Django 5.2, Django REST Framework, PostgreSQL, Redis.
 
@@ -32,6 +32,7 @@ Ota-ona ilovasi va bola telefonidagi ilova uchun server. Django 5.2, Django REST
 | Sog'lom hayot (`health`): har kunlik qadam (bola va kattalar), yugurish va mashqlar, oila reytingi, bola va katta uchun maqsad; "Ertalabki mashq" vazifasi (`Task.exercise`): bola telefoni sanab, maqsadga yetganda o'zi topshiradi, ota-ona odatdagidek tasdiqlaydi | API tayyor (0.7) |
 | Profil sozlamalari: harf-belgi rangi (`avatar`), qaysi bildirishnoma kelishi (`notifications`), tinch vaqt 22:00–07:00 (faqat SOS). SOS'ni o'chirib bo'lmaydi | API tayyor (0.8) |
 | Maxfiylik siyosati `/privacy/` va foydalanish shartlari `/terms/` (Google Play ham so'raydi) | Tayyor (0.8). Matn dastlabki; xizmat egasi va aloqa `.env` da (`OPERATOR_NAME`, `SUPPORT_CONTACT`) |
+| Yurish va yugurish (0.9): yugurish yo'li (GPS nuqtalari), kaloriya (vazn bo'yicha), yurilgan masofa (qadam va bo'y bo'yicha), kunlar tarixi (hafta, oy, yil) va bitta kun yo'llari bilan; bola va kattaning vazni va bo'yi | API tayyor (0.9) |
 | Payme/Click, rasmlar uchun Cloudflare R2 | Keyin (qaror bo'yicha) |
 
 ## Bepul va Premium
@@ -94,7 +95,7 @@ python manage.py runserver
 python manage.py test
 ```
 
-285 ta test. Ular GitHub'da har push'da ikki marta yuradi: SQLite'da, hamda PostgreSQL va Redis bilan. Beshtasi bir vaqtda kelgan so'rovlarni sinaydi (`accounts/tests_races.py`); ularga haqiqiy qator qulfi kerak, shuning uchun faqat PostgreSQL'da yuradi, SQLite'da o'tkazib yuboriladi.
+293 ta test. Ular GitHub'da har push'da ikki marta yuradi: SQLite'da, hamda PostgreSQL va Redis bilan. Beshtasi bir vaqtda kelgan so'rovlarni sinaydi (`accounts/tests_races.py`); ularga haqiqiy qator qulfi kerak, shuning uchun faqat PostgreSQL'da yuradi, SQLite'da o'tkazib yuboriladi.
 
 ## API (hammasi `/api/v1/` ostida)
 
@@ -158,10 +159,14 @@ python manage.py test
 | `POST device/locations/` | Bola ilovasi | Joylashuvlar (bir yuborishda 100 tagacha). Qayta yuborish xavfsiz: bir telefonning bir vaqtdagi nuqtasi bir marta saqlanadi |
 | `POST device/sos/` | Bola ilovasi | SOS tugmasi: hamma kattalarga shoshilinch xabar |
 | `PUT device/steps/` | Bola ilovasi | Bugungi (yoki 7 kun ichidagi) qadamlar jami. Faqat oshadi |
-| `POST device/workouts/` | Bola ilovasi | Yugurish yoki mashq (`client_id` bilan, qayta yuborish xavfsiz). `task` bilan: maqsadga yetgan mashq vazifani topshiradi; `task_problem` nima uchun topshirilmaganini aytadi |
+| `POST device/workouts/` | Bola ilovasi | Yugurish yoki mashq (`client_id` bilan, qayta yuborish xavfsiz). `task` bilan: maqsadga yetgan mashq vazifani topshiradi; `task_problem` nima uchun topshirilmaganini aytadi. Yugurishda `route`: `[[kenglik, uzunlik, boshidan soniya], ...]`, 6000 nuqtagacha (0.9). Javobda `kcal` |
+| `GET device/health/days/` | Bola ilovasi | Kunlar tarixi: `?days=` 1–366 (standart 30), eskisi birinchi; har kun qadam, `walk_m`, `run_m`, `kcal`, yugurish va mashqlar soni; `weight_kg`, `height_cm`, `body_known` |
+| `GET device/health/day/` | Bola ilovasi | Bitta kun (`?date=`, standart bugun): jamlar va hamma mashq va yugurish, yugurish `route` bilan |
 | `GET device/health/` | Bola ilovasi | Bolaning o'z haftasi (`me`) va oila reytingi (`people`) |
-| `PUT me/steps/`, `POST me/workouts/` | Ota-ona ilovasi | Kattaning o'z qadamlari, yugurishi va mashqlari |
-| `GET families/{id}/health/` | Ota-ona ilovasi | Butun oila: har bola va katta bugun va hafta bo'yicha qadam, yugurish, bugungi mashqlar; ko'p qadam birinchi. Maqsadlar: `PATCH children/{id}/` (`steps_goal`, `run_goal_m`), `PATCH me/` (`steps_goal`) |
+| `PUT me/steps/`, `POST me/workouts/` | Ota-ona ilovasi | Kattaning o'z qadamlari, yugurishi (`route` bilan) va mashqlari |
+| `GET me/health/days/`, `GET me/health/day/` | Ota-ona ilovasi | Kattaning o'z kunlar tarixi va bitta kuni (bola telefonidagidek) |
+| `GET children/{id}/health/days/`, `GET children/{id}/health/day/` | Ota-ona ilovasi | Bolaning kunlar tarixi va bitta kuni, yugurish yo'llari bilan: oilaning hamma kattalari (buvi-bobo ham) |
+| `GET families/{id}/health/` | Ota-ona ilovasi | Butun oila: har bola va katta bugun va hafta bo'yicha qadam, yurish, yugurish, kaloriya (`kcal_today`, `kcal_week`), bugungi mashqlar; ko'p qadam birinchi. Maqsadlar: `PATCH children/{id}/` (`steps_goal`, `run_goal_m`), `PATCH me/` (`steps_goal`). Vazn va bo'y: `PATCH children/{id}/` va `PATCH me/` (`weight_kg`, `height_cm`; `null` = yoshga ko'ra o'rtacha) |
 | `POST device/alerts/` | Bola ilovasi | Himoya kuchsizlandi: ruxsat olib tashlandi yoki ilovani o'chirishga urinish |
 | `GET, POST, PATCH, DELETE me/telegram/` | Ota-ona ilovasi | Telegram holati; ulash havolasi; haftalik hisobotni yoqish/o'chirish; uzish |
 | `POST support/` | Ota-ona ilovasi | Jamoaga murojaat: savol, muammo yoki g'oya |
@@ -219,6 +224,21 @@ Bola telefoni `device/rules/` ni ishga tushganda va har bir necha daqiqada so'ra
 
 Xatolar doim bir xil ko'rinishda keladi: `{"code": "invalid_code", "detail": "..."}`. Ilova `code` bo'yicha o'z tilidagi matnni ko'rsatadi.
 
+## Kaloriya va yurilgan masofa (0.9)
+
+`health/calories.py`, taxminiy (fitnes ilovalardagidek):
+
+| Nima | Qanday |
+|---|---|
+| Yurish | qadam (o'sha kungi yugurish qadamlarisiz) × qadam uzunligi (0,414 × bo'y); kaloriya ≈ 0,5 × kg × km |
+| Yugurish | GPS masofasi; kaloriya ≈ 1 × kg × km |
+| Mashqlar | MET × kg × soat (adjimaniya va planka 3,8; o'tirib-turish 5; sakrash va tortilish 8); vaqti yo'q bo'lsa bir marta 3 soniya |
+| Vazn va bo'y | Oila kiritgani; bo'sh bo'lsa bolaning yoshiga ko'ra o'rtacha (JSST jadvali bo'yicha), katta uchun 70 kg va 170 sm. Javobda `body_known: false` bo'ladi va ilova kiritishni so'raydi |
+
+Mashq va yugurish kaloriyasi saqlanayotganda o'sha kungi vazn bilan hisoblanib yoziladi (`Workout.kcal`); yurish har so'rovda qadamdan hisoblanadi. 0.9 dan oldingi mashqlar migratsiyada (`health.0002`) to'ldiriladi.
+
+Yugurish yo'li faqat yugurishda yoziladi (telefon har GPS nuqtasini saqlaydi, uzun yugurish 5000 nuqtagacha siyraklanadi). Yo'l bolaning o'zi va oilaning kattalariga ko'rinadi, boshqa hech kimga emas. Kun davomidagi joylashuv (Premium) bundan alohida.
+
 ## Millionlab foydalanuvchi uchun nimalar qilingan
 
 | Joy | Qaror |
@@ -227,6 +247,7 @@ Xatolar doim bir xil ko'rinishda keladi: `{"code": "invalid_code", "detail": "..
 | Kesh va cheklovlar | Redis: so'rovlar soni cheklovi va oila tarifi barcha ishchilar va serverlar uchun umumiy |
 | Bola telefoni signali | Bazaga faqat nimadir o'zgarganda yoki 2 daqiqada bir marta yoziladi |
 | Ekran vaqti | Bir telefonga bir kunda bitta qator (ilovalar JSON ichida), har ilova va soatga emas: taxminan 100 baravar kam qator |
+| Yugurish yo'li | Yugurish qatorida bitta JSON (nuqta alohida qator emas). Ro'yxatlar va oila jadvali uni o'qimaydi (`defer`), faqat bitta kun ekrani o'qiydi |
 | Ilovalar ro'yxati | Telefon qatorida bitta JSON, har ilovaga alohida qator emas |
 | Ball balansi | Bolaning qatorida saqlanadi, har safar yillik yozuvlarni qo'shib chiqilmaydi. Har o'zgarish bola qatori qulflangan holda tarix yozuvi bilan birga yoziladi: bir vaqtda ikki tasdiq ham ballni yo'qotmaydi |
 | Bola telefoni qoidalari | `ETag` bilan: o'zgarmagan bo'lsa `304`, tana bo'sh. Million telefon har necha daqiqada so'rasa ham trafik kam |

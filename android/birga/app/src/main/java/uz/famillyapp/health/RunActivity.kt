@@ -19,9 +19,10 @@ import android.widget.LinearLayout
 import android.widget.TextView
 
 /**
- * The run: before it, what is needed (the location permission, GPS on); during it, the distance,
- * time, pace and steps from RunService, with Pauza and Tugatish; after it, the summary.
- * The run goes on in the service with this screen closed and the phone in a pocket.
+ * The run: before it, what is needed (the location permission, GPS on); during it, the route on
+ * the map, the distance, time, pace and calories from RunService, with Pauza and Tugatish; after
+ * it, the route, the numbers and each kilometre's time (0.10). The run goes on in the service with
+ * this screen closed and the phone in a pocket.
  */
 class RunActivity : BaseActivity() {
 
@@ -36,6 +37,9 @@ class RunActivity : BaseActivity() {
     private val who by lazy { intent.getStringExtra(EXTRA_WHO) ?: HealthSync.CHILD }
     private val goal by lazy { intent.getIntExtra(EXTRA_GOAL, 0) }
     private val handler = Handler(Looper.getMainLooper())
+    private val maps by lazy { MapSlot(this) }
+    private var liveMap: RouteSurface? = null
+    private var shownPoints = -1
     private lateinit var body: LinearLayout
     private var view = ""
     private var alive = false
@@ -48,7 +52,7 @@ class RunActivity : BaseActivity() {
     private var left: TextView? = null
     private var time: TextView? = null
     private var pace: TextView? = null
-    private var steps: TextView? = null
+    private var kcal: TextView? = null
     private var gps: TextView? = null
     private var pauseButton: TextView? = null
     private var sentLine: TextView? = null
@@ -87,13 +91,39 @@ class RunActivity : BaseActivity() {
         super.onResume()
         alive = true
         view = ""
+        maps.resume()
         handler.post(ticker)
     }
 
     override fun onPause() {
         alive = false
         handler.removeCallbacks(ticker)
+        maps.pause()
         super.onPause()
+    }
+
+    override fun onDestroy() {
+        maps.destroy()
+        super.onDestroy()
+    }
+
+    override fun onLowMemory() {
+        super.onLowMemory()
+        maps.lowMemory()
+    }
+
+    /** A card holding a map: [lite] a still one (the result), else one that follows the run. */
+    private fun mapCard(heightDp: Int, lite: Boolean): Pair<View, RouteSurface> {
+        val surface = maps.make(lite)
+        val card = Ui.card(this, radiusDp = 28)
+        card.setPadding(Ui.dp(this, 8), Ui.dp(this, 8), Ui.dp(this, 8), Ui.dp(this, 8))
+        val frame = android.widget.FrameLayout(this).apply {
+            background = Ui.rounded(this@RunActivity, R.color.map_ground, 20)
+            clipToOutline = true
+        }
+        frame.addView(surface.view, android.widget.FrameLayout.LayoutParams(android.widget.FrameLayout.LayoutParams.MATCH_PARENT, android.widget.FrameLayout.LayoutParams.MATCH_PARENT))
+        card.addView(frame, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, heightDp)))
+        return card to surface
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
@@ -111,6 +141,9 @@ class RunActivity : BaseActivity() {
         if (wanted != view) {
             view = wanted
             body.removeAllViews()
+            maps.destroy()
+            liveMap = null
+            shownPoints = -1
             when {
                 wanted == "live" -> live()
                 wanted == "done" -> done()
@@ -118,6 +151,10 @@ class RunActivity : BaseActivity() {
             }
         }
         if (view == "live") fill(RunService.distanceM, RunService.seconds(), RunService.steps)
+        if (view == "live" && RunService.route.size != shownPoints) {
+            shownPoints = RunService.route.size
+            if (RunService.route.isNotEmpty()) liveMap?.show(listOf(RunService.route), live = true)
+        }
         if (view == "done") sentLine?.text = when {
             !RunService.finishedSent -> "Saqlandi. Internet paydo boʻlganda yuboriladi."
             else -> "Saqlandi va yuborildi."
@@ -170,6 +207,10 @@ class RunActivity : BaseActivity() {
     }
 
     private fun live() {
+        val (map, surface) = mapCard(230, lite = false)
+        liveMap = surface
+        body.addView(map)
+        body.addView(Ui.gap(this, 10))
         val card = Ui.card(this, R.color.teal_tint, 28)
         card.gravity = Gravity.CENTER_HORIZONTAL
         card.addView(Ui.label(this, "Masofa", 14f, R.color.text_second, weight = 600).apply { gravity = Gravity.CENTER })
@@ -193,16 +234,16 @@ class RunActivity : BaseActivity() {
         body.addView(Ui.gap(this, 10))
         val grid = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         val (timeCard, timeValue) = metric("Vaqt")
-        val (paceCard, paceValue) = metric("Tezlik, daq/km")
-        val (stepsCard, stepsValue) = metric("Qadam")
+        val (paceCard, paceValue) = metric("Daq / km")
+        val (kcalCard, kcalValue) = metric("Kkal")
         time = timeValue
         pace = paceValue
-        steps = stepsValue
+        kcal = kcalValue
         grid.addView(timeCard, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         grid.addView(View(this), LinearLayout.LayoutParams(Ui.dp(this, 8), 1))
         grid.addView(paceCard, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         grid.addView(View(this), LinearLayout.LayoutParams(Ui.dp(this, 8), 1))
-        grid.addView(stepsCard, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        grid.addView(kcalCard, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         body.addView(grid)
         body.addView(Ui.gap(this, 10))
         gps = Ui.label(this, "", 14f, R.color.text_second)
@@ -233,12 +274,12 @@ class RunActivity : BaseActivity() {
         distance?.text = Format.km(metres)
         time?.text = Format.clock(seconds)
         pace?.text = Format.pace(seconds, metres)
-        steps?.text = Format.number(stepCount)
+        kcal?.text = Burn.run(metres, HealthSync.weight(this, who)).toString()
         pauseButton?.text = if (RunService.paused) "Davom etish" else "Pauza"
         gps?.text = when {
             RunService.paused -> "Pauza: masofa sanalmayapti."
             !RunService.located -> "GPS qidirilmoqda… Ochiq joyda tezroq topadi."
-            else -> "GPS ishlayapti. Telefonni choʻntakka solsangiz boʻladi."
+            else -> "GPS ishlayapti · ${Format.number(stepCount)} qadam. Telefonni choʻntakka solsangiz boʻladi."
         }
         val bar = progress ?: return
         val part = if (goal > 0) (metres * 100 / goal).toInt().coerceIn(0, 100) else 0
@@ -255,14 +296,52 @@ class RunActivity : BaseActivity() {
         val run = RunService.finished ?: return
         val metres = run.optInt("distance_m").toDouble()
         val seconds = run.optInt("seconds")
-        val card = Ui.card(this, R.color.teal_tint, 28)
-        card.gravity = Gravity.CENTER_HORIZONTAL
-        card.addView(Ui.label(this, if (goal in 1..metres.toInt()) "Maqsad bajarildi!" else "Barakalla!", 22f, heading = true).apply { gravity = Gravity.CENTER })
-        card.addView(Ui.gap(this, 6))
-        card.addView(Ui.label(this, "${Format.km(metres)} km", 48f, heading = true).apply { gravity = Gravity.CENTER })
-        card.addView(Ui.label(this, "${Format.clock(seconds)} · ${Format.pace(seconds, metres)} daq/km · ${Format.number(run.optInt("steps"))} qadam", 15f).apply { gravity = Gravity.CENTER })
-        body.addView(card)
+        val points = run.optJSONArray("route")?.let { HealthSync.parse(it) }.orEmpty()
+        val kg = HealthSync.weight(this, who)
+        body.addView(Ui.label(this, if (goal in 1..metres.toInt()) "Maqsad bajarildi!" else "Barakalla!", 22f, heading = true))
         body.addView(Ui.gap(this, 10))
+        if (points.size >= 2) {
+            val (map, surface) = mapCard(200, lite = true)
+            surface.show(listOf(points), live = false)
+            body.addView(map)
+            body.addView(Ui.gap(this, 10))
+        }
+        val grid = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        fun tile(label: String, value: String, tint: Int = R.color.card): View {
+            val box = Ui.card(this, tint)
+            box.addView(Ui.label(this, label, 13f, R.color.text_second, weight = 600))
+            box.addView(Ui.label(this, value, 22f, heading = true))
+            return box
+        }
+        grid.addView(Ui.pair(this, tile("Masofa", "${Format.km(metres)} km"), tile("Vaqt", Format.clock(seconds)), 8))
+        grid.addView(Ui.gap(this, 8))
+        grid.addView(Ui.pair(this, tile("Oʻrtacha temp", "${Format.pace(seconds, metres)} /km"), tile("Sarfladi", "${Burn.run(metres, kg)} kkal", R.color.saffron_tint), 8))
+        body.addView(grid)
+        val splits = Route.splits(points)
+        if (splits.isNotEmpty()) {
+            body.addView(Ui.gap(this, 10))
+            val card = Ui.card(this)
+            card.addView(Ui.label(this, "Har kilometr", 15f, weight = 700))
+            val slowest = splits.max().coerceAtLeast(1)
+            for ((index, time) in splits.withIndex()) {
+                val row = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    minimumHeight = Ui.dp(this@RunActivity, 30)
+                }
+                row.addView(Ui.label(this, "${index + 1} km", 14f, R.color.text_second), LinearLayout.LayoutParams(Ui.dp(this, 48), LinearLayout.LayoutParams.WRAP_CONTENT))
+                row.addView(Bars.line(this, time / slowest.toFloat(), R.color.brand).apply {
+                    (layoutParams as LinearLayout.LayoutParams).apply { width = 0; weight = 1f; topMargin = 0 }
+                })
+                row.addView(Ui.label(this, Format.clock(time), 14f, weight = 700).apply { gravity = Gravity.END }, LinearLayout.LayoutParams(Ui.dp(this, 56), LinearLayout.LayoutParams.WRAP_CONTENT))
+                card.addView(row)
+            }
+            card.addView(Ui.label(this, "${Format.number(run.optInt("steps"))} qadam", 13f, R.color.text_second))
+            body.addView(card)
+        }
+        body.addView(Ui.gap(this, 10))
+        body.addView(Ui.label(this, "Kaloriya: $kg kg × ${Format.km(metres)} km ≈ ${Burn.run(metres, kg)} kkal (taxminan).", 13f, R.color.text_second))
+        body.addView(Ui.gap(this, 6))
         sentLine = Ui.label(this, "", 14f, R.color.text_second)
         body.addView(sentLine)
         body.addView(Ui.gap(this, 16))

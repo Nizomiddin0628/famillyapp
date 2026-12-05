@@ -231,12 +231,38 @@ class ParentAppTests(TaskTestCase):
         page = self.client.get(f"/api/v1/families/{self.family_id}/health/").data
         has(self, page, "date", "people")
         person = page["people"][0]
-        has(self, person, "kind", "id", "name", "steps_goal", "run_goal_m", "steps_today", "week", "run_m_today", "run_m_week", "workouts_today")
+        has(self, person, "kind", "id", "name", "steps_goal", "run_goal_m", "steps_today", "week", "run_m_today", "run_m_week", "workouts_today",
+            "walk_m_today", "kcal_today", "kcal_week", "weight_kg", "body_known")
         has(self, person["week"][0], "date", "steps")
-        has(self, person["workouts_today"][0], "kind", "count", "seconds", "distance_m", "steps", "method", "started_at")
+        has(self, person["workouts_today"][0], "kind", "count", "seconds", "distance_m", "steps", "method", "started_at", "kcal")
         self.assertEqual(self.client.patch("/api/v1/me/", {"steps_goal": 9000}, format="json").data["steps_goal"], 9000)
         goals = self.client.patch(f"/api/v1/children/{self.child_id}/", {"steps_goal": 7000, "run_goal_m": 1500}, format="json")
         has(self, goals.data, "steps_goal", "run_goal_m")
+
+        # 0.10: weight and height (Shaxsiy maʼlumotlar; the child's page, "Vazn va boʻy"); null clears.
+        me = self.client.patch("/api/v1/me/", {"weight_kg": 80, "height_cm": None}, format="json")
+        self.assertEqual((me.status_code, me.data["weight_kg"], me.data["height_cm"]), (200, 80, None))
+        body = self.client.patch(f"/api/v1/children/{self.child_id}/", {"weight_kg": 30, "height_cm": 135}, format="json")
+        self.assertEqual((body.data["weight_kg"], body.data["height_cm"]), (30, 135))
+        self.assertIn("weight_kg", self.client.get(f"/api/v1/children/{self.child_id}/").data)
+
+        # A run with its route (RunService), then Kunlar tarixi and one day (HistoryActivity, DayActivity).
+        route = [[41.31, 69.28, 0], [41.311, 69.28, 30], [41.312, 69.281, 60]]
+        mapped = {"client_id": str(uuid.uuid4()), "kind": "run", "method": "gps", "date": day,
+                  "started_at": timezone.now().isoformat(), "seconds": 60, "distance_m": 230, "steps": 300, "route": route}
+        self.assertEqual(self.client.post("/api/v1/me/workouts/", mapped, format="json").status_code, 201)
+        for path in ("/api/v1/me/health/days/?days=7", f"/api/v1/children/{self.child_id}/health/days/?days=365"):
+            days = self.client.get(path)
+            self.assertEqual(days.status_code, 200, days.data)
+            has(self, days.data, "days", "body_known")
+            has(self, days.data["days"][-1], "date", "steps", "walk_m", "run_m", "kcal", "runs", "exercises")
+        for path in ("/api/v1/me/health/day/", f"/api/v1/children/{self.child_id}/health/day/?date={day}"):
+            one = self.client.get(path)
+            self.assertEqual(one.status_code, 200, one.data)
+            has(self, one.data, "date", "steps", "walk_m", "run_m", "kcal", "workouts", "weight_kg", "height_cm", "body_known")
+        mine = self.client.get("/api/v1/me/health/day/").data["workouts"][-1]
+        has(self, mine, "kind", "started_at", "seconds", "distance_m", "count", "method", "kcal", "route")
+        self.assertEqual(mine["route"][2], [41.312, 69.281, 60])
 
         # "Vazifa berish", Mashq: what to do and how many times; no photo.
         task = self.client.post(

@@ -18,6 +18,10 @@
     <color name="on_brand_soft">#DDE3FF</color>
     <!-- Hairlines: the edge above the bottom menu. -->
     <color name="line">#DCE0F2</color>
+    <!-- The ground under a route drawn without Google's map (health/RouteView), 0.10. -->
+    <color name="map_ground">#E9EDF7</color>
+    <!-- Calories as text: saffron dark enough to read on a card (0.10). -->
+    <color name="saffron_text">#8A5A00</color>
     <!-- Dark ink in both modes: text on the bright saffron and teal cards, and the QR code's modules. -->
     <color name="on_saffron">#121735</color>
     <!-- The block window looks the same in both modes: the dark background of the design. -->

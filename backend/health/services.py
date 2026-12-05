@@ -1,6 +1,7 @@
 """Steps, workouts and the family's week: what the health screens and the hand-in of exercise tasks need."""
 
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 from django.db import IntegrityError, transaction
 from django.db.models import Q
@@ -10,10 +11,13 @@ from config.errors import ApiError
 from tasks import services as tasks
 from tasks.models import Task
 
+from . import calories
 from .models import DailySteps, Kind, Workout
 
 DAYS_BACK = 7  # how old a day the phones may still send (a phone that was offline for a week)
 WEEK = 7
+MAX_DAYS = 366  # the history screen's longest view: a year
+ROUTE_DIGITS = 5  # about a metre: what a phone's GPS can tell anyway
 
 
 def check_date(day: date, today: date) -> None:
@@ -23,6 +27,35 @@ def check_date(day: date, today: date) -> None:
 
 def _owner(child=None, user=None) -> dict:
     return {"child": child} if child is not None else {"user": user}
+
+
+def adult_today(user) -> date:
+    """An adult's day: in the time zone of their (first) family; Tashkent without one."""
+    membership = user.memberships.select_related("family").order_by("created_at").first()
+    if membership is not None:
+        return family_today(membership.family)
+    return datetime.now(ZoneInfo("Asia/Tashkent")).date()
+
+
+def body_of(*, child=None, user=None, on: date | None = None) -> calories.Body:
+    """The weight and height the estimates use: typed in, else the usual for the age."""
+    if child is not None:
+        year = (on or date.today()).year
+        age = year - child.birth_year if child.birth_year else 8
+        return calories.body(child.weight_kg, child.height_cm, age)
+    return calories.body(user.weight_kg, user.height_cm, None)
+
+
+def clean_route(points: list) -> list:
+    """[[lat, lng, seconds], ...] rounded to about a metre, seconds whole and never going back."""
+    out = []
+    last = 0
+    for lat, lng, seconds in points:
+        if not (-90 <= lat <= 90 and -180 <= lng <= 180):
+            raise ApiError("invalid_route", "A route point is outside the map.")
+        last = max(last, int(seconds))
+        out.append([round(lat, ROUTE_DIGITS), round(lng, ROUTE_DIGITS), last])
+    return out
 
 
 def save_steps(day: date, steps: int, *, child=None, user=None) -> DailySteps:
@@ -52,7 +85,14 @@ def record_workout(data: dict, *, device=None, user=None) -> tuple[Workout, bool
     """
     data = dict(data)
     task_id = data.pop("task", None)
-    owner = _owner(device.child if device is not None else None, user)
+    child = device.child if device is not None else None
+    owner = _owner(child, user)
+    if data.get("route"):
+        if data["kind"] != Kind.RUN:
+            raise ApiError("invalid_route", "Only a run has a route.")
+        data["route"] = clean_route(data["route"])
+    person = body_of(child=child, user=user, on=data["date"])
+    data["kcal"] = calories.workout_kcal(data["kind"], data.get("count", 0), data.get("seconds", 0), data.get("distance_m", 0), person)
     existing = Workout.objects.filter(client_id=data["client_id"], **owner).first()
     if existing is not None:
         return existing, False, ""
@@ -86,12 +126,60 @@ def _hand_in(device, workout: Workout, task_id) -> str:
     return problem
 
 
+# --- Days: steps, walking, runs and calories -------------------------------------------------------
+
+
+def summary(day: date, steps: int, workouts: list, person: calories.Body) -> dict:
+    """One day of one person: steps, metres walked (steps less the runs' steps, by the stride) and
+    run, and the calories of the walking, the runs and the exercises."""
+    runs = [w for w in workouts if w.kind == Kind.RUN]
+    walked = calories.walk_m(steps, sum(w.steps for w in runs), person)
+    return {
+        "date": day,
+        "steps": steps,
+        "walk_m": walked,
+        "run_m": sum(w.distance_m for w in runs),
+        "kcal": calories.walk_kcal(walked, person) + sum(w.kcal for w in workouts),
+        "runs": len(runs),
+        "exercises": len(workouts) - len(runs),
+    }
+
+
+def _body_fields(person: calories.Body) -> dict:
+    return {"weight_kg": person.weight_kg, "height_cm": person.height_cm, "body_known": person.known}
+
+
+def days(count: int, today: date, *, child=None, user=None) -> dict:
+    """The last [count] days of one person, oldest first; the last one is today. Two queries."""
+    count = max(1, min(count, MAX_DAYS))
+    start = today - timedelta(days=count - 1)
+    owner = _owner(child, user)
+    span = {"date__gte": start, "date__lte": today}
+    steps = dict(DailySteps.objects.filter(**owner, **span).values_list("date", "steps"))
+    by_day: dict = {}
+    for workout in Workout.objects.filter(**owner, **span).defer("route"):
+        by_day.setdefault(workout.date, []).append(workout)
+    person = body_of(child=child, user=user, on=today)
+    every = [start + timedelta(days=i) for i in range(count)]
+    return {**_body_fields(person), "days": [summary(day, steps.get(day, 0), by_day.get(day, []), person) for day in every]}
+
+
+def day(on: date, *, child=None, user=None) -> dict:
+    """One day of one person with its runs' routes and every exercise, in the order done."""
+    owner = _owner(child, user)
+    row = DailySteps.objects.filter(date=on, **owner).first()
+    workouts = list(Workout.objects.filter(date=on, **owner).order_by("started_at"))
+    person = body_of(child=child, user=user, on=on)
+    return {**summary(on, row.steps if row else 0, workouts, person), **_body_fields(person), "workouts": workouts}
+
+
 # --- The family's week ---------------------------------------------------------------------------
 
 
-def _person(kind: str, pk, name: str, steps_goal: int, run_goal_m, days: list[date], steps: dict, workouts: list) -> dict:
+def _person(kind: str, pk, name: str, steps_goal: int, run_goal_m, days: list[date], steps: dict, workouts: list, person: calories.Body) -> dict:
     today = days[-1]
     runs = [w for w in workouts if w.kind == Kind.RUN]
+    week = [summary(day, steps.get(day, 0), [w for w in workouts if w.date == day], person) for day in days]
     return {
         "kind": kind,
         "id": pk,
@@ -99,9 +187,13 @@ def _person(kind: str, pk, name: str, steps_goal: int, run_goal_m, days: list[da
         "steps_goal": steps_goal,
         "run_goal_m": run_goal_m,
         "steps_today": steps.get(today, 0),
-        "week": [{"date": day, "steps": steps.get(day, 0)} for day in days],
+        "week": week,
         "run_m_today": sum(w.distance_m for w in runs if w.date == today),
         "run_m_week": sum(w.distance_m for w in runs),
+        "walk_m_today": week[-1]["walk_m"],
+        "kcal_today": week[-1]["kcal"],
+        "kcal_week": sum(d["kcal"] for d in week),
+        **_body_fields(person),
         "workouts_today": [w for w in workouts if w.date == today],
     }
 
@@ -122,16 +214,19 @@ def family_health(family) -> dict:
     for row in DailySteps.objects.filter(mine, **in_week):
         steps.setdefault(row.child_id or row.user_id, {})[row.date] = row.steps
     workouts: dict = {}
-    for workout in Workout.objects.filter(mine, **in_week).order_by("started_at"):
+    for workout in Workout.objects.filter(mine, **in_week).defer("route").order_by("started_at"):
         workouts.setdefault(workout.child_id or workout.user_id, []).append(workout)
 
     people = [
-        _person("child", c.pk, c.name, c.steps_goal, c.run_goal_m, days, steps.get(c.pk, {}), workouts.get(c.pk, []))
+        _person(
+            "child", c.pk, c.name, c.steps_goal, c.run_goal_m, days, steps.get(c.pk, {}), workouts.get(c.pk, []),
+            body_of(child=c, on=today),
+        )
         for c in children
     ] + [
         _person(
             "adult", m.user_id, m.user.full_name or m.user.phone, m.user.steps_goal, None,
-            days, steps.get(m.user_id, {}), workouts.get(m.user_id, []),
+            days, steps.get(m.user_id, {}), workouts.get(m.user_id, []), body_of(user=m.user),
         )
         for m in members
     ]

@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Family app API
-  version: 0.8.2
+  version: 0.9.0
   description: Backend for the parent app and the child companion app.
 paths:
   /api/v1/auth/code/:
@@ -279,6 +279,62 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/ParentDevice'
+          description: ''
+  /api/v1/children/{child_id}/health/day/:
+    get:
+      operationId: v1_children_health_day_retrieve
+      description: 'One day of a child''s, with the runs'' routes: for the family''s
+        adults.'
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: date
+        schema:
+          type: string
+          format: date
+        description: 'Default: today.'
+      tags:
+      - health
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Day'
+          description: ''
+  /api/v1/children/{child_id}/health/days/:
+    get:
+      operationId: v1_children_health_days_retrieve
+      description: A child's days, for the family's adults (parents and guardians).
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: days
+        schema:
+          type: integer
+        description: 'How many days back, today included: 1 to 366. Default 30.'
+      tags:
+      - health
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Days'
           description: ''
   /api/v1/children/{child_id}/locate/:
     post:
@@ -614,6 +670,51 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DeviceHealth'
+          description: ''
+  /api/v1/device/health/day/:
+    get:
+      operationId: v1_device_health_day_retrieve
+      description: 'One day of the child''s: the runs with their routes on the map,
+        the exercises.'
+      parameters:
+      - in: query
+        name: date
+        schema:
+          type: string
+          format: date
+        description: 'Default: today.'
+      tags:
+      - health
+      security:
+      - deviceToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Day'
+          description: ''
+  /api/v1/device/health/days/:
+    get:
+      operationId: v1_device_health_days_retrieve
+      description: 'The child''s own days: steps, walked and run metres, calories
+        (the "Kunlar tarixi" screen).'
+      parameters:
+      - in: query
+        name: days
+        schema:
+          type: integer
+        description: 'How many days back, today included: 1 to 366. Default 30.'
+      tags:
+      - health
+      security:
+      - deviceToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Days'
           description: ''
   /api/v1/device/heartbeat/:
     post:
@@ -1516,6 +1617,49 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/me/health/day/:
+    get:
+      operationId: v1_me_health_day_retrieve
+      description: One day of the adult's own, with the runs' routes.
+      parameters:
+      - in: query
+        name: date
+        schema:
+          type: string
+          format: date
+        description: 'Default: today.'
+      tags:
+      - health
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Day'
+          description: ''
+  /api/v1/me/health/days/:
+    get:
+      operationId: v1_me_health_days_retrieve
+      description: The signed-in adult's own days.
+      parameters:
+      - in: query
+        name: days
+        schema:
+          type: integer
+        description: 'How many days back, today included: 1 to 366. Default 30.'
+      tags:
+      - health
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Days'
+          description: ''
   /api/v1/me/push-token/:
     put:
       operationId: v1_me_push_token_update
@@ -2168,6 +2312,19 @@ components:
           maximum: 42195
           minimum: 100
           description: Metres to run a day.
+        weight_kg:
+          type: integer
+          maximum: 200
+          minimum: 5
+          nullable: true
+          description: For the calorie estimates only; null = the usual for the age.
+        height_cm:
+          type: integer
+          maximum: 230
+          minimum: 50
+          nullable: true
+          description: For the walking distance and calories only; null = the usual
+            for the age.
       required:
       - id
       - is_paired
@@ -2235,6 +2392,19 @@ components:
           maximum: 42195
           minimum: 100
           description: Metres to run a day.
+        weight_kg:
+          type: integer
+          maximum: 200
+          minimum: 5
+          nullable: true
+          description: For the calorie estimates only; null = the usual for the age.
+        height_cm:
+          type: integer
+          maximum: 230
+          minimum: 50
+          nullable: true
+          description: For the walking distance and calories only; null = the usual
+            for the age.
       required:
       - name
     ChildRewards:
@@ -2291,6 +2461,19 @@ components:
           maximum: 42195
           minimum: 100
           description: Metres to run a day.
+        weight_kg:
+          type: integer
+          maximum: 200
+          minimum: 5
+          nullable: true
+          description: For the calorie estimates only; null = the usual for the age.
+        height_cm:
+          type: integer
+          maximum: 230
+          minimum: 50
+          nullable: true
+          description: For the walking distance and calories only; null = the usual
+            for the age.
         tasks_total:
           type: integer
           readOnly: true
@@ -2380,6 +2563,54 @@ components:
       - due
       - name
       - points_earned
+    Day:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        steps:
+          type: integer
+        walk_m:
+          type: integer
+          description: 'Walked: the steps less the runs'' steps, times the stride
+            (from the height).'
+        run_m:
+          type: integer
+        kcal:
+          type: integer
+          description: Walking, runs and exercises, estimated from the weight.
+        runs:
+          type: integer
+        exercises:
+          type: integer
+        weight_kg:
+          type: integer
+          description: 'The weight the estimates used: typed in, else the usual for
+            the age.'
+        height_cm:
+          type: integer
+        body_known:
+          type: boolean
+          description: 'False: weight or height not typed in yet; the app asks for
+            them.'
+        workouts:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkoutRoute'
+          description: Runs (with their route) and exercises, in the order done.
+      required:
+      - body_known
+      - date
+      - exercises
+      - height_cm
+      - kcal
+      - run_m
+      - runs
+      - steps
+      - walk_m
+      - weight_kg
+      - workouts
     DayList:
       type: object
       properties:
@@ -2401,9 +2632,27 @@ components:
           format: date
         steps:
           type: integer
+        walk_m:
+          type: integer
+          description: 'Walked: the steps less the runs'' steps, times the stride
+            (from the height).'
+        run_m:
+          type: integer
+        kcal:
+          type: integer
+          description: Walking, runs and exercises, estimated from the weight.
+        runs:
+          type: integer
+        exercises:
+          type: integer
       required:
       - date
+      - exercises
+      - kcal
+      - run_m
+      - runs
       - steps
+      - walk_m
     DayTask:
       type: object
       description: One task on one day, with that day's hand-in (null = not handed
@@ -2449,6 +2698,29 @@ components:
       - requires_photo
       - submission
       - title
+    Days:
+      type: object
+      properties:
+        weight_kg:
+          type: integer
+          description: 'The weight the estimates used: typed in, else the usual for
+            the age.'
+        height_cm:
+          type: integer
+        body_known:
+          type: boolean
+          description: 'False: weight or height not typed in yet; the app asks for
+            them.'
+        days:
+          type: array
+          items:
+            $ref: '#/components/schemas/DaySteps'
+          description: Oldest first; the last one is today.
+      required:
+      - body_known
+      - days
+      - height_cm
+      - weight_kg
     DeleteAccountRequest:
       type: object
       properties:
@@ -2686,6 +2958,18 @@ components:
           maximum: 300000
           minimum: 0
           default: 0
+        route:
+          type: array
+          items:
+            type: array
+            items:
+              type: number
+              format: double
+            maxItems: 3
+            minItems: 3
+          description: 'Runs only: [[latitude, longitude, seconds from the start],
+            ...], at most 6000 points.'
+          maxItems: 6000
         task:
           type: string
           format: uuid
@@ -3348,6 +3632,19 @@ components:
           maximum: 42195
           minimum: 100
           description: Metres to run a day.
+        weight_kg:
+          type: integer
+          maximum: 200
+          minimum: 5
+          nullable: true
+          description: For the calorie estimates only; null = the usual for the age.
+        height_cm:
+          type: integer
+          maximum: 230
+          minimum: 50
+          nullable: true
+          description: For the walking distance and calories only; null = the usual
+            for the age.
     PatchedFamilyUpdateRequest:
       type: object
       properties:
@@ -3481,9 +3778,31 @@ components:
           description: 'Colour of the letter avatar in the app: 0 to 4.'
         notifications:
           $ref: '#/components/schemas/NotificationsRequest'
+        weight_kg:
+          type: integer
+          maximum: 300
+          minimum: 20
+          nullable: true
+          description: For the calorie estimates only; null = an adult's usual.
+        height_cm:
+          type: integer
+          maximum: 250
+          minimum: 100
+          nullable: true
+          description: For the walking distance only; null = an adult's usual.
     Person:
       type: object
       properties:
+        weight_kg:
+          type: integer
+          description: 'The weight the estimates used: typed in, else the usual for
+            the age.'
+        height_cm:
+          type: integer
+        body_known:
+          type: boolean
+          description: 'False: weight or height not typed in yet; the app asks for
+            them.'
         kind:
           $ref: '#/components/schemas/PersonKindEnum'
         id:
@@ -3509,12 +3828,22 @@ components:
           type: integer
         run_m_week:
           type: integer
+        walk_m_today:
+          type: integer
+        kcal_today:
+          type: integer
+        kcal_week:
+          type: integer
         workouts_today:
           type: array
           items:
             $ref: '#/components/schemas/Workout'
       required:
+      - body_known
+      - height_cm
       - id
+      - kcal_today
+      - kcal_week
       - kind
       - name
       - run_goal_m
@@ -3522,7 +3851,9 @@ components:
       - run_m_week
       - steps_goal
       - steps_today
+      - walk_m_today
       - week
+      - weight_kg
       - workouts_today
     PersonKindEnum:
       enum:
@@ -4390,6 +4721,18 @@ components:
           description: 'Colour of the letter avatar in the app: 0 to 4.'
         notifications:
           $ref: '#/components/schemas/Notifications'
+        weight_kg:
+          type: integer
+          maximum: 300
+          minimum: 20
+          nullable: true
+          description: For the calorie estimates only; null = an adult's usual.
+        height_cm:
+          type: integer
+          maximum: 250
+          minimum: 100
+          nullable: true
+          description: For the walking distance only; null = an adult's usual.
       required:
       - id
       - is_staff
@@ -4481,6 +4824,12 @@ components:
           minimum: 0
           format: int64
           description: Steps taken during a run.
+        kcal:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          description: Estimated when saved, from the weight of that day.
         task:
           type: string
           format: uuid
@@ -4551,6 +4900,81 @@ components:
       required:
       - task_problem
       - workout
+    WorkoutRoute:
+      type: object
+      description: 'With the run''s route: one day''s screen (lists leave it out).'
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        client_id:
+          type: string
+          format: uuid
+          description: Made by the phone, so a retry after a lost answer saves nothing
+            twice.
+        kind:
+          $ref: '#/components/schemas/WorkoutKindEnum'
+        method:
+          $ref: '#/components/schemas/MethodEnum'
+        date:
+          type: string
+          format: date
+          description: The day it was done, on the phone.
+        started_at:
+          type: string
+          format: date-time
+        count:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          description: Times (exercises).
+        seconds:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          description: How long; for the plank, the hold.
+        distance_m:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          description: Runs.
+        steps:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          description: Steps taken during a run.
+        kcal:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          description: Estimated when saved, from the weight of that day.
+        task:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        submission:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        route:
+          description: 'Runs: [[latitude, longitude, seconds from the start], ...]
+            as the phone''s GPS gave them.'
+      required:
+      - client_id
+      - date
+      - id
+      - kind
+      - started_at
+      - submission
+      - task
     WorkoutUploadRequest:
       type: object
       properties:
@@ -4590,6 +5014,18 @@ components:
           maximum: 300000
           minimum: 0
           default: 0
+        route:
+          type: array
+          items:
+            type: array
+            items:
+              type: number
+              format: double
+            maxItems: 3
+            minItems: 3
+          description: 'Runs only: [[latitude, longitude, seconds from the start],
+            ...], at most 6000 points.'
+          maxItems: 6000
       required:
       - client_id
       - date

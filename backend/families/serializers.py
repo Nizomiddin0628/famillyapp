@@ -27,11 +27,16 @@ class ChildSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Child
-        fields = ["id", "name", "birth_year", "avatar", "points_balance", "is_paired", "last_seen_at", "steps_goal", "run_goal_m"]
+        fields = [
+            "id", "name", "birth_year", "avatar", "points_balance", "is_paired", "last_seen_at", "steps_goal", "run_goal_m",
+            "weight_kg", "height_cm",
+        ]
         read_only_fields = ["id", "points_balance"]
         extra_kwargs = {
             "steps_goal": {"min_value": 500, "max_value": 50_000, "help_text": "Steps a day (Sog'lom hayot)."},
             "run_goal_m": {"min_value": 100, "max_value": 42_195, "help_text": "Metres to run a day."},
+            "weight_kg": {"min_value": 5, "max_value": 200, "help_text": "For the calorie estimates only; null = the usual for the age."},
+            "height_cm": {"min_value": 50, "max_value": 230, "help_text": "For the walking distance and calories only; null = the usual for the age."},
         }
 
     def _active_devices(self, child) -> list[Device]:

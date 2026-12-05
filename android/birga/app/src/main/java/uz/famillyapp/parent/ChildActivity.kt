@@ -74,10 +74,11 @@ class ChildActivity : Screen() {
     }
 
     /**
-     * Sogʻlom hayot of this child: today's steps and run, the morning exercises (exercise tasks)
-     * with what the phone counted, the week, and the goals the parent sets.
+     * Sogʻlom hayot of this child: today's steps, run and calories, the morning exercises (exercise
+     * tasks) with what the camera counted, the week, the days' history and today's routes on the
+     * map (0.10), and what the parent sets: goals, weight and height (for the calories).
      */
-    private fun health(person: JSONObject?, tasks: JSONArray, name: String): android.view.View {
+    private fun health(person: JSONObject?, tasks: JSONArray, name: String, info: JSONObject?): android.view.View {
         val card = Ui.card(this, radiusDp = 28)
         card.addView(Ui.label(this, "Sogʻlom hayot: bugun", 18f, heading = true))
         card.addView(Ui.gap(this, 10))
@@ -100,6 +101,27 @@ class ChildActivity : Screen() {
         tiles.addView(tile("Yugurish", "${uz.famillyapp.health.Format.km(run.toDouble())} km", "${uz.famillyapp.health.Format.km(runGoal.toDouble())} km dan"),
             android.widget.LinearLayout.LayoutParams(0, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         card.addView(tiles)
+        if (person != null) {
+            card.addView(Ui.gap(this, 10))
+            val burnt = Ui.card(this, R.color.saffron_tint, 18)
+            burnt.setPadding(Ui.dp(this, 14), Ui.dp(this, 12), Ui.dp(this, 14), Ui.dp(this, 12))
+            burnt.addView(text("Bugun sarfladi: ${uz.famillyapp.health.Format.number(person.optInt("kcal_today"))} kkal", 16f, R.color.saffron_text, 700))
+            burnt.addView(text(
+                "Yurdi ${uz.famillyapp.health.Format.km(person.optInt("walk_m_today").toDouble())} km · hafta ${uz.famillyapp.health.Format.number(person.optInt("kcal_week"))} kkal" +
+                    if (person.optBoolean("body_known", true)) "" else " · taxminan, yoshga koʻra",
+                13f, R.color.text))
+            card.addView(burnt)
+        }
+        card.addView(Ui.gap(this, 10))
+        val ways = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.HORIZONTAL }
+        ways.addView(Ui.button(this, "Bugungi yoʻl", primary = false) {
+            uz.famillyapp.health.DayActivity.open(this, uz.famillyapp.health.HealthSync.PARENT, child, "", name, family)
+        }, android.widget.LinearLayout.LayoutParams(0, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        ways.addView(android.view.View(this), android.widget.LinearLayout.LayoutParams(Ui.dp(this, 8), 1))
+        ways.addView(Ui.button(this, "Kunlar tarixi", primary = false) {
+            uz.famillyapp.health.HistoryActivity.open(this, uz.famillyapp.health.HealthSync.PARENT, child, name, family)
+        }, android.widget.LinearLayout.LayoutParams(0, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        card.addView(ways)
 
         // The morning exercises: the exercise tasks of today, with what the phone counted.
         val exercises = (0 until tasks.length()).map { tasks.getJSONObject(it) }.filter { it.optString("exercise").isNotEmpty() }
@@ -151,8 +173,26 @@ class ChildActivity : Screen() {
                 open(TaskActivity::class.java, "child" to child, "family" to family, "name" to name, "exercise" to "pushup")
             })
             card.addView(Ui.gap(this, 8))
-            card.addView(choices(listOf("steps" to "Qadam maqsadi", "run" to "Yugurish maqsadi"), "") { which ->
-                if (which == "steps") {
+            val weight = info?.optInt("weight_kg")?.takeIf { info.has("weight_kg") && !info.isNull("weight_kg") }
+            val height = info?.optInt("height_cm")?.takeIf { info.has("height_cm") && !info.isNull("height_cm") }
+            card.addView(Ui.gap(this, 4))
+            card.addView(text(
+                if (weight != null && height != null) "Vazn $weight kg, boʻy $height sm: kaloriya va yurilgan masofa shu bilan hisoblanadi."
+                else "Vazn va boʻy kiritilmagan: kaloriya yoshga koʻra taxminan hisoblanadi.",
+                13f, R.color.text_second))
+            card.addView(Ui.gap(this, 8))
+            card.addView(choices(listOf("steps" to "Qadam maqsadi", "run" to "Yugurish maqsadi", "body" to "Vazn va boʻy"), "") { which ->
+                if (which == "body") {
+                    ask("$name vazni, kg", "32", "Keyingisi", Kind.NUMBER, weight?.toString().orEmpty()) { kgText ->
+                        val kg = kgText.toIntOrNull()?.takeIf { it in 5..200 }
+                        if (kg == null) return@ask notice("Vazn 5 dan 200 kg gacha boʻlsin.", error = true)
+                        ask("$name boʻyi, sm", "138", "Saqlash", Kind.NUMBER, height?.toString().orEmpty()) { cmText ->
+                            val cm = cmText.toIntOrNull()?.takeIf { it in 50..230 }
+                            if (cm == null) return@ask notice("Boʻy 50 dan 230 sm gacha boʻlsin.", error = true)
+                            call("PATCH", "children/$child/", JSONObject().put("weight_kg", kg).put("height_cm", cm)) { reply -> if (!failed(reply)) load() }
+                        }
+                    }
+                } else if (which == "steps") {
                     ask("Kunlik qadam maqsadi", "6000", "Saqlash", Kind.NUMBER, stepsGoal.toString()) { value ->
                         val goal = value.toIntOrNull()?.coerceIn(500, 50_000) ?: return@ask
                         call("PATCH", "children/$child/", JSONObject().put("steps_goal", goal)) { reply -> if (!failed(reply)) load() }
@@ -359,7 +399,7 @@ class ChildActivity : Screen() {
             place.post { (page.parent as? android.widget.ScrollView)?.smoothScrollTo(0, place.top - Ui.dp(this, 12)) }
         }
 
-        val healthCard = health(view.health, view.day?.optJSONArray("tasks") ?: JSONArray(), name)
+        val healthCard = health(view.health, view.day?.optJSONArray("tasks") ?: JSONArray(), name, view.child)
         if (show == "health") {
             show = ""
             healthCard.post { (page.parent as? android.widget.ScrollView)?.smoothScrollTo(0, healthCard.top - Ui.dp(this, 12)) }

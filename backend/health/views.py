@@ -1,15 +1,21 @@
+from datetime import date, timedelta
+
 from django.utils import timezone
-from drf_spectacular.utils import extend_schema
-from rest_framework import status
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema
+from rest_framework import serializers, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from common.dates import family_today
-from families.access import get_membership
+from config.errors import ApiError
+from families.access import get_child, get_membership
 from families.authentication import DeviceAuthentication, IsApprovedDevice
 
 from . import services
 from .serializers import (
+    DaySerializer,
+    DaysSerializer,
     DeviceHealthSerializer,
     DeviceWorkoutUploadSerializer,
     FamilyHealthSerializer,
@@ -17,6 +23,29 @@ from .serializers import (
     WorkoutResultSerializer,
     WorkoutUploadSerializer,
 )
+
+DAYS_PARAM = OpenApiParameter("days", OpenApiTypes.INT, description="How many days back, today included: 1 to 366. Default 30.")
+DATE_PARAM = OpenApiParameter("date", OpenApiTypes.DATE, description="Default: today.")
+
+
+def _days_param(request) -> int:
+    raw = request.query_params.get("days") or "30"
+    if not raw.isdigit() or not 1 <= int(raw) <= services.MAX_DAYS:
+        raise ApiError("invalid_days", "days must be a number from 1 to 366.")
+    return int(raw)
+
+
+def _date_param(request, today: date) -> date:
+    raw = request.query_params.get("date")
+    if not raw:
+        return today
+    try:
+        day = serializers.DateField().to_internal_value(raw)
+    except serializers.ValidationError as exc:
+        raise ApiError("invalid_date", "date must look like 2026-12-01.") from exc
+    if day > today + timedelta(days=1):
+        raise ApiError("invalid_date", "That day has not come yet.")
+    return day
 
 
 class DeviceView(APIView):
@@ -90,3 +119,52 @@ class FamilyHealthView(APIView):
         workouts, most steps first. Any member."""
         membership = get_membership(request.user, family_id)
         return Response(FamilyHealthSerializer(services.family_health(membership.family)).data)
+
+
+# --- History: the days, and one day with its routes -------------------------------------------------
+
+
+class DeviceDaysView(DeviceView):
+    @extend_schema(parameters=[DAYS_PARAM], responses=DaysSerializer, tags=["health"])
+    def get(self, request):
+        """The child's own days: steps, walked and run metres, calories (the "Kunlar tarixi" screen)."""
+        child = request.auth.child
+        return Response(DaysSerializer(services.days(_days_param(request), family_today(child.family), child=child)).data)
+
+
+class DeviceDayView(DeviceView):
+    @extend_schema(parameters=[DATE_PARAM], responses=DaySerializer, tags=["health"])
+    def get(self, request):
+        """One day of the child's: the runs with their routes on the map, the exercises."""
+        child = request.auth.child
+        return Response(DaySerializer(services.day(_date_param(request, family_today(child.family)), child=child)).data)
+
+
+class MyDaysView(APIView):
+    @extend_schema(parameters=[DAYS_PARAM], responses=DaysSerializer, tags=["health"])
+    def get(self, request):
+        """The signed-in adult's own days."""
+        return Response(DaysSerializer(services.days(_days_param(request), services.adult_today(request.user), user=request.user)).data)
+
+
+class MyDayView(APIView):
+    @extend_schema(parameters=[DATE_PARAM], responses=DaySerializer, tags=["health"])
+    def get(self, request):
+        """One day of the adult's own, with the runs' routes."""
+        return Response(DaySerializer(services.day(_date_param(request, services.adult_today(request.user)), user=request.user)).data)
+
+
+class ChildDaysView(APIView):
+    @extend_schema(parameters=[DAYS_PARAM], responses=DaysSerializer, tags=["health"])
+    def get(self, request, child_id):
+        """A child's days, for the family's adults (parents and guardians)."""
+        child = get_child(request.user, child_id)
+        return Response(DaysSerializer(services.days(_days_param(request), family_today(child.family), child=child)).data)
+
+
+class ChildDayView(APIView):
+    @extend_schema(parameters=[DATE_PARAM], responses=DaySerializer, tags=["health"])
+    def get(self, request, child_id):
+        """One day of a child's, with the runs' routes: for the family's adults."""
+        child = get_child(request.user, child_id)
+        return Response(DaySerializer(services.day(_date_param(request, family_today(child.family)), child=child)).data)

@@ -47,7 +47,7 @@ class StepsTests(HealthTestCase):
         self.assertEqual((child["kind"], child["name"], child["steps_today"]), ("child", "Amir", 1200))
         self.assertEqual((child["steps_goal"], child["run_goal_m"]), (6000, 2000))
         self.assertEqual(len(child["week"]), 7)
-        self.assertEqual(child["week"][-1], {"date": day, "steps": 1200})
+        self.assertEqual((child["week"][-1]["date"], child["week"][-1]["steps"]), (day, 1200))
 
     def test_only_the_last_week(self):
         old = (self.today - timedelta(days=8)).isoformat()
@@ -195,3 +195,116 @@ class AdultUserTests(HealthTestCase):
         self.client.put("/api/v1/me/steps/", {"date": self.today.isoformat(), "steps": 800}, format="json")
         adult = next(p for p in self.family_health()["people"] if p["kind"] == "adult")
         self.assertEqual(adult["steps_today"], 800)
+
+
+# A loop of about 1.3 km near Tashkent's centre: [lat, lng, seconds], a point every 10 m or so.
+def loop(seconds_per_point=4, points=130):
+    import math
+
+    out = []
+    for i in range(points):
+        angle = 2 * math.pi * i / (points - 1)
+        out.append([41.3111 + 0.00135 * math.sin(angle), 69.2797 + 0.003 * math.cos(angle), i * seconds_per_point])
+    return out
+
+
+class RouteAndCaloriesTests(HealthTestCase):
+    """0.9: runs keep their route; calories from the weight; walking from the steps and the height."""
+
+    def run_body(self, **fields):
+        return {"kind": "run", "method": "gps", "seconds": 600, "distance_m": 2000, "steps": 2400, "route": loop(), **fields}
+
+    def test_a_run_keeps_its_route_and_calories(self):
+        self.client.patch(f"/api/v1/children/{self.child_id}/", {"weight_kg": 30, "height_cm": 140}, format="json")
+        saved = self.workout(**self.run_body())
+        self.assertEqual(saved.status_code, 201, saved.data)
+        self.assertEqual(saved.data["workout"]["kcal"], 60)  # 1 kcal x 30 kg x 2 km
+        self.assertNotIn("route", saved.data["workout"])  # lists stay light
+        workout = Workout.objects.get()
+        self.assertEqual(len(workout.route), 130)
+        self.assertEqual(workout.route[1], [round(41.3111 + 0.00135 * __import__("math").sin(2 * __import__("math").pi / 129), 5), workout.route[1][1], 4])
+
+        day = self.phone.get("/api/v1/device/health/day/").data
+        self.assertEqual((day["run_m"], day["runs"], day["exercises"]), (2000, 1, 0))
+        self.assertEqual(len(day["workouts"][0]["route"]), 130)
+        self.assertEqual((day["weight_kg"], day["height_cm"], day["body_known"]), (30, 140, True))
+
+    def test_only_runs_have_a_route_and_points_stay_on_the_map(self):
+        answer = self.workout(kind="pushup", count=10, route=loop(points=3))
+        self.assertEqual(answer.data["code"], "invalid_route")
+        answer = self.workout(**self.run_body(route=[[95.0, 69.0, 0], [41.0, 69.0, 2], [41.0, 69.0, 4]]))
+        self.assertEqual(answer.data["code"], "invalid_route")
+        answer = self.workout(**self.run_body(route=[[41.0, 69.0]]))
+        self.assertEqual(answer.data["code"], "validation_error")
+        self.assertFalse(Workout.objects.exists())
+        # Seconds never go back (a phone's clock fix): kept in order.
+        self.workout(**self.run_body(route=[[41.0, 69.0, 10], [41.0001, 69.0, 8], [41.0002, 69.0, 12.7]]))
+        self.assertEqual([p[2] for p in Workout.objects.get().route], [10, 10, 12])
+
+    def test_the_usual_weight_for_the_age_until_typed_in(self):
+        Child.objects.filter(pk=self.child_id).update(birth_year=self.today.year - 10)
+        self.workout(**self.run_body(route=[]))
+        self.assertEqual(Workout.objects.get().kcal, 64)  # 32 kg, a 10-year-old's usual
+        page = self.phone.get("/api/v1/device/health/").data["me"]
+        self.assertEqual((page["weight_kg"], page["height_cm"], page["body_known"]), (32, 138, False))
+        # Exercises: MET x kg x hours.
+        self.workout(kind="squat", count=20, seconds=60)
+        self.assertEqual(Workout.objects.get(kind="squat").kcal, round(5.0 * 32 * 60 / 3600))
+
+    def test_walking_is_the_steps_less_the_run(self):
+        self.client.patch(f"/api/v1/children/{self.child_id}/", {"weight_kg": 40, "height_cm": 150}, format="json")
+        self.phone.put("/api/v1/device/steps/", {"date": self.today.isoformat(), "steps": 8000}, format="json")
+        self.workout(**self.run_body(route=[]))
+        me = self.phone.get("/api/v1/device/health/").data["me"]
+        stride = 0.414 * 1.5
+        walked = round((8000 - 2400) * stride)
+        self.assertEqual(me["walk_m_today"], walked)
+        self.assertEqual(me["kcal_today"], round(0.5 * 40 * walked / 1000) + 80)
+        self.assertEqual(me["week"][-1]["kcal"], me["kcal_today"])
+        self.assertEqual(me["kcal_week"], me["kcal_today"])
+
+    def test_days_oldest_first_and_the_parents_see_them(self):
+        yesterday = self.today - timedelta(days=1)
+        self.phone.put("/api/v1/device/steps/", {"date": yesterday.isoformat(), "steps": 5000}, format="json")
+        self.workout(**self.run_body(date=yesterday.isoformat()))
+        for client, path in (
+            (self.phone, "/api/v1/device/health/days/"),
+            (self.client, f"/api/v1/children/{self.child_id}/health/days/"),
+            (self.guardian(), f"/api/v1/children/{self.child_id}/health/days/"),
+        ):
+            answer = client.get(path, {"days": 7})
+            self.assertEqual(answer.status_code, 200, answer.data)
+            days = answer.data["days"]
+            self.assertEqual([d["date"] for d in days][-2:], [yesterday.isoformat(), self.today.isoformat()])
+            self.assertEqual((len(days), days[-2]["steps"], days[-2]["run_m"], days[-2]["runs"]), (7, 5000, 2000, 1))
+        self.assertEqual(self.client.get(f"/api/v1/children/{self.child_id}/health/day/", {"date": yesterday.isoformat()}).data["run_m"], 2000)
+        self.assertEqual(len(self.client.get(f"/api/v1/children/{self.child_id}/health/days/", {"days": 366}).data["days"]), 366)
+
+    def test_wrong_questions_and_strangers(self):
+        self.assertEqual(self.phone.get("/api/v1/device/health/days/", {"days": 0}).data["code"], "invalid_days")
+        self.assertEqual(self.phone.get("/api/v1/device/health/days/", {"days": 400}).data["code"], "invalid_days")
+        self.assertEqual(self.phone.get("/api/v1/device/health/day/", {"date": "05.12.2026"}).data["code"], "invalid_date")
+        later = (self.today + timedelta(days=3)).isoformat()
+        self.assertEqual(self.phone.get("/api/v1/device/health/day/", {"date": later}).data["code"], "invalid_date")
+        stranger = self.other_adult()
+        self.assertEqual(stranger.get(f"/api/v1/children/{self.child_id}/health/days/").status_code, 404)
+        self.assertEqual(stranger.get(f"/api/v1/children/{self.child_id}/health/day/").status_code, 404)
+
+    def test_an_adults_own_days_and_body(self):
+        me = self.client.patch("/api/v1/me/", {"weight_kg": 80, "height_cm": 180}, format="json")
+        self.assertEqual((me.data["weight_kg"], me.data["height_cm"]), (80, 180))
+        self.assertEqual(self.client.patch("/api/v1/me/", {"weight_kg": 5}, format="json").status_code, 400)
+        self.workout(client=self.client, path="/api/v1/me/workouts/", **self.run_body())
+        day = self.client.get("/api/v1/me/health/day/").data
+        self.assertEqual((day["run_m"], day["kcal"], day["body_known"]), (2000, 160, True))
+        self.assertEqual(len(day["workouts"][0]["route"]), 130)
+        self.assertEqual(self.client.get("/api/v1/me/health/days/").data["days"][-1]["kcal"], 160)
+        # Typed in wrong: back to the usual.
+        self.assertIsNone(self.client.patch("/api/v1/me/", {"weight_kg": None}, format="json").data["weight_kg"])
+
+    def test_a_childs_body_only_parents_change(self):
+        child = f"/api/v1/children/{self.child_id}/"
+        self.assertEqual(self.client.patch(child, {"weight_kg": 2}, format="json").status_code, 400)
+        self.assertEqual(self.guardian().patch(child, {"weight_kg": 30}, format="json").status_code, 403)
+        saved = self.client.patch(child, {"weight_kg": 31, "height_cm": 135}, format="json").data
+        self.assertEqual((saved["weight_kg"], saved["height_cm"]), (31, 135))

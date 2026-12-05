@@ -104,7 +104,8 @@ class FamilyTests(FamilyTestCase):
         children = self.client.get("/api/v1/families/").data[0]["children"]
         self.assertEqual(children, [
             {"id": child_id, "name": "Amir", "birth_year": timezone.now().year - 9, "avatar": "avatar_3",
-             "points_balance": 0, "is_paired": False, "last_seen_at": None, "steps_goal": 6000, "run_goal_m": 2000}
+             "points_balance": 0, "is_paired": False, "last_seen_at": None, "steps_goal": 6000, "run_goal_m": 2000,
+         "weight_kg": None, "height_cm": None}
         ])
 
     def test_child_can_be_renamed_and_removed(self):

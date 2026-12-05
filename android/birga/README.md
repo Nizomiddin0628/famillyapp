@@ -1,11 +1,11 @@
-# Birga ilovasi (0.9.3)
+# Birga ilovasi (0.10)
 
 Butun oila uchun bitta Android ilova. Birinchi ochilganda "Bu telefon kimniki?" deb so'raydi:
 
 - **Ota-onaniki**: oila, bolalar, telefon ulash, ekran vaqti va qoidalar, vazifalar va tekshirish, ball va sovg'alar, joylashuv, ogohlantirishlar. Buvi va bobo ham shuni tanlaydi.
 - **Bolaniki**: bola telefonidagi yordamchi. Ota-ona qo'ygan qoidalarni shu telefonda bajaradi. Yashirin ishlamaydi: "Himoya yoqilgan" bildirishnomasi doim turadi va ichida "Ota-onam nimani ko'radi" sahifasi bor.
 
-Faqat ikki tashqi kutubxona, har biri bitta faylda: Firebase Cloud Messaging (push, `lib/Push.kt`) va ML Kit pose detection (kamera bilan mashq sanash, `lib/PoseKit.kt`). Qolgan hammasi Android'ning o'zi (Kotlin, `HttpURLConnection`, `org.json`, camera2). Ilova nomi ("Birga") va identifikatori (`uz.famillyapp.app`) vaqtincha: Google Play'ga birinchi yuklashdan oldin yakuniysi qo'yiladi.
+Faqat uch tashqi kutubxona, har biri bitta faylda: Firebase Cloud Messaging (push, `lib/Push.kt`), ML Kit pose detection (kamera bilan mashq sanash, `lib/PoseKit.kt`) va Google Maps SDK (yugurish yo'li xaritada, `lib/Maps.kt`, 0.10). Qolgan hammasi Android'ning o'zi (Kotlin, `HttpURLConnection`, `org.json`, camera2). Ilova nomi ("Birga") va identifikatori (`uz.famillyapp.app`) vaqtincha: Google Play'ga birinchi yuklashdan oldin yakuniysi qo'yiladi.
 
 0.3 gacha ikki alohida ilova edi (`android/child`, `uz.famillyapp.child` va `android/parent`, `uz.famillyapp.parent`). 0.4 da ular shu bitta ilovaga birlashdi; kod `child/` va `parent/` paketlarida qoldi.
 
@@ -68,14 +68,27 @@ SMS'siz kirish (o'z raqamlaringiz uchun): `backend/README.md`, "Sinov raqami" bo
 | Qadam | Telefonning qadam sensori (`TYPE_STEP_COUNTER`, Android 10+ "Jismoniy faollik" ruxsati). Bola telefoni har 10 daqiqada, kattaniki har soatda va ilova ochilganda o'qiydi. Kun oxiridagi oxirgi o'qishdan yarim tungacha bosilgan bir necha qadam ertasiga yoziladi |
 | Mashqlar | Adjimaniya, o'tirib-turish, sakrab qo'l-oyoq ochish, turnikda tortilish, planka. Bola (yoki katta) mashqni tanlaydi, "Boshlash" ni bosadi, telefonni qo'yib 2–3 metr uzoqlashadi: **kamera har takrorlashni ko'rib sanaydi** (0.9.3 dan asosiy usul, pastda "Kamera bilan (AI)"). Har mashqda ikki rasm, qadam-baqadam yo'riqnoma va ko'p uchraydigan xato. Zaxira: "Kamerasiz: telefon sensori" (kamera yo'q yoki kamera ruxsati berilmagan bo'lsa): adjimaniyada telefon yerda, ko'krak ostida (yaqinlik sensori), boshqalarida cho'ntakda (harakat sensori), plankada vaqt; sensor sezmasa doirani bosib sanaladi (`manual`) |
 | Ertalabki mashq | Ota-ona "Vazifa berish" da mashq, necha marta va ballni tanlaydi (odatda har kuni). Bola vazifa kartasida "Boshlash: kamera sanaydi" ni bosadi, kamera sanaydi va maqsadga yetganda o'zi topshiradi; ota-ona "Tekshirish" da nechta va qanday sanalganini ("kamera bilan sanalgan") ko'rib tasdiqlaydi |
-| Yugurish | `RunService` (joylashuv turidagi foreground xizmat): GPS masofa, qadam, vaqt, tezlik; ekran o'chiq va telefon cho'ntakda ishlaydi, har kilometrda signal. Google kutubxonasisiz (`LocationManager`) |
+| Yugurish | `RunService` (joylashuv turidagi foreground xizmat): GPS masofa, qadam, vaqt, tezlik; ekran o'chiq va telefon cho'ntakda ishlaydi, har kilometrda signal. Joylashuv Google kutubxonasisiz (`LocationManager`). 0.10 dan har GPS nuqtasi yo'l bo'lib saqlanadi: yugurish paytida xaritada jonli ko'rinadi (masofa, vaqt, temp, kkal), tugagach xaritadagi yo'l, har kilometr vaqti va kaloriya; yo'l yugurish bilan serverga ketadi |
+| Kaloriya va yurish (0.10) | Bosh qismda "Yurdi", "Yugurdi", "Sarfladi": yurilgan masofa qadam va bo'ydan, kaloriya vazndan (server hisoblaydi, `backend/README.md`, "Kaloriya va yurilgan masofa"). Vazn va bo'y kiritilmagan bo'lsa "taxminan" deyiladi va qayerda kiritish aytiladi |
+| Bugungi yo'lim, kunlar tarixi (0.10) | "Bugungi yo'lim" kartasida bugungi yugurish xaritada; "Bugun batafsil" (`DayActivity`: xarita, jamlar, har yugurish va mashq vaqti bilan) va "Kunlar tarixi" (`HistoryActivity`: Hafta, Oy, Yil; yurish va yugurish ustunlari, kunlar ro'yxati; kun bosilsa o'sha kun ochiladi) |
 | Oila reytingi | Hamma bola va kattalarning bugungi qadamlari, ko'p qadam birinchi |
-| Ota-ona ko'rinishi | Bola sahifasida "Sog'lom hayot: bugun": qadam, yugurish, ertalabki mashqlar, hafta, maqsadlar va "Mashq berish" |
+| Ota-ona ko'rinishi | Bola sahifasida "Sog'lom hayot: bugun": qadam, yugurish, bugun sarflagan kaloriya, ertalabki mashqlar, hafta, maqsadlar va "Mashq berish"; 0.10 dan "Bugungi yo'l" (bolaning bugungi yugurishlari xaritada, pastida "Kun davomidagi yo'l (joylashuv)") va "Kunlar tarixi"; "Vazn va bo'y" (kaloriya uchun) |
 | Kamera bilan (AI) | 0.9 dan, 0.9.3 dan standart usul: mashq ekranida o'zi tanlangan turadi (boshqasi tanlansa, har mashq uchun eslab qolinadi), kamera ruxsati bir marta so'raladi. Telefon 2–3 metr narida turadi: o'tirib-turish, sakrash va tortilishda tik, ro'parada (o'tirib-turish yon tomondan ham sanaladi), adjimaniya va plankada yotiq, yon tomonda (ekran o'zi yotiq ochiladi). ML Kit tananing 13 nuqtasini topadi (telefonning o'zida; tasvir saqlanmaydi va hech qayerga ketmaydi), `PoseCounter` takrorlashni sanaydi va xatoni aytadi: adjimaniyada tirsak burchagi va bel, o'tirib-turishda tos tizzadan qancha balandligi (boldir uzunligida: oldidan ham, yon tomondan ham bir xil o'qiladi) va ko'krak, sakrashda qo'l va oyoq, tortilishda iyak turnikdan oshishi, plankada tana to'g'riligi (faqat to'g'ri ushlangan soniyalar sanaladi). Xato bilan qilingan takrorlash sanalmaydi (xato takrorlash kadrlarining kamida 30 foizida va 3 kadrdan ko'p bo'lsa: modelning bir-ikki kadrlik shovqini to'g'ri takrorlashni o'chirmaydi). Yon tomondan qaralganda yaqin qo'l-oyoq ML Kit chuqurligi (z) bo'yicha tanlanadi: uzoqdagisi tana orqasida, model uni ham "kadrda" deb biladi. Ekranda xira kulrang tasvir ustida skelet (to'g'ri: feruza, xato: za'faron). Butun tana kadrga kirgach 5 soniya sanoq, keyin sanash. Natija `method=camera` bilan yuboriladi |
 
 Sensor sozlamalari (`health/Exercises.kt`) kompyuterda yasalgan sensor yozuvlarida (`checks/ExerciseTest.kt`), kamera qoidalari (`health/PoseRules.kt`) yasalgan tana nuqtalarida (`checks/PoseTest.kt`) tekshirilgan; haqiqiy telefonlarda sinab, kerak bo'lsa burchak chegaralari sozlanadi.
 
 Mashq rasmlari (`res/drawable/ex_*.xml`) `store/exercises.py` dan yasaladi (0.9 uslubi: to'ldirilgan tana, uzoqdagi qo'l-oyoq och, pol va soya, za'faron strelka harakat yo'nalishi); ko'rish uchun `store/exercises-preview.png`.
+
+## Google xaritasi (0.10)
+
+Yugurish yo'li Google xaritasida chiqishi uchun yig'adigan kompyuterda kalit kerak. Kalitsiz ilova yig'iladi va ishlaydi: yo'lni o'zi chizadi (`health/RouteView`, oddiy fon ustida chiziq, boshi va oxiri, masshtab).
+
+1. [Google Cloud Console](https://console.cloud.google.com/): loyiha (Firebase loyihasining o'zi ham bo'ladi), **APIs & Services → Library → Maps SDK for Android → Enable**. Maps Platform to'lov hisobi (billing) ulanishini so'raydi; telefondagi xarita yuklanishi bepul va cheklanmagan.
+2. **Credentials → Create credentials → API key**. Kalitni cheklang: **Application restrictions → Android apps**, paket `uz.famillyapp.app` va SHA-1 izi (`.\gradlew.bat signingReport`, `Variant: debug` ostidagi `SHA1:`); **API restrictions → Maps SDK for Android**.
+3. Kompyuterda (PowerShell), repo papkasida: `powershell -ExecutionPolicy Bypass -File tools\set-maps-key.ps1`. Kalitni qo'yasiz (yozilayotganda ko'rinmaydi), skript uni `android\birga\local.properties` ga `MAPS_API_KEY=` qatori qilib yozadi. Bu fayl git'ga va zipga kirmaydi, `apply-zip.ps1` unga tegmaydi.
+4. Ilovani qayta yig'ing. Olib tashlash: `set-maps-key.ps1 -Remove`.
+
+Kalit manifestga yig'ish paytida qo'yiladi (`app/build.gradle.kts`, `manifestPlaceholders`); ilova uni `lib/Maps.kt` da tekshiradi va bo'lmasa o'zi chizadi.
 
 ## Push (0.9)
 
@@ -106,7 +119,7 @@ Mashq rasmlari (`res/drawable/ex_*.xml`) `store/exercises.py` dan yasaladi (0.9 
 | Ogohlantirishlar | SOS, jim qolgan telefon, o'chirilgan ruxsat, ilovani o'chirishga urinish |
 | Oila | Oila nomi va tarifi, kattalar (rangli harf-belgi bilan) va roli, taklif kodi va uni yuborish, oiladan chiqish |
 | Profil | Ism, telefon, rol va oila; tarif kartasi; Hisob: Shaxsiy ma'lumotlar, Bildirishnomalar, Telegram hisobot; Ilova: Til, Ko'rinish; Yordam: Yordam va fikr, Maxfiylik siyosati, Foydalanish shartlari, Ilova haqida; Chiqish; Hisobni o'chirish |
-| Shaxsiy ma'lumotlar | Harf-belgi va uning rangi (5 ta), ism, telefon raqami (o'zgarmaydi, qulf belgisi), kunlik qadam maqsadi (-/+ 500), "Saqlash" (bitta `PATCH me/`) |
+| Shaxsiy ma'lumotlar | Harf-belgi va uning rangi (5 ta), ism, telefon raqami (o'zgarmaydi, qulf belgisi), kunlik qadam maqsadi (-/+ 500), vazn va bo'y (0.10, kaloriya uchun, bo'sh qolishi mumkin), "Saqlash" (bitta `PATCH me/`) |
 | Bildirishnomalar | SOS (doim yoqiq, o'chmaydi); himoya o'chirildi, telefon jim qoldi; vazifa topshirildi, sovg'aga yetildi, yangi telefon, oilaga katta qo'shildi; tinch vaqt 22:00–07:00. Har kalit bosilishi bilan saqlanadi. Push (Firebase) ulanguncha ekranda shu haqda ogohlantirish turadi |
 | Telegram hisobot | Ulash (Telegram ochiladi, botda Start, qaytganda "Ulangan"), haftalik hisobotni yoqish yoki o'chirish, uzish |
 | Ko'rinish va til | Tizim / Yorug' / Qorong'i (kichik ekran rasmi bilan); til: o'zbekcha, rus va ingliz "Tez orada". Ko'rinish tanlovi shu telefonda saqlanadi va ikkala bo'limga (ota-ona va bola) ta'sir qiladi |
@@ -136,9 +149,9 @@ Buvi va bobo (kuzatuvchi) hamma narsani ko'radi, lekin o'zgartiradigan tugmalar 
 | Joy | Nima |
 |---|---|
 | `StartActivity.kt` | Rol tanlash ekrani va `Role` (qayerda ochilishi) |
-| `lib/` | Kutubxonaga tegadigan ikki fayl: `Push.kt` (Firebase), `PoseKit.kt` (ML Kit). Qolgan kod ular orqali ishlaydi |
+| `lib/` | Kutubxonaga tegadigan uch fayl: `Push.kt` (Firebase), `PoseKit.kt` (ML Kit), `Maps.kt` (Google xaritasi, 0.10). Qolgan kod ular orqali ishlaydi |
 | `PushInbox.kt` | Push nimani bildiradi: kanallar, ota-ona tokeni, bola telefoniga signallar, ochiq ilovada bildirishnoma |
-| `health/` | Sog'lom hayot: `Exercises.kt` (mashqlar va sanagichlar, Android'siz), `PoseRules.kt` (kamera bilan sanash va xato qoidalari, Android'siz), `CameraFeed.kt` (camera2), `PoseView.kt` (tasvir va skelet), `CameraCountActivity` (kamera bilan sanash), `Sets.kt` (tugagan mashqni yuborish, ikkala sanash ekrani uchun), `Steps.kt`, `HealthSync.kt` (yuborish va navbat, kattaning soatlik qadam alarmi), `RunService.kt`, `HealthActivity`, `ExerciseActivity`, `CountActivity`, `RunActivity`, `Pictures.kt` (`res/drawable/ex_*.xml` rasmlari) |
+| `health/` | Sog'lom hayot: `Route.kt` (yo'l uzunligi, har kilometr vaqti, kaloriya; Android'siz), `RouteMap.kt` (`RouteSurface`: Google xaritasi yoki o'zimiz chizgan `RouteView`, `MapSlot`), `HistoryActivity` (kunlar tarixi, `Days`), `DayActivity` (bitta kun), `Exercises.kt` (mashqlar va sanagichlar, Android'siz), `PoseRules.kt` (kamera bilan sanash va xato qoidalari, Android'siz), `CameraFeed.kt` (camera2), `PoseView.kt` (tasvir va skelet), `CameraCountActivity` (kamera bilan sanash), `Sets.kt` (tugagan mashqni yuborish, ikkala sanash ekrani uchun), `Steps.kt`, `HealthSync.kt` (yuborish va navbat, kattaning soatlik qadam alarmi), `RunService.kt`, `HealthActivity`, `ExerciseActivity`, `CountActivity`, `RunActivity`, `Pictures.kt` (`res/drawable/ex_*.xml` rasmlari) |
 | `child/Menu.kt` | Bola qismining pastki menyusi: Bugun, Sog'lom hayot, Sovg'alar |
 | `Dev.kt` | Sinov rejimi: `Dev` (kimda yoqiq) va `DevActivity` (bo'limlar, bir tegishda ulash) |
 | `Look.kt` | Ko'rinish tanlovi (`Look`) va hamma ekranlarning asosi `BaseActivity`: tanlangan rejimni konfiguratsiyaga qo'yadi, tanlov o'zgarsa ekran qayta chiziladi |
@@ -147,10 +160,10 @@ Buvi va bobo (kuzatuvchi) hamma narsani ko'radi, lekin o'zgartiradigan tugmalar 
 | `Ui.kt`, `Version.kt` | Ikkala bo'lim uchun bitta ko'rinish (shrift, karta, tugma, pastki menyu `Ui.menu`, juft qator `Ui.pair`, o'raladigan tanlov qatori `Flow`) va ilova versiyasi (`APP_VERSION`; `app/build.gradle.kts` dagi `versionName` bilan bir xil turadi) |
 | `parent/` | Ota-ona qismi: `Api.kt`, `Session.kt`, `Screen.kt` (umumiy ekran qismlari), `Texts.kt` (xato matnlari, vaqt), `Qr.kt` (QR kutubxonasiz), har ekran o'z faylida |
 | `child/` | Bola qismi: `GuardService.kt` (fon xizmati), `Rules.kt` (qoidalar, Android'siz), `UsageCounter.kt`, `BlockOverlay.kt`, `Sync.kt`, `Receivers.kt`, `Photos.kt`, `Places.kt`, `Queues.kt`, `Store.kt` va ekranlar |
-| `res/` | Ranglar (dizayn v2; 0.7.1 da ikki yangi rang: `on_brand_soft` #DDE3FF, asosiy rang ustidagi ikkinchi darajali matn; `line` #DCE0F2, qorong'ida #262B52, ingichka chiziqlar; 0.8 da harf-belgi uchun yana ikki rang: `rose_tint` #FADADB → #4A2226, `violet_tint` #E4DCFA → #2E2552), matnlar, ikonkalar (`ic_*`: `store/icons.py` yasaydi) |
+| `res/` | Ranglar (dizayn v2; 0.7.1 da ikki yangi rang: `on_brand_soft` #DDE3FF, asosiy rang ustidagi ikkinchi darajali matn; `line` #DCE0F2, qorong'ida #262B52, ingichka chiziqlar; 0.8 da harf-belgi uchun yana ikki rang: `rose_tint` #FADADB → #4A2226, `violet_tint` #E4DCFA → #2E2552; 0.10 da `map_ground` #E9EDF7 → #1C2142, xaritasiz yo'l foni, va `saffron_text` #8A5A00 → #FFC24D, kaloriya matni), matnlar, ikonkalar (`ic_*`: `store/icons.py` yasaydi) |
 | `assets/fonts`, `licenses/` | Unbounded va Onest shriftlari va litsenziyalari |
 | `store/icon.svg`, `store/icon-512.png` | Ikonkaning asl nusxasi va Google Play uchun 512×512 PNG |
-| `checks/` | `RulesTest.kt`, `QrTest.kt`, `ExerciseTest.kt`, `RowsTest.kt`, `PoseTest.kt`; `checks/libs/`: Firebase va ML Kit'ning bo'sh o'rinbosarlari, butun ilovani Gradle'siz `-Werror` bilan tekshirish uchun (ilovaga kirmaydi) |
+| `checks/` | `RulesTest.kt`, `QrTest.kt`, `ExerciseTest.kt`, `RowsTest.kt`, `PoseTest.kt`, `RouteTest.kt` (0.10); `checks/libs/`: Firebase, ML Kit va Google Maps'ning bo'sh o'rinbosarlari, butun ilovani Gradle'siz `-Werror` bilan tekshirish uchun (ilovaga kirmaydi) |
 | `store/exercises.py` | Mashq rasmlarining yagona manbai |
 
 Ikonka: ota-ona (oq) va bola (sariq) quchoqlashgan, ikkalasi birga yurak. `ic_launcher_background.xml` (ko'k fon), `ic_launcher_foreground.xml` (belgi), `ic_launcher_monochrome.xml` (Android 13+ mavzuli ikonka), `ic_notify.xml` (bildirishnoma), `ic_logo.xml` (kirish ekranidagi logotip). Telefon ikonkaning faqat o'rtadagi 72 dp qismini ko'rsatadi, shuning uchun belgi u yerda `store/icon.svg` dagidan kichikroq.
@@ -173,10 +186,10 @@ Kompyuterda (PowerShell):
 
 ```powershell
 $apk = "$HOME\projects\famillyapp\android\birga\app\build\outputs\apk\debug"; $desk = [Environment]::GetFolderPath("Desktop")
-Copy-Item "$apk\app-arm64-v8a-debug.apk" "$desk\birga-0.9.3.apk"; Copy-Item "$apk\app-armeabi-v7a-debug.apk" "$desk\birga-0.9.3-32bit.apk"
+Copy-Item "$apk\app-arm64-v8a-debug.apk" "$desk\birga-0.10.apk"; Copy-Item "$apk\app-armeabi-v7a-debug.apk" "$desk\birga-0.10-32bit.apk"
 ```
 
-`birga-0.9.3.apk` ni Telegram'da Saved Messages'ga tashlang, telefonda ochib o'rnating. Ota-ona ham, bola telefoniga ham shu bitta APK. `birga-0.9.3-32bit.apk` faqat eski 32-bitli telefonlar uchun (2017 yilgacha chiqqan arzon modellar): asosiy APK "ilova o'rnatilmadi" desa, shuni o'rnating.
+`birga-0.10.apk` ni Telegram'da Saved Messages'ga tashlang, telefonda ochib o'rnating. Ota-ona ham, bola telefoniga ham shu bitta APK. `birga-0.10-32bit.apk` faqat eski 32-bitli telefonlar uchun (2017 yilgacha chiqqan arzon modellar): asosiy APK "ilova o'rnatilmadi" desa, shuni o'rnating.
 
 **Hajm (0.9.2 dan).** Hajmning deyarli hammasi kamera AI (ML Kit) ning mashina kodi: u 4 xil protsessor uchun keladi, telefonga bittasi kerak. Shuning uchun APK protsessor bo'yicha bo'linadi (`splits.abi`: arm64-v8a, armeabi-v7a; x86 faqat emulyator uchun) va sinov APK'sida bu kod siqilgan holda turadi. Google Play'ga App Bundle (`bundleRelease`) yuklanadi: Play har telefonga faqat uning qismini yuboradi; release'da R8 ishlatilmagan kod va resurslarni olib tashlaydi (`app/proguard-rules.pro`). Keyingi qadam (Play bosqichida): kamera AI ni talab bo'yicha yuklanadigan modulga ajratish, shunda u faqat "Kamera bilan (AI)" ni tanlagan telefonga tushadi.
 
@@ -206,6 +219,7 @@ kotlinc app\src\main\java\uz\famillyapp\parent\Qr.kt checks\QrTest.kt -d out; ko
 kotlinc app\src\main\java\uz\famillyapp\health\Exercises.kt checks\ExerciseTest.kt -d out; kotlin -cp out ExerciseTestKt
 kotlinc app\src\main\java\uz\famillyapp\Rows.kt checks\RowsTest.kt -d out; kotlin -cp out RowsTestKt
 kotlinc app\src\main\java\uz\famillyapp\health\PoseRules.kt checks\PoseTest.kt -d out; kotlin -cp out PoseTestKt
+kotlinc app\src\main\java\uz\famillyapp\health\Route.kt checks\RouteTest.kt -d out; kotlin -cp out RouteTestKt
 ```
 
 ## Ma'lum cheklovlar
@@ -213,6 +227,8 @@ kotlinc app\src\main\java\uz\famillyapp\health\PoseRules.kt checks\PoseTest.kt -
 - Push faqat `google-services.json` bilan yig'ilgan ilovada va server kaliti qo'yilganda ishlaydi; unga qadar qoida o'zgarishi bola telefoniga 2 daqiqa ichida yetadi, SOS va topshirilgan vazifa bosh ekranda ko'rinadi. Google Play xizmatlari yo'q telefonda push bo'lmaydi.
 - Kamera bilan sanash: chegaralar yasalgan nuqtalarda sinalgan (`checks/PoseTest.kt`, 37 holat: yuzma-yuz o'tirib-turish, ML Kit kabi ikkala qo'lni "aniq" ko'rsatgan yon ko'rinish, shovqinli kadrlar ham), haqiqiy telefonda va bolalarda sozlanadi. Kam yorug'likda va kiyim tanaga o'xshash rangda bo'lsa, nuqtalar yo'qolishi mumkin; unda "Kameraga ko'rining" chiqadi. ML Kit ilova hajmini taxminan 10 MB ga oshiradi.
 - Ilova yopiq paytda Android joylashuvni soatiga bir necha martagina beradi; ba'zi telefonlar eski nuqtani qaytaradi.
+- Yo'l faqat yugurishda yoziladi; oddiy yurishning yo'li yozilmaydi (u qadam va bo'ydan masofa sifatida hisoblanadi). Kaloriya taxminiy.
+- Google xaritasi kalitsiz yig'ilgan ilovada chiqmaydi: yo'lni ilova o'zi chizadi.
 - Google Play'ga chiqarishda "Joylashuv: har doim" uchun alohida ariza va video kerak.
 - Ekran o'chiq paytda xizmat ilovalarni tekshirmaydi (batareya uchun), lekin tirik turadi. Ikki oynali rejimda faqat oxirgi tanlangan ilova ko'riladi.
 - Telefon, sozlamalar va bosh ekran hech qachon yopilmaydi.
@@ -224,6 +240,7 @@ kotlinc app\src\main\java\uz\famillyapp\health\PoseRules.kt checks\PoseTest.kt -
 
 | Versiya | Nima |
 |---|---|
+| 0.10 | Yurish va yugurish: yugurish yo'li xaritada (jonli va natijada), har kilometr vaqti, kaloriya; bosh qismda yurdi, yugurdi, sarfladi; "Bugungi yo'lim", "Bugun batafsil", "Kunlar tarixi" (hafta, oy, yil); ota-ona bolaning bugungi yo'li va tarixini ko'radi, vazn va bo'yni kiritadi; kattaning vazni va bo'yi Shaxsiy ma'lumotlarda; Google xaritasi (kalit bilan) yoki o'zimiz chizgan yo'l; yangi ikonka `ic_run`, ranglar `map_ground`, `saffron_text` |
 | 0.9.3 | Kamera bilan sanash asosiy usul: mashq ekranida o'zi tanlangan, matnlar "kamera ko'rib sanaydi"; sensor zaxira ("Kamerasiz"). O'tirib-turish telefonga yuzma-yuz turganda ham sanaladi (tos balandligi bo'yicha, tizza burchagi emas); yon tomondan yaqin qo'l chuqurlik bo'yicha tanlanadi; bir-ikki shovqinli kadr takrorlashni o'chirmaydi; kamera kadr tezligi telefonning o'z ro'yxatidan; sanoq paytida ilovadan chiqilsa qaytadan "Kameraga ko'rining"; katta raqam, ovoz o'chiq bo'lsa eslatma |
 | 0.9.2 | Hajm: APK protsessor bo'yicha bo'lindi (arm64-v8a va 32-bit), sinov APK'sida mashina kodi siqilgan; release'da R8 |
 | 0.9.1 | Sinov oilasi va sinov rejimida hisob almashtirish (ota-ona, buvi, bola bitta telefonda); buvi "Tekshirish" ni tugmalarsiz ko'radi |

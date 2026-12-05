@@ -38,6 +38,13 @@ val firebase: Map<String, String> = file("google-services.json").takeIf { it.exi
     )
 } ?: emptyMap()
 
+// Google's map for a run's route (lib/Maps.kt) needs a Maps key: MAPS_API_KEY in local.properties
+// (this folder; tools/set-maps-key.ps1 writes it). local.properties is never in git or in the zip.
+// Without the key the app draws the route itself on a plain ground.
+val mapsKey: String = file("../local.properties").takeIf { it.exists() }?.let { props ->
+    java.util.Properties().apply { props.inputStream().use { load(it) } }.getProperty("MAPS_API_KEY")
+}?.trim().orEmpty()
+
 android {
     // One app for the whole family: on first start the user says whose phone it is (a parent's
     // or a child's), and the app works as the parent app or as the child's helper.
@@ -52,10 +59,11 @@ android {
         minSdk = 26 // Android 8.0
         targetSdk = 36
         // One more with every version that goes out: Android and Google Play tell builds apart by it.
-        versionCode = 10
+        versionCode = 11
         // The same text as APP_VERSION in Version.kt, which the screens show and the server gets.
-        versionName = "0.9.3"
+        versionName = "0.10"
         for ((name, value) in firebase) resValue("string", name, value)
+        manifestPlaceholders["mapsApiKey"] = mapsKey
     }
 
     buildFeatures {
@@ -106,8 +114,8 @@ kotlin {
     }
 }
 
-// Two libraries, each used in one file only (decided 2026-12-03 and 2026-12-04); everything else is
-// what Android itself provides.
+// Three libraries, each used in one file only (decided 2026-12-03, 2026-12-04 and 2026-12-05);
+// everything else is what Android itself provides.
 dependencies {
     // Push: Firebase Cloud Messaging, only in lib/Push.kt. BoM 34.3.0 (messaging 25.0.1, September
     // 2025): built for a Kotlin this project's 2.1 compiler can read. Newer BoMs come with a newer Kotlin.
@@ -116,4 +124,7 @@ dependencies {
     // Counting exercises with the camera: ML Kit pose detection, only in lib/PoseKit.kt. The model is
     // inside the app (about 10 MB) and runs on the phone; no picture leaves it.
     implementation("com.google.mlkit:pose-detection:18.0.0-beta5")
+    // A run's route on Google's map: Maps SDK for Android, only in lib/Maps.kt (October 2026). Map
+    // loads in a phone app cost nothing and have no limit; the key is in local.properties.
+    implementation("com.google.android.gms:play-services-maps:20.1.0")
 }

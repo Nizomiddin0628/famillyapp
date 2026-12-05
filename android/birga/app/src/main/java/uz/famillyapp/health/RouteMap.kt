@@ -1,0 +1,178 @@
+package uz.famillyapp.health
+
+import uz.famillyapp.R
+import uz.famillyapp.lib.Maps
+
+import android.app.Activity
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Path
+import android.os.Bundle
+import android.view.View
+import kotlin.math.cos
+import kotlin.math.max
+import kotlin.math.min
+
+/**
+ * Where a route is shown: Google's map when this build has a Maps key (lib/Maps.kt), else the route
+ * drawn by the app itself (RouteView) on a plain ground. Either way the screens call the same five
+ * things; Google's map needs the screen's life passed on to it, the drawing does not.
+ */
+interface RouteSurface {
+    val view: View
+
+    /** [routes]: one line each (a day may have several runs). [live]: follow the last point. */
+    fun show(routes: List<List<RoutePoint>>, live: Boolean)
+
+    fun create(state: Bundle?) {}
+    fun resume() {}
+    fun pause() {}
+    fun destroy() {}
+    fun lowMemory() {}
+}
+
+object RouteSurfaces {
+    /** [lite]: a still picture of the map (cards, results); else one that moves and zooms. */
+    fun make(activity: Activity, lite: Boolean): RouteSurface =
+        if (Maps.ready(activity)) Maps.surface(activity, lite) else Drawn(RouteView(activity))
+
+    private class Drawn(override val view: RouteView) : RouteSurface {
+        override fun show(routes: List<List<RoutePoint>>, live: Boolean) = view.show(routes, live)
+    }
+}
+
+/**
+ * One map on a screen, made anew when the screen redraws: the old one is let go, the new one gets
+ * the screen's state (resumed or not). The screen calls resume, pause and destroy from its own.
+ */
+class MapSlot(private val activity: Activity) {
+    private var surface: RouteSurface? = null
+    private var resumed = false
+
+    fun make(lite: Boolean): RouteSurface {
+        surface?.destroy()
+        val made = RouteSurfaces.make(activity, lite)
+        made.create(null)
+        if (resumed) made.resume()
+        surface = made
+        return made
+    }
+
+    fun resume() {
+        resumed = true
+        surface?.resume()
+    }
+
+    fun pause() {
+        resumed = false
+        surface?.pause()
+    }
+
+    fun destroy() {
+        surface?.destroy()
+        surface = null
+    }
+
+    fun lowMemory() {
+        surface?.lowMemory()
+    }
+}
+
+/**
+ * The route drawn without a map: the line in the brand colour on a soft ground with a faint grid,
+ * the start in turquoise, the end (or "you are here" in a live run) in saffron, and a scale. Used
+ * when the build has no Maps key, and for the small pictures in lists.
+ */
+class RouteView(context: Context) : View(context) {
+    private var routes: List<List<RoutePoint>> = emptyList()
+    private var live = false
+
+    private val density = context.resources.displayMetrics.density
+    private val ground = Paint().apply { color = context.getColor(R.color.map_ground) }
+    private val grid = Paint().apply {
+        color = context.getColor(R.color.line)
+        strokeWidth = density
+    }
+    private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+        strokeJoin = Paint.Join.ROUND
+        strokeWidth = 5 * density
+        color = context.getColor(R.color.brand)
+    }
+    private val dot = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 3 * density
+        color = context.getColor(R.color.card)
+    }
+    private val label = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = context.getColor(R.color.text_second)
+        textSize = 11 * density
+    }
+    private val path = Path()
+
+    fun show(routes: List<List<RoutePoint>>, live: Boolean) {
+        this.routes = routes.filter { it.isNotEmpty() }
+        this.live = live
+        contentDescription = if (this.routes.isEmpty()) "Yoʻl hali yoʻq" else "Yugurish yoʻli: ${Format.km(this.routes.sumOf { Route.length(it) })} km"
+        invalidate()
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        val w = width.toFloat()
+        val h = height.toFloat()
+        canvas.drawRect(0f, 0f, w, h, ground)
+        val cell = 32 * density
+        var x = cell
+        while (x < w) {
+            canvas.drawLine(x, 0f, x, h, grid)
+            x += cell
+        }
+        var y = cell
+        while (y < h) {
+            canvas.drawLine(0f, y, w, y, grid)
+            y += cell
+        }
+        val all = routes.flatten()
+        val box = Route.bounds(all) ?: return
+        // Metres east and north from the south-west corner, fitted into the view with a margin.
+        val south = box[0]
+        val west = box[1]
+        val perLng = 111_320.0 * cos(Math.toRadians((box[0] + box[2]) / 2))
+        val perLat = 111_320.0
+        val spanX = max((box[3] - west) * perLng, 60.0)
+        val spanY = max((box[2] - south) * perLat, 60.0)
+        val margin = 20 * density
+        val scale = min((w - 2 * margin) / spanX, (h - 2 * margin) / spanY)
+        val offsetX = (w - spanX * scale) / 2
+        val offsetY = (h - spanY * scale) / 2
+        fun px(p: RoutePoint) = (offsetX + (p.lng - west) * perLng * scale).toFloat()
+        fun py(p: RoutePoint) = (h - offsetY - (p.lat - south) * perLat * scale).toFloat()
+
+        for (route in routes) {
+            path.reset()
+            path.moveTo(px(route[0]), py(route[0]))
+            for (i in 1 until route.size) path.lineTo(px(route[i]), py(route[i]))
+            canvas.drawPath(path, line)
+        }
+        val first = routes.first().first()
+        val last = routes.last().last()
+        val radius = 7 * density
+        dot.color = context.getColor(R.color.teal)
+        canvas.drawCircle(px(first), py(first), radius, dot)
+        canvas.drawCircle(px(first), py(first), radius, ring)
+        dot.color = context.getColor(if (live) R.color.brand else R.color.saffron)
+        canvas.drawCircle(px(last), py(last), radius * if (live) 1.3f else 1f, dot)
+        canvas.drawCircle(px(last), py(last), radius * if (live) 1.3f else 1f, ring)
+
+        // The scale: 100 m, 200 m, 500 m or 1 km, whichever is about a fifth of the width.
+        val metres = listOf(100, 200, 500, 1000, 2000).firstOrNull { it * scale >= w / 6 } ?: 2000
+        val bar = (metres * scale).toFloat()
+        val base = h - 10 * density
+        canvas.drawLine(margin, base, margin + bar, base, grid.apply { strokeWidth = 2 * density })
+        grid.strokeWidth = density
+        canvas.drawText(if (metres >= 1000) "${metres / 1000} km" else "$metres m", margin, base - 4 * density, label)
+    }
+}

@@ -18,6 +18,11 @@ class WorkoutUploadSerializer(serializers.Serializer):
     seconds = serializers.IntegerField(min_value=0, max_value=86_400, default=0)
     distance_m = serializers.IntegerField(min_value=0, max_value=200_000, default=0)
     steps = serializers.IntegerField(min_value=0, max_value=300_000, default=0)
+    route = serializers.ListField(
+        child=serializers.ListField(child=serializers.FloatField(), min_length=3, max_length=3),
+        max_length=6000, required=False,
+        help_text="Runs only: [[latitude, longitude, seconds from the start], ...], at most 6000 points.",
+    )
 
 
 class DeviceWorkoutUploadSerializer(WorkoutUploadSerializer):
@@ -30,7 +35,17 @@ class WorkoutSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Workout
-        fields = ["id", "client_id", "kind", "method", "date", "started_at", "count", "seconds", "distance_m", "steps", "task", "submission"]
+        fields = [
+            "id", "client_id", "kind", "method", "date", "started_at", "count", "seconds", "distance_m", "steps", "kcal",
+            "task", "submission",
+        ]
+
+
+class WorkoutRouteSerializer(WorkoutSerializer):
+    """With the run's route: one day's screen (lists leave it out)."""
+
+    class Meta(WorkoutSerializer.Meta):
+        fields = WorkoutSerializer.Meta.fields + ["route"]
 
 
 class WorkoutResultSerializer(serializers.Serializer):
@@ -44,9 +59,28 @@ class WorkoutResultSerializer(serializers.Serializer):
 class DayStepsSerializer(serializers.Serializer):
     date = serializers.DateField()
     steps = serializers.IntegerField()
+    walk_m = serializers.IntegerField(help_text="Walked: the steps less the runs' steps, times the stride (from the height).")
+    run_m = serializers.IntegerField()
+    kcal = serializers.IntegerField(help_text="Walking, runs and exercises, estimated from the weight.")
+    runs = serializers.IntegerField()
+    exercises = serializers.IntegerField()
 
 
-class PersonSerializer(serializers.Serializer):
+class BodyFieldsSerializer(serializers.Serializer):
+    weight_kg = serializers.IntegerField(help_text="The weight the estimates used: typed in, else the usual for the age.")
+    height_cm = serializers.IntegerField()
+    body_known = serializers.BooleanField(help_text="False: weight or height not typed in yet; the app asks for them.")
+
+
+class DaysSerializer(BodyFieldsSerializer):
+    days = DayStepsSerializer(many=True, help_text="Oldest first; the last one is today.")
+
+
+class DaySerializer(DayStepsSerializer, BodyFieldsSerializer):
+    workouts = WorkoutRouteSerializer(many=True, help_text="Runs (with their route) and exercises, in the order done.")
+
+
+class PersonSerializer(BodyFieldsSerializer):
     kind = serializers.ChoiceField(choices=["child", "adult"])
     id = serializers.UUIDField(help_text="The child's id, or the adult's user id.")
     name = serializers.CharField()
@@ -56,6 +90,9 @@ class PersonSerializer(serializers.Serializer):
     week = DayStepsSerializer(many=True, help_text="The last 7 days, oldest first; the last one is today.")
     run_m_today = serializers.IntegerField()
     run_m_week = serializers.IntegerField()
+    walk_m_today = serializers.IntegerField()
+    kcal_today = serializers.IntegerField()
+    kcal_week = serializers.IntegerField()
     workouts_today = WorkoutSerializer(many=True)
 
 

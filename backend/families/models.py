@@ -48,6 +48,9 @@ class Child(BaseModel):
     # Sog'lom hayot: the parents set them on the child's page.
     steps_goal = models.PositiveIntegerField(default=6000)
     run_goal_m = models.PositiveIntegerField(default=2000)
+    # For the calorie and walking estimates only (Sog'lom hayot); empty = the usual for the age.
+    weight_kg = models.PositiveSmallIntegerField(null=True, blank=True)
+    height_cm = models.PositiveSmallIntegerField(null=True, blank=True)
 
     class Meta:
         verbose_name_plural = "children"

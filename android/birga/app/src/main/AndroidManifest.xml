@@ -89,6 +89,10 @@
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
 
+        <!-- Google's map for a run's route (lib/Maps.kt). The key comes from local.properties at
+             build time (app/build.gradle.kts); empty = the app draws the route itself. -->
+        <meta-data android:name="com.google.android.geo.API_KEY" android:value="${mapsApiKey}" />
+
         <!-- Google Play: a parental control app with monitoring must declare itself. -->
         <meta-data
             android:name="isMonitoringTool"
@@ -199,6 +203,8 @@
         <activity android:name=".health.CameraCountActivity" android:exported="false" android:screenOrientation="portrait" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
         <activity android:name=".health.CameraCountWideActivity" android:exported="false" android:screenOrientation="sensorLandscape" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
         <activity android:name=".health.RunActivity" android:exported="false" android:launchMode="singleTop" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
+        <activity android:name=".health.HistoryActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
+        <activity android:name=".health.DayActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
         <service
             android:name=".health.RunService"
             android:exported="false"
