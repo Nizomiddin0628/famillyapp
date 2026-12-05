@@ -90,10 +90,6 @@
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
 
-        <!-- Google's map for a run's route (lib/Maps.kt). The key comes from local.properties at
-             build time (app/build.gradle.kts); empty = the app draws the route itself. -->
-        <meta-data android:name="com.google.android.geo.API_KEY" android:value="${mapsApiKey}" />
-
         <!-- Google Play: a parental control app with monitoring must declare itself. -->
         <meta-data
             android:name="isMonitoringTool"

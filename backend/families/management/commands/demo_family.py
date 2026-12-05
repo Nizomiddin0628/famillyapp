@@ -20,4 +20,5 @@ class Command(BaseCommand):
             self.stdout.write(f"{demo.FAMILY_NAME} is already there (made {family.created_at:%Y-%m-%d}); --reset makes it anew.")
         self.stdout.write(f"  Parent:      {demo.PARENT_PHONE}")
         self.stdout.write(f"  Grandmother: {demo.GUARDIAN_PHONE} (view only)")
+        self.stdout.write(f"  Teacher:     {demo.TEACHER_PHONE} (group «Quyoshcha», Laylo is in it)")
         self.stdout.write("  The child part: in the app, Sinov rejimi, connect this phone as Ali.")

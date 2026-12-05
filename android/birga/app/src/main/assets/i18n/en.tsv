@@ -870,7 +870,6 @@ Vazn 5 dan 200 kg gacha boʻlsin.	Weight should be from 5 to 200 kg.
 Vazn va boʻy kiritilmagan: kaloriya yoshga koʻra taxminan hisoblanadi.	Weight and height are not entered: calories are estimated from the age.
 Vazn {0} kg, boʻy {1} sm: kaloriya va yurilgan masofa shu bilan hisoblanadi.	Weight {0} kg, height {1} cm: calories and distance walked are worked out from them.
 Xarita ilovasi topilmadi	No maps app found
-Xaritada ochish	Open on the map
 Yana telefon ulash	Connect another phone
 Yugurish	Run
 Yugurish maqsadi	Running goal
@@ -1145,14 +1144,12 @@ Vazifa	Task
 Bola kun davomida qayerlarda boʻlgani 30 kun saqlanadi. Bepul tarifda faqat oxirgi joylashuv koʻrinadi.	Where the child was during the day is kept for 30 days. The free plan shows only the last location.
 Bu kunda joylashuv kelmagan. Bola telefonida joylashuvga ruxsat berilgan boʻlsa, har 10 daqiqada keladi.	No location came that day. If location is allowed on the child's phone, it arrives every 10 minutes.
 Bugun	Today
-Butun yoʻlni xaritada ochish	Open the whole route on the map
 Kecha	Yesterday
 Oila Premium bilan	With Family Premium
 Oldingi kun	Previous day
 Tariflarni koʻrish	See the plans
 aniqlik {0} m	accuracy {0} m
 batareya {0}%	battery {0}%
-xaritada  ›	on the map  ›
 Asosiy	Home
 Avval oila yarating yoki taklif kodi bilan qoʻshiling.	First create a family or join with an invite code.
 Brauzer topilmadi. Manzil: {0}	No browser found. Address: {0}
@@ -1334,3 +1331,6 @@ Xabarni toʻliq yozing.	Please complete the note.
 Oxirgi kun bugun yoki keyinroq boʻlsin.	The last day must be today or later.
 Til: {0}	Language: {0}
 Tarbiyachi javobi, dori berildi, keldi va olib ketildi, eʼlonlar	The teacher's answer, medicine given, arrived and picked up, announcements
+Xaritada: {0}	On the map: {0}
+Xarita ilovasida ochish	Open in a maps app
+xaritada koʻrish	show on the map

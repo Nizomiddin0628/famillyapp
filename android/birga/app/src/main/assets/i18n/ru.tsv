@@ -870,7 +870,6 @@ Vazn 5 dan 200 kg gacha boʻlsin.	Вес должен быть от 5 до 200 �
 Vazn va boʻy kiritilmagan: kaloriya yoshga koʻra taxminan hisoblanadi.	Вес и рост не введены: калории считаются примерно по возрасту.
 Vazn {0} kg, boʻy {1} sm: kaloriya va yurilgan masofa shu bilan hisoblanadi.	Вес {0} кг, рост {1} см: по ним считаются калории и пройденное расстояние.
 Xarita ilovasi topilmadi	Приложение карт не найдено
-Xaritada ochish	Открыть на карте
 Yana telefon ulash	Подключить ещё телефон
 Yugurish	Бег
 Yugurish maqsadi	Цель по бегу
@@ -1145,14 +1144,12 @@ Vazifa	Задание
 Bola kun davomida qayerlarda boʻlgani 30 kun saqlanadi. Bepul tarifda faqat oxirgi joylashuv koʻrinadi.	Где ребёнок был в течение дня, хранится 30 дней. На бесплатном тарифе видно только последнее местоположение.
 Bu kunda joylashuv kelmagan. Bola telefonida joylashuvga ruxsat berilgan boʻlsa, har 10 daqiqada keladi.	В этот день местоположение не приходило. Если на телефоне ребёнка разрешено местоположение, оно приходит каждые 10 минут.
 Bugun	Сегодня
-Butun yoʻlni xaritada ochish	Открыть весь путь на карте
 Kecha	Вчера
 Oila Premium bilan	С Семейным Premium
 Oldingi kun	Предыдущий день
 Tariflarni koʻrish	Посмотреть тарифы
 aniqlik {0} m	точность {0} м
 batareya {0}%	батарея {0}%
-xaritada  ›	на карте  ›
 Asosiy	Главная
 Avval oila yarating yoki taklif kodi bilan qoʻshiling.	Сначала создайте семью или присоединитесь по коду приглашения.
 Brauzer topilmadi. Manzil: {0}	Браузер не найден. Адрес: {0}
@@ -1334,3 +1331,6 @@ Xabarni toʻliq yozing.	Допишите сообщение.
 Oxirgi kun bugun yoki keyinroq boʻlsin.	Последний день должен быть сегодня или позже.
 Til: {0}	Язык: {0}
 Tarbiyachi javobi, dori berildi, keldi va olib ketildi, eʼlonlar	Ответ воспитателя, лекарство дано, пришёл и забрали, объявления
+Xaritada: {0}	На карте: {0}
+Xarita ilovasida ochish	Открыть в приложении карт
+xaritada koʻrish	показать на карте

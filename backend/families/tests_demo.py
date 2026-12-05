@@ -86,6 +86,20 @@ class DemoFamilyTests(ApiTestCase):
         self.assertEqual(len(teacher.get("/api/v1/kinder/groups/").data), 1)
         self.assertEqual(Family.objects.filter(name="Sinov guruhdoshlari").count(), 1)
 
+    def test_a_family_made_before_the_kindergarten_gets_it(self):
+        """The server's test family was made with 0.9: --demo (no reset) adds Laylo's group."""
+        from kinder.models import Group
+
+        family, _ = demo.build()
+        Group.objects.all().delete()
+        Family.objects.filter(name="Sinov guruhdoshlari").delete()
+        again, created = demo.build()
+        self.assertEqual((again.pk, created), (family.pk, False))
+        group = Group.objects.get()
+        self.assertEqual((group.name, group.enrollments.count()), ("Quyoshcha", 18))
+        demo.build()  # and only once
+        self.assertEqual(Group.objects.count(), 1)
+
     def test_parent_and_grandmother(self):
         family, _ = demo.build()
         parent = self.sign_in(demo.PARENT_PHONE)

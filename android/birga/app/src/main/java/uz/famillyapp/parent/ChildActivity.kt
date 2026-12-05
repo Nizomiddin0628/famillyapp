@@ -53,13 +53,23 @@ class ChildActivity : Screen() {
 
     override fun onResume() {
         super.onResume()
+        maps.resume()
         load()
     }
 
     override fun onPause() {
         waiter.removeCallbacks(checkPlace)
+        maps.pause()
         super.onPause()
     }
+
+    override fun onDestroy() {
+        maps.destroy()
+        super.onDestroy()
+    }
+
+    /** The child's last place on the map of streets (0.12.1). */
+    private val maps by lazy { uz.famillyapp.health.MapSlot(this) }
 
     // --- "Hozir yangilash": the child's phone is asked where it is; the card waits for the answer ---
 
@@ -426,6 +436,7 @@ class ChildActivity : Screen() {
         val place = Ui.card(this)
         val location = view.location
         if (location == null) {
+            maps.destroy()
             place.addView(text(tr("Joylashuv hali kelmagan"), 16f, weight = 700))
             place.addView(text(tr("Bola telefonida joylashuvga ruxsat berilsa, har 10 daqiqada keladi."), 14f, R.color.text_second))
         } else {
@@ -439,7 +450,19 @@ class ChildActivity : Screen() {
             }
             place.addView(text(extra, 14f, R.color.text_second))
             place.addView(Ui.gap(this, 10))
-            place.addView(Ui.button(this, tr("Xaritada ochish")) { showOnMap(lat, lon, name) })
+            // The place itself, with a ring for how far off it may be; a tap opens the day's route.
+            val surface = maps.make(lite = true)
+            surface.place(uz.famillyapp.health.RoutePoint(lat, lon, 0), if (location.isNull("accuracy_m")) 0.0 else location.optDouble("accuracy_m"))
+            val holder = android.widget.FrameLayout(this).apply {
+                background = Ui.rounded(this@ChildActivity, R.color.map_ground, 20)
+                clipToOutline = true
+                contentDescription = tr("Xaritada: {0}", name)
+                addView(surface.view, android.widget.FrameLayout.LayoutParams(android.widget.FrameLayout.LayoutParams.MATCH_PARENT, android.widget.FrameLayout.LayoutParams.MATCH_PARENT))
+            }
+            Ui.tap(holder, 20) { open(RouteActivity::class.java, "child" to child, "name" to name, "family" to family) }
+            place.addView(holder, android.widget.LinearLayout.LayoutParams(android.widget.LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 190)))
+            place.addView(Ui.gap(this, 10))
+            place.addView(Ui.button(this, tr("Xarita ilovasida ochish"), primary = false) { showOnMap(lat, lon, name) })
         }
         place.addView(Ui.gap(this, 8))
         val shownAt = location?.optString("recorded_at").orEmpty()

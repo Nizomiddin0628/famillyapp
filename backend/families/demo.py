@@ -83,6 +83,20 @@ def _user(phone: str, name: str, avatar: int):
     return user
 
 
+def _add_kindergarten(family):
+    """A test family made before 0.10 has no kindergarten: Laylo's group is added now, so
+    set-test-code.sh --demo is enough and nobody has to make the whole family anew."""
+    from accounts.models import User
+    from kinder import demo as kinder_demo
+    from kinder.models import Enrollment
+
+    laylo = family.children.filter(name="Laylo").first()
+    parent = User.objects.filter(phone=PARENT_PHONE).first()
+    if laylo is None or parent is None or Enrollment.objects.filter(child=laylo).exists():
+        return
+    kinder_demo.build(parent, laylo, _user)
+
+
 @transaction.atomic
 def build(reset: bool = False):
     """Make the test family when it is missing (or anew with reset). Returns (family, created)."""
@@ -100,6 +114,7 @@ def build(reset: bool = False):
 
     existing = find()
     if existing is not None and not reset:
+        _add_kindergarten(existing)
         return existing, False
     if existing is not None:
         Family.objects.filter(pk=existing.pk).delete()

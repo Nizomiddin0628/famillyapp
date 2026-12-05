@@ -14,8 +14,9 @@ import org.json.JSONObject
 import java.time.LocalDate
 
 /**
- * Where the child was during a day (Oila Premium keeps 30 days): every point with its time, and
- * the whole route in the phone's map app. On the free plan the server refuses, and this screen
+ * Where the child was during a day (Oila Premium keeps 30 days): the trail on the map of streets
+ * (0.12.1) with SOS in red, every point with its time under it (a tap brings it close on the map),
+ * and the whole route in the phone's map app. On the free plan the server refuses, and this screen
  * says what Premium gives.
  */
 class RouteActivity : Screen() {
@@ -31,8 +32,22 @@ class RouteActivity : Screen() {
 
     override fun onResume() {
         super.onResume()
+        maps.resume()
         load()
     }
+
+    override fun onPause() {
+        maps.pause()
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        maps.destroy()
+        super.onDestroy()
+    }
+
+    private val maps by lazy { uz.famillyapp.health.MapSlot(this) }
+    private var map: uz.famillyapp.health.RouteSurface? = null
 
     private fun load() {
         call("GET", "children/$child/locations/?date=$day") { reply -> show(reply) }
@@ -41,6 +56,8 @@ class RouteActivity : Screen() {
     private fun show(reply: Reply) {
         if (!reply.ok && reply.code != "plan_limit") return trouble(tr("Kun davomidagi yoʻl"), reply) { load() }
         clear()
+        maps.destroy()
+        map = null
         title(tr("Kun davomidagi yoʻl"))
         page.addView(text("$name · ${Texts.date(day)}", 15f, R.color.text_second))
         gap(10)
@@ -82,7 +99,9 @@ class RouteActivity : Screen() {
             page.addView(text(tr("Bu kunda joylashuv kelmagan. Bola telefonida joylashuvga ruxsat berilgan boʻlsa, har 10 daqiqada keladi."), 15f, R.color.text_second))
             return
         }
-        page.addView(Ui.button(this, tr("Butun yoʻlni xaritada ochish")) { openRoute(points) })
+        page.addView(trailMap(points))
+        gap(10)
+        page.addView(Ui.button(this, tr("Xarita ilovasida ochish"), primary = false) { openRoute(points) })
         gap(14)
         section(tr("Nuqtalar: {0}", points.length()))
         // Newest first: the parent usually wants to know where the child is now.
@@ -101,18 +120,37 @@ class RouteActivity : Screen() {
         val extra = buildList {
             if (!point.isNull("accuracy_m")) add(tr("aniqlik {0} m", point.optInt("accuracy_m")))
             if (!point.isNull("battery_percent")) add(tr("batareya {0}%", point.optInt("battery_percent")))
-            add(tr("xaritada  ›"))
+            add(tr("xaritada koʻrish"))
         }
         card.addView(text(extra.joinToString(" · "), 13f, R.color.text_second))
-        Ui.tap(card, 22) { openPoint(lat, lon) }
+        Ui.tap(card, 22) {
+            map?.focus(uz.famillyapp.health.RoutePoint(lat, lon, 0))
+            (page.parent as? android.widget.ScrollView)?.smoothScrollTo(0, 0)
+        }
         return card
     }
 
-    private fun openPoint(lat: Double, lon: Double) {
-        val point = "$lat,$lon"
-        val label = Uri.encode("$name ${Texts.date(day)}")
-        if (!start(Intent(Intent.ACTION_VIEW, Uri.parse("geo:$point?q=$point($label)")))) {
-            start(Intent(Intent.ACTION_VIEW, Uri.parse("https://maps.google.com/?q=$point")))
+    /**
+     * The day's trail, oldest point first. A point the phone knew only roughly (over 300 m off)
+     * stays in the list but not in the line, which it would only zigzag.
+     */
+    private fun trailMap(points: JSONArray): android.view.View {
+        val trail = ArrayList<uz.famillyapp.health.RoutePoint>()
+        val sos = ArrayList<uz.famillyapp.health.RoutePoint>()
+        for (i in 0 until points.length()) {
+            val p = points.getJSONObject(i)
+            val at = uz.famillyapp.health.RoutePoint(p.optDouble("latitude"), p.optDouble("longitude"), 0)
+            if (p.optBoolean("is_sos")) sos.add(at)
+            if (p.isNull("accuracy_m") || p.optInt("accuracy_m") <= 300) trail.add(at)
+        }
+        val surface = maps.make(lite = false)
+        map = surface
+        surface.marks(sos)
+        surface.show(if (trail.isEmpty()) listOf(listOf(sos.firstOrNull() ?: uz.famillyapp.health.RoutePoint(points.getJSONObject(0).optDouble("latitude"), points.getJSONObject(0).optDouble("longitude"), 0))) else listOf(trail), live = false)
+        return android.widget.FrameLayout(this).apply {
+            background = Ui.rounded(this@RouteActivity, R.color.map_ground, 22)
+            clipToOutline = true
+            addView(surface.view, android.widget.FrameLayout.LayoutParams(android.widget.FrameLayout.LayoutParams.MATCH_PARENT, Ui.dp(this@RouteActivity, 320)))
         }
     }
 

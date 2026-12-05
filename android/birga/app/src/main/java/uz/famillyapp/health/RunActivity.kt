@@ -61,10 +61,14 @@ class RunActivity : BaseActivity() {
     private var warm: Gps.Feed? = null
     private var warmAccuracy = -1f
     private var warmAt = 0L
+    private var warmPlace: RoutePoint? = null
     private var signal: TextView? = null
     private val handler = Handler(Looper.getMainLooper())
     private val maps by lazy { MapSlot(this) }
     private var liveMap: RouteSurface? = null
+
+    /** Before the start (0.12.1): the map with where the phone is now, from the GPS warming up. */
+    private var hereMap: RouteSurface? = null
     private var shownPoints = -1
     private lateinit var body: LinearLayout
     private var view = ""
@@ -250,6 +254,8 @@ class RunActivity : BaseActivity() {
         val feed = Gps.Feed(this) { fix: Location ->
             warmAccuracy = if (fix.hasAccuracy()) fix.accuracy else 0f
             warmAt = SystemClock.elapsedRealtime()
+            warmPlace = RoutePoint(fix.latitude, fix.longitude, 0)
+            hereMap?.place(RoutePoint(fix.latitude, fix.longitude, 0), warmAccuracy.toDouble())
         }
         if (feed.start()) warm = feed
     }
@@ -281,6 +287,7 @@ class RunActivity : BaseActivity() {
             body.removeAllViews()
             maps.destroy()
             liveMap = null
+            hereMap = null
             shownPoints = -1
             signal = null
             when {
@@ -327,6 +334,14 @@ class RunActivity : BaseActivity() {
         }
         body.addView(Ui.pair(this, mode(RunService.WALK, tr("Yurish")), mode(RunService.RUN, tr("Yugurish")), 10))
         body.addView(Ui.gap(this, 12))
+        // Where you are, on the map of streets, before the start: once GPS finds the phone.
+        if (RunService.canStart(this) && RunService.gpsOn(this)) {
+            val (map, surface) = mapCard(220, lite = false)
+            hereMap = surface
+            warmPlace?.let { surface.place(it, warmAccuracy.toDouble()) }
+            body.addView(map)
+            body.addView(Ui.gap(this, 12))
+        }
         val walking = kind == RunService.WALK
         val card = Ui.card(this, R.color.teal_tint, 28)
         card.addView(Ui.label(this, when {

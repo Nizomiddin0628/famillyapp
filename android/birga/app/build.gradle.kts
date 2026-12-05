@@ -1,8 +1,5 @@
 import groovy.json.JsonSlurper
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-// Imported by name: inside this script "java" is Gradle's java { } settings, so java.util.Properties
-// would not be found.
-import java.util.Properties
 
 plugins {
     id("com.android.application")
@@ -41,13 +38,6 @@ val firebase: Map<String, String> = file("google-services.json").takeIf { it.exi
     )
 } ?: emptyMap()
 
-// Google's map for a run's route (lib/Maps.kt) needs a Maps key: MAPS_API_KEY in local.properties
-// (this folder; tools/set-maps-key.ps1 writes it). local.properties is never in git or in the zip.
-// Without the key the app draws the route itself on a plain ground.
-val mapsKey: String = file("../local.properties").takeIf { it.exists() }?.let { props ->
-    Properties().apply { props.inputStream().use { load(it) } }.getProperty("MAPS_API_KEY")
-}?.trim().orEmpty()
-
 android {
     // One app for the whole family: on first start the user says whose phone it is (a parent's
     // or a child's), and the app works as the parent app or as the child's helper.
@@ -62,11 +52,10 @@ android {
         minSdk = 26 // Android 8.0
         targetSdk = 36
         // One more with every version that goes out: Android and Google Play tell builds apart by it.
-        versionCode = 13
+        versionCode = 14
         // The same text as APP_VERSION in Version.kt, which the screens show and the server gets.
-        versionName = "0.12"
+        versionName = "0.12.1"
         for ((name, value) in firebase) resValue("string", name, value)
-        manifestPlaceholders["mapsApiKey"] = mapsKey
     }
 
     buildFeatures {
@@ -118,7 +107,7 @@ kotlin {
 }
 
 // Four libraries, each used in one file only (decided 2026-12-03, 2026-12-04, 2026-12-05 and, for
-// the location, 2026-12-05 again);
+// the location, 2026-12-05 again; the map moved from Google to MapLibre the same day, 0.12.1);
 // everything else is what Android itself provides.
 dependencies {
     // Push: Firebase Cloud Messaging, only in lib/Push.kt. BoM 34.3.0 (messaging 25.0.1, September
@@ -128,11 +117,12 @@ dependencies {
     // Counting exercises with the camera: ML Kit pose detection, only in lib/PoseKit.kt. The model is
     // inside the app (about 10 MB) and runs on the phone; no picture leaves it.
     implementation("com.google.mlkit:pose-detection:18.0.0-beta5")
-    // A run's route on Google's map: Maps SDK for Android, only in lib/Maps.kt. 19.2.0 (April 2025)
-    // on purpose, of the same time as the Firebase BoM above: newer Google libraries move to newer
-    // Kotlin, which this project's 2.1 compiler may not read. Map loads in a phone app cost nothing
-    // and have no limit; the key is in local.properties.
-    implementation("com.google.android.gms:play-services-maps:19.2.0")
+    // The map (0.12.1): MapLibre, only in lib/Maps.kt, showing OpenFreeMap's free map of
+    // OpenStreetMap: no key, no account, no limit. It took the place of Google's Maps SDK, which
+    // showed nothing without a key tied to a billing account. The OpenGL ES build (the plain
+    // "android-sdk" draws with Vulkan, which some older phones do badly). 13.0.2 (2025): the last
+    // one built with Kotlin 2.0, which this project's 2.1 compiler reads; 13.1 and newer use 2.3.
+    implementation("org.maplibre.gl:android-sdk-opengl:13.0.2")
     // Where the phone is during a walk or a run, and Android's own "turn on location" window:
     // Google's location library, only in lib/Gps.kt (0.11). With GPS alone the first fix between
     // buildings took minutes and a phone with location off was only told to go to the settings.

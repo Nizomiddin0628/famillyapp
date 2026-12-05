@@ -17,15 +17,25 @@ import kotlin.math.max
 import kotlin.math.min
 
 /**
- * Where a route is shown: Google's map when this build has a Maps key (lib/Maps.kt), else the route
- * drawn by the app itself (RouteView) on a plain ground. Either way the screens call the same five
- * things; Google's map needs the screen's life passed on to it, the drawing does not.
+ * Where a route or a place is shown: the map of streets (lib/Maps.kt, free, no key), or the route
+ * drawn by the app itself (RouteView) on a plain ground when the map cannot start or load. Either
+ * way the screens call the same things; the map needs the screen's life passed on to it, the
+ * drawing does not.
  */
 interface RouteSurface {
     val view: View
 
     /** [routes]: one line each (a day may have several runs). [live]: follow the last point. */
     fun show(routes: List<List<RoutePoint>>, live: Boolean)
+
+    /** One place (0.12.1): where the phone is now or was last seen, [accuracyM] how far off it may be. */
+    fun place(point: RoutePoint, accuracyM: Double) = show(listOf(listOf(point)), live = true)
+
+    /** Points marked in red over the routes (where SOS was pressed). */
+    fun marks(points: List<RoutePoint>) {}
+
+    /** Bring one point of the routes close (a time picked in the list under the map). */
+    fun focus(point: RoutePoint) {}
 
     fun create(state: Bundle?) {}
     fun resume() {}
@@ -35,9 +45,9 @@ interface RouteSurface {
 }
 
 object RouteSurfaces {
-    /** [lite]: a still picture of the map (cards, results); else one that moves and zooms. */
+    /** [lite]: a still map (cards, results: a tap goes to the card); else one that moves and zooms. */
     fun make(activity: Activity, lite: Boolean): RouteSurface =
-        if (Maps.ready(activity)) Maps.surface(activity, lite) else Drawn(RouteView(activity))
+        (if (Maps.ready(activity)) Maps.surface(activity, lite) else null) ?: Drawn(RouteView(activity))
 
     private class Drawn(override val view: RouteView) : RouteSurface {
         override fun show(routes: List<List<RoutePoint>>, live: Boolean) = view.show(routes, live)
@@ -84,7 +94,7 @@ class MapSlot(private val activity: Activity) {
 /**
  * The route drawn without a map: the line in the brand colour on a soft ground with a faint grid,
  * the start in turquoise, the end (or "you are here" in a live run) in saffron, and a scale. Used
- * when the build has no Maps key, and for the small pictures in lists.
+ * when the map cannot start or load (no internet the first time).
  */
 class RouteView(context: Context) : View(context) {
     private var routes: List<List<RoutePoint>> = emptyList()

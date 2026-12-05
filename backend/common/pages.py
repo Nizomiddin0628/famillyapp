@@ -140,6 +140,7 @@ PRIVACY["uz"] = """
 <ul>
 <li>SMS yuboruvchi xizmat: kirish kodini yuborish uchun telefon raqami; tarbiyachida ilova boʻlmasa, ota-ona yozgan xabar ham uning raqamiga SMS boʻlib boradi;</li>
 <li>bildirishnoma xizmati (Google Firebase, ulanganda): telefonga xabar yetkazish uchun texnik belgi;</li>
+<li>xarita (OpenFreeMap, OpenStreetMap maʼlumoti): xarita rasmlari shu serverdan yuklanadi; u telefonning internet manzilini va koʻrilayotgan hududni koʻradi, lekin ism, raqam va joylashuv nuqtalarini olmaydi;</li>
 <li>Telegram: faqat oʻzingiz haftalik hisobotni ulagan boʻlsangiz.</li>
 </ul>
 <p>Qonun talab qilgan hollardan tashqari maʼlumot boshqa hech kimga berilmaydi.</p>
@@ -238,6 +239,7 @@ PRIVACY["ru"] = """
 <ul>
 <li>сервису отправки SMS: номер телефона для отправки кода входа; если у воспитателя нет приложения, сообщение родителя приходит на его номер по SMS;</li>
 <li>сервису уведомлений (Google Firebase, если подключён): технический идентификатор для доставки сообщений на телефон;</li>
+<li>карте (OpenFreeMap, данные OpenStreetMap): изображения карты загружаются с её сервера; он видит интернет-адрес телефона и просматриваемый район, но не получает имён, номеров и точек местоположения;</li>
 <li>Telegram: только если вы сами подключили еженедельный отчёт.</li>
 </ul>
 <p>Кроме случаев, предусмотренных законом, данные никому больше не передаются.</p>
@@ -336,6 +338,7 @@ PRIVACY["en"] = """
 <ul>
 <li>the SMS service: the phone number, to send the sign-in code; if a teacher has no app, a parent's note also goes to the teacher's number by SMS;</li>
 <li>the notification service (Google Firebase, once connected): a technical token to deliver messages to the phone;</li>
+<li>the map (OpenFreeMap, OpenStreetMap data): map images load from its server, which sees the phone's internet address and the area being viewed, but gets no names, numbers or location points;</li>
 <li>Telegram: only if you connected the weekly report yourself.</li>
 </ul>
 <p>Apart from what the law requires, data is given to nobody else.</p>
