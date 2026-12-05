@@ -1,5 +1,8 @@
 import groovy.json.JsonSlurper
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+// Imported by name: inside this script "java" is Gradle's java { } settings, so java.util.Properties
+// would not be found.
+import java.util.Properties
 
 plugins {
     id("com.android.application")
@@ -42,7 +45,7 @@ val firebase: Map<String, String> = file("google-services.json").takeIf { it.exi
 // (this folder; tools/set-maps-key.ps1 writes it). local.properties is never in git or in the zip.
 // Without the key the app draws the route itself on a plain ground.
 val mapsKey: String = file("../local.properties").takeIf { it.exists() }?.let { props ->
-    java.util.Properties().apply { props.inputStream().use { load(it) } }.getProperty("MAPS_API_KEY")
+    Properties().apply { props.inputStream().use { load(it) } }.getProperty("MAPS_API_KEY")
 }?.trim().orEmpty()
 
 android {
@@ -124,7 +127,9 @@ dependencies {
     // Counting exercises with the camera: ML Kit pose detection, only in lib/PoseKit.kt. The model is
     // inside the app (about 10 MB) and runs on the phone; no picture leaves it.
     implementation("com.google.mlkit:pose-detection:18.0.0-beta5")
-    // A run's route on Google's map: Maps SDK for Android, only in lib/Maps.kt (October 2026). Map
-    // loads in a phone app cost nothing and have no limit; the key is in local.properties.
-    implementation("com.google.android.gms:play-services-maps:20.1.0")
+    // A run's route on Google's map: Maps SDK for Android, only in lib/Maps.kt. 19.2.0 (April 2025)
+    // on purpose, of the same time as the Firebase BoM above: newer Google libraries move to newer
+    // Kotlin, which this project's 2.1 compiler may not read. Map loads in a phone app cost nothing
+    // and have no limit; the key is in local.properties.
+    implementation("com.google.android.gms:play-services-maps:19.2.0")
 }
