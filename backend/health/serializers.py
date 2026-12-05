@@ -21,7 +21,7 @@ class WorkoutUploadSerializer(serializers.Serializer):
     route = serializers.ListField(
         child=serializers.ListField(child=serializers.FloatField(), min_length=3, max_length=3),
         max_length=6000, required=False,
-        help_text="Runs only: [[latitude, longitude, seconds from the start], ...], at most 6000 points.",
+        help_text="Walks and runs only: [[latitude, longitude, seconds from the start], ...], at most 6000 points.",
     )
 
 
@@ -42,7 +42,7 @@ class WorkoutSerializer(serializers.ModelSerializer):
 
 
 class WorkoutRouteSerializer(WorkoutSerializer):
-    """With the run's route: one day's screen (lists leave it out)."""
+    """With the walk's or run's route: one day's screen (lists leave it out)."""
 
     class Meta(WorkoutSerializer.Meta):
         fields = WorkoutSerializer.Meta.fields + ["route"]
@@ -59,10 +59,14 @@ class WorkoutResultSerializer(serializers.Serializer):
 class DayStepsSerializer(serializers.Serializer):
     date = serializers.DateField()
     steps = serializers.IntegerField()
-    walk_m = serializers.IntegerField(help_text="Walked: the steps less the runs' steps, times the stride (from the height).")
+    walk_m = serializers.IntegerField(
+        help_text="Walked: the steps less the runs' steps, times the stride (from the height); or the GPS walks if more."
+    )
+    walk_gps_m = serializers.IntegerField(help_text="The day's walks with GPS (Yurish), on the map.")
     run_m = serializers.IntegerField()
     kcal = serializers.IntegerField(help_text="Walking, runs and exercises, estimated from the weight.")
     runs = serializers.IntegerField()
+    walks = serializers.IntegerField()
     exercises = serializers.IntegerField()
 
 
@@ -77,7 +81,7 @@ class DaysSerializer(BodyFieldsSerializer):
 
 
 class DaySerializer(DayStepsSerializer, BodyFieldsSerializer):
-    workouts = WorkoutRouteSerializer(many=True, help_text="Runs (with their route) and exercises, in the order done.")
+    workouts = WorkoutRouteSerializer(many=True, help_text="Walks and runs (with their route) and exercises, in the order done.")
 
 
 class PersonSerializer(BodyFieldsSerializer):
@@ -91,6 +95,7 @@ class PersonSerializer(BodyFieldsSerializer):
     run_m_today = serializers.IntegerField()
     run_m_week = serializers.IntegerField()
     walk_m_today = serializers.IntegerField()
+    walk_gps_m_today = serializers.IntegerField(help_text="Walks with GPS today: their routes are on the day's map.")
     kcal_today = serializers.IntegerField()
     kcal_week = serializers.IntegerField()
     workouts_today = WorkoutSerializer(many=True)

@@ -2,9 +2,29 @@
 
 T = {
     "linked": {
-        "uz": "Ulandi. Har yakshanba kechqurun shu yerga oilangizning haftalik hisoboti keladi.",
-        "ru": "Подключено. Каждое воскресенье вечером сюда будет приходить недельный отчёт вашей семьи.",
-        "en": "Connected. Every Sunday evening your family's weekly report will arrive here.",
+        "uz": "Ulandi. Har yakshanba kechqurun shu yerga oilangizning haftalik hisoboti keladi. Bola SOS tugmasini bossa, bu yerga ham darhol xabar keladi.",
+        "ru": "Подключено. Каждое воскресенье вечером сюда будет приходить недельный отчёт вашей семьи. Если ребёнок нажмёт SOS, сообщение сразу придёт и сюда.",
+        "en": "Connected. Every Sunday evening your family's weekly report will arrive here. If a child presses SOS, a message comes here at once too.",
+    },
+    "sos_pressed": {
+        "uz": "🆘 <b>{child}</b> SOS tugmasini bosdi!",
+        "ru": "🆘 <b>{child}</b> нажал(а) кнопку SOS!",
+        "en": "🆘 <b>{child}</b> pressed SOS!",
+    },
+    "sos_where": {
+        "uz": "Qayerda: {url}",
+        "ru": "Где: {url}",
+        "en": "Where: {url}",
+    },
+    "sos_no_place": {
+        "uz": "Joylashuv kelmadi. Ilovada bolaning sahifasida «Hozir yangilash» ni bosing.",
+        "ru": "Местоположение не пришло. В приложении на странице ребёнка нажмите «Обновить сейчас».",
+        "en": "No location came with it. In the app, open the child's page and tap “Update now”.",
+    },
+    "sos_call": {
+        "uz": "Bolangizga qoʻngʻiroq qiling.",
+        "ru": "Позвоните ребёнку.",
+        "en": "Call your child.",
     },
     "bad_code": {
         "uz": "Havola eskirgan. Ilovada «Telegram'ni ulash» tugmasini qayta bosing.",

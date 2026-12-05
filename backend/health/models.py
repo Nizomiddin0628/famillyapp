@@ -9,16 +9,29 @@ from django.db import models
 from django.db.models import Q
 
 from common.models import BaseModel
-from tasks.models import Exercise
+from tasks.models import TIMED, Exercise
 
 
 class Kind(models.TextChoices):
     RUN = "run", "Run"
+    WALK = "walk", "Walk"  # 0.9.1: a walk with GPS and its route, as a run
     PUSHUP = Exercise.PUSHUP.value, Exercise.PUSHUP.label
     SQUAT = Exercise.SQUAT.value, Exercise.SQUAT.label
     JUMPING_JACK = Exercise.JUMPING_JACK.value, Exercise.JUMPING_JACK.label
     PULLUP = Exercise.PULLUP.value, Exercise.PULLUP.label
     PLANK = Exercise.PLANK.value, Exercise.PLANK.label
+    LUNGE = Exercise.LUNGE.value, Exercise.LUNGE.label
+    HIGH_KNEES = Exercise.HIGH_KNEES.value, Exercise.HIGH_KNEES.label
+    SITUP = Exercise.SITUP.value, Exercise.SITUP.label
+    GLUTE_BRIDGE = Exercise.GLUTE_BRIDGE.value, Exercise.GLUTE_BRIDGE.label
+    TOE_TOUCH = Exercise.TOE_TOUCH.value, Exercise.TOE_TOUCH.label
+    WALL_SIT = Exercise.WALL_SIT.value, Exercise.WALL_SIT.label
+    JUMP_ROPE = Exercise.JUMP_ROPE.value, Exercise.JUMP_ROPE.label
+    ONE_LEG = Exercise.ONE_LEG.value, Exercise.ONE_LEG.label
+
+
+# A walk or a run: distance by GPS, a route on the map.
+MOVES = {Kind.RUN, Kind.WALK}
 
 
 class Method(models.TextChoices):
@@ -52,7 +65,7 @@ class DailySteps(BaseModel):
 
 
 class Workout(BaseModel):
-    """A run or one set of an exercise, as the phone counted it."""
+    """A walk, a run or one set of an exercise, as the phone counted it."""
 
     child = models.ForeignKey("families.Child", on_delete=models.CASCADE, null=True, blank=True, related_name="workouts")
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, null=True, blank=True, related_name="workouts")
@@ -63,11 +76,11 @@ class Workout(BaseModel):
     started_at = models.DateTimeField()
     count = models.PositiveIntegerField(default=0, help_text="Times (exercises).")
     seconds = models.PositiveIntegerField(default=0, help_text="How long; for the plank, the hold.")
-    distance_m = models.PositiveIntegerField(default=0, help_text="Runs.")
-    steps = models.PositiveIntegerField(default=0, help_text="Steps taken during a run.")
+    distance_m = models.PositiveIntegerField(default=0, help_text="Walks and runs.")
+    steps = models.PositiveIntegerField(default=0, help_text="Steps taken during a walk or run.")
     route = models.JSONField(
         default=list, blank=True,
-        help_text="Runs: [[latitude, longitude, seconds from the start], ...] as the phone's GPS gave them.",
+        help_text="Walks and runs: [[latitude, longitude, seconds from the start], ...] as the phone's GPS gave them.",
     )
     kcal = models.PositiveIntegerField(default=0, help_text="Estimated when saved, from the weight of that day.")
     task = models.ForeignKey("tasks.Task", on_delete=models.SET_NULL, null=True, blank=True, related_name="workouts")
@@ -89,5 +102,5 @@ class Workout(BaseModel):
 
     @property
     def achieved(self) -> int:
-        """What counts against an exercise task's target: times, or seconds for the plank."""
-        return self.seconds if self.kind == Kind.PLANK else self.count
+        """What counts against an exercise task's target: times, or seconds for a held move."""
+        return self.seconds if self.kind in TIMED else self.count

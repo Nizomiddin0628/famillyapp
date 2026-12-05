@@ -6,7 +6,7 @@ answer says so (known = False), so the app can ask for the real ones.
 
 The estimates (gross, as fitness apps show them):
 - walking: about 0.5 kcal per kg per km; the distance is the day's steps (the run's steps taken
-  out) times the stride, 0.414 x height;
+  out) times the stride, 0.414 x height, or the GPS walks of the day if they came to more;
 - running: about 1 kcal per kg per km;
 - exercises: MET x kg x hours of the set (a counted set without its time: 3 s a time).
 """
@@ -25,6 +25,14 @@ MET = {
     "jumping_jack": 8.0,
     "pullup": 8.0,
     "plank": 3.8,
+    "lunge": 3.8,
+    "high_knees": 8.0,  # running on the spot
+    "situp": 3.8,
+    "glute_bridge": 2.8,
+    "toe_touch": 2.8,
+    "wall_sit": 2.8,
+    "jump_rope": 8.8,  # slow pace
+    "one_leg": 2.3,  # balance training
 }
 
 # The usual weight (kg) and height (cm) of a child of an age, boys and girls together (WHO growth
@@ -71,9 +79,11 @@ def walk_kcal(metres: int, person: Body) -> int:
 
 
 def workout_kcal(kind: str, count: int, seconds: int, distance_m: int, person: Body) -> int:
-    """A run's or an exercise's calories."""
+    """A walk's, a run's or an exercise's calories."""
     if kind == "run":
         return round(RUN_KCAL_PER_KG_KM * person.weight_kg * distance_m / 1000)
+    if kind == "walk":
+        return walk_kcal(distance_m, person)
     met = MET.get(kind)
     if met is None:
         return 0

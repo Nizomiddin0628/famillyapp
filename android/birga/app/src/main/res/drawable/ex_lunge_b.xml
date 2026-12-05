@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Exercise picture (Sogʻlom hayot): Lunge: a big step forward, both knees bent, the back knee near the floor. Made by store/exercises.py: change it there. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="80dp"
+    android:viewportWidth="120"
+    android:viewportHeight="80">
+    <path
+        android:pathData="M28,72.5 a30,2.6 0 1,0 60,0 a30,2.6 0 1,0 -60,0 Z"
+        android:fillColor="@color/text_second"
+        android:fillAlpha="0.14" />
+    <path
+        android:pathData="M8,73 L112,73"
+        android:strokeColor="@color/text_second"
+        android:strokeWidth="2"
+        android:strokeAlpha="0.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M54,51 L41,66 L29,69 L25,72"
+        android:strokeColor="@color/brand"
+        android:strokeWidth="6.5"
+        android:strokeAlpha="0.45"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M54,30 L48,40 L53,48"
+        android:strokeColor="@color/brand"
+        android:strokeWidth="6.5"
+        android:strokeAlpha="0.45"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M56,29 L56,50"
+        android:strokeColor="@color/brand"
+        android:strokeWidth="10"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M57,50 L75,51 L76,71 L83,72"
+        android:strokeColor="@color/brand"
+        android:strokeWidth="6.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M57,30 L64,40 L59,48"
+        android:strokeColor="@color/brand"
+        android:strokeWidth="6.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M50.4,18 a6.6,6.6 0 1,0 13.2,0 a6.6,6.6 0 1,0 -13.2,0 Z"
+        android:fillColor="@color/brand" />
+    <path
+        android:pathData="M100,62 L100,40"
+        android:strokeColor="@color/saffron"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M102.37,43.47 L100,40 L97.63,43.47"
+        android:strokeColor="@color/saffron"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

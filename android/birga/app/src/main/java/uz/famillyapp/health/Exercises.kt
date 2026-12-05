@@ -12,6 +12,9 @@ enum class Sensing {
 
     /** The plank: held, so it is timed. */
     TIMER,
+
+    /** No sensor can feel it (sit-ups, bridges): without the camera a tap on the screen counts each time. */
+    TAP,
 }
 
 /**
@@ -130,6 +133,132 @@ object Exercises {
             mistake = "Dumbani koʻtarmang va belni osiltirmang. Nafasni ushlamang.",
             camera = "Telefonni 2 metr narida, yon tomoningizga yerga qoʻying: yotiq holatda, biror narsaga suyab tik turgʻizing. Kamera sizni yon tomondan koʻrsin.",
             cameraWide = true,
+        ),
+        // --- 0.11: more moves, each counted by the camera ---
+        Exercise(
+            code = "lunge",
+            name = "Hamla (oldinga qadam)",
+            defaultTarget = 10,
+            sensing = Sensing.MOTION,
+            phone = "Telefonni shim choʻntagiga soling.",
+            steps = listOf(
+                "Toʻgʻri turing, qoʻllar belda.",
+                "Bir oyoq bilan katta qadam oldinga tashlang.",
+                "Ikkala tizza toʻgʻri burchak boʻlguncha pastga tushing: orqa tizza yerga deyarli tegsin.",
+                "Oldingi oyoqqa tayanib, boshlangʻich holatga qayting. Bu bir marta; navbat bilan oyoq almashtiring.",
+            ),
+            mistake = "Oldingi tizza oyoq uchidan oldinga chiqmasin, gavda tik tursin.",
+            camera = "Telefonni yon tomoningizga, 2–3 metr narida tik qoʻying: boshdan oyoqqacha kadrga sigʻing. Roʻparadan ham sanaydi.",
+            high = 1.3f,
+            low = 0.2f,
+            minGapMs = 1000L,
+        ),
+        Exercise(
+            code = "high_knees",
+            name = "Tizzani baland koʻtarish",
+            defaultTarget = 30,
+            sensing = Sensing.MOTION,
+            phone = "Telefonni shim choʻntagiga soling.",
+            steps = listOf(
+                "Toʻgʻri turing, qoʻllarni bel balandligida oldinga tuting.",
+                "Joyida yugurgandek bir tizzani bel balandligigacha koʻtaring.",
+                "Uni tushirib, ikkinchisini koʻtaring. Har bir tizza bir marta.",
+            ),
+            mistake = "Orqaga egilmang; tizza belgacha chiqsin, oyoq uchiga yengil tushing.",
+            camera = "Telefonni roʻparangizga, 2–3 metr narida tik qoʻying: boshdan oyoqqacha kadrga sigʻing.",
+            high = 2.0f,
+            low = 0.4f,
+            minGapMs = 250L,
+        ),
+        Exercise(
+            code = "situp",
+            name = "Qorin pressi",
+            defaultTarget = 10,
+            sensing = Sensing.TAP,
+            phone = "Telefonni yoningizga qoʻying: har koʻtarilganda ekranga bosing.",
+            steps = listOf(
+                "Chalqancha yoting, tizzalarni bukib, tovonlarni yerga qoʻying.",
+                "Qoʻllarni koʻkrakda chalishtiring yoki boshning orqasiga qoʻying.",
+                "Qorin bilan tortib, gavdani tizzalarga qadar koʻtaring.",
+                "Sekin yotib, boshlangʻich holatga qayting. Bu bir marta.",
+            ),
+            mistake = "Boshni qoʻl bilan tortmang: qorin ishlasin. Oyoqlar yerdan koʻtarilmasin.",
+            camera = "Telefonni 2 metr narida, yon tomoningizga yerga qoʻying: yotiq holatda, biror narsaga suyab tik turgʻizing. Kamera sizni yon tomondan koʻrsin.",
+            cameraWide = true,
+        ),
+        Exercise(
+            code = "glute_bridge",
+            name = "Koʻprikcha",
+            defaultTarget = 12,
+            sensing = Sensing.TAP,
+            phone = "Telefonni yoningizga qoʻying: har koʻtarilganda ekranga bosing.",
+            steps = listOf(
+                "Chalqancha yoting, tizzalarni bukib, tovonlarni yerga qoʻying; qoʻllar yonda.",
+                "Tovonga tayanib, tosni yuqoriga koʻtaring: yelka, tos va tizza bir chiziq boʻlsin.",
+                "Bir soniya ushlab, sekin tushiring. Bu bir marta.",
+            ),
+            mistake = "Belni haddan ortiq egmang: tos bilan koʻtaring, bel bilan emas.",
+            camera = "Telefonni 2 metr narida, yon tomoningizga yerga qoʻying: yotiq holatda, biror narsaga suyab tik turgʻizing. Kamera sizni yon tomondan koʻrsin.",
+            cameraWide = true,
+        ),
+        Exercise(
+            code = "toe_touch",
+            name = "Engashib oyoq uchiga tegish",
+            defaultTarget = 10,
+            sensing = Sensing.TAP,
+            phone = "Telefonni roʻparangizga qoʻying: har engashganda ekranga bosing.",
+            steps = listOf(
+                "Toʻgʻri turing, oyoqlar yelka kengligida.",
+                "Tizzalarni bukmasdan engashib, qoʻllar bilan oyoq uchiga tegining.",
+                "Sekin rostlanib, qoʻllarni yuqoriga koʻtaring. Bu bir marta.",
+            ),
+            mistake = "Tizzalarni bukmang va silkinmang: sekin, choʻzilib bajaring.",
+            camera = "Telefonni yon tomoningizga, 2–3 metr narida tik qoʻying: boshdan oyoqqacha kadrga sigʻing. Roʻparadan ham sanaydi.",
+        ),
+        Exercise(
+            code = "wall_sit",
+            name = "Devor yonida oʻtirish",
+            defaultTarget = 30,
+            sensing = Sensing.TIMER,
+            phone = "Telefonni yoningizga qoʻying: u vaqtni sanaydi.",
+            steps = listOf(
+                "Devorga orqa bilan suyaning, oyoqlarni devordan bir qadam oldinga qoʻying.",
+                "Devorga sirpanib, sonlar yerga parallel boʻlguncha pastga tushing.",
+                "Shu holatda turing: tizzalar toʻgʻri burchak.",
+            ),
+            mistake = "Tizzalar oyoq uchidan oldinga chiqmasin; qoʻllar bilan songa tiralmang.",
+            camera = "Telefonni yon tomoningizga, 2–3 metr narida tik qoʻying: boshdan oyoqqacha kadrga sigʻing.",
+        ),
+        Exercise(
+            code = "jump_rope",
+            name = "Arqon sakrash",
+            defaultTarget = 50,
+            sensing = Sensing.MOTION,
+            phone = "Telefonni yopiq shim choʻntagiga soling.",
+            steps = listOf(
+                "Arqon dastalarini ushlab, arqonni orqangizda tuting.",
+                "Bilak bilan arqonni boshdan oshirib aylantiring.",
+                "Arqon oyoq ostiga kelganda ikki oyoqda yengil sakrang. Har sakrash bir marta.",
+            ),
+            mistake = "Baland sakramang: 3–5 sm yetadi. Oyoq uchiga tushing, tizzalar yumshoq.",
+            camera = "Telefonni roʻparangizga, 3 metr narida tik qoʻying: boshdan oyoqqacha va arqon kadrga sigʻsin.",
+            high = 2.5f,
+            low = 0.5f,
+            minGapMs = 250L,
+        ),
+        Exercise(
+            code = "one_leg",
+            name = "Bir oyoqda turish",
+            defaultTarget = 30,
+            sensing = Sensing.TIMER,
+            phone = "Telefonni yoningizga qoʻying: u vaqtni sanaydi.",
+            steps = listOf(
+                "Toʻgʻri turing, qoʻllarni yonga yoying.",
+                "Bir tizzani bel balandligiga koʻtaring.",
+                "Muvozanatni saqlab turing; keyingi safar oyoqni almashtiring.",
+            ),
+            mistake = "Tayanch oyoq tizzasini qulflamang, nigohni bir nuqtaga qarating.",
+            camera = "Telefonni roʻparangizga, 2–3 metr narida tik qoʻying: boshdan oyoqqacha kadrga sigʻing.",
         ),
     )
 

@@ -152,6 +152,7 @@ object Store {
     const val USAGE_WAITING = "usage_waiting"
     const val LAST_PLACE_AT = "last_place_at"
     const val LAST_PLACE_TIME = "last_place_time"
+    const val LAST_LOCATE = "last_locate" // the parent's last "Hozir yangilash" this phone answered
     const val CAPTURE = "capture" // the task a photo is being taken for, while the camera is open
 }
 

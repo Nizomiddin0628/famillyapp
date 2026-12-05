@@ -62,9 +62,9 @@ android {
         minSdk = 26 // Android 8.0
         targetSdk = 36
         // One more with every version that goes out: Android and Google Play tell builds apart by it.
-        versionCode = 11
+        versionCode = 12
         // The same text as APP_VERSION in Version.kt, which the screens show and the server gets.
-        versionName = "0.10"
+        versionName = "0.11"
         for ((name, value) in firebase) resValue("string", name, value)
         manifestPlaceholders["mapsApiKey"] = mapsKey
     }
@@ -117,7 +117,8 @@ kotlin {
     }
 }
 
-// Three libraries, each used in one file only (decided 2026-12-03, 2026-12-04 and 2026-12-05);
+// Four libraries, each used in one file only (decided 2026-12-03, 2026-12-04, 2026-12-05 and, for
+// the location, 2026-12-05 again);
 // everything else is what Android itself provides.
 dependencies {
     // Push: Firebase Cloud Messaging, only in lib/Push.kt. BoM 34.3.0 (messaging 25.0.1, September
@@ -132,4 +133,9 @@ dependencies {
     // Kotlin, which this project's 2.1 compiler may not read. Map loads in a phone app cost nothing
     // and have no limit; the key is in local.properties.
     implementation("com.google.android.gms:play-services-maps:19.2.0")
+    // Where the phone is during a walk or a run, and Android's own "turn on location" window:
+    // Google's location library, only in lib/Gps.kt (0.11). With GPS alone the first fix between
+    // buildings took minutes and a phone with location off was only told to go to the settings.
+    // 21.3.0 (May 2024): built with Kotlin 2.0, which this project's 2.1 compiler reads.
+    implementation("com.google.android.gms:play-services-location:21.3.0")
 }

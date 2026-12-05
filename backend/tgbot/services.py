@@ -3,10 +3,12 @@ import html
 import logging
 import secrets
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 
 from django.conf import settings
 from django.core.cache import cache
+from django.db import transaction
 from django.db.models import Sum
 from rest_framework import status
 
@@ -25,6 +27,7 @@ REPORT_PAUSE_SECONDS = 0.05
 MAX_RETRY_WAIT_SECONDS = 30
 
 log = logging.getLogger("tgbot")
+_pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="tg-sos")
 
 
 def link_url(user) -> str:
@@ -122,6 +125,40 @@ def family_report(family: Family, lang: str, today: date | None = None) -> str:
         lines += ["", f"<b>{t('adults', lang)}</b>"]
         lines += [f"{e(a['full_name'] or '—')}: {a['done']} / {a['due']}" for a in adults]
     return "\n".join(lines)
+
+
+def sos_text(child_name: str, lang: str, latitude=None, longitude=None) -> str:
+    lines = [t("sos_pressed", lang).format(child=html.escape(child_name))]
+    if latitude is not None and longitude is not None:
+        lines.append(t("sos_where", lang).format(url=f"https://maps.google.com/?q={latitude},{longitude}"))
+    else:
+        lines.append(t("sos_no_place", lang))
+    lines.append(t("sos_call", lang))
+    return "\n".join(lines)
+
+
+def _send_sos(messages: list) -> None:
+    for chat_id, text in messages:
+        try:
+            client.send_message(chat_id, text)
+        except Exception:  # one chat's trouble must not stop the others
+            log.exception("SOS not sent to chat %s", chat_id)
+
+
+def sos(child, latitude=None, longitude=None) -> None:
+    """An SOS goes also to every adult of the family who linked Telegram (whether or not they get
+    the weekly report): a second way in, which works before push is set up and when a phone's push
+    is late. Sent after the request, in the background."""
+    if not settings.TELEGRAM_BOT_TOKEN:
+        return
+    links = TelegramLink.objects.filter(user__is_active=True, user__memberships__family_id=child.family_id).select_related("user").distinct()
+    messages = [(link.chat_id, sos_text(child.name, link.user.language, latitude, longitude)) for link in links]
+    if not messages:
+        return
+    if settings.PUSH_SYNC:
+        transaction.on_commit(lambda: _send_sos(messages))
+    else:
+        transaction.on_commit(lambda: _pool.submit(_send_sos, messages))
 
 
 def _send_report(chat_id, text: str) -> bool:

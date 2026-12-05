@@ -1,4 +1,4 @@
-# Oilaviy ilova: backend (0.9.0)
+# Oilaviy ilova: backend (0.9.1)
 
 Ota-ona ilovasi va bola telefonidagi ilova uchun server. Django 5.2, Django REST Framework, PostgreSQL, Redis.
 
@@ -143,7 +143,7 @@ python manage.py test
 | `GET families/{id}/week/` | Ota-ona ilovasi | Haftalik maqsad: har katta va har bola nechta vazifa bajargani |
 | `GET children/{id}/location/` | Ota-ona ilovasi | Oxirgi joylashuv |
 | `GET children/{id}/locations/` | Ota-ona ilovasi | Kunlik yo'l (Premium) |
-| `POST children/{id}/locate/` | Ota-ona ilovasi | "Hozir yangila": telefon darhol joylashuv yuboradi |
+| `POST children/{id}/locate/` | Ota-ona ilovasi | "Hozir yangilash": telefon darhol joylashuv yuboradi (push bilan). 0.9.1: push yetmasa ham, 3 daqiqa davomida telefonning `device/rules/` (har 2 daqiqa) va `device/heartbeat/` javoblarida `X-Locate` sarlavhasi bo'ladi; telefon har so'rovga bir marta javob beradi |
 | `GET families/{id}/alerts/` | Ota-ona ilovasi | SOS, jim telefon, himoya ogohlantirishlari (`?unseen=true`) |
 | `POST families/{id}/alerts/seen/` | Ota-ona ilovasi | Hammasini ko'rildi deb belgilash |
 | `POST pair/` | Bola ilovasi | Kod bilan ulanadi, token oladi va tasdiq kutadi |
@@ -159,8 +159,8 @@ python manage.py test
 | `POST device/locations/` | Bola ilovasi | Joylashuvlar (bir yuborishda 100 tagacha). Qayta yuborish xavfsiz: bir telefonning bir vaqtdagi nuqtasi bir marta saqlanadi |
 | `POST device/sos/` | Bola ilovasi | SOS tugmasi: hamma kattalarga shoshilinch xabar |
 | `PUT device/steps/` | Bola ilovasi | Bugungi (yoki 7 kun ichidagi) qadamlar jami. Faqat oshadi |
-| `POST device/workouts/` | Bola ilovasi | Yugurish yoki mashq (`client_id` bilan, qayta yuborish xavfsiz). `task` bilan: maqsadga yetgan mashq vazifani topshiradi; `task_problem` nima uchun topshirilmaganini aytadi. Yugurishda `route`: `[[kenglik, uzunlik, boshidan soniya], ...]`, 6000 nuqtagacha (0.9). Javobda `kcal` |
-| `GET device/health/days/` | Bola ilovasi | Kunlar tarixi: `?days=` 1–366 (standart 30), eskisi birinchi; har kun qadam, `walk_m`, `run_m`, `kcal`, yugurish va mashqlar soni; `weight_kg`, `height_cm`, `body_known` |
+| `POST device/workouts/` | Bola ilovasi | Yurish (`walk`, 0.9.1), yugurish (`run`) yoki mashq (13 tur, `tasks.models.Exercise`) (`client_id` bilan, qayta yuborish xavfsiz). `task` bilan: maqsadga yetgan mashq vazifani topshiradi; `task_problem` nima uchun topshirilmaganini aytadi. Yurish va yugurishda `route`: `[[kenglik, uzunlik, boshidan soniya], ...]`, 6000 nuqtagacha (0.9). Javobda `kcal` |
+| `GET device/health/days/` | Bola ilovasi | Kunlar tarixi: `?days=` 1–366 (standart 30), eskisi birinchi; har kun qadam, `walk_m`, `walk_gps_m` (0.9.1), `run_m`, `kcal`, yurish, yugurish va mashqlar soni; `weight_kg`, `height_cm`, `body_known` |
 | `GET device/health/day/` | Bola ilovasi | Bitta kun (`?date=`, standart bugun): jamlar va hamma mashq va yugurish, yugurish `route` bilan |
 | `GET device/health/` | Bola ilovasi | Bolaning o'z haftasi (`me`) va oila reytingi (`people`) |
 | `PUT me/steps/`, `POST me/workouts/` | Ota-ona ilovasi | Kattaning o'z qadamlari, yugurishi (`route` bilan) va mashqlari |
@@ -230,14 +230,14 @@ Xatolar doim bir xil ko'rinishda keladi: `{"code": "invalid_code", "detail": "..
 
 | Nima | Qanday |
 |---|---|
-| Yurish | qadam (o'sha kungi yugurish qadamlarisiz) × qadam uzunligi (0,414 × bo'y); kaloriya ≈ 0,5 × kg × km |
+| Yurish | qadam (o'sha kungi yugurish qadamlarisiz) × qadam uzunligi (0,414 × bo'y), yoki kunning GPS bilan yurishlari (0.9.1, `kind: walk`) ko'proq bo'lsa o'shalar; ikkalasi hech qachon qo'shilmaydi (GPS yurishning qadamlari kunlik qadamda bor); kaloriya ≈ 0,5 × kg × km |
 | Yugurish | GPS masofasi; kaloriya ≈ 1 × kg × km |
-| Mashqlar | MET × kg × soat (adjimaniya va planka 3,8; o'tirib-turish 5; sakrash va tortilish 8); vaqti yo'q bo'lsa bir marta 3 soniya |
+| Mashqlar | MET × kg × soat (adjimaniya, planka, hamla, qorin pressi 3,8; o'tirib-turish 5; sakrash, tortilish, tizzani baland ko'tarish 8; arqon 8,8; ko'prikcha, engashish, devor yonida o'tirish 2,8; bir oyoqda turish 2,3); vaqti yo'q bo'lsa bir marta 3 soniya. Planka, devor yonida o'tirish va bir oyoqda turish soniyada sanaladi (`tasks.models.TIMED`) |
 | Vazn va bo'y | Oila kiritgani; bo'sh bo'lsa bolaning yoshiga ko'ra o'rtacha (JSST jadvali bo'yicha), katta uchun 70 kg va 170 sm. Javobda `body_known: false` bo'ladi va ilova kiritishni so'raydi |
 
 Mashq va yugurish kaloriyasi saqlanayotganda o'sha kungi vazn bilan hisoblanib yoziladi (`Workout.kcal`); yurish har so'rovda qadamdan hisoblanadi. 0.9 dan oldingi mashqlar migratsiyada (`health.0002`) to'ldiriladi.
 
-Yugurish yo'li faqat yugurishda yoziladi (telefon har GPS nuqtasini saqlaydi, uzun yugurish 5000 nuqtagacha siyraklanadi). Yo'l bolaning o'zi va oilaning kattalariga ko'rinadi, boshqa hech kimga emas. Kun davomidagi joylashuv (Premium) bundan alohida.
+Yo'l faqat yurish va yugurishda yoziladi (telefon har GPS nuqtasini saqlaydi, uzun yugurish 5000 nuqtagacha siyraklanadi). Yo'l bolaning o'zi va oilaning kattalariga ko'rinadi, boshqa hech kimga emas. Kun davomidagi joylashuv (Premium) bundan alohida.
 
 ## Millionlab foydalanuvchi uchun nimalar qilingan
 
@@ -337,18 +337,19 @@ Sozlanmasa ham QR ishlaydi: kamera havolani brauzerda ochadi, sahifadagi tugma i
 
 Paket nomi o'zgarsa (Google Play'ga birinchi yuklashdan oldin), `.env` ga `ANDROID_APP_PACKAGE` ni ham yozing (0.6.1 gacha `ANDROID_CHILD_PACKAGE` edi; eski nom endi o'qilmaydi). Domen o'zgarsa, ilovadagi manzil bilan birga `android/birga` ning `AndroidManifest.xml` idagi `android:host` ham o'zgaradi.
 
+## Maxfiylik siyosatidagi egasi va aloqa
+
+`/privacy/` sahifasi va Google Play xizmatni kim yuritishini va qanday bog'lanishni ko'rsatadi (`OPERATOR_NAME`, `SUPPORT_CONTACT`). Qo'yish: `ssh -t famserver "bash /opt/famillyapp/backend/deploy/set-contact.sh"` (ikkalasi ham hammaga ko'rinadi, sir emas).
+
 ## Telegram botni yoqish
 
 1. Telegram'da **@BotFather** ga `/newbot` yozing, nom va `_bot` bilan tugaydigan username bering. U token beradi.
-2. Jamoa uchun guruh oching va botni unga qo'shing. Server xatolari va yangi murojaatlar shu guruhga keladi. Guruh raqamini bilish uchun guruhga biror xabar yozing va brauzerda `https://api.telegram.org/bot<TOKEN>/getUpdates` ni oching: `"chat":{"id":-100...` qatoridagi raqam kerak.
-3. Serverdagi `.env` ga yozing:
-   - `TELEGRAM_BOT_TOKEN`;
-   - `TELEGRAM_BOT_USERNAME` (`@` belgisisiz);
-   - `TELEGRAM_WEBHOOK_SECRET` (istalgan uzun tasodifiy matn);
-   - `TELEGRAM_ALERT_CHAT_ID`.
-4. `server-update.sh` ni ishga tushiring, keyin bir marta: `cd /opt/famillyapp/backend && runuser -u www-data -- .venv/bin/python manage.py telegram_setup`
+2. (Ixtiyoriy) Jamoa uchun guruh oching va botni unga qo'shing: server xatolari va yangi murojaatlar shu guruhga keladi. Guruh raqami `-100...` bilan boshlanadi (guruhga @RawDataBot ni qo'shib, u yozgan `chat id` ni oling, keyin uni chiqarib yuboring).
+3. Server (0.9.1, `.env` qo'lda ochilmaydi; token ko'rinmasdan yoziladi va hech qayerda chiqmaydi):
+   `ssh -t famserver "bash /opt/famillyapp/backend/deploy/set-telegram.sh"`
+   Skript tokenni Telegram'da tekshiradi (bot nomini o'zi oladi), webhook sirini o'zi yasaydi, xizmatni qayta ishga tushiradi va `telegram_setup` ni bajaradi. O'chirish: `--off`.
 
-Ota-ona ilovada "Telegram'ni ulash" tugmasini bosadi, bot ochiladi, **Start** bosiladi va hisob ulanadi. Hisobot har yakshanba 20:00 da (Toshkent) keladi: har bola bo'yicha vazifalar, ball, sovg'a, o'rtacha ekran vaqti, SOS; kattalarning o'z vazifalari. Botda `/stop` yozilsa, hisobot to'xtaydi.
+Ota-ona ilovada "Telegram'ni ulash" tugmasini bosadi, bot ochiladi, **Start** bosiladi va hisob ulanadi. Hisobot har yakshanba 20:00 da (Toshkent) keladi: har bola bo'yicha vazifalar, ball, sovg'a, o'rtacha ekran vaqti, SOS; kattalarning o'z vazifalari. Botda `/stop` yozilsa, hisobot to'xtaydi. 0.9.1 dan bola SOS bossa, Telegram'ni ulagan har bir katta (hisobot yoqilgan-yoqilmaganidan qat'i nazar) darhol xabar oladi: bola ismi, xaritadagi joyi havolasi. Bu push'ga qo'shimcha ikkinchi yo'l.
 
 ## Sinov raqami: SMS'siz kirish
 
@@ -378,13 +379,12 @@ Ilovada "Sinov rejimi" bor (`android/birga/README.md`): bitta telefonda ota-ona 
 
 ## Eskiz SMS'ni yoqish
 
-1. eskiz.uz da hisob oching va shartnoma tuzing.
-2. Kabinetda SMS shablonini tasdiqlating, masalan: `Tasdiqlash kodi: 123456`.
-3. Serverdagi `.env` ga yozing:
-   - `SMS_BACKEND=accounts.sms.EskizSmsBackend`;
-   - `ESKIZ_EMAIL`, `ESKIZ_PASSWORD`;
-   - `SMS_CODE_TEXT` (tasdiqlangan matnning aynan o'zi, raqam o'rnida `{code}`).
-4. `server-update.sh` ni ishga tushiring.
+1. eskiz.uz da hisob oching, shartnoma tuzing va hisobni to'ldiring.
+2. Kabinetda SMS shablonini tasdiqlating, masalan: `Birga ilovasi: tasdiqlash kodi 123456`.
+3. Server (0.9.1, `.env` qo'lda ochilmaydi; parol ko'rinmasdan yoziladi va hech qayerda chiqmaydi):
+   `ssh -t famserver "bash /opt/famillyapp/backend/deploy/set-sms.sh"`
+   Skript e-pochta, parol, tasdiqlangan matn (kod o'rnida `{code}`) va jo'natuvchi nomini (standart `4546`) so'raydi, Eskiz hisobni qabul qilishini tekshiradi, keyin `.env` ning faqat shu qatorlarini o'zgartirib, xizmatni qayta ishga tushiradi. O'chirish (kodlar yana jurnalga): `--off`.
+4. Sinov kodi yo'q raqam bilan ilovaga kiring: SMS kelishi kerak.
 
 Eskiz SMS yubora olmasa, ilova `503 sms_failed` oladi va xato jamoa guruhiga ham keladi.
 

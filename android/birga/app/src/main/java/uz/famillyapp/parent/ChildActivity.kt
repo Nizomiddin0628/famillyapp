@@ -54,6 +54,57 @@ class ChildActivity : Screen() {
         load()
     }
 
+    override fun onPause() {
+        waiter.removeCallbacks(checkPlace)
+        super.onPause()
+    }
+
+    // --- "Hozir yangilash": the child's phone is asked where it is; the card waits for the answer ---
+
+    private val waiter = android.os.Handler(android.os.Looper.getMainLooper())
+
+    /** When the ask was made (elapsedRealtime); 0 = not waiting. */
+    private var askedAt = 0L
+
+    /** The time of the location on the card when the ask was made: a newer one is the answer. */
+    private var askedOver = ""
+    private var placeStatus: android.widget.TextView? = null
+    private val checkPlace = Runnable { pollPlace() }
+
+    private fun locateNow(shownAt: String) {
+        if (askedAt != 0L) return
+        askedAt = android.os.SystemClock.elapsedRealtime()
+        askedOver = shownAt
+        placeStatus?.text = "Soʻraldi. Bola telefoni joylashuvni odatda bir necha soniyada yuboradi; internet yoki push boʻlmasa, 2 daqiqagacha."
+        call("POST", "children/$child/locate/") { reply ->
+            if (failed(reply)) {
+                askedAt = 0L
+                placeStatus?.text = ""
+                return@call
+            }
+            waiter.postDelayed(checkPlace, 5_000L)
+        }
+    }
+
+    private fun pollPlace() {
+        if (askedAt == 0L) return
+        work({ Api.call(this, "GET", "children/$child/location/").obj?.optJSONObject("location") }) { location ->
+            val at = location?.optString("recorded_at").orEmpty()
+            if (at.isNotEmpty() && at != askedOver) {
+                askedAt = 0L
+                notice("Joylashuv yangilandi")
+                load()
+                return@work
+            }
+            if (android.os.SystemClock.elapsedRealtime() - askedAt > 3 * 60_000L) {
+                askedAt = 0L
+                placeStatus?.text = "Bola telefoni javob bermadi: u oʻchgan, internetsiz yoki joylashuv oʻchirilgan boʻlishi mumkin. Keyinroq yana urinib koʻring."
+                return@work
+            }
+            waiter.postDelayed(checkPlace, 5_000L)
+        }
+    }
+
     private fun load() {
         work({
             val info = Api.call(this, "GET", "children/$child/")
@@ -154,7 +205,7 @@ class ChildActivity : Screen() {
             card.addView(row)
         }
         // Exercises done without a task (practice) are shown too: the parent sees the effort.
-        val free = (0 until counted.length()).map { counted.getJSONObject(it) }.filter { it.optString("kind") != "run" && it.isNull("task") }
+        val free = (0 until counted.length()).map { counted.getJSONObject(it) }.filter { it.optString("kind") !in setOf("run", "walk") && it.isNull("task") }
         for (workout in free) {
             val exercise = uz.famillyapp.health.Exercises.byCode(workout.optString("kind")) ?: continue
             val amount = if (exercise.timed) workout.optInt("seconds") else workout.optInt("count")
@@ -388,6 +439,11 @@ class ChildActivity : Screen() {
             place.addView(Ui.gap(this, 10))
             place.addView(Ui.button(this, "Xaritada ochish") { showOnMap(lat, lon, name) })
         }
+        place.addView(Ui.gap(this, 8))
+        val shownAt = location?.optString("recorded_at").orEmpty()
+        place.addView(Ui.button(this, "Hozir yangilash", primary = false) { locateNow(shownAt) })
+        placeStatus = text(if (askedAt != 0L) "Soʻraldi. Bola telefonining javobi kutilmoqda…" else "", 13f, R.color.text_second)
+        place.addView(placeStatus)
         place.addView(Ui.gap(this, 8))
         place.addView(Ui.button(this, "Kun davomidagi yoʻl", primary = false) {
             open(RouteActivity::class.java, "child" to child, "name" to name, "family" to family)

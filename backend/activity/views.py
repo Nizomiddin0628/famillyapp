@@ -16,7 +16,7 @@ from families.authentication import DeviceAuthentication, IsApprovedDevice
 from families.models import Device
 from push import services as push
 
-from . import alerts
+from . import alerts, locate
 from .models import Alert, DeviceDailyUsage, LocationPoint
 from .serializers import (
     AlertPageSerializer,
@@ -115,7 +115,8 @@ class DeviceLocationView(DeviceView):
 class DeviceSosView(DeviceView):
     @extend_schema(request=SosSerializer, responses={201: None}, tags=["device"])
     def post(self, request):
-        """The SOS button. Every adult of the family gets an urgent push with the child's location."""
+        """The SOS button. Every adult of the family gets an urgent push with the child's location, and
+        a Telegram message if they linked the bot."""
         serializer = SosSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
@@ -127,6 +128,9 @@ class DeviceSosView(DeviceView):
         # A child pressing the button again and again within half a minute gives one alert.
         if alerts.first_in(f"sos:{child.pk}", 30):
             alerts.raise_alert(child, Alert.Kind.SOS, device=device, data={"has_location": "latitude" in data})
+            from tgbot import services as telegram  # tgbot's report reads this app's models
+
+            telegram.sos(child, data.get("latitude"), data.get("longitude"))
         return Response(status=status.HTTP_201_CREATED)
 
 
@@ -187,10 +191,12 @@ class ChildLocationDayView(APIView):
 class ChildLocateView(APIView):
     @extend_schema(request=None, responses={202: LocateResponseSerializer}, tags=["location"])
     def post(self, request, child_id):
-        """ "Update now": the child's phones are asked to send a fresh location within seconds."""
+        """ "Update now": the child's phones are asked to send a fresh location within seconds (by push),
+        or at their next check of the rules (about 2 minutes) when push does not reach them."""
         child = get_child(request.user, child_id)
         requested = alerts.first_in(f"locate:{child.pk}", 30)
         if requested:
+            locate.ask(child.pk)
             push.notify_child(child.pk, "locate_now", high_priority=True)
         return Response({"requested": requested}, status=status.HTTP_202_ACCEPTED)
 

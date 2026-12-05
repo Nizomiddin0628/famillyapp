@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Family app API
-  version: 0.9.0
+  version: 0.9.1
   description: Backend for the parent app and the child companion app.
 paths:
   /api/v1/auth/code/:
@@ -339,8 +339,9 @@ paths:
   /api/v1/children/{child_id}/locate/:
     post:
       operationId: v1_children_locate_create
-      description: '"Update now": the child''s phones are asked to send a fresh location
-        within seconds.'
+      description: |-
+        "Update now": the child's phones are asked to send a fresh location within seconds (by push),
+        or at their next check of the rules (about 2 minutes) when push does not reach them.
       parameters:
       - in: path
         name: child_id
@@ -829,8 +830,9 @@ paths:
   /api/v1/device/sos/:
     post:
       operationId: v1_device_sos_create
-      description: The SOS button. Every adult of the family gets an urgent push with
-        the child's location.
+      description: |-
+        The SOS button. Every adult of the family gets an urgent push with the child's location, and
+        a Telegram message if they linked the bot.
       tags:
       - device
       requestBody:
@@ -2574,13 +2576,18 @@ components:
         walk_m:
           type: integer
           description: 'Walked: the steps less the runs'' steps, times the stride
-            (from the height).'
+            (from the height); or the GPS walks if more.'
+        walk_gps_m:
+          type: integer
+          description: The day's walks with GPS (Yurish), on the map.
         run_m:
           type: integer
         kcal:
           type: integer
           description: Walking, runs and exercises, estimated from the weight.
         runs:
+          type: integer
+        walks:
           type: integer
         exercises:
           type: integer
@@ -2598,7 +2605,8 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/WorkoutRoute'
-          description: Runs (with their route) and exercises, in the order done.
+          description: Walks and runs (with their route) and exercises, in the order
+            done.
       required:
       - body_known
       - date
@@ -2608,7 +2616,9 @@ components:
       - run_m
       - runs
       - steps
+      - walk_gps_m
       - walk_m
+      - walks
       - weight_kg
       - workouts
     DayList:
@@ -2635,13 +2645,18 @@ components:
         walk_m:
           type: integer
           description: 'Walked: the steps less the runs'' steps, times the stride
-            (from the height).'
+            (from the height); or the GPS walks if more.'
+        walk_gps_m:
+          type: integer
+          description: The day's walks with GPS (Yurish), on the map.
         run_m:
           type: integer
         kcal:
           type: integer
           description: Walking, runs and exercises, estimated from the weight.
         runs:
+          type: integer
+        walks:
           type: integer
         exercises:
           type: integer
@@ -2652,7 +2667,9 @@ components:
       - run_m
       - runs
       - steps
+      - walk_gps_m
       - walk_m
+      - walks
     DayTask:
       type: object
       description: One task on one day, with that day's hand-in (null = not handed
@@ -2967,8 +2984,8 @@ components:
               format: double
             maxItems: 3
             minItems: 3
-          description: 'Runs only: [[latitude, longitude, seconds from the start],
-            ...], at most 6000 points.'
+          description: 'Walks and runs only: [[latitude, longitude, seconds from the
+            start], ...], at most 6000 points.'
           maxItems: 6000
         task:
           type: string
@@ -3000,6 +3017,14 @@ components:
       - jumping_jack
       - pullup
       - plank
+      - lunge
+      - high_knees
+      - situp
+      - glute_bridge
+      - toe_touch
+      - wall_sit
+      - jump_rope
+      - one_leg
       type: string
       description: |-
         * `pushup` - Push-ups
@@ -3007,6 +3032,14 @@ components:
         * `jumping_jack` - Jumping jacks
         * `pullup` - Pull-ups
         * `plank` - Plank (seconds)
+        * `lunge` - Lunges
+        * `high_knees` - High knees
+        * `situp` - Sit-ups
+        * `glute_bridge` - Glute bridges
+        * `toe_touch` - Toe touches
+        * `wall_sit` - Wall sit (seconds)
+        * `jump_rope` - Rope jumps
+        * `one_leg` - Standing on one leg (seconds)
     Family:
       type: object
       properties:
@@ -3745,6 +3778,14 @@ components:
             * `jumping_jack` - Jumping jacks
             * `pullup` - Pull-ups
             * `plank` - Plank (seconds)
+            * `lunge` - Lunges
+            * `high_knees` - High knees
+            * `situp` - Sit-ups
+            * `glute_bridge` - Glute bridges
+            * `toe_touch` - Toe touches
+            * `wall_sit` - Wall sit (seconds)
+            * `jump_rope` - Rope jumps
+            * `one_leg` - Standing on one leg (seconds)
           oneOf:
           - $ref: '#/components/schemas/ExerciseEnum'
           - $ref: '#/components/schemas/BlankEnum'
@@ -3830,6 +3871,9 @@ components:
           type: integer
         walk_m_today:
           type: integer
+        walk_gps_m_today:
+          type: integer
+          description: 'Walks with GPS today: their routes are on the day''s map.'
         kcal_today:
           type: integer
         kcal_week:
@@ -3851,6 +3895,7 @@ components:
       - run_m_week
       - steps_goal
       - steps_today
+      - walk_gps_m_today
       - walk_m_today
       - week
       - weight_kg
@@ -4512,6 +4557,14 @@ components:
             * `jumping_jack` - Jumping jacks
             * `pullup` - Pull-ups
             * `plank` - Plank (seconds)
+            * `lunge` - Lunges
+            * `high_knees` - High knees
+            * `situp` - Sit-ups
+            * `glute_bridge` - Glute bridges
+            * `toe_touch` - Toe touches
+            * `wall_sit` - Wall sit (seconds)
+            * `jump_rope` - Rope jumps
+            * `one_leg` - Standing on one leg (seconds)
           oneOf:
           - $ref: '#/components/schemas/ExerciseEnum'
           - $ref: '#/components/schemas/BlankEnum'
@@ -4595,6 +4648,14 @@ components:
             * `jumping_jack` - Jumping jacks
             * `pullup` - Pull-ups
             * `plank` - Plank (seconds)
+            * `lunge` - Lunges
+            * `high_knees` - High knees
+            * `situp` - Sit-ups
+            * `glute_bridge` - Glute bridges
+            * `toe_touch` - Toe touches
+            * `wall_sit` - Wall sit (seconds)
+            * `jump_rope` - Rope jumps
+            * `one_leg` - Standing on one leg (seconds)
           oneOf:
           - $ref: '#/components/schemas/ExerciseEnum'
           - $ref: '#/components/schemas/BlankEnum'
@@ -4817,13 +4878,13 @@ components:
           maximum: 9223372036854775807
           minimum: 0
           format: int64
-          description: Runs.
+          description: Walks and runs.
         steps:
           type: integer
           maximum: 9223372036854775807
           minimum: 0
           format: int64
-          description: Steps taken during a run.
+          description: Steps taken during a walk or run.
         kcal:
           type: integer
           maximum: 9223372036854775807
@@ -4874,19 +4935,37 @@ components:
     WorkoutKindEnum:
       enum:
       - run
+      - walk
       - pushup
       - squat
       - jumping_jack
       - pullup
       - plank
+      - lunge
+      - high_knees
+      - situp
+      - glute_bridge
+      - toe_touch
+      - wall_sit
+      - jump_rope
+      - one_leg
       type: string
       description: |-
         * `run` - Run
+        * `walk` - Walk
         * `pushup` - Push-ups
         * `squat` - Squats
         * `jumping_jack` - Jumping jacks
         * `pullup` - Pull-ups
         * `plank` - Plank (seconds)
+        * `lunge` - Lunges
+        * `high_knees` - High knees
+        * `situp` - Sit-ups
+        * `glute_bridge` - Glute bridges
+        * `toe_touch` - Toe touches
+        * `wall_sit` - Wall sit (seconds)
+        * `jump_rope` - Rope jumps
+        * `one_leg` - Standing on one leg (seconds)
     WorkoutResult:
       type: object
       properties:
@@ -4902,7 +4981,8 @@ components:
       - workout
     WorkoutRoute:
       type: object
-      description: 'With the run''s route: one day''s screen (lists leave it out).'
+      description: 'With the walk''s or run''s route: one day''s screen (lists leave
+        it out).'
       properties:
         id:
           type: string
@@ -4941,13 +5021,13 @@ components:
           maximum: 9223372036854775807
           minimum: 0
           format: int64
-          description: Runs.
+          description: Walks and runs.
         steps:
           type: integer
           maximum: 9223372036854775807
           minimum: 0
           format: int64
-          description: Steps taken during a run.
+          description: Steps taken during a walk or run.
         kcal:
           type: integer
           maximum: 9223372036854775807
@@ -4965,8 +5045,8 @@ components:
           readOnly: true
           nullable: true
         route:
-          description: 'Runs: [[latitude, longitude, seconds from the start], ...]
-            as the phone''s GPS gave them.'
+          description: 'Walks and runs: [[latitude, longitude, seconds from the start],
+            ...] as the phone''s GPS gave them.'
       required:
       - client_id
       - date
@@ -5023,8 +5103,8 @@ components:
               format: double
             maxItems: 3
             minItems: 3
-          description: 'Runs only: [[latitude, longitude, seconds from the start],
-            ...], at most 6000 points.'
+          description: 'Walks and runs only: [[latitude, longitude, seconds from the
+            start], ...], at most 6000 points.'
           maxItems: 6000
       required:
       - client_id

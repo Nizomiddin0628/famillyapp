@@ -191,7 +191,9 @@ class DeviceHeartbeatView(APIView):
         serializer = HeartbeatSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         services.record_heartbeat(request.auth, serializer.validated_data)
-        return Response({"server_time": timezone.now()})
+        from activity import locate  # activity's models depend on families'
+
+        return locate.mark(Response({"server_time": timezone.now()}), request.auth.child_id)
 
 
 # --- Family settings, invites and members ------------------------------------------------------

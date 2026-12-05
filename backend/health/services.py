@@ -12,7 +12,7 @@ from tasks import services as tasks
 from tasks.models import Task
 
 from . import calories
-from .models import DailySteps, Kind, Workout
+from .models import MOVES, DailySteps, Kind, Workout
 
 DAYS_BACK = 7  # how old a day the phones may still send (a phone that was offline for a week)
 WEEK = 7
@@ -88,8 +88,8 @@ def record_workout(data: dict, *, device=None, user=None) -> tuple[Workout, bool
     child = device.child if device is not None else None
     owner = _owner(child, user)
     if data.get("route"):
-        if data["kind"] != Kind.RUN:
-            raise ApiError("invalid_route", "Only a run has a route.")
+        if data["kind"] not in MOVES:
+            raise ApiError("invalid_route", "Only a walk or a run has a route.")
         data["route"] = clean_route(data["route"])
     person = body_of(child=child, user=user, on=data["date"])
     data["kcal"] = calories.workout_kcal(data["kind"], data.get("count", 0), data.get("seconds", 0), data.get("distance_m", 0), person)
@@ -130,18 +130,27 @@ def _hand_in(device, workout: Workout, task_id) -> str:
 
 
 def summary(day: date, steps: int, workouts: list, person: calories.Body) -> dict:
-    """One day of one person: steps, metres walked (steps less the runs' steps, by the stride) and
-    run, and the calories of the walking, the runs and the exercises."""
+    """One day of one person: steps, metres walked and run, and the calories of the walking, the
+    runs and the exercises.
+
+    Walked: the steps less the runs' steps, by the stride; or the day's GPS walks if those came to
+    more (a phone without a step counter, or left at home). The steps of a GPS walk are in the
+    day's steps already, so the two are never added: the walking's calories come from the larger.
+    """
     runs = [w for w in workouts if w.kind == Kind.RUN]
-    walked = calories.walk_m(steps, sum(w.steps for w in runs), person)
+    walks = [w for w in workouts if w.kind == Kind.WALK]
+    walk_gps = sum(w.distance_m for w in walks)
+    walked = max(calories.walk_m(steps, sum(w.steps for w in runs), person), walk_gps)
     return {
         "date": day,
         "steps": steps,
         "walk_m": walked,
+        "walk_gps_m": walk_gps,
         "run_m": sum(w.distance_m for w in runs),
-        "kcal": calories.walk_kcal(walked, person) + sum(w.kcal for w in workouts),
+        "kcal": calories.walk_kcal(walked, person) + sum(w.kcal for w in workouts if w.kind != Kind.WALK),
         "runs": len(runs),
-        "exercises": len(workouts) - len(runs),
+        "walks": len(walks),
+        "exercises": len(workouts) - len(runs) - len(walks),
     }
 
 
@@ -191,6 +200,7 @@ def _person(kind: str, pk, name: str, steps_goal: int, run_goal_m, days: list[da
         "run_m_today": sum(w.distance_m for w in runs if w.date == today),
         "run_m_week": sum(w.distance_m for w in runs),
         "walk_m_today": week[-1]["walk_m"],
+        "walk_gps_m_today": week[-1]["walk_gps_m"],
         "kcal_today": week[-1]["kcal"],
         "kcal_week": sum(d["kcal"] for d in week),
         **_body_fields(person),

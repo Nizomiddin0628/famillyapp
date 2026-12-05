@@ -5,6 +5,7 @@ from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from activity import locate
 from families.access import get_child
 from families.authentication import DeviceAuthentication, IsApprovedDevice
 from families.models import Device
@@ -100,7 +101,7 @@ class DeviceRulesView(DeviceView):
         else:
             response = Response(DeviceRulesSerializer({**data, "server_time": timezone.now()}).data)
         response["ETag"] = etag
-        return response
+        return locate.mark(response, request.auth.child_id)
 
 
 class DeviceAppsView(DeviceView):

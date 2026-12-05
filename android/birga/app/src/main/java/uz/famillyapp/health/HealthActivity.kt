@@ -127,8 +127,8 @@ class HealthActivity : BaseActivity() {
             HealthSync.stepsNow(this, who)
             HealthSync.flushNow(this, who)
             val page = HealthSync.load(this, who, family)
-            // Today's run on the map: the routes come with the day, fetched only when there was a run.
-            if ((mine(page)?.optInt("run_m_today") ?: 0) > 0) HealthSync.day(this, who, "", "")
+            // Today's walks and runs on the map: the routes come with the day, fetched only when there was one.
+            if (moved(mine(page))) HealthSync.day(this, who, "", "")
             runOnUiThread { if (alive) draw(page ?: HealthSync.cached(this, who)) }
         }
     }
@@ -150,13 +150,16 @@ class HealthActivity : BaseActivity() {
         return (0 until people.length()).map { people.getJSONObject(it) }.firstOrNull { it.optString("kind") == "adult" && it.optString("id") == me }
     }
 
+    /** A walk or run with a route today (the server's numbers). */
+    private fun moved(mine: JSONObject?): Boolean = (mine?.optInt("run_m_today") ?: 0) > 0 || (mine?.optInt("walk_gps_m_today") ?: 0) > 0
+
     private fun exerciseTasks(): List<TaskItem> =
         if (child) Lists.tasks(Queues.parse(Store.getString(this, Store.TASKS))).filter { it.exercise.isNotEmpty() } else emptyList()
 
     private fun draw(page: JSONObject?) {
         val tasks = if (child) Store.getString(this, Store.TASKS) else ""
         val today = HealthSync.cachedDay(this, who, "")
-        val key = "${page}|${Steps.today(this)}|${Steps.allowed(this)}|$tasks|${RunService.running}|${today?.optString("date")}|${today?.optInt("run_m")}"
+        val key = "${page}|${Steps.today(this)}|${Steps.allowed(this)}|$tasks|${RunService.running}|${today?.optString("date")}|${today?.optInt("run_m")}|${today?.optInt("walks")}"
         if (key == shown) return
         shown = key
         body.removeAllViews()
@@ -172,7 +175,7 @@ class HealthActivity : BaseActivity() {
         }
         body.addView(exercisesCard())
         body.addView(Ui.gap(this, 12))
-        body.addView(runCard(mine))
+        body.addView(moveCard(mine))
         body.addView(Ui.gap(this, 12))
         mine?.optJSONArray("week")?.let {
             body.addView(weekCard(it))
@@ -278,11 +281,10 @@ class HealthActivity : BaseActivity() {
             card.addView(frame, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 170)))
             surface.show(routes, live = false)
             card.addView(Ui.gap(this, 6))
-            card.addView(Ui.label(this, "Yugurish: ${Format.km(routes.sumOf { Route.length(it) })} km", 13f, R.color.text_second))
+            card.addView(Ui.label(this, "Xaritadagi yoʻl: ${Format.km(routes.sumOf { Route.length(it) })} km", 13f, R.color.text_second))
         } else {
             maps.destroy()
-            val ran = (mine?.optInt("run_m_today") ?: 0) > 0
-            card.addView(Ui.label(this, if (ran) "Yoʻl internet boʻlganda chiqadi." else "Yugursang, yoʻling shu yerda xaritada chiqadi.", 14f, R.color.text_second))
+            card.addView(Ui.label(this, if (moved(mine)) "Yoʻl internet boʻlganda chiqadi." else "Yurish yoki yugurishni boshlasang, yoʻling shu yerda xaritada chiqadi.", 14f, R.color.text_second))
         }
         card.addView(Ui.gap(this, 10))
         val buttons = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
@@ -390,35 +392,40 @@ class HealthActivity : BaseActivity() {
         return card
     }
 
-    private fun runCard(mine: JSONObject?): View {
+    /** Walking and running with the map: two buttons, or "Ochish" while one is going on. */
+    private fun moveCard(mine: JSONObject?): View {
         val card = Ui.card(this, R.color.teal, 28)
-        val row = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        val words = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        words.addView(Ui.label(this, "Yugurish", 18f, R.color.on_saffron, heading = true))
+        card.addView(Ui.label(this, "Yurish va yugurish", 18f, R.color.on_saffron, heading = true))
         val today = mine?.optInt("run_m_today") ?: 0
+        val walked = mine?.optInt("walk_gps_m_today") ?: 0
         val goal = mine?.optInt("run_goal_m") ?: 0
         val line = when {
-            RunService.running -> "Davom etmoqda: ${Format.km(RunService.distanceM)} km"
-            today > 0 -> "Bugun: ${Format.km(today.toDouble())} km" + if (goal > 0) " / ${Format.km(goal.toDouble())} km" else ""
-            goal > 0 -> "Bugungi maqsad: ${Format.km(goal.toDouble())} km"
-            else -> "Ekran oʻchsa ham sanaydi"
+            RunService.running -> "${RunService.title(RunService.kind)} davom etmoqda: ${Format.km(RunService.distanceM)} km"
+            today > 0 || walked > 0 -> listOfNotNull(
+                if (walked > 0) "yurdi ${Format.km(walked.toDouble())} km" else null,
+                if (today > 0) "yugurdi ${Format.km(today.toDouble())} km" + if (goal > 0) " / ${Format.km(goal.toDouble())} km" else "" else null,
+            ).joinToString(", ").replaceFirstChar { it.uppercase() }.let { "Bugun: $it" }
+            goal > 0 -> "Bugungi yugurish maqsadi: ${Format.km(goal.toDouble())} km"
+            else -> "Yoʻl xaritaga chiziladi, ekran oʻchsa ham sanaydi"
         }
-        words.addView(Ui.label(this, line, 14f, R.color.on_saffron, weight = 500))
-        row.addView(words, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        row.addView(Ui.label(this, if (RunService.running) "Ochish" else "Boshlash", 15f, R.color.on_brand, weight = 700).apply {
+        card.addView(Ui.label(this, line, 14f, R.color.on_saffron, weight = 500))
+        card.addView(Ui.gap(this, 12))
+        fun go(kind: String?, text: String): View = Ui.label(this, text, 16f, R.color.on_brand, weight = 700).apply {
             gravity = Gravity.CENTER
-            minHeight = Ui.dp(this@HealthActivity, 44)
-            setPadding(Ui.dp(this@HealthActivity, 14), 0, Ui.dp(this@HealthActivity, 14), 0)
+            minHeight = Ui.dp(this@HealthActivity, 48)
             background = Ui.rounded(this@HealthActivity, R.color.on_saffron, 16)
-        })
-        card.addView(row)
-        card.contentDescription = "Yugurish. $line"
-        Ui.tap(card, 28) {
-            startActivity(Intent(this, RunActivity::class.java).putExtra(RunActivity.EXTRA_WHO, who).putExtra(RunActivity.EXTRA_GOAL, goal))
+            Ui.tap(this, 16, onDark = true) {
+                val open = Intent(this@HealthActivity, RunActivity::class.java).putExtra(RunActivity.EXTRA_WHO, who).putExtra(RunActivity.EXTRA_GOAL, goal)
+                if (kind != null) open.putExtra(RunActivity.EXTRA_KIND, kind)
+                startActivity(open)
+            }
         }
+        if (RunService.running) {
+            card.addView(go(null, "Ochish"))
+        } else {
+            card.addView(Ui.pair(this, go(RunService.WALK, "Yurish"), go(RunService.RUN, "Yugurish"), 10))
+        }
+        card.contentDescription = "Yurish va yugurish. $line"
         return card
     }
 

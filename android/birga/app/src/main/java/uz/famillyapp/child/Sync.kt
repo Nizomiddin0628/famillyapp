@@ -59,13 +59,28 @@ object Sync {
         }
     }
 
-    /** A push asked where the phone is now ("Hozir yangila" on the parent's phone): a location at once, if allowed. */
+    /** A push asked where the phone is now ("Hozir yangilash" on the parent's phone): a location at once, if allowed. */
     fun locate(context: Context) {
         val app = context.applicationContext
-        worker.execute {
-            if (Places.allowed(app)) Places.current(app, 8_000)?.let { place(app, it) }
-            locationsNow(app)
-        }
+        worker.execute { locateNow(app) }
+    }
+
+    private fun locateNow(context: Context) {
+        if (Places.allowed(context)) Places.current(context, 8_000)?.let { place(context, it) }
+        locationsNow(context)
+    }
+
+    /**
+     * The server's answers say when a parent asked where the phone is (X-Locate): without push
+     * that is how the ask arrives, at the next rules check (every 2 minutes) or heartbeat. The
+     * same ask comes in several answers; it is answered once. Runs on the thread of the call.
+     */
+    private fun answerLocate(context: Context, reply: Reply) {
+        val asked = reply.locate?.takeIf { it.isNotBlank() } ?: return
+        if (Store.getString(context, Store.LAST_LOCATE) == asked) return
+        Store.setString(context, Store.LAST_LOCATE, asked)
+        Journal.add(context, "PLACE", "asked by a parent")
+        locateNow(context)
     }
 
     /** A push said this phone may have been disconnected: the server's answer decides (a 401 unpairs it). */
@@ -169,6 +184,7 @@ object Sync {
         val token = activeToken(context) ?: return
         val reply = Api.call("GET", "device/rules/", token, etag = Store.rulesEtag(context))
         if (!seen(context, reply)) return
+        answerLocate(context, reply)
         val json = reply.json
         if (reply.status == 200 && json != null) {
             Decider.parseTime(json.optString("server_time"))?.let { TrueTime.learn(it, SystemClock.elapsedRealtime()) }
@@ -194,6 +210,7 @@ object Sync {
         uz.famillyapp.PushInbox.saved(context).takeIf { it.isNotEmpty() }?.let { body.put("fcm_token", it) }
         val reply = Api.call("POST", "device/heartbeat/", token, body, timeoutMs = timeoutMs)
         if (!seen(context, reply)) return false
+        if (event == null) worker.execute { answerLocate(context, reply) }
         val json = reply.json
         if (reply.ok && json != null) {
             Decider.parseTime(json.optString("server_time"))?.let { TrueTime.learn(it, SystemClock.elapsedRealtime()) }

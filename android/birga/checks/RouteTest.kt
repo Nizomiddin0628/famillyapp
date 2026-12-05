@@ -46,6 +46,7 @@ fun main() {
     check("a short run is left as it is", Route.thin(steady) === steady)
 
     check("2.5 km at 32 kg: 80 kcal", Burn.run(2500.0, 32) == 80)
+    check("a 2 km walk at 40 kg: 40 kcal, half a run's", Burn.of("walk", 2000.0, 40) == 40 && Burn.of("run", 2000.0, 40) == 80)
     check("the usual weights: a child 32, an adult 70", Burn.usualWeight(true) == 32 && Burn.usualWeight(false) == 70)
 
     println(if (failures == 0) "ALL OK" else "$failures FAILED")

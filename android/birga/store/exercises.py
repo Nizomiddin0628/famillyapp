@@ -202,6 +202,165 @@ def pictures():
     plank.stroke(path([(16, 51), (16, 59)]), SAFFRON, 2.2)
     plank.stroke(path([(86, 37), (86, 45)]), SAFFRON, 2.2)
     p["ex_plank_a"] = plank
+
+    # --- 0.11: lunge, from the side, facing right ---
+    lstand = Picture("Lunge: standing tall, hands on the hips.")
+    lstand.floor(shadow=(62, 16))
+    lstand.limb((59, 46), (60, 59), (59, 71), (66, 72), far=True)
+    lstand.limb((58, 25), (52, 35), (57, 43), far=True)
+    lstand.torso((60, 23), (60, 45))
+    lstand.limb((61, 45), (62, 58), (61, 71), (68, 72))
+    lstand.limb((61, 25), (68, 35), (63, 43))
+    lstand.head(61, 13)
+    lstand.move((76, 62), (96, 62))
+    p["ex_lunge_a"] = lstand
+
+    ldown = Picture("Lunge: a big step forward, both knees bent, the back knee near the floor.")
+    ldown.floor(shadow=(58, 30))
+    ldown.limb((54, 51), (41, 66), (29, 69), (25, 72), far=True)
+    ldown.limb((54, 30), (48, 40), (53, 48), far=True)
+    ldown.torso((56, 29), (56, 50))
+    ldown.limb((57, 50), (75, 51), (76, 71), (83, 72))
+    ldown.limb((57, 30), (64, 40), (59, 48))
+    ldown.head(57, 18)
+    ldown.move((100, 62), (100, 40))
+    p["ex_lunge_b"] = ldown
+
+    # --- High knees, from the side, facing right ---
+    def knee_up(near_up):
+        pic = Picture("High knees: one knee up to the hips, running on the spot." if near_up else "High knees: the other knee up.")
+        pic.floor(shadow=(62, 14))
+        if near_up:
+            pic.limb((59, 46), (60, 59), (59, 71), (66, 72), far=True)
+            pic.limb((58, 25), (66, 33), (73, 28), far=True)
+        else:
+            pic.limb((59, 46), (72, 47), (71, 60), (77, 61), far=True)
+            pic.limb((58, 25), (52, 34), (57, 41), far=True)
+        pic.torso((60, 23), (60, 45))
+        if near_up:
+            pic.limb((61, 45), (74, 46), (73, 59), (79, 60))
+            pic.limb((61, 25), (55, 34), (60, 41))
+        else:
+            pic.limb((61, 45), (62, 58), (61, 71), (68, 72))
+            pic.limb((61, 25), (69, 33), (76, 28))
+        pic.head(61, 13)
+        pic.move((92, 64), (92, 46))
+        return pic
+
+    p["ex_knees_a"] = knee_up(True)
+    p["ex_knees_b"] = knee_up(False)
+
+    # --- Sit-up, from the side, the head to the left ---
+    slie = Picture("Sit-up: lying on the back, knees bent, feet on the floor.")
+    slie.floor(shadow=(54, 40))
+    slie.limb((57, 66), (72, 49), (85, 70), (91, 71), far=True)
+    slie.torso((31, 65), (58, 67))
+    slie.limb((59, 67), (75, 50), (88, 70), (94, 71))
+    slie.limb((33, 64), (41, 58), (47, 61))
+    slie.head(21, 63)
+    slie.move((30, 52), (42, 36))
+    p["ex_situp_a"] = slie
+
+    sup = Picture("Sit-up: the body up towards the knees.")
+    sup.floor(shadow=(66, 30))
+    sup.limb((57, 66), (72, 49), (85, 70), (91, 71), far=True)
+    sup.torso((50, 42), (58, 66))
+    sup.limb((59, 67), (75, 50), (88, 70), (94, 71))
+    sup.limb((51, 44), (60, 48), (68, 47))
+    sup.head(50, 31)
+    sup.move((36, 40), (26, 58))
+    p["ex_situp_b"] = sup
+
+    # --- Glute bridge, from the side, the head to the left ---
+    blie = Picture("Glute bridge: lying on the back, knees bent, hips on the floor.")
+    blie.floor(shadow=(54, 40))
+    blie.limb((55, 66), (73, 50), (84, 70), (90, 71), far=True)
+    blie.limb((28, 69), (40, 70), (51, 70))
+    blie.torso((27, 66), (56, 67))
+    blie.limb((57, 67), (76, 50), (87, 70), (93, 71))
+    blie.head(17, 64)
+    blie.move((56, 58), (56, 42))
+    p["ex_bridge_a"] = blie
+
+    bup = Picture("Glute bridge: hips up, shoulders, hips and knees in one line.")
+    bup.floor(shadow=(54, 40))
+    bup.limb((50, 52), (73, 46), (84, 70), (90, 71), far=True)
+    bup.limb((28, 69), (40, 70), (51, 70))
+    bup.torso((27, 66), (52, 52))
+    bup.limb((53, 52), (76, 46), (87, 70), (93, 71))
+    bup.head(17, 65)
+    bup.stroke(path([(20, 58), (82, 34)]), SAFFRON, 2.2)
+    p["ex_bridge_b"] = bup
+
+    # --- Toe touch, from the side, facing right ---
+    reach = Picture("Toe touch: standing straight, arms up.")
+    reach.floor(shadow=(62, 16))
+    reach.limb((59, 46), (60, 59), (59, 71), (66, 72), far=True)
+    reach.limb((59, 25), (65, 15), (69, 5), far=True)
+    reach.torso((60, 24), (60, 45))
+    reach.limb((61, 45), (62, 58), (61, 71), (68, 72))
+    reach.head(59, 13)
+    reach.limb((62, 25), (69, 16), (74, 6))
+    reach.move((80, 18), (88, 42))
+    p["ex_toes_a"] = reach
+
+    touch = Picture("Toe touch: bent forward from the hips, knees straight, hands at the toes.")
+    touch.floor(shadow=(64, 20))
+    touch.limb((55, 44), (57, 58), (57, 71), (64, 72), far=True)
+    touch.limb((73, 53), (70, 62), (67, 70), far=True)
+    touch.torso((57, 43), (74, 52))
+    touch.limb((57, 44), (59, 58), (59, 71), (66, 72))
+    touch.limb((75, 53), (73, 62), (70, 70))
+    touch.head(84, 57)
+    touch.move((100, 64), (100, 40))
+    p["ex_toes_b"] = touch
+
+    # --- Wall sit, from the side, the back to a wall on the left ---
+    wall = Picture("Wall sit: the back against the wall, thighs level, knees at a right angle, held.")
+    wall.line([(34, 6), (34, 73)], GREY, 3.2)
+    wall.floor(x1=34, shadow=(56, 16))
+    wall.limb((41, 48), (59, 48), (59, 71), (66, 72), far=True)
+    wall.limb((40, 27), (49, 33), (57, 36), far=True)
+    wall.torso((41, 26), (41, 47))
+    wall.limb((42, 48), (62, 48), (62, 71), (69, 72))
+    wall.limb((42, 27), (52, 32), (60, 34))
+    wall.head(42, 15)
+    wall.stroke(path([(56, 48), (56, 54), (62, 54)]), SAFFRON, 2.2)
+    p["ex_wallsit_a"] = wall
+
+    # --- Jumping rope, from the front ---
+    def rope(up):
+        lift = 7 if up else 0
+        pic = Picture("Jumping rope: in the air, the rope under the feet." if up else "Jumping rope: on the toes, the rope over the head.")
+        pic.floor(shadow=(60, 12 if up else 14))
+        pic.limb((56, 46 - lift), (56, 59 - lift), (57, 71 - lift))
+        pic.limb((64, 46 - lift), (64, 59 - lift), (63, 71 - lift))
+        pic.torso((60, 24 - lift), (60, 45 - lift))
+        pic.limb((53, 25 - lift), (46, 35 - lift), (41, 43 - lift))
+        pic.limb((67, 25 - lift), (74, 35 - lift), (79, 43 - lift))
+        pic.head(60, 13 - lift)
+        if up:
+            pic.stroke(f"M41,{43 - lift} C36,90 84,90 79,{43 - lift}", GREY, 2)
+            pic.move((96, 62), (96, 46))
+        else:
+            pic.stroke("M41,43 C34,-14 86,-14 79,43", GREY, 2)
+        return pic
+
+    p["ex_rope_a"] = rope(False)
+    p["ex_rope_b"] = rope(True)
+
+    # --- One leg, from the front ---
+    leg = Picture("One leg: standing on one foot, the other knee up, arms out, held.")
+    leg.floor(shadow=(58, 10))
+    leg.limb((57, 46), (57, 59), (58, 71))
+    leg.limb((63, 46), (69, 53), (67, 63))
+    leg.torso((60, 24), (60, 45))
+    leg.limb((53, 25), (42, 27), (31, 29))
+    leg.limb((67, 25), (78, 27), (89, 29))
+    leg.head(60, 13)
+    leg.stroke(path([(24, 38), (24, 20)]), SAFFRON, 2.2)
+    leg.stroke(path([(96, 38), (96, 20)]), SAFFRON, 2.2)
+    p["ex_oneleg_a"] = leg
     return p
 
 

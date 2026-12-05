@@ -182,7 +182,7 @@ class ExerciseActivity : BaseActivity() {
         } else {
             // No camera: the phone counts as before.
             pick(false)
-            android.widget.Toast.makeText(this, "Kamera ruxsati berilmadi: kamerasiz, telefon sensori bilan sanaymiz", android.widget.Toast.LENGTH_LONG).show()
+            android.widget.Toast.makeText(this, "Kamera ruxsati berilmadi: kamerasiz sanaymiz", android.widget.Toast.LENGTH_LONG).show()
         }
     }
 
@@ -201,7 +201,12 @@ class ExerciseActivity : BaseActivity() {
         }
         methods.addView(method("Kamera bilan (AI)", line, chosen = camera, enabled = hasCamera) { pick(true) })
         methods.addView(Ui.gap(this, 8))
-        methods.addView(method("Kamerasiz: telefon sensori", exercise.phone + " Kamera ishlamasa.", chosen = !camera, enabled = true) { pick(false) })
+        val without = when (exercise.sensing) {
+            Sensing.TIMER -> "Kamerasiz: vaqtni telefon sanaydi"
+            Sensing.TAP -> "Kamerasiz: ekranga bosib sanaysiz"
+            else -> "Kamerasiz: telefon sensori"
+        }
+        methods.addView(method(without, exercise.phone + " Kamera ishlamasa.", chosen = !camera, enabled = true) { pick(false) })
     }
 
     private fun setTarget(value: Int) {

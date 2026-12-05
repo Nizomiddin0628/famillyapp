@@ -86,10 +86,15 @@ object Route {
 
 /**
  * The calories the phone shows at once, the same way the server works them out (health/calories.py):
- * a run is about 1 kcal per kg per km. The server's number is the one kept.
+ * a run is about 1 kcal per kg per km, a walk about half that. The server's number is the one kept.
  */
 object Burn {
     fun run(metres: Double, weightKg: Int): Int = (weightKg * metres / 1000).roundToInt()
+
+    fun walk(metres: Double, weightKg: Int): Int = (0.5 * weightKg * metres / 1000).roundToInt()
+
+    /** [kind] "walk" or "run". */
+    fun of(kind: String, metres: Double, weightKg: Int): Int = if (kind == "walk") walk(metres, weightKg) else run(metres, weightKg)
 
     /** The weight used until the family types it in: the usual for a child of about 10, or an adult. */
     fun usualWeight(child: Boolean): Int = if (child) 32 else 70

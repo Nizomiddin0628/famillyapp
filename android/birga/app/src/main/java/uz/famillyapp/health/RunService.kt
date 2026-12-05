@@ -17,27 +17,25 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.location.Location
-import android.location.LocationListener
-import android.location.LocationManager
 import android.media.AudioManager
 import android.media.ToneGenerator
 import android.os.Build
-import android.os.Bundle
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.SystemClock
+import uz.famillyapp.lib.Gps
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.Instant
 import java.util.UUID
 
 /**
- * A run, kept going while the phone is in a pocket with the screen off: a foreground service of
- * the "location" kind with its own notification. Distance from GPS fixes (no Google libraries:
- * the phone's own LocationManager), steps from the step counter. Every fix that counts is kept as
- * a point of the route (0.10): the map shows it live, and it goes to the server with the run.
- * The run screen (RunActivity) reads the numbers from here.
+ * A walk or a run (0.11: either), kept going while the phone is in a pocket with the screen off: a
+ * foreground service of the "location" kind with its own notification. Distance from location
+ * fixes (lib/Gps: Google's fused location, or the phone's own GPS), steps from the step counter.
+ * Every fix that counts is kept as a point of the route: the map shows it live, and it goes to the
+ * server with the walk or run. The screen (RunActivity) reads the numbers from here.
  */
 class RunService : Service() {
 
@@ -47,6 +45,9 @@ class RunService : Service() {
         const val ACTION_RESUME = "resume"
         const val ACTION_STOP = "stop"
         const val EXTRA_WHO = "who"
+        const val EXTRA_KIND = "kind"
+        const val RUN = "run"
+        const val WALK = "walk"
 
         private const val CHANNEL = "run"
         private const val NOTIFICATION = 3
@@ -59,6 +60,11 @@ class RunService : Service() {
 
         @Volatile
         var running = false
+            private set
+
+        /** [WALK] or [RUN]: the one going on, or the last one. */
+        @Volatile
+        var kind = RUN
             private set
 
         @Volatile
@@ -81,6 +87,16 @@ class RunService : Service() {
         /** Whether GPS has given a usable fix yet. */
         @Volatile
         var located = false
+            private set
+
+        /** The last fix's accuracy in metres (any fix, also one too rough to count); -1 before the first. */
+        @Volatile
+        var accuracyM = -1f
+            private set
+
+        /** When the last fix came (elapsedRealtime); 0 before the first. */
+        @Volatile
+        var lastFixAt = 0L
             private set
 
         @Volatile
@@ -113,16 +129,28 @@ class RunService : Service() {
             return ((activeMs + now) / 1000L).toInt()
         }
 
-        fun command(context: Context, action: String, who: String = HealthSync.CHILD) {
-            val intent = Intent(context, RunService::class.java).setAction(action).putExtra(EXTRA_WHO, who)
-            if (action == ACTION_START) context.startForegroundService(intent) else context.startService(intent)
+        /** False when Android refused to start the service (the reason is in the journal). */
+        fun command(context: Context, action: String, who: String = HealthSync.CHILD, kind: String = RUN): Boolean {
+            val intent = Intent(context, RunService::class.java).setAction(action).putExtra(EXTRA_WHO, who).putExtra(EXTRA_KIND, kind)
+            return try {
+                if (action == ACTION_START) context.startForegroundService(intent) else context.startService(intent)
+                true
+            } catch (e: Exception) {
+                uz.famillyapp.child.Journal.add(context, "ERROR", "run service did not start: ${e.javaClass.simpleName}")
+                false
+            }
         }
 
         fun canStart(context: Context): Boolean =
             context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
 
-        fun gpsOn(context: Context): Boolean =
-            context.getSystemService(LocationManager::class.java)?.isProviderEnabled(LocationManager.GPS_PROVIDER) == true
+        /** Only the approximate location is allowed (Android 12 and newer let people choose it): too rough for a route. */
+        fun onlyApproximate(context: Context): Boolean =
+            !canStart(context) && context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+
+        fun gpsOn(context: Context): Boolean = Gps.switchedOn(context)
+
+        fun title(kind: String): String = if (kind == WALK) "Yurish" else "Yugurish"
     }
 
     private val handler = Handler(Looper.getMainLooper())
@@ -132,18 +160,7 @@ class RunService : Service() {
     private var lastCounter = -1L
     private var kilometres = 0
     private var tones: ToneGenerator? = null
-
-    private val location = object : LocationListener {
-        override fun onLocationChanged(location: Location) = moved(location)
-
-        // Before Android 11 these are not optional: a phone turning GPS off would crash the app.
-        override fun onProviderEnabled(provider: String) {}
-
-        override fun onProviderDisabled(provider: String) {}
-
-        @Deprecated("Called by Android 10 and older only.")
-        override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
-    }
+    private var feed: Gps.Feed? = null
 
     private val stepCounter = object : SensorEventListener {
         override fun onSensorChanged(event: SensorEvent) {
@@ -167,7 +184,7 @@ class RunService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
-            ACTION_START -> start(intent.getStringExtra(EXTRA_WHO) ?: HealthSync.CHILD)
+            ACTION_START -> start(intent.getStringExtra(EXTRA_WHO) ?: HealthSync.CHILD, intent.getStringExtra(EXTRA_KIND) ?: RUN)
             ACTION_PAUSE -> if (running && !paused) {
                 activeMs += SystemClock.elapsedRealtime() - resumedAt
                 paused = true
@@ -186,9 +203,10 @@ class RunService : Service() {
         return START_NOT_STICKY
     }
 
-    private fun start(forWho: String) {
+    private fun start(forWho: String, what: String) {
         if (running) return
         who = forWho
+        kind = if (what == WALK) WALK else RUN
         // Android wants the notification within seconds of the start, and refuses a "location"
         // service without the location permission (the run screen asks for it first).
         try {
@@ -206,6 +224,8 @@ class RunService : Service() {
         distanceM = 0.0
         steps = 0
         located = false
+        accuracyM = -1f
+        lastFixAt = 0L
         activeMs = 0L
         resumedAt = SystemClock.elapsedRealtime()
         startedAt = Instant.now().toString()
@@ -221,9 +241,10 @@ class RunService : Service() {
         } catch (e: Exception) {
             null
         }
-        try {
-            getSystemService(LocationManager::class.java)?.requestLocationUpdates(LocationManager.GPS_PROVIDER, 2_000L, 0f, location, Looper.getMainLooper())
-        } catch (e: SecurityException) {
+        val fixes = Gps.Feed(this) { moved(it) }
+        feed = fixes
+        if (!fixes.start()) {
+            running = false
             stopSelfNow()
             return
         }
@@ -235,7 +256,10 @@ class RunService : Service() {
     }
 
     private fun moved(fix: Location) {
-        if (!running || paused) return
+        if (!running) return
+        lastFixAt = SystemClock.elapsedRealtime()
+        accuracyM = if (fix.hasAccuracy()) fix.accuracy else 0f
+        if (paused) return
         if (fix.hasAccuracy() && fix.accuracy > WORST_ACCURACY_M) return
         located = true
         val before = last
@@ -248,8 +272,9 @@ class RunService : Service() {
         val metres = before.distanceTo(fix)
         val seconds = (fix.time - before.time) / 1000f
         if (seconds <= 0f || metres / seconds > FASTEST_MPS) return
-        // Small moves are mostly GPS noise while standing: they add up only once they are real.
-        if (metres < 3f) return
+        // Small moves are mostly GPS noise while standing: they add up only once they are real,
+        // the rougher the fix the more is needed.
+        if (metres < maxOf(3f, accuracyM * 0.4f)) return
         distanceM += metres
         last = fix
         keep(fix)
@@ -275,7 +300,7 @@ class RunService : Service() {
         paused = false
         val body = JSONObject()
             .put("client_id", UUID.randomUUID().toString())
-            .put("kind", "run")
+            .put("kind", kind)
             .put("method", "gps")
             .put("date", Steps.day())
             .put("started_at", startedAt)
@@ -296,11 +321,8 @@ class RunService : Service() {
 
     private fun stopSelfNow() {
         handler.removeCallbacks(ticker)
-        try {
-            getSystemService(LocationManager::class.java)?.removeUpdates(location)
-        } catch (e: Exception) {
-            // Never started.
-        }
+        feed?.stop()
+        feed = null
         getSystemService(SensorManager::class.java)?.unregisterListener(stepCounter)
         tones?.release()
         tones = null
@@ -319,17 +341,17 @@ class RunService : Service() {
 
     private fun notification(): Notification {
         val manager = getSystemService(NotificationManager::class.java)
-        manager?.createNotificationChannel(NotificationChannel(CHANNEL, "Yugurish", NotificationManager.IMPORTANCE_LOW))
+        manager?.createNotificationChannel(NotificationChannel(CHANNEL, "Yurish va yugurish", NotificationManager.IMPORTANCE_LOW))
         val open = PendingIntent.getActivity(
             this,
             3,
-            Intent(this, RunActivity::class.java).putExtra(RunActivity.EXTRA_WHO, who).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            Intent(this, RunActivity::class.java).putExtra(RunActivity.EXTRA_WHO, who).putExtra(RunActivity.EXTRA_KIND, kind).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val line = "${Format.km(distanceM)} km · ${Format.clock(seconds())}" + if (paused) " · pauza" else ""
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_notify)
-            .setContentTitle("Yugurish")
+            .setContentTitle(title(kind))
             .setContentText(line)
             .setContentIntent(open)
             .setOngoing(true)

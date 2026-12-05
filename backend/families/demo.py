@@ -190,12 +190,12 @@ def build(reset: bool = False):
             started_at=started, count=count, seconds=seconds, task=item, kcal=kcal,
         )
 
-    def run(day, distance_m, seconds_per_km, at, child=None, user=None, turn=0.0):
+    def run(day, distance_m, seconds_per_km, at, child=None, user=None, turn=0.0, kind="run"):
         points = route(distance_m, seconds_per_km, turn)
         seconds = points[-1][2]
-        kcal = calories.workout_kcal("run", 0, seconds, distance_m, body_of(child=child, user=user, on=day))
+        kcal = calories.workout_kcal(kind, 0, seconds, distance_m, body_of(child=child, user=user, on=day))
         Workout.objects.create(
-            child=child, user=user, client_id=uuid.uuid4(), kind="run", method="gps", date=day,
+            child=child, user=user, client_id=uuid.uuid4(), kind=kind, method="gps", date=day,
             started_at=timezone.make_aware(datetime.combine(day, at)), seconds=seconds, distance_m=distance_m,
             steps=round(distance_m * 1.3), route=points, kcal=kcal,
         )
@@ -207,4 +207,9 @@ def build(reset: bool = False):
     run(week[-4], 2500, 371, time(17, 5), child=ali, turn=1.2)
     run(week[-3], 900, 455, time(16, 40), child=laylo, turn=2.4)
     run(week[-2], 3100, 361, time(7, 10), user=parent, turn=0.6)
+    # Walks (0.9.1): Laylo with the grandmother in the park today, the grandmother on her own yesterday.
+    run(week[-1], 1200, 780, time(17, 30), child=laylo, turn=3.6, kind="walk")
+    run(week[-2], 2000, 720, time(8, 0), user=guardian, turn=4.8, kind="walk")
+    workout(laylo, None, Exercise.JUMP_ROPE, week[-1], 40, 45, "camera")
+    workout(ali, None, Exercise.LUNGE, week[-2], 12, 50, "camera")
     return family, True

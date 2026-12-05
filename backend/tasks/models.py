@@ -14,13 +14,26 @@ class Category(models.TextChoices):
 
 
 class Exercise(models.TextChoices):
-    """What the phone can count (health app). Plank is held, so it is counted in seconds."""
+    """What the phone can count (health app). The plank, the wall sit and standing on one leg are
+    held, so they are counted in seconds (TIMED)."""
 
     PUSHUP = "pushup", "Push-ups"
     SQUAT = "squat", "Squats"
     JUMPING_JACK = "jumping_jack", "Jumping jacks"
     PULLUP = "pullup", "Pull-ups"
     PLANK = "plank", "Plank (seconds)"
+    # 0.9.1 (app 0.11)
+    LUNGE = "lunge", "Lunges"
+    HIGH_KNEES = "high_knees", "High knees"
+    SITUP = "situp", "Sit-ups"
+    GLUTE_BRIDGE = "glute_bridge", "Glute bridges"
+    TOE_TOUCH = "toe_touch", "Toe touches"
+    WALL_SIT = "wall_sit", "Wall sit (seconds)"
+    JUMP_ROPE = "jump_rope", "Rope jumps"
+    ONE_LEG = "one_leg", "Standing on one leg (seconds)"
+
+
+TIMED = {Exercise.PLANK, Exercise.WALL_SIT, Exercise.ONE_LEG}
 
 
 class Audience(models.TextChoices):

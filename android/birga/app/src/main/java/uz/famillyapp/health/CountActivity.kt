@@ -106,7 +106,7 @@ class CountActivity : BaseActivity(), SensorEventListener {
         sensor = when (exercise.sensing) {
             Sensing.PROXIMITY -> sensors?.getDefaultSensor(Sensor.TYPE_PROXIMITY)
             Sensing.MOTION -> sensors?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
-            Sensing.TIMER -> null
+            Sensing.TIMER, Sensing.TAP -> null
         }
         manual = exercise.sensing != Sensing.TIMER && sensor == null
         when {

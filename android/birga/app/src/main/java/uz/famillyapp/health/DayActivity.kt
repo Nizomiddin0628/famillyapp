@@ -115,7 +115,7 @@ class DayActivity : BaseActivity() {
             body.addView(card)
         } else {
             val card = Ui.card(this, R.color.brand_tint)
-            card.addView(Ui.label(this, "Bu kuni yugurish yoʻq. Xaritaga yugurish yoʻli yoziladi: Sogʻlom hayot, Yugurish.", 14f))
+            card.addView(Ui.label(this, "Bu kuni yurish yoki yugurish yozilmagan. Xaritaga yoʻl yoziladi: Sogʻlom hayot → Yurish yoki Yugurish → Boshlash.", 14f))
             body.addView(card)
         }
         body.addView(Ui.gap(this, 10))
@@ -135,7 +135,7 @@ class DayActivity : BaseActivity() {
 
         val workouts = day.optJSONArray("workouts")?.let { list -> (0 until list.length()).map { list.getJSONObject(it) } }.orEmpty()
         val list = Ui.card(this, radiusDp = 28)
-        list.addView(Ui.label(this, "Mashqlar va yugurish", 16f, weight = 700))
+        list.addView(Ui.label(this, "Yurish, yugurish va mashqlar", 16f, weight = 700))
         if (workouts.isEmpty()) list.addView(Ui.label(this, "Bu kuni yozilmagan.", 14f, R.color.text_second))
         for (workout in workouts) list.addView(row(workout))
         body.addView(list)
@@ -162,9 +162,9 @@ class DayActivity : BaseActivity() {
 
     private fun row(workout: JSONObject): View {
         val kind = workout.optString("kind")
-        val run = kind == "run"
+        val run = kind == RunService.RUN || kind == RunService.WALK
         val exercise = Exercises.byCode(kind)
-        val title = if (run) "Yugurish" else exercise?.name ?: kind
+        val title = if (run) RunService.title(kind) else exercise?.name ?: kind
         val seconds = workout.optInt("seconds")
         val metres = workout.optInt("distance_m").toDouble()
         val line = when {

@@ -308,3 +308,58 @@ class RouteAndCaloriesTests(HealthTestCase):
         self.assertEqual(self.guardian().patch(child, {"weight_kg": 30}, format="json").status_code, 403)
         saved = self.client.patch(child, {"weight_kg": 31, "height_cm": 135}, format="json").data
         self.assertEqual((saved["weight_kg"], saved["height_cm"]), (31, 135))
+
+
+class WalksAndMoreExercisesTests(HealthTestCase):
+    """0.9.1: walks with GPS and a route, as runs; eight more exercises, three of them held."""
+
+    def walk_body(self, **fields):
+        return {"kind": "walk", "method": "gps", "seconds": 1200, "distance_m": 1500, "steps": 2000, "route": loop(), **fields}
+
+    def test_a_walk_keeps_its_route_and_half_a_runs_calories(self):
+        self.client.patch(f"/api/v1/children/{self.child_id}/", {"weight_kg": 30, "height_cm": 140}, format="json")
+        saved = self.workout(**self.walk_body())
+        self.assertEqual(saved.status_code, 201, saved.data)
+        self.assertEqual(saved.data["workout"]["kcal"], round(0.5 * 30 * 1.5))
+        day = self.phone.get("/api/v1/device/health/day/").data
+        self.assertEqual((day["walk_gps_m"], day["walks"], day["runs"], day["exercises"]), (1500, 1, 0, 0))
+        self.assertEqual(len(day["workouts"][0]["route"]), 130)
+        me = self.phone.get("/api/v1/device/health/").data["me"]
+        self.assertEqual((me["walk_gps_m_today"], me["walk_m_today"]), (1500, 1500))
+
+    def test_steps_and_a_gps_walk_are_never_added_up(self):
+        self.client.patch(f"/api/v1/children/{self.child_id}/", {"weight_kg": 40, "height_cm": 150}, format="json")
+        stride = 0.414 * 1.5
+        # The step counter already has the walk's steps: the larger of the two is the day's walking.
+        self.phone.put("/api/v1/device/steps/", {"date": self.today.isoformat(), "steps": 6000}, format="json")
+        self.workout(**self.walk_body())
+        me = self.phone.get("/api/v1/device/health/").data["me"]
+        walked = round(6000 * stride)
+        self.assertEqual(me["walk_m_today"], walked)
+        self.assertEqual(me["kcal_today"], round(0.5 * 40 * walked / 1000))
+        # Yesterday the step counter missed it (the phone had none, or no permission): the GPS walk is the walking.
+        yesterday = (self.today - timedelta(days=1)).isoformat()
+        self.phone.put("/api/v1/device/steps/", {"date": yesterday, "steps": 100}, format="json")
+        self.workout(**self.walk_body(distance_m=3000, date=yesterday))
+        day = self.phone.get("/api/v1/device/health/day/", {"date": yesterday}).data
+        self.assertEqual((day["walk_m"], day["walk_gps_m"], day["kcal"]), (3000, 3000, 60))
+
+    def test_the_new_exercises_count_and_hand_in(self):
+        Child.objects.filter(pk=self.child_id).update(birth_year=self.today.year - 10)
+        for kind in ("lunge", "high_knees", "situp", "glute_bridge", "toe_touch", "jump_rope"):
+            answer = self.workout(kind=kind, count=20, seconds=60, method="camera")
+            self.assertEqual(answer.status_code, 201, (kind, answer.data))
+            self.assertGreater(answer.data["workout"]["kcal"], 0, kind)
+        self.assertEqual(Workout.objects.get(kind="jump_rope").kcal, round(8.8 * 32 * 60 / 3600))
+        # The held ones count seconds against a task's target.
+        for held in ("wall_sit", "one_leg"):
+            task = self.exercise_task(exercise=held, target=30)
+            self.assertEqual(self.workout(kind=held, seconds=20, task=task["id"]).data["task_problem"], "target_not_reached")
+            self.assertEqual(self.workout(kind=held, seconds=31, task=task["id"]).data["task_problem"], "", held)
+        task = self.exercise_task(exercise="jump_rope", target=50)
+        self.assertEqual(self.workout(kind="jump_rope", count=50, task=task["id"]).data["task_problem"], "")
+
+    def test_a_walk_is_not_a_task_exercise(self):
+        body = {"child": self.child_id, "title": "Yurish", "requires_photo": False, "exercise": "walk", "exercise_target": 1000}
+        answer = self.client.post(f"/api/v1/families/{self.family_id}/tasks/", body, format="json")
+        self.assertEqual(answer.status_code, 400)

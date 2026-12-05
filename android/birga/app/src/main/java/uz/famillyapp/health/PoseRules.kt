@@ -142,6 +142,20 @@ class PoseCounter(val code: String) {
                 plank(frame, gap)
                 false
             }
+            "lunge" -> lunge(frame, timeMs)
+            "high_knees" -> highKnees(frame, timeMs)
+            "situp" -> situp(frame, timeMs)
+            "glute_bridge" -> bridge(frame, timeMs)
+            "toe_touch" -> toeTouch(frame, timeMs)
+            "jump_rope" -> jumpRope(frame, timeMs)
+            "wall_sit" -> {
+                wallSit(frame, gap)
+                false
+            }
+            "one_leg" -> {
+                oneLeg(frame, gap)
+                false
+            }
             else -> false
         }
         return counted
@@ -323,7 +337,231 @@ class PoseCounter(val code: String) {
         }
     }
 
+    // --- 0.11: more moves ----------------------------------------------------------------------
+
+    /**
+     * A lunge, from the side or the front: the lower of the two legs' rise (hips over the knee, in
+     * shin lengths, as for the squat) goes down when the front thigh is level with the floor. One
+     * leg is enough, so a lunge to either side counts.
+     */
+    private fun lunge(frame: PoseFrame, timeMs: Long): Boolean {
+        val legs = listOfNotNull(
+            legRise(frame, Joints.LEFT_HIP, Joints.LEFT_KNEE, Joints.LEFT_ANKLE),
+            legRise(frame, Joints.RIGHT_HIP, Joints.RIGHT_KNEE, Joints.RIGHT_ANKLE),
+        )
+        if (legs.isEmpty()) return unseen()
+        visible = true
+        val low = smoothed(legs.min())
+        val side = side(frame)
+        val hip = side?.hip
+        if (side != null && hip != null && low < LUNGE_SHALLOW && lean(side.shoulder, hip) > LUNGE_LEAN) {
+            badFrames++
+            if (formBroken()) tip = "Gavdani tik tuting: oldinga egilmang."
+        }
+        return bend(low, low = LUNGE_DOWN, high = LUNGE_UP, shallow = LUNGE_SHALLOW, timeMs = timeMs, minGapMs = 700L,
+            goDeep = "Qadam tashlab pastga tushing", goBack = "Turing", tooShallow = "Chuqurroq tushing: oldingi son yerga parallel boʻlsin.")
+    }
+
+    private val kneeUp = BooleanArray(2)
+    private val kneeBest = FloatArray(2) { Float.NaN }
+
+    /** High knees: each knee that comes up to the hips counts once; the legs are followed one by one. */
+    private fun highKnees(frame: PoseFrame, timeMs: Long): Boolean {
+        val legs = listOf(
+            legRise(frame, Joints.LEFT_HIP, Joints.LEFT_KNEE, Joints.LEFT_ANKLE),
+            legRise(frame, Joints.RIGHT_HIP, Joints.RIGHT_KNEE, Joints.RIGHT_ANKLE),
+        )
+        if (legs.all { it == null }) return unseen()
+        visible = true
+        if (!started) {
+            cue = "Toʻgʻri turing"
+            if (legs.all { it == null || it > KNEE_DOWN }) started = true
+            return false
+        }
+        cue = "Tizzalarni navbat bilan koʻtaring"
+        var any = false
+        for ((i, rise) in legs.withIndex()) {
+            if (rise == null) continue
+            if (kneeUp[i]) {
+                if (rise > KNEE_DOWN) kneeUp[i] = false
+                continue
+            }
+            when {
+                rise < KNEE_UP -> {
+                    kneeUp[i] = true
+                    kneeBest[i] = Float.NaN
+                    if (timeMs - lastCountAt >= 120L) {
+                        tip = ""
+                        any = counted(timeMs) || any
+                    }
+                }
+                rise < KNEE_HALF -> kneeBest[i] = if (kneeBest[i].isNaN()) rise else minOf(kneeBest[i], rise)
+                rise > KNEE_DOWN && !kneeBest[i].isNaN() -> {
+                    tip = "Tizzani bel balandligigacha koʻtaring."
+                    kneeBest[i] = Float.NaN
+                }
+            }
+        }
+        return any
+    }
+
+    /** A sit-up from the side: the angle at the hips (shoulder, hip, knee) closes as the body comes up. */
+    private fun situp(frame: PoseFrame, timeMs: Long): Boolean {
+        val side = side(frame) ?: return unseen()
+        val hip = side.hip ?: return unseen()
+        val knee = side.knee ?: return unseen()
+        visible = true
+        if (!started && !Geometry.lying(side.shoulder, hip)) {
+            cue = "Chalqancha yoting"
+            tip = "Kamerani yoningizga qoʻying: tanangiz yon tomondan koʻrinsin."
+            return false
+        }
+        val angle = smoothed(Geometry.angle(side.shoulder, hip, knee))
+        return bend(angle, low = SITUP_UP, high = SITUP_DOWN, shallow = SITUP_SHALLOW, timeMs = timeMs, minGapMs = 700L,
+            goDeep = "Koʻtariling", goBack = "Sekin yoting", tooShallow = "Koʻkragingizni tizzangizga yaqinroq koʻtaring.")
+    }
+
+    /** A glute bridge from the side: up when shoulder, hip and knee make one line. */
+    private fun bridge(frame: PoseFrame, timeMs: Long): Boolean {
+        val side = side(frame) ?: return unseen()
+        val hip = side.hip ?: return unseen()
+        val knee = side.knee ?: return unseen()
+        visible = true
+        if (!Geometry.lying(side.shoulder, knee)) {
+            cue = "Chalqancha yoting"
+            tip = "Kamerani yoningizga qoʻying: tanangiz yon tomondan koʻrinsin."
+            return false
+        }
+        // How far the line shoulder–hip–knee is from straight: about 40 with the hips down, near 0 up.
+        val off = smoothed(180f - Geometry.angle(side.shoulder, hip, knee))
+        return bend(off, low = BRIDGE_UP, high = BRIDGE_DOWN, shallow = BRIDGE_SHALLOW, timeMs = timeMs, minGapMs = 700L,
+            goDeep = "Tosni koʻtaring", goBack = "Sekin tushiring", tooShallow = "Tosni balandroq koʻtaring: yelka, tos va tizza bir chiziq boʻlsin.")
+    }
+
+    /**
+     * Touching the toes: how far the hands are above the hips, in thigh lengths (about 0.5 with the
+     * arms down, below -0.6 with the hands at the shins). Bent knees do not count (from the front they look
+     * straighter than they are, so only a clear bend is seen there).
+     */
+    private fun toeTouch(frame: PoseFrame, timeMs: Long): Boolean {
+        val hips = listOfNotNull(frame.seen(Joints.LEFT_HIP), frame.seen(Joints.RIGHT_HIP))
+        val knees = listOfNotNull(frame.seen(Joints.LEFT_KNEE), frame.seen(Joints.RIGHT_KNEE))
+        val wrists = listOfNotNull(frame.seen(Joints.LEFT_WRIST), frame.seen(Joints.RIGHT_WRIST))
+        if (hips.isEmpty() || knees.isEmpty() || wrists.isEmpty()) return unseen()
+        val hipY = hips.map { it.y }.average().toFloat()
+        val thigh = knees.map { it.y }.average().toFloat() - hipY
+        if (thigh < 1f) return unseen()
+        visible = true
+        val reach = smoothed(1f - (wrists.map { it.y }.average().toFloat() - hipY) / thigh)
+        val side = side(frame)
+        val legHip = side?.hip
+        val legKnee = side?.knee
+        val legAnkle = side?.ankle
+        if (side != null && legHip != null && legKnee != null && legAnkle != null && reach < TOE_SHALLOW &&
+            Geometry.angle(legHip, legKnee, legAnkle) < TOE_KNEE
+        ) {
+            badFrames++
+            if (formBroken()) tip = "Tizzalarni bukmang: oyoqlar toʻgʻri tursin."
+        }
+        return bend(reach, low = TOE_DOWN, high = TOE_UP, shallow = TOE_SHALLOW, timeMs = timeMs, minGapMs = 800L,
+            goDeep = "Engashib oyoq uchiga tegining", goBack = "Rostlaning", tooShallow = "Pastroq engashing: qoʻllar oyoq uchiga yetsin.")
+    }
+
+    /** Where the feet stand on the floor (picture y), learnt from the frames: the lowest the ankles get. */
+    private var floorY = Float.NaN
+
+    /** Jumping rope from the front: one count each time both feet leave the floor and land again. */
+    private fun jumpRope(frame: PoseFrame, timeMs: Long): Boolean {
+        val pairs = listOf(Joints.LEFT_KNEE to Joints.LEFT_ANKLE, Joints.RIGHT_KNEE to Joints.RIGHT_ANKLE).mapNotNull { (k, a) ->
+            val knee = frame.seen(k)
+            val ankle = frame.seen(a)
+            if (knee != null && ankle != null) knee to ankle else null
+        }
+        if (pairs.isEmpty()) return unseen()
+        val shin = pairs.map { (knee, ankle) -> Geometry.distance(knee, ankle) }.average().toFloat()
+        if (shin < 1f) return unseen()
+        visible = true
+        val y = pairs.map { it.second.y }.average().toFloat()
+        // Down in the picture is a bigger y. The floor follows the person slowly if they step closer or away.
+        floorY = if (floorY.isNaN() || y > floorY) y else floorY + (y - floorY) * FLOOR_DRIFT
+        val lift = (floorY - y) / shin
+        cue = "Sakrang"
+        if (!deep) {
+            if (lift > JUMP_UP) deep = true
+            return false
+        }
+        if (lift < JUMP_DOWN) {
+            deep = false
+            if (timeMs - lastCountAt >= 200L) {
+                tip = ""
+                return counted(timeMs)
+            }
+        }
+        return false
+    }
+
+    /** Sitting against a wall: held while the thighs are about level with the floor. */
+    private fun wallSit(frame: PoseFrame, gapMs: Long) {
+        val side = side(frame) ?: run {
+            unseen()
+            return
+        }
+        val rise = rise(frame, side) ?: run {
+            unseen()
+            return
+        }
+        visible = true
+        if (smoothed(rise) < WALL_SIT) {
+            cue = "Ushlab turing"
+            tip = ""
+            heldMs += gapMs
+        } else {
+            cue = "Pastroq oʻtiring"
+            tip = "Sonlar yerga parallel boʻlsin: tizzalar toʻgʻri burchak."
+        }
+    }
+
+    /** Standing on one leg: held while one foot is well off the floor. */
+    private fun oneLeg(frame: PoseFrame, gapMs: Long) {
+        val lk = frame.seen(Joints.LEFT_KNEE)
+        val la = frame.seen(Joints.LEFT_ANKLE)
+        val rk = frame.seen(Joints.RIGHT_KNEE)
+        val ra = frame.seen(Joints.RIGHT_ANKLE)
+        if (lk == null || la == null || rk == null || ra == null) {
+            unseen()
+            return
+        }
+        val shin = (Geometry.distance(lk, la) + Geometry.distance(rk, ra)) / 2
+        if (shin < 1f) {
+            unseen()
+            return
+        }
+        visible = true
+        if (abs(la.y - ra.y) / shin > ONE_LEG_UP) {
+            cue = "Ushlab turing"
+            tip = ""
+            heldMs += gapMs
+        } else {
+            cue = "Bir oyoqni koʻtaring"
+            tip = "Tizzani bel balandligiga koʻtaring."
+        }
+    }
+
     // --- Shared parts --------------------------------------------------------------------------
+
+    /** How high one hip is above its knee, in shin lengths: about 1 standing, 0 with the thigh level. */
+    private fun legRise(frame: PoseFrame, h: Int, k: Int, a: Int): Float? {
+        val hip = frame.seen(h) ?: return null
+        val knee = frame.seen(k) ?: return null
+        val ankle = frame.seen(a) ?: return null
+        val shin = Geometry.distance(knee, ankle)
+        if (shin < 1f) return null
+        return (knee.y - hip.y) / shin
+    }
+
+    /** How far the line hip→shoulder leans from upright, in degrees. */
+    private fun lean(shoulder: Joint, hip: Joint): Float =
+        Math.toDegrees(kotlin.math.atan2(abs(shoulder.x - hip.x).toDouble(), abs(hip.y - shoulder.y).toDouble())).toFloat()
 
     /**
      * A bending move (push-up, squat): [angle] (the elbow's angle; for the squat the hips' height
@@ -448,6 +686,42 @@ class PoseCounter(val code: String) {
 
         // Push-up and plank: shoulder, hip and ankle in a line.
         const val STRAIGHT_BODY = 155f
+
+        // Lunge: the lower leg's rise, as the squat's; the back's lean judged from the side.
+        const val LUNGE_DOWN = 0.40f
+        const val LUNGE_UP = 0.80f
+        const val LUNGE_SHALLOW = 0.65f
+        const val LUNGE_LEAN = 35f
+
+        // High knees: one leg's rise; up near the hips' level, down again with the leg straight.
+        const val KNEE_UP = 0.35f
+        const val KNEE_HALF = 0.60f
+        const val KNEE_DOWN = 0.75f
+
+        // Sit-up: the angle at the hips (shoulder, hip, knee).
+        const val SITUP_UP = 70f
+        const val SITUP_DOWN = 115f
+        const val SITUP_SHALLOW = 95f
+
+        // Glute bridge: degrees off a straight shoulder–hip–knee line.
+        const val BRIDGE_UP = 15f
+        const val BRIDGE_DOWN = 32f
+        const val BRIDGE_SHALLOW = 24f
+
+        // Toe touch: the hands' height over the hips in thigh lengths; the knee's angle that is "bent".
+        const val TOE_UP = 0.30f
+        const val TOE_DOWN = -0.60f
+        const val TOE_SHALLOW = -0.10f
+        const val TOE_KNEE = 150f
+
+        // Jumping rope: the feet's lift off the floor in shin lengths; how fast the floor follows.
+        const val JUMP_UP = 0.12f
+        const val JUMP_DOWN = 0.05f
+        const val FLOOR_DRIFT = 0.02f
+
+        // Wall sit: the rise held below this; one leg: the feet this many shins apart in height.
+        const val WALL_SIT = 0.45f
+        const val ONE_LEG_UP = 0.35f
 
         /** Bad form in at least this many frames and this share of a repetition's frames makes it not count. */
         const val BAD_FRAMES = 3

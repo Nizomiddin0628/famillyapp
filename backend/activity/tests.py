@@ -107,6 +107,22 @@ class LocationTests(PushTestCase):
         [message] = self.pushes("locate_now")
         self.assertTrue(message.high_priority)
 
+    def test_update_now_reaches_a_phone_without_push(self):
+        self.phone_token()
+        self.assertNotIn("X-Locate", self.phone.get("/api/v1/device/rules/"))
+        self.client.post(f"/api/v1/children/{self.child_id}/locate/")
+        rules = self.phone.get("/api/v1/device/rules/")
+        asked = rules["X-Locate"]
+        self.assertTrue(asked)
+        # A 304 carries it too, and so does the heartbeat: the phone answers the number once.
+        again = self.phone.get("/api/v1/device/rules/", HTTP_IF_NONE_MATCH=rules["ETag"])
+        self.assertEqual((again.status_code, again["X-Locate"]), (304, asked))
+        beat = self.phone.post("/api/v1/device/heartbeat/", {"app_version": "0.11"}, format="json")
+        self.assertEqual(beat["X-Locate"], asked)
+        # Pressed again within half a minute: the same ask, not a new one.
+        self.client.post(f"/api/v1/children/{self.child_id}/locate/")
+        self.assertEqual(self.phone.get("/api/v1/device/rules/")["X-Locate"], asked)
+
     def test_stranger_cannot_see_the_location(self):
         self.send_points(1)
         self.assertEqual(self.other_adult().get(f"/api/v1/children/{self.child_id}/location/").status_code, 404)
@@ -127,6 +143,23 @@ class SosTests(PushTestCase):
         self.assertEqual(Alert.objects.filter(kind="sos").count(), 1)
         feed = guardian.get(f"/api/v1/families/{self.family_id}/alerts/").data
         self.assertEqual((feed["unseen_count"], feed["alerts"][0]["kind"]), (1, "sos"))
+
+    def test_sos_also_goes_to_linked_telegram_chats(self):
+        from unittest import mock
+
+        from django.test import override_settings
+
+        from tgbot.models import TelegramLink
+
+        TelegramLink.objects.create(user=self.family.memberships.get().user, chat_id=555)
+        with override_settings(TELEGRAM_BOT_TOKEN="test"), mock.patch("tgbot.client.call", return_value={}) as call:
+            with self.captureOnCommitCallbacks(execute=True):
+                self.phone.post("/api/v1/device/sos/", {"latitude": "41.3", "longitude": "69.2"}, format="json")
+                self.phone.post("/api/v1/device/sos/", {"latitude": "41.3", "longitude": "69.2"}, format="json")
+            [(method, payload)] = [c.args for c in call.call_args_list]
+        self.assertEqual((method, payload["chat_id"]), ("sendMessage", 555))
+        self.assertIn("<b>Amir</b>", payload["text"])
+        self.assertIn("https://maps.google.com/?q=41.3,69.2", payload["text"])
 
     def test_sos_without_location_still_goes_out(self):
         self.assertEqual(self.phone.post("/api/v1/device/sos/", {}, format="json").status_code, 201)

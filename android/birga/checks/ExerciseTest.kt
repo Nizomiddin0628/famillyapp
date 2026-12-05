@@ -71,10 +71,18 @@ private fun counterFor(code: String): MotionCounter {
 
 fun main() {
     // --- The catalogue ---
-    check("five exercises with the server's codes", Exercises.all.map { it.code } == listOf("pushup", "squat", "jumping_jack", "pullup", "plank"))
+    check(
+        "thirteen exercises with the server's codes",
+        Exercises.all.map { it.code } == listOf(
+            "pushup", "squat", "jumping_jack", "pullup", "plank",
+            "lunge", "high_knees", "situp", "glute_bridge", "toe_touch", "wall_sit", "jump_rope", "one_leg",
+        ),
+    )
+    check("every exercise can be counted by the camera", Exercises.all.all { it.camera.isNotEmpty() })
+    check("sit-ups, bridges and toe touches are counted by a tap without the camera", Exercises.all.filter { it.sensing == uz.famillyapp.health.Sensing.TAP }.map { it.code } == listOf("situp", "glute_bridge", "toe_touch"))
     check("every exercise says how it is done and where the phone goes", Exercises.all.all { it.steps.size >= 3 && it.phone.isNotEmpty() && it.mistake.isNotEmpty() })
-    check("only the plank is timed", Exercises.all.filter { it.timed }.map { it.code } == listOf("plank"))
-    check("no plain apostrophes in the texts", Exercises.all.none { e -> (e.steps + e.phone + e.mistake + e.name).any { it.contains('\'') || it.contains('’') } })
+    check("the plank, the wall sit and one leg are timed", Exercises.all.filter { it.timed }.map { it.code } == listOf("plank", "wall_sit", "one_leg"))
+    check("no plain apostrophes in the texts", Exercises.all.none { e -> (e.steps + e.phone + e.mistake + e.name + e.camera).any { it.contains('\'') || it.contains('’') } })
 
     // --- Push-ups (proximity) ---
     val push = ProximityCounter()
@@ -109,6 +117,12 @@ fun main() {
 
     // --- Jumping jacks (pocket): two landings each ---
     check("20 jumping jacks (40 landings) count 20", jumps(counterFor("jumping_jack"), 40, 0.6, 5) == 20)
+
+    // --- 0.11: lunges, high knees and the rope (pocket) ---
+    check("10 lunges, 2 s each, count 10", moves(counterFor("lunge"), 10, 2.0, 0.22, 0.4f, 7) == 10)
+    check("walking about slowly is not a lunge", moves(counterFor("lunge"), 10, 2.0, 0.02, 0.4f, 8) == 0)
+    check("30 knee lifts (a landing each) count 30", jumps(counterFor("high_knees"), 30, 0.5, 9) == 30)
+    check("50 rope jumps count 50", jumps(counterFor("jump_rope"), 50, 0.5, 10) == 50)
 
     // --- Standing still ---
     val still = counterFor("squat")

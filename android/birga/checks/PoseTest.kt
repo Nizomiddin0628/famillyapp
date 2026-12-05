@@ -171,6 +171,202 @@ private fun bends(feeder: Feeder, reps: Int, top: Float, bottom: Float, make: (F
     repeat(FPS) { feeder.feed(make(top)) }
 }
 
+// --- 0.11: the new moves ---------------------------------------------------------------------------
+
+/** Joints given by hand, all clearly seen (both sides named). */
+private fun joints(vararg points: Pair<Int, Pair<Float, Float>>): PoseFrame =
+    PoseFrame(640, 480, points.associate { (type, p) -> type to Joint(p.first, p.second, SURE) })
+
+/**
+ * A lunge from the side, facing right: [drop] 0 standing to 1 with the front thigh level. The front
+ * leg is the left one, the back knee goes down towards the floor; [lean] the back's lean (degrees).
+ */
+private fun lunge(drop: Float, lean: Float = 5f): PoseFrame {
+    val hx = 300f
+    val hy = 220f + 110f * drop
+    val front = rad(90f * drop)
+    val fk = hx + 110f * sin(front).toFloat() to hy + 110f * cos(front).toFloat()
+    val bk = hx - 40f * drop to hy + 110f - 10f * drop
+    val sx = hx + 120f * sin(rad(lean)).toFloat()
+    val sy = hy - 120f * cos(rad(lean)).toFloat()
+    return PoseFrame(640, 480, mapOf(
+        Joints.LEFT_SHOULDER to Joint(sx, sy, SURE, -30f), Joints.RIGHT_SHOULDER to Joint(sx - 4, sy + 2, SURE, 30f),
+        Joints.LEFT_HIP to Joint(hx, hy, SURE, -30f), Joints.RIGHT_HIP to Joint(hx - 4, hy + 2, SURE, 30f),
+        Joints.LEFT_KNEE to Joint(fk.first, fk.second, SURE), Joints.LEFT_ANKLE to Joint(fk.first, fk.second + 110f, SURE),
+        Joints.RIGHT_KNEE to Joint(bk.first, bk.second, SURE), Joints.RIGHT_ANKLE to Joint(hx - 110f * drop - 10f, 440f, SURE),
+        Joints.NOSE to Joint(sx + 10, sy - 40, SURE),
+    ))
+}
+
+/** Facing the phone, [left] and [right] how far each knee is lifted: 0 down, 1 the thigh level. */
+private fun knees(left: Float, right: Float, lift: Float = 0f, rightFoot: Float = 0f): PoseFrame {
+    fun leg(x: Float, up: Float, foot: Float): Pair<Pair<Float, Float>, Pair<Float, Float>> {
+        val a = rad(90f * up)
+        val knee = x to 220f - lift + 110f * cos(a).toFloat()
+        return knee to (x to knee.second + 110f - foot)
+    }
+    val (lk, la) = leg(340f, left, 0f)
+    val (rk, ra) = leg(300f, right, rightFoot)
+    return joints(
+        Joints.LEFT_SHOULDER to (364f to 100f - lift), Joints.RIGHT_SHOULDER to (276f to 100f - lift),
+        Joints.LEFT_WRIST to (370f to 210f - lift), Joints.RIGHT_WRIST to (270f to 210f - lift),
+        Joints.LEFT_HIP to (340f to 220f - lift), Joints.RIGHT_HIP to (300f to 220f - lift),
+        Joints.LEFT_KNEE to lk, Joints.LEFT_ANKLE to (la.first to if (left == 0f) 440f - lift else la.second),
+        Joints.RIGHT_KNEE to rk, Joints.RIGHT_ANKLE to (ra.first to if (right == 0f) 440f - lift - rightFoot else ra.second),
+        Joints.NOSE to (320f to 50f - lift),
+    )
+}
+
+/** A sit-up from the side: [up] degrees the back has risen off the floor. */
+private fun situp(up: Float): Map<String, Pair<Float, Float>> {
+    val hx = 320f
+    val hy = 410f
+    val sx = hx - 120f * cos(rad(up)).toFloat()
+    val sy = hy - 120f * sin(rad(up)).toFloat()
+    return mapOf("shoulder" to (sx to sy), "elbow" to (sx + 20 to sy + 10), "wrist" to (sx + 40 to sy), "hip" to (hx to hy),
+        "knee" to (390f to 340f), "ankle" to (450f to 410f), "nose" to (sx - 15 to sy - 10))
+}
+
+/** A glute bridge from the side: [up] 0 the hips on the floor, 1 in line with shoulders and knees. */
+private fun bridge(up: Float): Map<String, Pair<Float, Float>> =
+    mapOf("shoulder" to (180f to 410f), "elbow" to (230f to 412f), "wrist" to (280f to 414f), "hip" to (300f to 410f - 38f * up),
+        "knee" to (400f to 340f), "ankle" to (440f to 410f), "nose" to (160f to 405f))
+
+/** Touching the toes from the side: [bend] degrees the body leans forward from upright; knees bent by [knee] degrees. */
+private fun toes(bend: Float, knee: Float = 0f): Map<String, Pair<Float, Float>> {
+    val hx = 320f
+    val hy = 250f
+    val sx = hx + 120f * sin(rad(bend)).toFloat()
+    val sy = hy - 120f * cos(rad(bend)).toFloat()
+    val kx = 325f + 110f * sin(rad(knee)).toFloat()
+    return mapOf("shoulder" to (sx to sy), "elbow" to (sx to sy + 75f), "wrist" to (sx to sy + 150f), "hip" to (hx to hy),
+        "knee" to (kx to 360f), "ankle" to (330f to 470f), "nose" to (sx + 20 to sy))
+}
+
+private fun newMoves() {
+    // --- Lunges ---
+    val lu = Feeder("lunge")
+    bends(lu, 10, 0f, 1f) { lunge(it) }
+    check("10 lunges count 10", lu.counter.count == 10)
+    check("... and leave no tip", lu.counter.tip.isEmpty())
+
+    val luHalf = Feeder("lunge")
+    bends(luHalf, 5, 0f, 0.6f) { lunge(it) }
+    check("half lunges do not count", luHalf.counter.count == 0)
+    check("... and say go deeper", luHalf.counter.tip.startsWith("Chuqurroq"))
+
+    val luLean = Feeder("lunge")
+    bends(luLean, 5, 0f, 1f) { lunge(it, lean = 15f + 50f * it) }
+    check("lunges bent far forward do not count", luLean.counter.count == 0)
+    check("... and say keep upright", luLean.counter.tip.contains("tik tuting"))
+
+    // --- High knees: left, right, left... 0.5 s each ---
+    val hk = Feeder("high_knees")
+    repeat(FPS) { hk.feed(knees(0f, 0f)) }
+    val each = FPS / 2
+    repeat(20) { rep ->
+        for (i in 0..each) {
+            val wave = (1 - cos(2 * Math.PI * i / each).toFloat()) / 2
+            hk.feed(if (rep % 2 == 0) knees(wave, 0f) else knees(0f, wave))
+        }
+    }
+    check("20 knee lifts count 20 (${hk.counter.count})", hk.counter.count == 20)
+
+    val hkLow = Feeder("high_knees")
+    repeat(FPS) { hkLow.feed(knees(0f, 0f)) }
+    repeat(6) { rep ->
+        for (i in 0..each) {
+            val wave = (1 - cos(2 * Math.PI * i / each).toFloat()) / 2 * 0.66f
+            hkLow.feed(if (rep % 2 == 0) knees(wave, 0f) else knees(0f, wave))
+        }
+    }
+    check("knees lifted only half way do not count", hkLow.counter.count == 0)
+    check("... and say lift to the hips", hkLow.counter.tip.startsWith("Tizzani"))
+
+    // --- Sit-ups ---
+    val su = Feeder("situp")
+    bends(su, 10, 0f, 75f) { frame(situp(it)) }
+    check("10 sit-ups count 10", su.counter.count == 10)
+
+    val suHalf = Feeder("situp")
+    bends(suHalf, 5, 0f, 50f) { frame(situp(it)) }
+    check("half sit-ups do not count", suHalf.counter.count == 0)
+    check("... and say come up closer", suHalf.counter.tip.startsWith("Koʻkragingizni"))
+
+    val suStand = Feeder("situp")
+    bends(suStand, 5, 178f, 80f) { frame(squat(it)) }
+    check("standing up the sit-up counts nothing", suStand.counter.count == 0)
+
+    // --- Glute bridges ---
+    val gb = Feeder("glute_bridge")
+    bends(gb, 12, 0f, 1f) { frame(bridge(it)) }
+    check("12 bridges count 12", gb.counter.count == 12)
+
+    val gbHalf = Feeder("glute_bridge")
+    bends(gbHalf, 5, 0f, 0.4f) { frame(bridge(it)) }
+    check("hips raised only a little do not count", gbHalf.counter.count == 0)
+    check("... and say raise them higher", gbHalf.counter.tip.startsWith("Tosni"))
+
+    val gbStand = Feeder("glute_bridge")
+    bends(gbStand, 5, 178f, 80f) { frame(squat(it)) }
+    check("standing up the bridge counts nothing", gbStand.counter.count == 0)
+
+    // --- Toe touches ---
+    val tt = Feeder("toe_touch")
+    bends(tt, 10, 0f, 120f) { frame(toes(it), depth = 50f) }
+    check("10 toe touches count 10", tt.counter.count == 10)
+
+    val ttHalf = Feeder("toe_touch")
+    bends(ttHalf, 5, 0f, 85f) { frame(toes(it), depth = 50f) }
+    check("bending only to the knees does not count", ttHalf.counter.count == 0)
+    check("... and says bend lower", ttHalf.counter.tip.startsWith("Pastroq"))
+
+    val ttKnees = Feeder("toe_touch")
+    bends(ttKnees, 5, 0f, 120f) { frame(toes(it, knee = if (it > 60f) 45f else 0f), depth = 50f) }
+    check("toe touches with the knees bent do not count", ttKnees.counter.count == 0)
+    check("... and say keep the knees straight", ttKnees.counter.tip.startsWith("Tizzalarni"))
+
+    // --- Jumping rope: 1.5 jumps a second, the feet 20 px (0.18 shin) off the floor ---
+    val jr = Feeder("jump_rope")
+    val shaky = Random(5)
+    repeat(FPS) { jr.feed(knees(0f, 0f)) }
+    repeat(30) {
+        for (i in 0 until 10) {
+            val wave = (1 - cos(2 * Math.PI * i / 10).toFloat()) / 2
+            val f = knees(0f, 0f, lift = 20f * wave)
+            jr.feed(PoseFrame(f.width, f.height, f.joints.mapValues { (_, p) -> Joint(p.x + (shaky.nextFloat() - 0.5f) * 3f, p.y + (shaky.nextFloat() - 0.5f) * 3f, p.likely) }))
+        }
+    }
+    repeat(FPS) { jr.feed(knees(0f, 0f)) }
+    check("30 rope jumps count 30 (${jr.counter.count})", jr.counter.count == 30)
+
+    val still = Feeder("jump_rope")
+    val calm = Random(9)
+    repeat(10 * FPS) {
+        val f = knees(0f, 0f)
+        still.feed(PoseFrame(f.width, f.height, f.joints.mapValues { (_, p) -> Joint(p.x + (calm.nextFloat() - 0.5f) * 3f, p.y + (calm.nextFloat() - 0.5f) * 3f, p.likely) }))
+    }
+    check("standing still with jittery joints is no jump", still.counter.count == 0)
+
+    // --- Wall sit and one leg: held ---
+    val ws = Feeder("wall_sit")
+    repeat(20 * FPS) { ws.feed(frontSquat(0.8f)) }
+    check("20 seconds of a wall sit are held (${ws.counter.heldMs} ms)", ws.counter.heldMs in 19_000L..20_100L)
+
+    val wsHigh = Feeder("wall_sit")
+    repeat(5 * FPS) { wsHigh.feed(frontSquat(0.3f)) }
+    check("sitting too high is not held", wsHigh.counter.heldMs == 0L)
+    check("... and says go lower", wsHigh.counter.tip.startsWith("Sonlar"))
+
+    val ol = Feeder("one_leg")
+    repeat(15 * FPS) { ol.feed(knees(0f, 0.8f)) }
+    check("15 seconds on one leg are held (${ol.counter.heldMs} ms)", ol.counter.heldMs in 14_000L..15_100L)
+
+    val both = Feeder("one_leg")
+    repeat(5 * FPS) { both.feed(knees(0f, 0f)) }
+    check("both feet down is not held", both.counter.heldMs == 0L)
+}
+
 fun main() {
     // --- Push-ups ---
     val push = Feeder("pushup")
@@ -312,6 +508,8 @@ fun main() {
     val empty = Feeder("squat")
     repeat(3 * FPS) { empty.feed(PoseFrame(640, 480, emptyMap())) }
     check("an empty picture counts nothing and asks to step into it", empty.counter.count == 0 && !empty.counter.visible && empty.counter.tip.startsWith("Butun tanangiz"))
+
+    newMoves()
 
     println(if (failures == 0) "ALL OK" else "$failures FAILED")
     if (failures > 0) kotlin.system.exitProcess(1)
