@@ -9,3 +9,10 @@ class InputImage private constructor() {
         fun fromMediaImage(image: Image, rotationDegrees: Int): InputImage = InputImage()
     }
 }
+
+/** ML Kit's PointF3D (getX, getY, getZ): a landmark's position with the model's depth. */
+abstract class PointF3D {
+    abstract val x: Float
+    abstract val y: Float
+    abstract val z: Float
+}

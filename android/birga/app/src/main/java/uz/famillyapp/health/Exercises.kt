@@ -75,7 +75,7 @@ object Exercises {
                 "Tovoningizga tayanib, turing. Bu bir marta.",
             ),
             mistake = "Tizzalar oyoq uchidan oldinga chiqmasin, orqa toʻgʻri tursin.",
-            camera = "Telefonni yon tomoningizga, 2–3 metr narida, bel balandligida tik qoʻying: kamera sizni yon tomondan koʻrsin.",
+            camera = "Telefonni roʻparangizga, 2–3 metr narida, bel balandligida tik qoʻying: boshdan oyoqqacha kadrga sigʻing. Yon tomondan turib ham sanaydi.",
             high = 1.3f,
             low = 0.2f,
             minGapMs = 900L,

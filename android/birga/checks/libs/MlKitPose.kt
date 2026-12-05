@@ -4,6 +4,7 @@ package com.google.mlkit.vision.pose
 import android.graphics.PointF
 import com.google.android.gms.tasks.Task
 import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.common.PointF3D
 import java.io.Closeable
 
 class Pose private constructor() {
@@ -11,7 +12,7 @@ class Pose private constructor() {
     val allPoseLandmarks: List<PoseLandmark> = emptyList()
 }
 
-class PoseLandmark private constructor(val landmarkType: Int, val position: PointF, val inFrameLikelihood: Float) {
+class PoseLandmark private constructor(val landmarkType: Int, val position: PointF, val position3D: PointF3D, val inFrameLikelihood: Float) {
     companion object {
         const val NOSE = 0
         const val LEFT_SHOULDER = 11

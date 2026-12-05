@@ -37,8 +37,11 @@ class ExerciseActivity : BaseActivity() {
     private lateinit var targetView: TextView
     private lateinit var methods: LinearLayout
 
-    /** Count with the camera (chosen once per exercise, kept on this phone). */
-    private var camera = false
+    /**
+     * Count with the camera: the usual way (0.9.3). Without a camera, or when its permission is
+     * refused, the phone's own sensors count instead; that choice is kept for the exercise.
+     */
+    private var camera = true
     private val hasCamera by lazy { packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY) }
     private fun prefs() = getSharedPreferences("health", Context.MODE_PRIVATE)
 
@@ -125,9 +128,12 @@ class ExerciseActivity : BaseActivity() {
         page.addView(Ui.gap(this, 12))
 
         // --- How it is counted ---
-        camera = hasCamera && prefs().getBoolean("camera_${exercise.code}", false)
+        // A new key: the camera is the default for everyone, also where 0.9 kept "no camera".
+        camera = hasCamera && prefs().getBoolean("count_camera_${exercise.code}", true)
         val counted = Ui.card(this, radiusDp = 28)
         counted.addView(Ui.label(this, "Qanday sanaladi", 15f, weight = 700))
+        counted.addView(Ui.gap(this, 2))
+        counted.addView(Ui.label(this, "Telefonni qoʻying, «Boshlash» ni bosing va kameradan 2–3 metr uzoqlashing.", 13f, R.color.text_second))
         counted.addView(Ui.gap(this, 8))
         methods = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         counted.addView(methods)
@@ -176,26 +182,26 @@ class ExerciseActivity : BaseActivity() {
         } else {
             // No camera: the phone counts as before.
             pick(false)
-            android.widget.Toast.makeText(this, "Kamera ruxsati berilmadi: telefon bilan sanaymiz", android.widget.Toast.LENGTH_LONG).show()
+            android.widget.Toast.makeText(this, "Kamera ruxsati berilmadi: kamerasiz, telefon sensori bilan sanaymiz", android.widget.Toast.LENGTH_LONG).show()
         }
     }
 
     private fun pick(withCamera: Boolean) {
         camera = withCamera && hasCamera
-        prefs().edit().putBoolean("camera_${exercise.code}", camera).apply()
+        prefs().edit().putBoolean("count_camera_${exercise.code}", camera).apply()
         drawMethods()
     }
 
     private fun drawMethods() {
         methods.removeAllViews()
-        methods.addView(method("Telefon bilan", exercise.phone, chosen = !camera, enabled = true) { pick(false) })
-        methods.addView(Ui.gap(this, 8))
         val line = if (hasCamera) {
-            exercise.camera + " Toʻgʻri bajarishni ham tekshiradi; video hech qayerga yuborilmaydi va saqlanmaydi."
+            exercise.camera + " Kamera har takrorlashni koʻrib sanaydi va toʻgʻri bajarishni tekshiradi; video hech qayerga yuborilmaydi va saqlanmaydi."
         } else {
             "Bu telefonda kamera topilmadi."
         }
         methods.addView(method("Kamera bilan (AI)", line, chosen = camera, enabled = hasCamera) { pick(true) })
+        methods.addView(Ui.gap(this, 8))
+        methods.addView(method("Kamerasiz: telefon sensori", exercise.phone + " Kamera ishlamasa.", chosen = !camera, enabled = true) { pick(false) })
     }
 
     private fun setTarget(value: Int) {

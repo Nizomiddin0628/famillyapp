@@ -1,4 +1,4 @@
-# Birga ilovasi (0.9.2)
+# Birga ilovasi (0.9.3)
 
 Butun oila uchun bitta Android ilova. Birinchi ochilganda "Bu telefon kimniki?" deb so'raydi:
 
@@ -66,12 +66,12 @@ SMS'siz kirish (o'z raqamlaringiz uchun): `backend/README.md`, "Sinov raqami" bo
 | Qism | Qanday ishlaydi |
 |---|---|
 | Qadam | Telefonning qadam sensori (`TYPE_STEP_COUNTER`, Android 10+ "Jismoniy faollik" ruxsati). Bola telefoni har 10 daqiqada, kattaniki har soatda va ilova ochilganda o'qiydi. Kun oxiridagi oxirgi o'qishdan yarim tungacha bosilgan bir necha qadam ertasiga yoziladi |
-| Mashqlar | Adjimaniya (telefon yerda, ko'krak ostida: yaqinlik sensori), o'tirib-turish, sakrab qo'l-oyoq ochish, turnikda tortilish (telefon cho'ntakda: harakat sensori), planka (vaqt). Har birida ikki rasm, qadam-baqadam yo'riqnoma va ko'p uchraydigan xato. Boshlashdan oldin 5 soniya. Cho'ntakdagi telefonda tugmalar bosib turish bilan ishlaydi. Sensor bo'lmasa yoki sezmasa: doirani bosib sanaladi (`manual`) |
-| Ertalabki mashq | Ota-ona "Vazifa berish" da mashq, necha marta va ballni tanlaydi (odatda har kuni). Bola telefoni sanaydi va maqsadga yetganda o'zi topshiradi; ota-ona "Tekshirish" da nechta va qanday sanalganini ko'rib tasdiqlaydi |
+| Mashqlar | Adjimaniya, o'tirib-turish, sakrab qo'l-oyoq ochish, turnikda tortilish, planka. Bola (yoki katta) mashqni tanlaydi, "Boshlash" ni bosadi, telefonni qo'yib 2–3 metr uzoqlashadi: **kamera har takrorlashni ko'rib sanaydi** (0.9.3 dan asosiy usul, pastda "Kamera bilan (AI)"). Har mashqda ikki rasm, qadam-baqadam yo'riqnoma va ko'p uchraydigan xato. Zaxira: "Kamerasiz: telefon sensori" (kamera yo'q yoki kamera ruxsati berilmagan bo'lsa): adjimaniyada telefon yerda, ko'krak ostida (yaqinlik sensori), boshqalarida cho'ntakda (harakat sensori), plankada vaqt; sensor sezmasa doirani bosib sanaladi (`manual`) |
+| Ertalabki mashq | Ota-ona "Vazifa berish" da mashq, necha marta va ballni tanlaydi (odatda har kuni). Bola vazifa kartasida "Boshlash: kamera sanaydi" ni bosadi, kamera sanaydi va maqsadga yetganda o'zi topshiradi; ota-ona "Tekshirish" da nechta va qanday sanalganini ("kamera bilan sanalgan") ko'rib tasdiqlaydi |
 | Yugurish | `RunService` (joylashuv turidagi foreground xizmat): GPS masofa, qadam, vaqt, tezlik; ekran o'chiq va telefon cho'ntakda ishlaydi, har kilometrda signal. Google kutubxonasisiz (`LocationManager`) |
 | Oila reytingi | Hamma bola va kattalarning bugungi qadamlari, ko'p qadam birinchi |
 | Ota-ona ko'rinishi | Bola sahifasida "Sog'lom hayot: bugun": qadam, yugurish, ertalabki mashqlar, hafta, maqsadlar va "Mashq berish" |
-| Kamera bilan (AI) | 0.9 dan. Mashq ekranida "Kamera bilan (AI)" tanlanadi (tanlov har mashq uchun telefonda eslab qolinadi), kamera ruxsati bir marta so'raladi. Telefon 2–3 metr narida turadi: o'tirib-turish, sakrash va tortilishda tik, adjimaniya va plankada yotiq (ekran o'zi yotiq ochiladi). ML Kit tananing 13 nuqtasini topadi (telefonning o'zida; tasvir saqlanmaydi va hech qayerga ketmaydi), `PoseCounter` takrorlashni sanaydi va xatoni aytadi: adjimaniyada tirsak burchagi va bel, o'tirib-turishda tizza burchagi va ko'krak, sakrashda qo'l va oyoq, tortilishda iyak turnikdan oshishi, plankada tana to'g'riligi (faqat to'g'ri ushlangan soniyalar sanaladi). Xato bilan qilingan takrorlash sanalmaydi. Ekranda xira kulrang tasvir ustida skelet (to'g'ri: feruza, xato: za'faron). Butun tana kadrga kirgach 5 soniya sanoq, keyin sanash. Natija `method=camera` bilan yuboriladi |
+| Kamera bilan (AI) | 0.9 dan, 0.9.3 dan standart usul: mashq ekranida o'zi tanlangan turadi (boshqasi tanlansa, har mashq uchun eslab qolinadi), kamera ruxsati bir marta so'raladi. Telefon 2–3 metr narida turadi: o'tirib-turish, sakrash va tortilishda tik, ro'parada (o'tirib-turish yon tomondan ham sanaladi), adjimaniya va plankada yotiq, yon tomonda (ekran o'zi yotiq ochiladi). ML Kit tananing 13 nuqtasini topadi (telefonning o'zida; tasvir saqlanmaydi va hech qayerga ketmaydi), `PoseCounter` takrorlashni sanaydi va xatoni aytadi: adjimaniyada tirsak burchagi va bel, o'tirib-turishda tos tizzadan qancha balandligi (boldir uzunligida: oldidan ham, yon tomondan ham bir xil o'qiladi) va ko'krak, sakrashda qo'l va oyoq, tortilishda iyak turnikdan oshishi, plankada tana to'g'riligi (faqat to'g'ri ushlangan soniyalar sanaladi). Xato bilan qilingan takrorlash sanalmaydi (xato takrorlash kadrlarining kamida 30 foizida va 3 kadrdan ko'p bo'lsa: modelning bir-ikki kadrlik shovqini to'g'ri takrorlashni o'chirmaydi). Yon tomondan qaralganda yaqin qo'l-oyoq ML Kit chuqurligi (z) bo'yicha tanlanadi: uzoqdagisi tana orqasida, model uni ham "kadrda" deb biladi. Ekranda xira kulrang tasvir ustida skelet (to'g'ri: feruza, xato: za'faron). Butun tana kadrga kirgach 5 soniya sanoq, keyin sanash. Natija `method=camera` bilan yuboriladi |
 
 Sensor sozlamalari (`health/Exercises.kt`) kompyuterda yasalgan sensor yozuvlarida (`checks/ExerciseTest.kt`), kamera qoidalari (`health/PoseRules.kt`) yasalgan tana nuqtalarida (`checks/PoseTest.kt`) tekshirilgan; haqiqiy telefonlarda sinab, kerak bo'lsa burchak chegaralari sozlanadi.
 
@@ -173,10 +173,10 @@ Kompyuterda (PowerShell):
 
 ```powershell
 $apk = "$HOME\projects\famillyapp\android\birga\app\build\outputs\apk\debug"; $desk = [Environment]::GetFolderPath("Desktop")
-Copy-Item "$apk\app-arm64-v8a-debug.apk" "$desk\birga-0.9.2.apk"; Copy-Item "$apk\app-armeabi-v7a-debug.apk" "$desk\birga-0.9.2-32bit.apk"
+Copy-Item "$apk\app-arm64-v8a-debug.apk" "$desk\birga-0.9.3.apk"; Copy-Item "$apk\app-armeabi-v7a-debug.apk" "$desk\birga-0.9.3-32bit.apk"
 ```
 
-`birga-0.9.2.apk` ni Telegram'da Saved Messages'ga tashlang, telefonda ochib o'rnating. Ota-ona ham, bola telefoniga ham shu bitta APK. `birga-0.9.2-32bit.apk` faqat eski 32-bitli telefonlar uchun (2017 yilgacha chiqqan arzon modellar): asosiy APK "ilova o'rnatilmadi" desa, shuni o'rnating.
+`birga-0.9.3.apk` ni Telegram'da Saved Messages'ga tashlang, telefonda ochib o'rnating. Ota-ona ham, bola telefoniga ham shu bitta APK. `birga-0.9.3-32bit.apk` faqat eski 32-bitli telefonlar uchun (2017 yilgacha chiqqan arzon modellar): asosiy APK "ilova o'rnatilmadi" desa, shuni o'rnating.
 
 **Hajm (0.9.2 dan).** Hajmning deyarli hammasi kamera AI (ML Kit) ning mashina kodi: u 4 xil protsessor uchun keladi, telefonga bittasi kerak. Shuning uchun APK protsessor bo'yicha bo'linadi (`splits.abi`: arm64-v8a, armeabi-v7a; x86 faqat emulyator uchun) va sinov APK'sida bu kod siqilgan holda turadi. Google Play'ga App Bundle (`bundleRelease`) yuklanadi: Play har telefonga faqat uning qismini yuboradi; release'da R8 ishlatilmagan kod va resurslarni olib tashlaydi (`app/proguard-rules.pro`). Keyingi qadam (Play bosqichida): kamera AI ni talab bo'yicha yuklanadigan modulga ajratish, shunda u faqat "Kamera bilan (AI)" ni tanlagan telefonga tushadi.
 
@@ -211,7 +211,7 @@ kotlinc app\src\main\java\uz\famillyapp\health\PoseRules.kt checks\PoseTest.kt -
 ## Ma'lum cheklovlar
 
 - Push faqat `google-services.json` bilan yig'ilgan ilovada va server kaliti qo'yilganda ishlaydi; unga qadar qoida o'zgarishi bola telefoniga 2 daqiqa ichida yetadi, SOS va topshirilgan vazifa bosh ekranda ko'rinadi. Google Play xizmatlari yo'q telefonda push bo'lmaydi.
-- Kamera bilan sanash: burchak chegaralari yasalgan nuqtalarda sinalgan, haqiqiy telefonda va bolalarda sozlanadi. Kam yorug'likda va kiyim tanaga o'xshash rangda bo'lsa, nuqtalar yo'qolishi mumkin; unda "Kameraga ko'rining" chiqadi. ML Kit ilova hajmini taxminan 10 MB ga oshiradi.
+- Kamera bilan sanash: chegaralar yasalgan nuqtalarda sinalgan (`checks/PoseTest.kt`, 37 holat: yuzma-yuz o'tirib-turish, ML Kit kabi ikkala qo'lni "aniq" ko'rsatgan yon ko'rinish, shovqinli kadrlar ham), haqiqiy telefonda va bolalarda sozlanadi. Kam yorug'likda va kiyim tanaga o'xshash rangda bo'lsa, nuqtalar yo'qolishi mumkin; unda "Kameraga ko'rining" chiqadi. ML Kit ilova hajmini taxminan 10 MB ga oshiradi.
 - Ilova yopiq paytda Android joylashuvni soatiga bir necha martagina beradi; ba'zi telefonlar eski nuqtani qaytaradi.
 - Google Play'ga chiqarishda "Joylashuv: har doim" uchun alohida ariza va video kerak.
 - Ekran o'chiq paytda xizmat ilovalarni tekshirmaydi (batareya uchun), lekin tirik turadi. Ikki oynali rejimda faqat oxirgi tanlangan ilova ko'riladi.
@@ -224,6 +224,7 @@ kotlinc app\src\main\java\uz\famillyapp\health\PoseRules.kt checks\PoseTest.kt -
 
 | Versiya | Nima |
 |---|---|
+| 0.9.3 | Kamera bilan sanash asosiy usul: mashq ekranida o'zi tanlangan, matnlar "kamera ko'rib sanaydi"; sensor zaxira ("Kamerasiz"). O'tirib-turish telefonga yuzma-yuz turganda ham sanaladi (tos balandligi bo'yicha, tizza burchagi emas); yon tomondan yaqin qo'l chuqurlik bo'yicha tanlanadi; bir-ikki shovqinli kadr takrorlashni o'chirmaydi; kamera kadr tezligi telefonning o'z ro'yxatidan; sanoq paytida ilovadan chiqilsa qaytadan "Kameraga ko'rining"; katta raqam, ovoz o'chiq bo'lsa eslatma |
 | 0.9.2 | Hajm: APK protsessor bo'yicha bo'lindi (arm64-v8a va 32-bit), sinov APK'sida mashina kodi siqilgan; release'da R8 |
 | 0.9.1 | Sinov oilasi va sinov rejimida hisob almashtirish (ota-ona, buvi, bola bitta telefonda); buvi "Tekshirish" ni tugmalarsiz ko'radi |
 | 0.9 | Kamera bilan mashq sanash (ML Kit, camera2) va to'g'ri bajarish maslahati; push (Firebase): ota-onaga bildirishnomalar, bola telefoniga darhol signal; mashq rasmlari qayta chizildi (`store/exercises.py`); kamera ruxsati manifestga qo'shilgani uchun bola vazifa rasmidan oldin ham kamera ruxsatini bir marta beradi (aks holda Android telefon kamera ilovasini ochmaydi) |

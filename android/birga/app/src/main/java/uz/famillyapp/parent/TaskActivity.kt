@@ -66,7 +66,7 @@ class TaskActivity : Screen() {
         exercisesBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         if (!editing && !own) {
             section("Ertalabki mashq")
-            page.addView(text("Bola telefoni oʻzi sanaydi va maqsadga yetganda topshiradi: rasm kerak emas.", 14f, R.color.text_second))
+            page.addView(text("Bola telefonining kamerasi mashqni koʻrib sanaydi va maqsadga yetganda topshiradi: rasm kerak emas.", 14f, R.color.text_second))
             gap(8)
             page.addView(exercisesBox)
             gap(12)

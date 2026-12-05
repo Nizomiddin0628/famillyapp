@@ -116,13 +116,18 @@ open class CameraCountActivity : BaseActivity() {
             null
         }
         build()
+        // Every repetition beeps: with the media sound off it would go unheard 2–3 metres away.
+        val audio = getSystemService(AudioManager::class.java)
+        if (audio != null && audio.getStreamVolume(AudioManager.STREAM_MUSIC) == 0) {
+            Toast.makeText(this, "Ovozni balandlating: har takrorlashda signal chalinadi", Toast.LENGTH_LONG).show()
+        }
         feed = CameraFeed(this, ::frame, ::problem)
         kit = try {
             PoseKit()
         } catch (e: Throwable) {
             null
         }
-        if (kit == null) problem("Kamera bilan sanash bu telefonda ishlamadi. Orqaga qaytib, «Telefon bilan» ni tanlang.")
+        if (kit == null) problem("Kamera bilan sanash bu telefonda ishlamadi. Orqaga qaytib, «Kamerasiz» ni tanlang.")
         handler.post(ticker)
     }
 
@@ -134,8 +139,13 @@ open class CameraCountActivity : BaseActivity() {
     }
 
     override fun onPause() {
-        // Leaving the screen pauses the set: nothing is counted while nobody watches.
+        // Leaving the screen pauses the set: nothing is counted while nobody watches. Left during
+        // the countdown, it starts again from "show yourself" (else it would begin without a camera).
         if (state == COUNTING) togglePause()
+        if (state == READY) {
+            state = WAITING
+            seenSince = -1L
+        }
         if (::feed.isInitialized) feed.stop()
         super.onPause()
     }
@@ -191,7 +201,8 @@ open class CameraCountActivity : BaseActivity() {
             setPadding(Ui.dp(this@CameraCountActivity, 16), Ui.dp(this@CameraCountActivity, 6), Ui.dp(this@CameraCountActivity, 16), Ui.dp(this@CameraCountActivity, 8))
             minimumWidth = Ui.dp(this@CameraCountActivity, 96)
         }
-        number = Ui.label(this, "0", 44f, R.color.saffron, heading = true).apply { gravity = Gravity.CENTER }
+        // Big: it is read from 2–3 metres away.
+        number = Ui.label(this, "0", 60f, R.color.saffron, heading = true).apply { gravity = Gravity.CENTER }
         of = Ui.label(this, "", 13f, R.color.block_text_second, weight = 600).apply { gravity = Gravity.CENTER }
         count.addView(number)
         count.addView(of)

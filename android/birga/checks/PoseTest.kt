@@ -33,15 +33,25 @@ private class Feeder(code: String) {
 
 private fun rad(deg: Float) = Math.toRadians(deg.toDouble())
 
-/** Both sides with the same points; the side away from the camera barely seen unless [both]. */
-private fun frame(points: Map<String, Pair<Float, Float>>, far: Float = HIDDEN, nearIsLeft: Boolean = true, noise: Random? = null, jitter: Float = 0f): PoseFrame {
+/**
+ * Both sides with the same points; the side away from the camera barely seen. With [farPoints] the
+ * far side is where those say (the model's guess at an arm behind the body), and with [depth] the
+ * near side is that many pixels nearer the camera than the far one (z), as ML Kit reports it.
+ */
+private fun frame(
+    points: Map<String, Pair<Float, Float>>, far: Float = HIDDEN, nearIsLeft: Boolean = true, noise: Random? = null, jitter: Float = 0f,
+    farPoints: Map<String, Pair<Float, Float>>? = null, depth: Float = 0f,
+): PoseFrame {
     val joints = HashMap<Int, Joint>()
     fun put(name: String, left: Int, right: Int) {
         val (x0, y0) = points[name] ?: return
         val x = x0 + (noise?.let { (it.nextFloat() - 0.5f) * 2 * jitter } ?: 0f)
         val y = y0 + (noise?.let { (it.nextFloat() - 0.5f) * 2 * jitter } ?: 0f)
-        joints[left] = Joint(x, y, if (nearIsLeft) SURE else far)
-        joints[right] = Joint(x + 4, y + 2, if (nearIsLeft) far else SURE)
+        val (fx, fy) = farPoints?.get(name) ?: (x + 4 to y + 2)
+        val near = Joint(x, y, SURE, -depth / 2)
+        val away = Joint(fx, fy, far, depth / 2)
+        joints[left] = if (nearIsLeft) near else away
+        joints[right] = if (nearIsLeft) away else near
     }
     put("shoulder", Joints.LEFT_SHOULDER, Joints.RIGHT_SHOULDER)
     put("elbow", Joints.LEFT_ELBOW, Joints.RIGHT_ELBOW)
@@ -88,6 +98,30 @@ private fun squat(knee: Float, lean: Float = 20f): Map<String, Pair<Float, Float
     val sy = hy - 110f * cos(rad(lean)).toFloat()
     return mapOf("shoulder" to (sx to sy), "elbow" to (sx + 40 to sy + 5), "wrist" to (sx + 80 to sy + 5), "hip" to (hx to hy),
         "knee" to (kx to ky), "ankle" to (ax to ay), "nose" to (sx + 10 to sy - 40))
+}
+
+/**
+ * A squat seen from the front (the child faces the phone): [drop] 0 standing to 1 with the hips at
+ * knee level; [out] how far the knees move outwards at the bottom (pixels). Both legs clearly seen.
+ */
+private fun frontSquat(drop: Float, out: Float = 0f): PoseFrame {
+    val j = HashMap<Int, Joint>()
+    val ankleY = 440f
+    val kneeY = ankleY - 110f
+    val hipY = kneeY - 110f * (1f - drop)
+    val shoulderY = hipY - 120f
+    fun both(left: Int, right: Int, half: Float, y: Float) {
+        j[left] = Joint(320f + half, y, SURE)
+        j[right] = Joint(320f - half, y, SURE)
+    }
+    both(Joints.LEFT_SHOULDER, Joints.RIGHT_SHOULDER, 44f, shoulderY)
+    both(Joints.LEFT_ELBOW, Joints.RIGHT_ELBOW, 54f, shoulderY + 68f)
+    both(Joints.LEFT_WRIST, Joints.RIGHT_WRIST, 54f, shoulderY + 126f)
+    both(Joints.LEFT_HIP, Joints.RIGHT_HIP, 24f, hipY)
+    both(Joints.LEFT_KNEE, Joints.RIGHT_KNEE, 26f + out * drop, kneeY)
+    both(Joints.LEFT_ANKLE, Joints.RIGHT_ANKLE, 26f, ankleY)
+    j[Joints.NOSE] = Joint(320f, shoulderY - 60f, SURE)
+    return PoseFrame(480, 640, j)
 }
 
 /** A jumping jack from the front: [arms] 0 down to 1 up, [legs] 0 together to 1 apart. */
@@ -168,6 +202,18 @@ fun main() {
     bends(right, 8, 175f, 70f) { frame(pushup(it), nearIsLeft = false) }
     check("push-ups seen from the other side count too", right.counter.count == 8)
 
+    // As ML Kit really answers from the side: the arm behind the body is "in the picture" just as
+    // surely (its guess stays straight), only its depth tells it is the far one.
+    val behind = Feeder("pushup")
+    bends(behind, 10, 175f, 70f) { frame(pushup(it), far = SURE, nearIsLeft = false, farPoints = pushup(172f), depth = 60f) }
+    check("push-ups count 10 when the hidden arm is reported as surely as the near one", behind.counter.count == 10)
+
+    // The model misplaces the hips in two frames of every push-up: still good push-ups.
+    val blips = Feeder("pushup")
+    var blip = 0
+    bends(blips, 10, 175f, 70f) { frame(pushup(it, sag = if (blip++ % 10 < 2) 45f else 0f)) }
+    check("10 push-ups with two bad frames each still count 10", blips.counter.count == 10)
+
     // --- Squats ---
     val sq = Feeder("squat")
     bends(sq, 15, 178f, 80f) { frame(squat(it)) }
@@ -182,6 +228,33 @@ fun main() {
     bends(lean, 5, 178f, 80f) { frame(squat(it, lean = if (it < 140f) 75f else 20f)) }
     check("squats bent far forward do not count", lean.counter.count == 0)
     check("... and say keep the chest up", lean.counter.tip.contains("tik tuting"))
+
+    val sideZ = Feeder("squat")
+    bends(sideZ, 8, 178f, 80f) { frame(squat(it), far = SURE, depth = 50f) }
+    check("squats from the side with both legs reported count 8", sideZ.counter.count == 8)
+
+    // Facing the phone, as children do to see the count.
+    val front = Feeder("squat")
+    bends(front, 10, 0f, 1f) { frontSquat(it) }
+    check("10 squats facing the phone count 10 (knees straight ahead)", front.counter.count == 10)
+
+    val frontOut = Feeder("squat")
+    bends(frontOut, 10, 0f, 1f) { frontSquat(it, out = 18f) }
+    check("10 squats facing the phone count 10 (knees out)", frontOut.counter.count == 10)
+
+    val frontNear = Feeder("squat")
+    bends(frontNear, 10, 0f, 0.8f) { frontSquat(it) }
+    check("10 squats facing the phone, hips nearly at knee level, count 10", frontNear.counter.count == 10)
+
+    val frontHalf = Feeder("squat")
+    bends(frontHalf, 5, 0f, 0.45f) { frontSquat(it) }
+    check("half squats facing the phone do not count", frontHalf.counter.count == 0)
+    check("... and say go deeper", frontHalf.counter.tip.startsWith("Chuqurroq"))
+
+    val frontNoisy = Feeder("squat")
+    val shake = Random(11)
+    bends(frontNoisy, 10, 0f, 1f) { d -> frontSquat(d).let { f -> PoseFrame(f.width, f.height, f.joints.mapValues { (_, p) -> Joint(p.x + (shake.nextFloat() - 0.5f) * 8f, p.y + (shake.nextFloat() - 0.5f) * 8f, p.likely) }) } }
+    check("10 squats facing the phone with jittery joints count 10", frontNoisy.counter.count == 10)
 
     // --- Jumping jacks ---
     val jj = Feeder("jumping_jack")

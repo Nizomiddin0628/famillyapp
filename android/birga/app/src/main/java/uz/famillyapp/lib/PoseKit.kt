@@ -42,7 +42,9 @@ class PoseKit {
                 val joints = HashMap<Int, Joint>()
                 for ((theirs, ours) in LANDMARKS) {
                     val point = pose.getPoseLandmark(theirs) ?: continue
-                    joints[ours] = Joint(point.position.x, point.position.y, point.inFrameLikelihood)
+                    // z: the model's depth (negative is nearer the camera), to tell the near side
+                    // from the far one when the body is seen from the side.
+                    joints[ours] = Joint(point.position.x, point.position.y, point.inFrameLikelihood, point.position3D.z)
                 }
                 done(PoseFrame(width, height, joints))
             }

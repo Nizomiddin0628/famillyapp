@@ -42,8 +42,13 @@ object Joints {
     )
 }
 
-/** One joint: where it is in the upright picture (y grows downwards) and how sure the model is that it is in the picture. */
-class Joint(val x: Float, val y: Float, val likely: Float)
+/**
+ * One joint: where it is in the upright picture (y grows downwards) and how sure the model is that
+ * it is inside the picture. [z] is the model's rough depth in the same pixels, from the middle of the
+ * hips: negative is nearer the camera. [likely] does not say whether the body hides the joint (a far
+ * arm seen from the side is "in the picture" too); [z] does.
+ */
+class Joint(val x: Float, val y: Float, val likely: Float, val z: Float = 0f)
 
 /** The joints found in one picture, [width] x [height] after it was turned upright. */
 class PoseFrame(val width: Int, val height: Int, val joints: Map<Int, Joint>) {
@@ -87,8 +92,11 @@ object Geometry {
     fun lying(a: Joint, b: Joint): Boolean = abs(a.x - b.x) > abs(a.y - b.y)
 }
 
-/** One side of the body (the one the camera sees best), or null when neither is seen. */
-class Side(val shoulder: Joint, val elbow: Joint?, val wrist: Joint?, val hip: Joint?, val knee: Joint?, val ankle: Joint?)
+/**
+ * One side of the body (the one the camera sees best), or null when neither is seen. [profile] is
+ * true when the body is seen from the side: this side is clearly nearer the camera than the other.
+ */
+class Side(val shoulder: Joint, val elbow: Joint?, val wrist: Joint?, val hip: Joint?, val knee: Joint?, val ankle: Joint?, val profile: Boolean = false)
 
 /**
  * The rules of one exercise. [feed] takes a frame and its time; it returns true when one more
@@ -118,10 +126,13 @@ class PoseCounter(val code: String) {
     /** The best of the move since it last started: how deep it went (a squat's smallest knee angle, say). */
     private var best = Float.NaN
     private var badFrames = 0
+    /** Frames since the current repetition began (at the top); bad form counts against this share. */
+    private var repFrames = 0
 
     fun feed(frame: PoseFrame, timeMs: Long): Boolean {
         val gap = if (lastTime < 0) 0L else (timeMs - lastTime).coerceIn(0L, 500L)
         lastTime = timeMs
+        repFrames++
         val counted = when (code) {
             "pushup" -> pushup(frame, timeMs)
             "squat" -> squat(frame, timeMs)
@@ -154,27 +165,59 @@ class PoseCounter(val code: String) {
         val body = Geometry.angle(side.shoulder, hip, foot)
         if (body < STRAIGHT_BODY) {
             badFrames++
-            if (badFrames >= BAD_FRAMES) tip = if (Geometry.belowLine(hip, side.shoulder, foot) > 0) "Belingizni osiltirmang: tana toʻgʻri chiziq boʻlsin." else "Dumbani koʻtarmang: tana toʻgʻri chiziq boʻlsin."
+            if (formBroken()) tip = if (Geometry.belowLine(hip, side.shoulder, foot) > 0) "Belingizni osiltirmang: tana toʻgʻri chiziq boʻlsin." else "Dumbani koʻtarmang: tana toʻgʻri chiziq boʻlsin."
         }
         return bend(angle, low = PUSHUP_DOWN, high = PUSHUP_UP, shallow = PUSHUP_SHALLOW, timeMs = timeMs, minGapMs = 500L,
             goDeep = "Pastga tushing", goBack = "Yuqoriga chiqing", tooShallow = "Pastroq tushing: tirsak toʻgʻri burchak boʻlsin.")
     }
 
+    /**
+     * A squat, seen from the front or from the side. The depth is how high the hips are above the
+     * knees, in shin lengths: about 1 standing, 0 with the thighs level with the floor. Unlike the
+     * knee's angle in the picture, this reads the same whichever way the person faces the phone
+     * (children face it to see the count). Facing the phone both legs are measured, from the side
+     * only the near one.
+     */
     private fun squat(frame: PoseFrame, timeMs: Long): Boolean {
         val side = side(frame) ?: return unseen()
         val hip = side.hip ?: return unseen()
-        val knee = side.knee ?: return unseen()
-        val ankle = side.ankle ?: return unseen()
+        side.knee ?: return unseen()
+        side.ankle ?: return unseen()
         visible = true
-        val angle = smoothed(Geometry.angle(hip, knee, ankle))
-        // The back: how far the line hip→shoulder leans from standing up, in degrees.
+        val rise = smoothed(rise(frame, side) ?: return unseen())
+        // The back: how far the line hip→shoulder leans from standing up, in degrees. Only the side
+        // view shows it; from the front a lean looks like a shorter body and is not judged.
         val lean = Math.toDegrees(kotlin.math.atan2(abs(side.shoulder.x - hip.x).toDouble(), abs(hip.y - side.shoulder.y).toDouble())).toFloat()
-        if (angle < SQUAT_SHALLOW && lean > SQUAT_LEAN) {
+        if (rise < SQUAT_LEAN_FROM && lean > SQUAT_LEAN) {
             badFrames++
-            if (badFrames >= BAD_FRAMES) tip = "Koʻkragingizni tik tuting: oldinga juda egilmang."
+            if (formBroken()) tip = "Koʻkragingizni tik tuting: oldinga juda egilmang."
         }
-        return bend(angle, low = SQUAT_DOWN, high = SQUAT_UP, shallow = SQUAT_SHALLOW, timeMs = timeMs, minGapMs = 700L,
+        return bend(rise, low = SQUAT_DOWN, high = SQUAT_UP, shallow = SQUAT_SHALLOW, timeMs = timeMs, minGapMs = 700L,
             goDeep = "Pastga oʻtiring", goBack = "Turing", tooShallow = "Chuqurroq oʻtiring: sonlaringiz yerga parallel boʻlsin.")
+    }
+
+    /** How high the hips are above the knees, in shin lengths; both legs averaged when facing the camera. */
+    private fun rise(frame: PoseFrame, side: Side): Float? {
+        fun leg(h: Int, k: Int, a: Int): Float? {
+            val hip = frame.seen(h) ?: return null
+            val knee = frame.seen(k) ?: return null
+            val ankle = frame.seen(a) ?: return null
+            val shin = Geometry.distance(knee, ankle)
+            if (shin < 1f) return null
+            return (knee.y - hip.y) / shin
+        }
+        if (side.profile) {
+            val hip = side.hip ?: return null
+            val knee = side.knee ?: return null
+            val ankle = side.ankle ?: return null
+            val shin = Geometry.distance(knee, ankle)
+            return if (shin < 1f) null else (knee.y - hip.y) / shin
+        }
+        val legs = listOfNotNull(
+            leg(Joints.LEFT_HIP, Joints.LEFT_KNEE, Joints.LEFT_ANKLE),
+            leg(Joints.RIGHT_HIP, Joints.RIGHT_KNEE, Joints.RIGHT_ANKLE),
+        )
+        return if (legs.isEmpty()) null else legs.average().toFloat()
     }
 
     private fun jumpingJack(frame: PoseFrame, timeMs: Long): Boolean {
@@ -283,8 +326,10 @@ class PoseCounter(val code: String) {
     // --- Shared parts --------------------------------------------------------------------------
 
     /**
-     * A bending move (push-up, squat): [angle] goes down below [low] and back up over [high] for
-     * one count. A move that turns back between [shallow] and [low] is too shallow: no count, a tip.
+     * A bending move (push-up, squat): [angle] (the elbow's angle; for the squat the hips' height
+     * over the knees, any measure that gets smaller deeper) goes down below [low] and back up over
+     * [high] for one count. A move that turns back between [shallow] and [low] is too shallow: no
+     * count, a tip.
      */
     private fun bend(
         angle: Float, low: Float, high: Float, shallow: Float, timeMs: Long, minGapMs: Long,
@@ -307,6 +352,7 @@ class PoseCounter(val code: String) {
                 if (!best.isNaN()) tip = tooShallow // went part of the way and came back up
                 best = Float.NaN
                 badFrames = 0
+                repFrames = 0
             }
             return false
         }
@@ -314,8 +360,9 @@ class PoseCounter(val code: String) {
         if (angle > high) {
             deep = false
             best = Float.NaN
-            val clean = badFrames < BAD_FRAMES
+            val clean = !formBroken()
             badFrames = 0
+            repFrames = 0
             // A repetition with the form broken does not count: the tip says what to fix.
             if (!clean || timeMs - lastCountAt < minGapMs) return false
             tip = ""
@@ -323,6 +370,13 @@ class PoseCounter(val code: String) {
         }
         return false
     }
+
+    /**
+     * The form was broken in this repetition: bad in at least [BAD_FRAMES] frames and in at least
+     * [BAD_SHARE] of them. A real mistake (hips hanging, bending forward) lasts; the model's noise
+     * on a joint is a frame or two, and must not take away a good repetition.
+     */
+    private fun formBroken(): Boolean = badFrames >= BAD_FRAMES && badFrames >= BAD_SHARE * repFrames
 
     private fun counted(timeMs: Long): Boolean {
         lastCountAt = timeMs
@@ -353,6 +407,17 @@ class PoseCounter(val code: String) {
         }
         val left = make(Joints.LEFT_SHOULDER, Joints.LEFT_ELBOW, Joints.LEFT_WRIST, Joints.LEFT_HIP, Joints.LEFT_KNEE, Joints.LEFT_ANKLE)
         val right = make(Joints.RIGHT_SHOULDER, Joints.RIGHT_ELBOW, Joints.RIGHT_WRIST, Joints.RIGHT_HIP, Joints.RIGHT_KNEE, Joints.RIGHT_ANKLE)
+        if (left != null && right != null) {
+            // Seen from the side, both arms are "in the picture" for the model, but one is behind
+            // the body. The depth tells them apart: the near side is the one closer to the camera.
+            fun depth(side: Side) = side.shoulder.z + (side.hip?.z ?: side.shoulder.z)
+            val gap = depth(right.first) - depth(left.first)
+            val torso = left.first.hip?.let { Geometry.distance(left.first.shoulder, it) } ?: 0f
+            if (abs(gap) > NEAR_GAP * 2 * torso.coerceAtLeast(MIN_TORSO_PX)) {
+                val near = if (gap > 0) left.first else right.first
+                return Side(near.shoulder, near.elbow, near.wrist, near.hip, near.knee, near.ankle, profile = true)
+            }
+        }
         return listOfNotNull(left, right).maxByOrNull { it.second }?.first
     }
 
@@ -365,10 +430,12 @@ class PoseCounter(val code: String) {
         const val PUSHUP_UP = 150f
         const val PUSHUP_SHALLOW = 130f
 
-        // Squat: the knee angle; the back's lean from upright.
-        const val SQUAT_DOWN = 100f
-        const val SQUAT_UP = 160f
-        const val SQUAT_SHALLOW = 140f
+        // Squat: how high the hips are above the knees, in shin lengths (1 standing, 0 thighs level);
+        // the back's lean from upright, judged once the hips are below [SQUAT_LEAN_FROM].
+        const val SQUAT_DOWN = 0.35f
+        const val SQUAT_UP = 0.85f
+        const val SQUAT_SHALLOW = 0.70f
+        const val SQUAT_LEAN_FROM = 0.80f
         const val SQUAT_LEAN = 55f
 
         // Jumping jack: the distance between the feet, in shoulder widths.
@@ -382,7 +449,16 @@ class PoseCounter(val code: String) {
         // Push-up and plank: shoulder, hip and ankle in a line.
         const val STRAIGHT_BODY = 155f
 
-        /** Frames of bad form in one repetition that make it not count (one bad frame may be the model's noise). */
+        /** Bad form in at least this many frames and this share of a repetition's frames makes it not count. */
         const val BAD_FRAMES = 3
+        const val BAD_SHARE = 0.3f
+
+        /**
+         * Side view: one side is nearer the camera than the other by at least this share of the
+         * torso's length (shoulder and hip depths added, so twice that). Facing the camera the
+         * two sides are about equally deep.
+         */
+        const val NEAR_GAP = 0.25f
+        const val MIN_TORSO_PX = 20f
     }
 }

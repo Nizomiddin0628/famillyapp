@@ -286,7 +286,7 @@ class HealthActivity : BaseActivity() {
             card.addView(Ui.label(this, "Ota-onang hali mashq bermagan. Pastdagi mashqlardan istaganingni qil.", 14f, R.color.text_second))
             return card
         }
-        card.addView(Ui.label(this, "Ota-onang bergan mashqlar: telefon oʻzi sanaydi.", 14f, R.color.text_second))
+        card.addView(Ui.label(this, "Ota-onang bergan mashqlar: kamera koʻrib sanaydi.", 14f, R.color.text_second))
         card.addView(Ui.gap(this, 6))
         for (task in tasks) {
             val exercise = Exercises.byCode(task.exercise) ?: continue
@@ -310,7 +310,7 @@ class HealthActivity : BaseActivity() {
     private fun exercisesCard(): View {
         val card = Ui.card(this, radiusDp = 28)
         card.addView(Ui.label(this, if (child) "Boshqa mashqlar" else "Mashqlar", 17f, heading = true))
-        card.addView(Ui.label(this, "Oʻzing uchun: telefon sanaydi va qanday qilishni koʻrsatadi.", 14f, R.color.text_second))
+        card.addView(Ui.label(this, "Oʻzing uchun: mashqni tanla, kamera koʻrib sanaydi va qanday qilishni koʻrsatadi.", 14f, R.color.text_second))
         card.addView(Ui.gap(this, 6))
         for (exercise in Exercises.all) {
             card.addView(exerciseRow(exercise.code, exercise.name, "${exercise.defaultTarget} ${exercise.unit}", "›", R.color.brand, R.color.bg) {

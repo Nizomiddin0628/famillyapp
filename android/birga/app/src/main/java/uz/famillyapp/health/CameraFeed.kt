@@ -57,6 +57,9 @@ class CameraFeed(
     var size = Size(640, 480)
         private set
 
+    /** A frame rate this camera itself offers (null: leave it to the camera). */
+    private var fps: Range<Int>? = null
+
     /** Whether this phone has a camera the app can use. */
     fun available(): Boolean = pick() != null
 
@@ -88,6 +91,7 @@ class CameraFeed(
         val characteristics = manager.getCameraCharacteristics(chosen.first)
         sensorDegrees = characteristics.get(CameraCharacteristics.SENSOR_ORIENTATION) ?: if (front) 270 else 90
         size = bestSize(characteristics)
+        fps = bestFps(characteristics)
         val worker = HandlerThread("camera").also { it.start() }
         thread = worker
         val workerHandler = Handler(worker.looper)
@@ -181,7 +185,7 @@ class CameraFeed(
                 try {
                     val request = camera.createCaptureRequest(CameraDevice.TEMPLATE_PREVIEW).apply {
                         addTarget(target)
-                        set(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, Range(15, 30))
+                        fps?.let { set(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, it) }
                     }
                     created.setRepeatingRequest(request.build(), null, workerHandler)
                 } catch (e: Exception) {
@@ -238,6 +242,18 @@ class CameraFeed(
             val ratio = abs(size.width.toFloat() / size.height - 4f / 3f)
             abs(size.width * size.height - 640 * 480) / 10_000f + ratio * 40f
         } ?: Size(640, 480)
+    }
+
+    /**
+     * About 15 to 30 pictures a second, from the ranges this camera lists: a range it does not
+     * list may stop the camera on some phones. The top nearest 30 (never above), then the bottom
+     * nearest 15: low enough to keep the picture bright indoors, high enough to see a quick move.
+     */
+    private fun bestFps(characteristics: CameraCharacteristics): Range<Int>? {
+        val ranges = characteristics.get(CameraCharacteristics.CONTROL_AE_AVAILABLE_TARGET_FPS_RANGES)
+            ?.filter { it.upper in 10..30 }
+            .orEmpty()
+        return ranges.minWithOrNull(compareBy<Range<Int>>({ 30 - it.upper }, { abs(it.lower - 15) }))
     }
 
     private fun problem(text: String) {

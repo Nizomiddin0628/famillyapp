@@ -70,7 +70,7 @@
     <string name="perms_button">Ruxsatlar</string>
     <string name="testing_title">Sinov uchun</string>
     <string name="journal_button">Jurnalni yuborish</string>
-    <string name="task_exercise_button">Boshlash: telefon sanaydi</string>
+    <string name="task_exercise_button">Boshlash: kamera sanaydi</string>
     <string name="perm_steps">Qadamlarni sanash</string>
     <string name="perm_steps_why">Sogʻlom hayot uchun: telefon bugun necha qadam yurganingni sanaydi, ota-onang va oilang koʻradi.</string>
     <string name="dev_button">Sinov rejimi: kim boʻlib koʻrish</string>

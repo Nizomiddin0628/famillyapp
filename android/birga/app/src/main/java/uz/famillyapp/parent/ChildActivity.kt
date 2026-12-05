@@ -107,7 +107,7 @@ class ChildActivity : Screen() {
         card.addView(Ui.gap(this, 14))
         val done = exercises.count { it.optJSONObject("submission") != null }
         card.addView(text("Ertalabki mashqlar" + if (exercises.isNotEmpty()) " · $done / ${exercises.size}" else "", 15f, weight = 700))
-        if (exercises.isEmpty()) card.addView(text("Mashq berilmagan. Bola telefoni adjimaniya, oʻtirib-turish va boshqalarni oʻzi sanaydi.", 14f, R.color.text_second))
+        if (exercises.isEmpty()) card.addView(text("Mashq berilmagan. Bola telefonining kamerasi adjimaniya, oʻtirib-turish va boshqalarni koʻrib sanaydi.", 14f, R.color.text_second))
         for (task in exercises) {
             val code = task.optString("exercise")
             val exercise = uz.famillyapp.health.Exercises.byCode(code)
