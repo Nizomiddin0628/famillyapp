@@ -19,6 +19,7 @@ PORT=8020
 # The test family's adults (families/demo.py; a test checks they are the same). No operator uses 00.
 DEMO_PARENT=+998000000001
 DEMO_GUARDIAN=+998000000002
+DEMO_TEACHER=+998000000003  # Laylo's kindergarten teacher (Bog'cha va maktab)
 
 fail() {
     echo "STOP: $*" >&2
@@ -103,19 +104,19 @@ ask_code() {  # $1 = what the code is for; sets CODE (typed unseen, twice)
 case "${1:-}" in
     --demo | --demo-reset)
         [[ -t 0 ]] || fail "this asks questions: run it with a terminal (ssh -t ...)"
-        echo "The test family: parent $DEMO_PARENT, grandmother $DEMO_GUARDIAN (view only)."
+        echo "The test family: parent $DEMO_PARENT, grandmother $DEMO_GUARDIAN (view only), teacher $DEMO_TEACHER."
         has_both=1
-        for number in "$DEMO_PARENT" "$DEMO_GUARDIAN"; do
+        for number in "$DEMO_PARENT" "$DEMO_GUARDIAN" "$DEMO_TEACHER"; do
             current | grep -q "^$number:" || has_both=0
         done
         if [[ $has_both -eq 1 ]]; then
-            read -r -p "Both numbers already have a code. Change it? (y/N): " change
+            read -r -p "The three numbers already have a code. Change it? (y/N): " change
         else
             change=y
         fi
         if [[ "$change" == "y" || "$change" == "Y" ]]; then
-            ask_code "both numbers"
-            save "$(current | grep -v -e "^$DEMO_PARENT:" -e "^$DEMO_GUARDIAN:" || true; printf '%s:%s\n%s:%s\n' "$DEMO_PARENT" "$CODE" "$DEMO_GUARDIAN" "$CODE")"
+            ask_code "the three numbers"
+            save "$(current | grep -v -e "^$DEMO_PARENT:" -e "^$DEMO_GUARDIAN:" -e "^$DEMO_TEACHER:" || true; printf '%s:%s\n%s:%s\n%s:%s\n' "$DEMO_PARENT" "$CODE" "$DEMO_GUARDIAN" "$CODE" "$DEMO_TEACHER" "$CODE")"
             unset CODE AGAIN
             restart
         fi
@@ -123,7 +124,7 @@ case "${1:-}" in
         [[ "$1" == "--demo-reset" ]] && reset="--reset"
         cd "$APP"
         runuser -u www-data -- .venv/bin/python manage.py demo_family $reset
-        echo "Done. In the app: sign in with one of the two numbers and the code you typed."
+        echo "Done. In the app: sign in with one of the three numbers and the code you typed (the teacher: choose «Tarbiyachi» first)."
         exit 0
         ;;
     --list)

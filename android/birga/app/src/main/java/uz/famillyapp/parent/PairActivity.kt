@@ -1,5 +1,7 @@
 package uz.famillyapp.parent
 
+import uz.famillyapp.tr
+
 import uz.famillyapp.R
 import uz.famillyapp.Ui
 
@@ -43,11 +45,11 @@ class PairActivity : Screen() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        title("Telefon ulash")
-        page.addView(text("$name uchun", 15f, R.color.text_second))
+        title(tr("Telefon ulash"))
+        page.addView(text(tr("{0} uchun", name), 15f, R.color.text_second))
         gap(12)
         val card = Ui.card(this, R.color.brand, 28)
-        card.addView(Ui.label(this, "Ulash kodi", 14f, R.color.on_brand_soft, weight = 600))
+        card.addView(Ui.label(this, tr("Ulash kodi"), 14f, R.color.on_brand_soft, weight = 600))
         codeView = Ui.label(this, "······", 44f, R.color.on_brand, heading = true).apply { letterSpacing = 0.12f }
         card.addView(codeView)
         leftView = Ui.label(this, "", 14f, R.color.on_brand_soft, weight = 600)
@@ -62,7 +64,7 @@ class PairActivity : Screen() {
         }
         card.addView(Ui.gap(this, 14))
         card.addView(qrView, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { gravity = Gravity.CENTER_HORIZONTAL })
-        qrHint = Ui.label(this, "Bola telefonining kamerasini shu QR kodga tuting", 14f, R.color.on_brand_soft, weight = 600).apply {
+        qrHint = Ui.label(this, tr("Bola telefonining kamerasini shu QR kodga tuting"), 14f, R.color.on_brand_soft, weight = 600).apply {
             gravity = Gravity.CENTER
             setPadding(0, Ui.dp(this@PairActivity, 10), 0, 0)
             visibility = View.GONE
@@ -71,15 +73,15 @@ class PairActivity : Screen() {
         page.addView(card)
         gap(12)
         val steps = Ui.card(this)
-        steps.addView(text("1. Bola telefoniga Birga ilovasini oʻrnating va «Bolaniki»ni tanlang", 15f))
-        steps.addView(text("2. Bola telefonining kamerasi bilan QR kodni oʻqing yoki ilovada shu kodni yozing, keyin «Ulash»ni bosing", 15f))
-        steps.addView(text("3. Telefon shu yerda chiqadi: tasdiqlang", 15f, weight = 600))
+        steps.addView(text(tr("1. Bola telefoniga Birga ilovasini oʻrnating va «Bolaniki»ni tanlang"), 15f))
+        steps.addView(text(tr("2. Bola telefonining kamerasi bilan QR kodni oʻqing yoki ilovada shu kodni yozing, keyin «Ulash»ni bosing"), 15f))
+        steps.addView(text(tr("3. Telefon shu yerda chiqadi: tasdiqlang"), 15f, weight = 600))
         page.addView(steps)
         gap(12)
         waiting = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         page.addView(waiting)
         gap(8)
-        page.addView(Ui.button(this, "Yangi kod olish", primary = false) { newCode() })
+        page.addView(Ui.button(this, tr("Yangi kod olish"), primary = false) { newCode() })
         // A new code switches the one before it off. When Android builds this screen again (dark
         // mode switched on, the app brought back from the background) the code already typed into
         // the child's phone must stay the same.
@@ -101,10 +103,10 @@ class PairActivity : Screen() {
     private fun showCode(value: String) {
         code = value
         codeView.text = value.take(3) + " " + value.drop(3)
-        codeView.contentDescription = "Ulash kodi: " + value.toList().joinToString(" ")
+        codeView.contentDescription = tr("Ulash kodi: ") + value.toList().joinToString(" ")
         val picture = qrPicture(Config.PAIR_LINK + value)
         qrView.setImageBitmap(picture)
-        qrView.contentDescription = "Ulash kodining QR kodi"
+        qrView.contentDescription = tr("Ulash kodining QR kodi")
         qrView.visibility = if (picture == null) View.GONE else View.VISIBLE
         qrHint.visibility = qrView.visibility
     }
@@ -156,7 +158,7 @@ class PairActivity : Screen() {
     /** Every few seconds: the time left, and whether a phone used the code. */
     private fun tick() {
         val left = ((expiresAt - SystemClock.elapsedRealtime()) / 1000).coerceAtLeast(0)
-        leftView.text = if (expiresAt == 0L) "" else if (left > 0) "Kod yana ${left / 60}:${"%02d".format(left % 60)} ishlaydi" else "Kod eskirdi. Yangi kod oling."
+        leftView.text = if (expiresAt == 0L) "" else if (left > 0) tr("Kod yana {0}:{1} ishlaydi", left / 60, "%02d".format(left % 60)) else tr("Kod eskirdi. Yangi kod oling.")
         // One question at a time: on a slow network the 3-second checks must not queue up.
         if (checking) return
         checking = true
@@ -173,20 +175,20 @@ class PairActivity : Screen() {
     }
 
     private fun pendingCard(device: JSONObject): View {
-        val model = "${device.optString("manufacturer")} ${device.optString("model")}".trim().ifEmpty { "Android telefon" }
+        val model = "${device.optString("manufacturer")} ${device.optString("model")}".trim().ifEmpty { tr("Android telefon") }
         val card = Ui.card(this, R.color.saffron_tint, 22)
-        card.addView(text("$model ulanmoqchi", 18f, weight = 700))
-        card.addView(text("Android ${device.optString("os_version")} · ${Texts.ago(device.optString("created_at"))}", 14f, R.color.text_second))
-        card.addView(text("Bu $name ning telefonimi? Tasdiqlamaguningizcha telefon oila haqida hech narsa koʻrmaydi.", 14f))
+        card.addView(text(tr("{0} ulanmoqchi", model), 18f, weight = 700))
+        card.addView(text(tr("Android {0} · {1}", device.optString("os_version"), Texts.ago(device.optString("created_at"))), 14f, R.color.text_second))
+        card.addView(text(tr("Bu {0} ning telefonimi? Tasdiqlamaguningizcha telefon oila haqida hech narsa koʻrmaydi.", name), 14f))
         card.addView(Ui.gap(this, 12))
         val id = device.optString("id")
-        val approve = Ui.button(this, "Tasdiqlash") {
+        val approve = Ui.button(this, tr("Tasdiqlash")) {
             call("POST", "devices/$id/approve/") { reply ->
                 if (failed(reply)) return@call
-                finishWith("$model endi $name ning telefoni")
+                finishWith(tr("{0} endi {1} ning telefoni", model, name))
             }
         }
-        val refuse = Ui.button(this, "Rad etish", primary = false) {
+        val refuse = Ui.button(this, tr("Rad etish"), primary = false) {
             call("DELETE", "devices/$id/") { reply ->
                 if (failed(reply)) return@call
                 // Taken off the screen here: the next check finds no waiting phone, the same as

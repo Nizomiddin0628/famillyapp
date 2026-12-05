@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     "push",
     "tgbot",
     "support",
+    "kinder",
 ]
 
 MIDDLEWARE = [
@@ -180,7 +181,7 @@ DOCS_PUBLIC = env_bool("DOCS_PUBLIC", DEBUG)
 SPECTACULAR_SETTINGS = {
     "TITLE": "Family app API",
     "DESCRIPTION": "Backend for the parent app and the child companion app.",
-    "VERSION": "0.9.1",
+    "VERSION": "0.10.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
     "SERVE_PERMISSIONS": [
@@ -196,6 +197,8 @@ SPECTACULAR_SETTINGS = {
         "DeviceAlertKindEnum": ["protection_off", "uninstall_attempt"],
         "WorkoutKindEnum": "health.models.Kind",
         "PersonKindEnum": ["child", "adult"],
+        "AttendanceStatusEnum": "kinder.models.Attendance.Status",
+        "StandingNoteKindEnum": "kinder.models.StandingNote.Kind",
     },
 }
 
@@ -299,6 +302,11 @@ USAGE_DAYS_BACK = 7
 LOCATION_RETENTION_DAYS = env_int("LOCATION_RETENTION_DAYS", 30)
 USAGE_RETENTION_DAYS = env_int("USAGE_RETENTION_DAYS", 180)
 ALERT_RETENTION_DAYS = env_int("ALERT_RETENTION_DAYS", 90)
+# Bog'cha va maktab: notes to the teacher (food, medicine, pick-up), replies, attendance, menus and
+# announcements. Standing notes (an allergy) stay while the child is in the group; a group the
+# teacher closed and a child who left are deleted with their records ENDED_KINDER_DAYS later.
+KINDER_RETENTION_DAYS = env_int("KINDER_RETENTION_DAYS", 90)
+ENDED_KINDER_DAYS = env_int("ENDED_KINDER_DAYS", 30)
 
 LOGGING = {
     "version": 1,

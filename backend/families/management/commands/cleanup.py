@@ -3,6 +3,7 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
+from django.db.models import Q
 from django.utils import timezone
 
 from accounts.models import AuthSession, PhoneCode
@@ -10,6 +11,7 @@ from activity.models import Alert, DeviceDailyUsage, LocationPoint
 from common.batch import delete_in_batches
 from families.models import Device, FamilyInvite, PairingCode
 from families.services import pending_cutoff
+from kinder.models import Announcement, Attendance, Enrollment, Group, Menu, Note, Reply
 from tasks import photos
 from tasks.models import TaskSubmission
 
@@ -21,6 +23,9 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         now = timezone.now()
+        kinder_cutoff = now - timedelta(days=settings.KINDER_RETENTION_DAYS)
+        kinder_day = kinder_cutoff.date()
+        ended_cutoff = now - timedelta(days=settings.ENDED_KINDER_DAYS)
         # Each step stands on its own: when one fails, the others still run, the error goes to the
         # log (and the team's chat), and the command ends with an error so systemd shows the run as failed.
         steps = {
@@ -53,6 +58,17 @@ class Command(BaseCommand):
             "old alerts deleted": lambda: delete_in_batches(
                 Alert.objects.filter(created_at__lt=now - timedelta(days=settings.ALERT_RETENTION_DAYS))
             ),
+            "old kindergarten notes deleted": lambda: delete_in_batches(
+                Note.objects.filter(date__lt=kinder_day).filter(Q(until__isnull=True) | Q(until__lt=kinder_day))
+            ),
+            "old kindergarten replies deleted": lambda: delete_in_batches(Reply.objects.filter(created_at__lt=kinder_cutoff)),
+            "old attendance deleted": lambda: delete_in_batches(Attendance.objects.filter(date__lt=kinder_day)),
+            "old menus deleted": lambda: delete_in_batches(Menu.objects.filter(date__lt=kinder_day)),
+            "old announcements deleted": lambda: delete_in_batches(Announcement.objects.filter(created_at__lt=kinder_cutoff)),
+            "children who left a group deleted": lambda: delete_in_batches(
+                Enrollment.objects.filter(status=Enrollment.Status.ENDED, ended_at__lt=ended_cutoff)
+            ),
+            "closed groups deleted": lambda: delete_in_batches(Group.objects.filter(is_active=False, updated_at__lt=ended_cutoff)),
             "task photos deleted": lambda: self.delete_old_photos(now),
             "unused photo files deleted": lambda: photos.sweep_old_files(now),
         }

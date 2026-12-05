@@ -1,5 +1,7 @@
 package uz.famillyapp.health
 
+import uz.famillyapp.tr
+
 import uz.famillyapp.BaseActivity
 import uz.famillyapp.R
 import uz.famillyapp.Ui
@@ -50,7 +52,7 @@ class HistoryActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val page = Ui.page(this)
-        page.addView(Days.head(this, if (name.isEmpty()) "Kunlar tarixi" else "$name · kunlar tarixi"))
+        page.addView(Days.head(this, if (name.isEmpty()) tr("Kunlar tarixi") else tr("{0} · kunlar tarixi", name)))
         page.addView(Ui.gap(this, 14))
         tabs = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -82,13 +84,13 @@ class HistoryActivity : BaseActivity() {
 
     private fun drawTabs() {
         tabs.removeAllViews()
-        for ((days, label) in listOf(7 to "Hafta", 30 to "Oy", 365 to "Yil")) {
+        for ((days, label) in listOf(7 to tr("Hafta"), 30 to tr("Oy"), 365 to tr("Yil"))) {
             val chosen = days == span
             val tab = Ui.label(this, label, 15f, if (chosen) R.color.on_brand else R.color.text_second, weight = if (chosen) 700 else 600).apply {
                 gravity = Gravity.CENTER
                 minHeight = Ui.dp(this@HistoryActivity, 44)
                 background = if (chosen) Ui.rounded(this@HistoryActivity, R.color.brand, 12) else null
-                contentDescription = label + if (chosen) ", tanlangan" else ""
+                contentDescription = label + if (chosen) tr(", tanlangan") else ""
             }
             Ui.tap(tab, 12) {
                 if (span != days) {
@@ -105,7 +107,7 @@ class HistoryActivity : BaseActivity() {
         if (network.isShutdown) return
         val wanted = span
         body.removeAllViews()
-        body.addView(Ui.label(this, "Yuklanmoqda…", 15f, R.color.text_second))
+        body.addView(Ui.label(this, tr("Yuklanmoqda…"), 15f, R.color.text_second))
         network.execute {
             val page = HealthSync.days(this, who, child, wanted)
             runOnUiThread { if (alive && wanted == span) draw(page) }
@@ -115,7 +117,7 @@ class HistoryActivity : BaseActivity() {
     private fun draw(page: JSONObject?) {
         body.removeAllViews()
         if (page == null) {
-            body.addView(Ui.label(this, "Internet yoʻq: tarix internet boʻlganda chiqadi.", 15f, R.color.text_second))
+            body.addView(Ui.label(this, tr("Internet yoʻq: tarix internet boʻlganda chiqadi."), 15f, R.color.text_second))
             return
         }
         val days = page.optJSONArray("days")?.let { list -> (0 until list.length()).map { list.getJSONObject(it) } }.orEmpty()
@@ -135,9 +137,9 @@ class HistoryActivity : BaseActivity() {
             box.addView(Ui.label(this, under, 13f, R.color.text_second))
             return box
         }
-        numbers.addView(number(Format.number(steps), "qadam"), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        numbers.addView(number(Format.km(metres.toDouble()), "km jami"), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        numbers.addView(number(Format.number(kcal), "kkal", R.color.saffron_text), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        numbers.addView(number(Format.number(steps), tr("qadam")), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        numbers.addView(number(Format.km(metres.toDouble()), tr("km jami")), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        numbers.addView(number(Format.number(kcal), tr("kkal"), R.color.saffron_text), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         summary.addView(numbers)
         summary.addView(Ui.gap(this, 14))
         val columns = if (span == 365) Days.months(days) else days.map { Triple(if (span == 7) Days.weekday(it.optString("date")) else Days.everyFifth(it.optString("date")), it.optInt("walk_m"), it.optInt("run_m")) }
@@ -148,26 +150,26 @@ class HistoryActivity : BaseActivity() {
             gravity = Gravity.CENTER_VERTICAL
         }
         legend.addView(Days.swatch(this, R.color.brand_tint))
-        legend.addView(Ui.label(this, "Yurish", 13f, R.color.text_second).apply { setPadding(Ui.dp(this@HistoryActivity, 6), 0, Ui.dp(this@HistoryActivity, 16), 0) })
+        legend.addView(Ui.label(this, tr("Yurish"), 13f, R.color.text_second).apply { setPadding(Ui.dp(this@HistoryActivity, 6), 0, Ui.dp(this@HistoryActivity, 16), 0) })
         legend.addView(Days.swatch(this, R.color.teal))
-        legend.addView(Ui.label(this, "Yugurish", 13f, R.color.text_second).apply { setPadding(Ui.dp(this@HistoryActivity, 6), 0, 0, 0) })
+        legend.addView(Ui.label(this, tr("Yugurish"), 13f, R.color.text_second).apply { setPadding(Ui.dp(this@HistoryActivity, 6), 0, 0, 0) })
         summary.addView(legend)
         body.addView(summary)
         body.addView(Ui.gap(this, 12))
 
         val list = Ui.card(this, radiusDp = 28)
         if (span == 365) {
-            list.addView(Ui.label(this, "Oylar", 16f, weight = 700))
+            list.addView(Ui.label(this, tr("Oylar"), 16f, weight = 700))
             for (month in Days.monthRows(days).reversed()) list.addView(row(month.first, month.second, "", null))
         } else {
-            list.addView(Ui.label(this, "Kunlar", 16f, weight = 700))
+            list.addView(Ui.label(this, tr("Kunlar"), 16f, weight = 700))
             for (day in days.reversed()) {
                 val date = day.optString("date")
                 val runs = day.optInt("runs")
-                val line = "${Format.number(day.optInt("steps"))} qadam · ${Format.km((day.optInt("walk_m") + day.optInt("run_m")).toDouble())} km" +
-                    (if (runs > 0) " · yugurish ${Format.km(day.optInt("run_m").toDouble())} km" else "") +
-                    (if (day.optInt("exercises") > 0) " · ${day.optInt("exercises")} mashq" else "")
-                list.addView(row(Days.label(date), line, "${day.optInt("kcal")} kkal", if (runs > 0) R.drawable.ic_run else R.drawable.ic_walk) {
+                val line = tr("{0} qadam · {1} km", Format.number(day.optInt("steps")), Format.km((day.optInt("walk_m") + day.optInt("run_m")).toDouble())) +
+                    (if (runs > 0) tr(" · yugurish {0} km", Format.km(day.optInt("run_m").toDouble())) else "") +
+                    (if (day.optInt("exercises") > 0) tr(" · {0} mashq", day.optInt("exercises")) else "")
+                list.addView(row(Days.label(date), line, tr("{0} kkal", day.optInt("kcal")), if (runs > 0) R.drawable.ic_run else R.drawable.ic_walk) {
                     DayActivity.open(this, who, child, date, name, family)
                 })
             }
@@ -208,8 +210,10 @@ class HistoryActivity : BaseActivity() {
 
 /** Words, numbers and little drawings the history and day screens share. */
 object Days {
-    private val MONTHS = listOf("yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr")
-    private val SHORT_MONTHS = listOf("Yan", "Fev", "Mar", "Apr", "May", "Iyn", "Iyl", "Avg", "Sen", "Okt", "Noy", "Dek")
+    // Getters: read in the language in use. Lowercase: in a date ("5-dekabr"); capitalised: a month's title.
+    private val MONTHS get() = listOf(tr("yanvar"), tr("fevral"), tr("mart"), tr("aprel"), tr("may"), tr("iyun"), tr("iyul"), tr("avgust"), tr("sentabr"), tr("oktabr"), tr("noyabr"), tr("dekabr"))
+    private val MONTH_TITLES get() = listOf(tr("Yanvar"), tr("Fevral"), tr("Mart"), tr("Aprel"), tr("May"), tr("Iyun"), tr("Iyul"), tr("Avgust"), tr("Sentabr"), tr("Oktabr"), tr("Noyabr"), tr("Dekabr"))
+    private val SHORT_MONTHS get() = listOf(tr("Yan"), tr("Fev"), tr("Mar"), tr("Apr"), tr("May"), tr("Iyn"), tr("Iyl"), tr("Avg"), tr("Sen"), tr("Okt"), tr("Noy"), tr("Dek"))
 
     fun head(activity: Activity, title: String): View {
         val head = LinearLayout(activity).apply {
@@ -220,7 +224,7 @@ object Days {
             setImageResource(R.drawable.ic_back)
             scaleType = ImageView.ScaleType.CENTER
             background = Ui.rounded(activity, R.color.card, 22)
-            contentDescription = "Orqaga"
+            contentDescription = tr("Orqaga")
         }
         Ui.tap(back, 22) { activity.finish() }
         head.addView(back, LinearLayout.LayoutParams(Ui.dp(activity, 44), Ui.dp(activity, 44)))
@@ -236,13 +240,13 @@ object Days {
     }
 
     fun weekdayName(day: DayOfWeek): String = when (day) {
-        DayOfWeek.MONDAY -> "Dushanba"
-        DayOfWeek.TUESDAY -> "Seshanba"
-        DayOfWeek.WEDNESDAY -> "Chorshanba"
-        DayOfWeek.THURSDAY -> "Payshanba"
-        DayOfWeek.FRIDAY -> "Juma"
-        DayOfWeek.SATURDAY -> "Shanba"
-        else -> "Yakshanba"
+        DayOfWeek.MONDAY -> tr("Dushanba")
+        DayOfWeek.TUESDAY -> tr("Seshanba")
+        DayOfWeek.WEDNESDAY -> tr("Chorshanba")
+        DayOfWeek.THURSDAY -> tr("Payshanba")
+        DayOfWeek.FRIDAY -> tr("Juma")
+        DayOfWeek.SATURDAY -> tr("Shanba")
+        else -> tr("Yakshanba")
     }
 
     /** "Bugun", "Kecha", "Payshanba, 3-dekabr". */
@@ -250,16 +254,16 @@ object Days {
         val day = parse(date) ?: return date
         val today = LocalDate.now()
         return when (day) {
-            today -> "Bugun"
-            today.minusDays(1) -> "Kecha"
-            else -> "${weekdayName(day.dayOfWeek)}, ${day.dayOfMonth}-${MONTHS[day.monthValue - 1]}"
+            today -> tr("Bugun")
+            today.minusDays(1) -> tr("Kecha")
+            else -> tr("{0}, {1}-{2}", weekdayName(day.dayOfWeek), day.dayOfMonth, MONTHS[day.monthValue - 1])
         }
     }
 
     /** "3-dekabr". */
     fun short(date: String): String {
         val day = parse(date) ?: return date
-        return "${day.dayOfMonth}-${MONTHS[day.monthValue - 1]}"
+        return tr("{0}-{1}", day.dayOfMonth, MONTHS[day.monthValue - 1])
     }
 
     /** "Du" … "Ya" under a week's bars. */
@@ -292,15 +296,15 @@ object Days {
             sums[5] += day.optInt("runs")
         }
         return out.values.filter { it[2] > 0 || it[3] > 0 }.map {
-            val name = MONTHS[it[1] - 1].replaceFirstChar { c -> c.uppercase() }
-            "$name ${it[0]}" to "${Format.number(it[2])} qadam · ${Format.km(it[3].toDouble())} km · ${Format.number(it[4])} kkal" + if (it[5] > 0) " · ${it[5]} yugurish" else ""
+            val name = MONTH_TITLES[it[1] - 1]
+            "$name ${it[0]}" to tr("{0} qadam · {1} km · {2} kkal", Format.number(it[2]), Format.km(it[3].toDouble()), Format.number(it[4])) + if (it[5] > 0) tr(" · {0} yugurish", it[5]) else ""
         }
     }
 
     fun bodyNote(who: String): String = when (who) {
-        HealthSync.CHILD -> "Kaloriya taxminan: ota-onang vazn va boʻyingni kiritsa, aniqroq boʻladi."
-        HealthSync.PARENT -> "Kaloriya taxminan, yoshga koʻra. Aniqroq boʻlishi uchun bola sahifasida «Vazn va boʻy» ni kiriting."
-        else -> "Kaloriya taxminan. Aniqroq boʻlishi uchun: Profil, Shaxsiy maʼlumotlar, vazn va boʻy."
+        HealthSync.CHILD -> tr("Kaloriya taxminan: ota-onang vazn va boʻyingni kiritsa, aniqroq boʻladi.")
+        HealthSync.PARENT -> tr("Kaloriya taxminan, yoshga koʻra. Aniqroq boʻlishi uchun bola sahifasida «Vazn va boʻy» ni kiriting.")
+        else -> tr("Kaloriya taxminan. Aniqroq boʻlishi uchun: Profil, Shaxsiy maʼlumotlar, vazn va boʻy.")
     }
 
     fun swatch(activity: Activity, color: Int): View = View(activity).apply {
@@ -312,7 +316,7 @@ object Days {
     fun stacked(activity: Activity, columns: List<Triple<String, Int, Int>>): View {
         val row = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
-            contentDescription = "Yurish va yugurish, km: " + columns.filter { it.second + it.third > 0 }.joinToString(", ") {
+            contentDescription = tr("Yurish va yugurish, km: ") + columns.filter { it.second + it.third > 0 }.joinToString(", ") {
                 "${it.first} ${Format.km((it.second + it.third).toDouble())}"
             }
         }

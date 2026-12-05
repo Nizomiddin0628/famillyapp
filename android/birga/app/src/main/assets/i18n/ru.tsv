@@ -1,0 +1,1336 @@
+# Birga: Russian texts. A line is the Uzbek text from the code (the key), a tab, the translation.
+# {0} {1}… are the values; {0|…} picks a word by the number (see L.kt). Check: python3 tools/i18n/check.py . --check
+Avval Ota-ona boʻlimida oila yarating va bola qoʻshing: bu telefon oʻsha bolaning telefoni sifatida ulanadi.	Сначала в разделе «Родитель» создайте семью и добавьте ребёнка: этот телефон подключится как телефон этого ребёнка.
+Bitta telefonda ilovaning uchala qismi: ota-ona, buvi-bobo va bola. Oilalar bu ekranni koʻrmaydi.	Все три части приложения на одном телефоне: родитель, бабушка-дедушка и ребёнок. Семьи этот экран не видят.
+Bola	Ребёнок
+Bola boʻlimini koʻrish uchun shu telefon bolaning telefoni sifatida ulanadi. Kod va tasdiq oʻzi bajariladi.	Чтобы увидеть часть ребёнка, этот телефон подключается как телефон ребёнка. Код и подтверждение выполняются сами.
+Bola qismi kodni ishlata olmadi: {0}.	Часть ребёнка не смогла использовать код: {0}.
+Boshqa hisoblar	Другие аккаунты
+Bu telefon «{0}»ning telefoni sifatida ulanadi. Unga qoʻyilgan limit, qulf va yopiq ilovalar shu telefonga ham taʼsir qiladi. Keyin Ota-ona boʻlimida uzsa boʻladi.	Этот телефон будет подключён как телефон «{0}». Лимит, блокировка и закрытые приложения этого ребёнка будут действовать и на нём. Потом можно отключить в разделе «Родитель».
+Bu telefon «{0}»ning telefoni sifatida ulangan. Bola qismini ochish.	Этот телефон подключён как телефон «{0}». Открыть часть ребёнка.
+Buvi (faqat koʻradi)	Бабушка (только просмотр)
+Hamma narsani boshqaradi: vazifa, qoida, tekshirish, sovgʻa.	Управляет всем: задания, правила, проверка, подарки.
+Hamma narsani koʻradi, hech narsani oʻzgartirmaydi.	Видит всё, ничего не меняет.
+Holat	Состояние
+Hozir shu hisobdasiz	Вы сейчас в этом аккаунте
+Kim boʻlib koʻrasiz?	Кем войти?
+Kirish kodi: serverda «set-test-code.sh --demo» bilan oʻzingiz qoʻygan 6 raqam, SMS kelmaydi. Har hisobga bir marta kirasiz, keyin telefon uni eslab qoladi va almashtirish bir tegishda boʻladi.	Код входа: 6 цифр, которые вы сами задали на сервере через «set-test-code.sh --demo», SMS не приходит. В каждый аккаунт входите один раз, потом телефон его запомнит и переключение будет в одно касание.
+Limit, qulf va yopiq ilovalar shu telefonning oʻziga ham taʼsir qiladi (sinov oilasida Alining limiti yoʻq). Uzish: Ota-ona, Ali, «Telefonni uzish».	Лимит, блокировка и закрытые приложения действуют и на этот телефон (у Али в тестовой семье лимита нет). Отключить: Родитель, Али, «Отключить телефон».
+Shu hisobga qaytish	Вернуться в этот аккаунт
+Sinov rejimi	Тестовый режим
+Sinov rejimi sababi: {0}	Причина тестового режима: {0}
+Telefon tasdiqlanmadi	Телефон не подтверждён
+Telefonlar roʻyxati olinmadi	Не удалось получить список телефонов
+Telefonni faqat ota-ona ulay oladi. Yuqorida «Ota-ona» ga oʻting, keyin shu yerda «Ali sifatida ulash» ni bosing.	Подключить телефон может только родитель. Перейдите выше в «Родитель», затем нажмите здесь «Подключить как Али».
+Ulangan telefon roʻyxatda topilmadi. Qayta urinib koʻring.	Подключённый телефон не найден в списке. Попробуйте ещё раз.
+Ulanmoqda…	Подключение…
+Ulash	Подключить
+Ulash boshlangan, ota-ona tasdigʻi kutilmoqda.	Подключение началось, ждём подтверждения родителя.
+Ulash kodi olinmadi	Не удалось получить код подключения
+bir tegishda	в одно касание
+birinchi marta kod bilan	впервые с кодом
+bola	ребёнок
+hech kim (ota-ona hisobiga kirilmagan)	никто (вход в аккаунт родителя не выполнен)
+hozir shu hisobdasiz	вы сейчас в этом аккаунте
+server javobi {0} {1}	ответ сервера {0} {1}
+serverdan javob kelmadi	сервер не ответил
+sinov uchun yigʻilgan ilova (debug)	тестовая сборка приложения (debug)
+xodim hisobi	аккаунт сотрудника
+«{0}» sifatida ulash	Подключить как «{0}»
+English	English
+Oʻzbekcha	Oʻzbekcha
+Qorongʻi	Тёмный
+Tizim boʻyicha	Как в системе
+Yorugʻ	Светлый
+Русский	Русский
+Bogʻcha va maktab	Детсад и школа
+Bola SOS tugmasini bosganda	Когда ребёнок нажимает SOS
+Ogohlantirishlar	Предупреждения
+Tarbiyachining javobi, keldi va olib ketildi, eʼlonlar	Ответы воспитателя, пришёл и забрали, объявления
+Telefon jim qoldi, himoya oʻchirildi, yangi telefon ulanmoqchi	Телефон замолчал, защита выключена, новый телефон хочет подключиться
+Topshirilgan vazifa, sovgʻaga yetilgani	Сданное задание, накопленный подарок
+Vazifalar va sovgʻalar	Задания и подарки
+Birga	Birga
+Bogʻcha guruhi yoki maktab sinfi: ota-onalarning xabarlari, davomat va bugungi eslatmalar.	Группа детсада или школьный класс: сообщения родителей, посещаемость и напоминания на сегодня.
+Bolaniki	Ребёнка
+Bu telefon kimniki?	Чей это телефон?
+Butun oila uchun: vazifalar, sovgʻalar va meʼyorida ekran vaqti	Для всей семьи: задания, подарки и разумное экранное время
+Ota-ona bergan QR yoki kod bilan oilaga ulanadi. Vazifa, ball va sovgʻalar shu yerda.	Подключается к семье по QR или коду от родителя. Задания, баллы и подарки — здесь.
+Sinov rejimi: sinov oilasi	Тестовый режим: тестовая семья
+Tarbiyachi yoki oʻqituvchiniki	Воспитателя или учителя
+Telefon oilaga ulanmaguncha tanlovni oʻzgartirsa boʻladi.	Пока телефон не подключён к семье, выбор можно изменить.
+Vazifa bering, ekran vaqtini belgilang, farzandingiz qayerdaligini biling. Buvi va bobo ham shuni tanlaydi.	Давайте задания, задавайте экранное время, знайте, где ваш ребёнок. Бабушки и дедушки выбирают это же.
+Boshqaradi	Управляет
+Brauzerda nimalarni ochganingni	Что ты открываешь в браузере
+Bu ilova yashirin ishlamaydi. Ota-onang nimani koʻrishi va nimani koʻrmasligi shu yerda yozilgan.	Это приложение не работает тайно. Здесь написано, что твои родители видят и чего не видят.
+Ekraningda nima boʻlayotganini	Что происходит на твоём экране
+Har bir ilovada bugun qancha vaqt oʻtkazganingni	Сколько времени ты провёл(а) сегодня в каждом приложении
+Himoya ruxsatlari oʻchirilsa, shu haqdagi xabarni	Сообщение, если разрешения защиты выключены
+Ilovaga yangi imkoniyat qoʻshilsa, bu sahifa ham yangilanadi.	Когда в приложении появится новая возможность, эта страница тоже обновится.
+Koʻradi	Видит
+Koʻrmaydi	Не видит
+Kunlik ekran vaqtini	Дневное экранное время
+Ota-onam nimani koʻradi	Что видят мои родители
+Parollaringni	Твои пароли
+Qayerdaligingni, agar joylashuvga ruxsat bergan boʻlsang: har 10 daqiqada va SOS bosganingda	Где ты, если ты разрешил(а) местоположение: каждые 10 минут и когда ты нажимаешь SOS
+Qaysi ilovalar yopiq boʻlishini	Какие приложения будут закрыты
+Telefoning yoqiq va aloqada ekanini, batareya foizini	Что телефон включён и на связи, процент заряда
+Telefoningga oʻrnatilgan ilovalar roʻyxatini	Список приложений на твоём телефоне
+Telefonni vaqtincha qulflashni	Временную блокировку телефона
+Vazifa rasmidan boshqa rasm va videolaringni	Твои фото и видео, кроме фото для заданий
+Vazifa uchun olgan rasmingni. U 7 kundan keyin oʻchiriladi	Фото, которое ты сделал(а) для задания. Оно удаляется через 7 дней
+Vazifalarni, ular uchun ball va sovgʻalarni	Задания, баллы и подарки за них
+Xabarlaring va yozishmalaringni	Твои сообщения и переписку
+Bosh ekranga qaytish	Вернуться на главный экран
+5 daqiqa qoldi	Осталось 5 минут
+Bu ilova yopiq	Это приложение закрыто
+Bugungi ekran vaqti tugayapti.	Экранное время на сегодня заканчивается.
+Bugungi vaqt tugadi	Время на сегодня закончилось
+Ekran vaqti ertaga yana ochiladi.	Экранное время снова откроется завтра.
+Himoya	Защита
+Himoya toʻxtab qoldi	Защита остановилась
+Himoya yoqilgan	Защита включена
+Ota-onang belgilagan qoidalar ishlayapti	Правила твоих родителей работают
+Ota-onang bu ilovani yopib qoʻygan.	Твои родители закрыли это приложение.
+Ota-onang telefonni {0} gacha qulflagan.	Твои родители заблокировали телефон до {0}.
+Ruxsat oʻchirilgan. Ilovani ochib, qayta yoqing.	Разрешение выключено. Откройте приложение и включите снова.
+Telefon dam olyapti	Телефон отдыхает
+Bu telefon allaqachon ulangan. Boshqa oilaga ulash uchun avval ota-onaning telefonida uni uzing.	Этот телефон уже подключён. Чтобы подключить к другой семье, сначала отключите его на телефоне родителя.
+\n\n--- Jurnal (oxirgi {0} qator) ---\n	\n\n--- Журнал (последние {0} строк) ---\n
++{0} ball · +{1} daqiqa	+{0} балл. · +{1} мин
+0,3 soniya ichida: {0} / {1}; 1 soniya ichida: {2} / {3}	За 0,3 секунды: {0} / {1}; за 1 секунду: {2} / {3}
+Bajardim	Сделал(а)
+Ballaring	Твои баллы
+Boshlash: kamera sanaydi	Начать: считает камера
+Bu telefonda kamera ilovasi topilmadi	На этом телефоне нет приложения камеры
+Bugun cheklov yoʻq	Сегодня без ограничений
+Bugun vazifa yoʻq. Ota-onang vazifa bersa, shu yerda chiqadi.	Сегодня заданий нет. Когда родители дадут задание, оно появится здесь.
+Himoya ishlamayapti. Ilovani yopib, qayta oching.	Защита не работает. Закрой приложение и открой снова.
+Internet yoʻq. SOS internet paydo boʻlishi bilan yuboriladi. Iloji boʻlsa, ota-onangga qoʻngʻiroq qil.	Нет интернета. SOS отправится, как только он появится. Если можешь, позвони родителям.
+Joylashuv olindi: {0} marta, olinmadi: {1} marta	Местоположение получено: {0} {0|раз|раза|раз}, не получено: {1} {1|раз|раза|раз}
+Jurnal hali boʻsh.	Журнал пока пуст.
+Jurnalni yuborish	Отправить журнал
+Navbatda: vazifa {0}, joylashuv {1}, 	В очереди: заданий {0}, местоположений {1}, 
+Ota-onang hali sovgʻa qoʻshmagan	Родители ещё не добавили подарки
+Ota-onang tekshiryapti	Родители проверяют
+Ota-onangga darhol xabar boradi. Joylashuvga ruxsat bergan boʻlsang, qayerdaliging ham.	Родители сразу получат сообщение. Если ты разрешил(а) местоположение, то и где ты.
+Qayta yuborish	Отправить снова
+Qaytarildi. Yana bir bor bajarib koʻr.	Возвращено. Попробуй сделать ещё раз.
+Qaytarildi: {0}	Возвращено: {0}
+Qoidalar hali yuklanmadi. Internetni tekshiring.	Правила ещё не загружены. Проверьте интернет.
+Qoʻngʻiroq qilish	Позвонить
+Rasm olish uchun kameraga ruxsat ber. Soʻralmasa: Sozlamalar → Ilovalar → Birga → Ruxsatlar → Kamera.	Чтобы сделать фото, разреши камеру. Если не спрашивает: Настройки → Приложения → Birga → Разрешения → Камера.
+Rasm saqlanmadi. Yana bir bor urinib koʻr.	Фото не сохранилось. Попробуй ещё раз.
+Rasmga olish	Сфотографировать
+Ruxsat oʻchirilgan: {0} marta	Разрешение выключалось: {0} {0|раз|раза|раз}
+Ruxsatlar	Разрешения
+SOS	SOS
+SOS yuborildi. Ota-onang xabarni oldi.	SOS отправлен. Родители получили сообщение.
+SOS yuborilgan: {0} marta	SOS отправлено: {0} {0|раз|раза|раз}
+SOS yuborilsinmi?	Отправить SOS?
+SOS {0}. Joylashuv ruxsati: 	SOS {0}. Разрешение на местоположение: 
+Server bilan hali aloqa boʻlmadi	Связи с сервером ещё не было
+Server bilan oxirgi aloqa: {0}	Последняя связь с сервером: {0}
+Sinov davri: {0} – {1} ({2})	Тестовый период: {0} – {1} ({2})
+Sinov rejimi: kim boʻlib koʻrish	Тестовый режим: кем войти
+Sinov uchun	Для теста
+Sovgʻalarni koʻrish	Посмотреть подарки
+Tasdiqlandi: +{0} ball	Подтверждено: +{0} балл.
+Topshirilgan vazifalar: {0}	Сданные задания: {0}
+Vaqt tugashi yoki qulf boʻyicha bloklash: {0} marta	Блокировок по времени или замку: {0} {0|раз|раза|раз}
+Vazifalar uchun qoʻshimcha: +{0} daqiqa	Дополнительно за задания: +{0} мин
+Xatolar: {0} (jurnalda ERROR qatorlari)	Ошибки: {0} (строки ERROR в журнале)
+Xavf boʻlsa yoki yordam kerak boʻlsa bos	Нажми, если опасно или нужна помощь
+Xizmat qayta ishga tushgan: {0} marta	Служба перезапускалась: {0} {0|раз|раза|раз}
+Xizmat toʻxtab qolgan vaqt: yoʻq	Служба не останавливалась
+Xizmat toʻxtab qolgan vaqtlar:	Когда служба останавливалась:
+Yaxshi	Хорошо
+Yopiq ilovani bloklash: hali boʻlmagan	Блокировка закрытого приложения: ещё не было
+Yopiq ilovani bloklash: {0} marta, oʻrtacha {1} ms, eng uzoq {2} ms	Блокировка закрытого приложения: {0} {0|раз|раза|раз}, в среднем {1} мс, дольше всего {2} мс
+faqat ochiq paytda	только пока открыто
+har doim	всегда
+xizmat ishlamayapti	служба не работает
+xizmat ishlayapti	служба работает
+yoʻq	нет
+{0} qoldi	Осталось {0}
+{0} {1}, Android {2} (API {3}), ilova {4}	{0} {1}, Android {2} (API {3}), приложение {4}
+«{0}» ga yetding! Ota-onangga ayt.	Ты накопил(а) на «{0}»! Скажи родителям.
+«{0}» uchun yana {1} ball	До «{0}» ещё {1} балл.
+000000	000000
+Bu ota-onaning telefonimi? Ota-ona sifatida kirish	Это телефон родителя? Войти как родитель
+Juda koʻp urinish. Bir daqiqadan keyin qayta urinib koʻring.	Слишком много попыток. Попробуйте через минуту.
+Kod 6 ta raqamdan iborat	Код состоит из 6 цифр
+Kod QR koddan olindi. Ota-onaning telefonidagi kod bilan bir xil boʻlsa, «Ulash»ni bosing.	Код взят из QR-кода. Если он совпадает с кодом на телефоне родителя, нажмите «Подключить».
+Kod notoʻgʻri yoki muddati oʻtgan. Ota-onaning telefonidan yangi kod oling.	Код неверный или устарел. Возьмите новый код на телефоне родителя.
+Oilaga ulash	Подключение к семье
+Ota-onaning telefonida Birga ilovasini oching, bolani tanlab «Telefon ulash»ni bosing. Chiqqan QR kodni shu telefonning kamerasi bilan oʻqing yoki 6 raqamli kodni shu yerga yozing.	На телефоне родителя откройте Birga, выберите ребёнка и нажмите «Подключить телефон». Отсканируйте QR-код камерой этого телефона или введите здесь 6-значный код.
+Ota-onaning telefonida «{0} ulanmoqchi» degan xabar chiqadi. Uni tasdiqlang, shunda bu telefon ulanadi.	На телефоне родителя появится сообщение «{0} хочет подключиться». Подтвердите его, и этот телефон подключится.
+Server javob bermadi ({0}). Birozdan keyin urinib koʻring.	Сервер не ответил ({0}). Попробуйте чуть позже.
+Tasdiq kutilmoqda	Ждём подтверждения
+Tasdiqlanmadi yoki rad etildi. Yangi kod bilan qayta ulang.	Не подтверждено или отклонено. Подключите заново с новым кодом.
+Tasdiqlash uchun 15 daqiqa vaqt bor.	На подтверждение есть 15 минут.
+Ballar va sovgʻalar	Баллы и подарки
+Olingan	Получено
+Vazifani bajarsang, ota-onang tasdiqlagach ball qoʻshiladi. Ball yetganda sovgʻani ota-onang beradi.	Выполни задание — после подтверждения родителей добавятся баллы. Когда баллов хватит, подарок вручат родители.
+Yana {0} ball kerak	Нужно ещё {0} балл.
+Yetding! Ota-onangga ayt	Хватает! Скажи родителям
+Avtoishga tushirish	Автозапуск
+Avval yuqoridagi «Joylashuv»ni yoqing	Сначала включите «Местоположение» выше
+Avval «Shart» deb belgilangan ruxsatlarni yoqing	Сначала включите разрешения с пометкой «Обязательно»
+Batareya cheklovisiz ishlash	Работа без ограничений батареи
+Boshqa ilovalar ustida koʻrsatish	Поверх других приложений
+Bu telefonda bunday sozlama topilmadi	На этом телефоне такой настройки нет
+Fonda oyna ochish (Xiaomi)	Открытие окон в фоне (Xiaomi)
+Foydalanish maʼlumoti	Доступ к статистике использования
+Himoya ishlashi uchun quyidagi ruxsatlar kerak. Har birini yoqib, shu ekranga qayting.	Для работы защиты нужны разрешения ниже. Включите каждое и вернитесь на этот экран.
+Himoya yoqilgani doim koʻrinib turishi uchun.	Чтобы всегда было видно, что защита включена.
+Ilova Play Marketdan oʻrnatilmagani uchun telefon bu ruxsatlarni toʻsishi mumkin. Ilova sahifasini oching, yuqori oʻngdagi uch nuqtani bosing va «Cheklangan sozlamalarga ruxsat berish»ni tanlang. Keyin ruxsatni qayta yoqing.	Приложение установлено не из Play Маркета, поэтому телефон может блокировать эти разрешения. Откройте страницу приложения, нажмите три точки справа вверху и выберите «Разрешить ограниченные настройки». Затем снова включите разрешение.
+Ilova sahifasini ochish	Открыть страницу приложения
+Ilova yopiq paytda ham har 10 daqiqada joylashuv yuborilishi uchun. Ochilgan sahifada «Har doim ruxsat berish»ni tanlang.	Чтобы местоположение отправлялось каждые 10 минут, даже когда приложение закрыто. На открывшейся странице выберите «Разрешить всегда».
+Joylashuv: har doim	Местоположение: всегда
+Ota-onang qayerdaligingni koʻrishi va SOS bosganingda seni topishi uchun.	Чтобы родители видели, где ты, и нашли тебя, когда ты нажмёшь SOS.
+Qadamlarni sanash	Подсчёт шагов
+Qaysi ilova ochiqligini bilish va ekran vaqtini sanash uchun.	Чтобы знать, какое приложение открыто, и считать экранное время.
+Shart	Обязательно
+Sogʻlom hayot uchun: telefon bugun necha qadam yurganingni sanaydi, ota-onang va oilang koʻradi.	Для «Здоровой жизни»: телефон считает, сколько шагов ты прошёл(а) сегодня, это видят родители и семья.
+Tavsiya etiladi	Рекомендуется
+Telefon ilovani fonda oʻchirib qoʻymasligi uchun.	Чтобы телефон не выключал приложение в фоне.
+Telefon qayta yoqilganda himoya oʻzi ishga tushishi uchun. Xiaomi, Tecno, Oppo, Vivo va Huawei telefonlarida kerak.	Чтобы защита сама запускалась после перезагрузки телефона. Нужно на телефонах Xiaomi, Tecno, Oppo, Vivo и Huawei.
+Telefonda joylashuv (GPS) oʻchiq. Uni tezkor sozlamalardan yoqing.	На телефоне выключено местоположение (GPS). Включите его в быстрых настройках.
+Yopiq ilova ustidan toʻsiq oynasini chiqarish uchun.	Чтобы показывать окно-заслонку поверх закрытого приложения.
+Yoqilgan	Включено
+«Boshqa ruxsatlar» ichida «Fonda ishlayotganda qalqib chiquvchi oynalarni koʻrsatish»ni yoqing.	В «Других разрешениях» включите «Показывать всплывающие окна при работе в фоне».
+«Cheklangan sozlama» degan oyna chiqsa	Если появится окно «Ограниченная настройка»
+Barakalla!	Молодец!
+Kamera bilan sanash bu telefonda ishlamadi. Orqaga qaytib, «Kamerasiz» ni tanlang.	Подсчёт камерой на этом телефоне не сработал. Вернитесь назад и выберите «Без камеры».
+Kamera ishlamadi	Камера не сработала
+Kamera ruxsati kerak	Нужно разрешение на камеру
+Kameraga koʻrining	Встаньте перед камерой
+Koʻrinyapsiz. Joyingizdan qimirlamang.	Вас видно. Не сходите с места.
+Ovozni balandlating: har takrorlashda signal chalinadi	Сделайте звук громче: при каждом повторе звучит сигнал
+Pauza	Пауза
+Tayyor	Готово
+Tayyorlaning	Приготовьтесь
+Tugatish	Завершить
+Yana bir marta	Ещё раз
+Yaxshi urinish	Хорошая попытка
+soniyadan keyin	сек. до начала
+{0} soniyadan	из {0} сек.
+Bu telefonda kamera topilmadi.	На этом телефоне камера не найдена.
+Kamera bu oʻlchamda ishlamadi.	Камера не работает в этом размере.
+Kamera ishga tushmadi: {0}.	Камера не запустилась: {0}.
+Kamera ochilmadi (xato {0}).	Камера не открылась (ошибка {0}).
+Kamera ochilmadi: {0}.	Камера не открылась: {0}.
+Kamera topilmadi.	Камера не найдена.
+Kamerani boshqa ilova ishlatyapti. Uni yoping va qayta urining.	Камеру использует другое приложение. Закройте его и попробуйте снова.
+Bir marta qoʻshish	Добавить один раз
+Bu telefonda kerakli sensor yoʻq, shuning uchun qoʻlda sanaymiz.	На этом телефоне нет нужного датчика, поэтому считаем вручную.
+Choʻntakdan tasodifan bosilmasin: tugmani bosib turing	Чтобы не нажалось в кармане случайно: нажмите и удерживайте кнопку
+Davom eting	Продолжайте
+Har safar doirani bosing	Нажимайте на круг каждый раз
+Har safar koʻkragingiz telefonga yaqinlashganda bir marta sanaladi.	Считается каждый раз, когда грудь приближается к телефону.
+Pastga tushing	Опуститесь
+Sanamayaptimi? Telefon sensori sezmasa, har safar doirani bosing.	Не считает? Если датчик не реагирует, нажимайте на круг каждый раз.
+Telefon choʻntakda. Toʻxtatish uchun tugmani bosib turing.	Телефон в кармане. Чтобы остановить, нажмите и удерживайте кнопку.
+Telefon vaqtni sanaydi. Maqsadga yetganda oʻzi toʻxtaydi.	Телефон считает время. Остановится сам, когда цель будет достигнута.
+Ushlab turing	Держитесь
+Yuqoriga chiqing	Поднимитесь
+ (yoshga koʻra oʻrtacha).	 (средние для возраста).
+ · kamera sanadi	 · посчитала камера
+ · qoʻlda	 · вручную
+Bu kuni yozilmagan.	В этот день ничего не записано.
+Bu kuni yurish yoki yugurish yozilmagan. Xaritaga yoʻl yoziladi: Sogʻlom hayot → Yurish yoki Yugurish → Boshlash.	В этот день не было ходьбы или бега. Путь записывается на карту: Здоровая жизнь → Ходьба или Бег → Начать.
+Hisob uchun: vazn {0} kg, boʻy {1} sm	Для расчёта: вес {0} кг, рост {1} см
+Internet yoʻq: bu kun internet boʻlganda chiqadi.	Нет интернета: этот день появится, когда будет интернет.
+Kun davomidagi yoʻl (joylashuv)	Путь за день (местоположение)
+Sarfladi	Потратил(а)
+Yugurdi	Пробежал(а)
+Yurdi	Прошёл(ла)
+Yurish, yugurish va mashqlar	Ходьба, бег и упражнения
+{0} kkal	{0} ккал
+{0} km · {1} · {2} /km	{0} км · {1} · {2} /км
+{0} marta	{0} {0|раз|раза|раз}
+{0} soniya	{0} сек.
+{0}. {1}. {2} kilokaloriya	{0}. {1}. {2} килокалорий
+ Kamera har takrorlashni koʻrib sanaydi va toʻgʻri bajarishni tekshiradi; video hech qayerga yuborilmaydi va saqlanmaydi.	 Камера видит каждый повтор, считает его и проверяет правильность; видео никуда не отправляется и не сохраняется.
+ Kamera ishlamasa.	 Если камера не работает.
+ · +{0} ball	 · +{0} балл.
+. Tanlangan	. Выбрано
+Biror joyingiz ogʻrisa, toʻxtang.	Если что-то болит, остановитесь.
+Kamera bilan (AI)	С камерой (ИИ)
+Kamera ruxsati berilmadi: kamerasiz sanaymiz	Камера не разрешена: считаем без камеры
+Kamerasiz: ekranga bosib sanaysiz	Без камеры: считаете нажатиями на экран
+Kamerasiz: telefon sensori	Без камеры: датчик телефона
+Kamerasiz: vaqtni telefon sanaydi	Без камеры: время считает телефон
+Koʻp uchraydigan xato	Частая ошибка
+Qanday qilinadi	Как делать
+Qanday sanaladi	Как считается
+Telefonni qoʻying, «Boshlash» ni bosing va kameradan 2–3 metr uzoqlashing.	Поставьте телефон, нажмите «Начать» и отойдите от камеры на 2–3 метра.
+Adjimaniya	Отжимания
+Arqon dastalarini ushlab, arqonni orqangizda tuting.	Возьмите скакалку за ручки, скакалка за спиной.
+Arqon oyoq ostiga kelganda ikki oyoqda yengil sakrang. Har sakrash bir marta.	Когда скакалка под ногами, легко подпрыгните на двух ногах. Каждый прыжок — один раз.
+Arqon sakrash	Прыжки через скакалку
+Baland sakramang: 3–5 sm yetadi. Oyoq uchiga tushing, tizzalar yumshoq.	Не прыгайте высоко: хватает 3–5 см. Приземляйтесь на носки, колени мягкие.
+Belni haddan ortiq egmang: tos bilan koʻtaring, bel bilan emas.	Не прогибайте поясницу слишком сильно: поднимайте тазом, а не спиной.
+Belni pastga osiltirmang va dumbani koʻtarmang. Qiyin boʻlsa, tizzada qiling.	Не прогибайте поясницу и не поднимайте таз. Если тяжело, делайте с колен.
+Bilak bilan arqonni boshdan oshirib aylantiring.	Вращайте скакалку запястьями через голову.
+Bir oyoq bilan katta qadam oldinga tashlang.	Сделайте большой шаг вперёд одной ногой.
+Bir oyoqda turish	Стойка на одной ноге
+Bir soniya ushlab, sekin tushiring. Bu bir marta.	Задержитесь на секунду и медленно опуститесь. Это один раз.
+Bir tizzani bel balandligiga koʻtaring.	Поднимите одно колено до уровня пояса.
+Boshni qoʻl bilan tortmang: qorin ishlasin. Oyoqlar yerdan koʻtarilmasin.	Не тяните голову руками: работает пресс. Ноги не отрываются от пола.
+Chalqancha yoting, tizzalarni bukib, tovonlarni yerga qoʻying.	Лягте на спину, согните колени, пятки на полу.
+Chalqancha yoting, tizzalarni bukib, tovonlarni yerga qoʻying; qoʻllar yonda.	Лягте на спину, согните колени, пятки на полу; руки вдоль тела.
+Devor yonida oʻtirish	Стульчик у стены
+Devorga orqa bilan suyaning, oyoqlarni devordan bir qadam oldinga qoʻying.	Обопритесь спиной о стену, ноги на шаг вперёд от стены.
+Devorga sirpanib, sonlar yerga parallel boʻlguncha pastga tushing.	Скользите по стене вниз, пока бёдра не станут параллельны полу.
+Dumbani koʻtarmang va belni osiltirmang. Nafasni ushlamang.	Не поднимайте таз и не прогибайте поясницу. Не задерживайте дыхание.
+Engashib oyoq uchiga tegish	Наклон к носкам
+Hamla (oldinga qadam)	Выпады (шаг вперёд)
+Ikkala tizza toʻgʻri burchak boʻlguncha pastga tushing: orqa tizza yerga deyarli tegsin.	Опуститесь, пока оба колена не согнутся под прямым углом: заднее колено почти касается пола.
+Iyagingiz turnikdan oshguncha tortiling.	Подтягивайтесь, пока подбородок не окажется над перекладиной.
+Joyida yugurgandek bir tizzani bel balandligigacha koʻtaring.	Как при беге на месте, поднимите одно колено до уровня пояса.
+Koʻkragingiz telefonga yaqinlashguncha sekin pastga tushing.	Медленно опускайтесь, пока грудь не приблизится к телефону.
+Koʻprikcha	Ягодичный мостик
+Muvozanatni saqlab turing; keyingi safar oyoqni almashtiring.	Держите равновесие; в следующий раз поменяйте ногу.
+Oldingi oyoqqa tayanib, boshlangʻich holatga qayting. Bu bir marta; navbat bilan oyoq almashtiring.	Опираясь на переднюю ногу, вернитесь в исходное положение. Это один раз; меняйте ноги по очереди.
+Oldingi tizza oyoq uchidan oldinga chiqmasin, gavda tik tursin.	Переднее колено не выходит за носок, корпус прямой.
+Orqaga egilmang; tizza belgacha chiqsin, oyoq uchiga yengil tushing.	Не отклоняйтесь назад; колено до пояса, приземляйтесь мягко на носок.
+Oyoqlaringizni yelka kengligida qoʻying, qoʻllaringizni oldinga choʻzing.	Поставьте ноги на ширине плеч, руки вытяните вперёд.
+Oyoqlarni silkitmang: tana tebranmasdan torting.	Не раскачивайте ногами: тяните без раскачки корпуса.
+Oʻtirib-turish	Приседания
+Planka	Планка
+Qorin bilan tortib, gavdani tizzalarga qadar koʻtaring.	Напрягая пресс, поднимите корпус к коленям.
+Qorin pressi	Пресс (подъём корпуса)
+Qorinni tortib, shu holatda turing.	Втяните живот и держите это положение.
+Qoʻllaringizni toʻgʻrilab, yuqoriga chiqing. Bu bir marta.	Выпрямите руки и поднимитесь. Это один раз.
+Qoʻllaringizni toʻliq toʻgʻrilab osilib turing.	Повисните на полностью выпрямленных руках.
+Qoʻllaringizni yelka kengligida yerga qoʻying.	Поставьте руки на пол на ширине плеч.
+Qoʻllarni koʻkrakda chalishtiring yoki boshning orqasiga qoʻying.	Скрестите руки на груди или положите их за голову.
+Sakrab oyoqlarni oching va qoʻllarni boshdan yuqoriga koʻtaring.	В прыжке расставьте ноги и поднимите руки над головой.
+Sakrab qoʻl-oyoq ochish	Прыжки «звёздочка»
+Sekin pastga tushing. Bu bir marta.	Медленно опуститесь. Это один раз.
+Sekin rostlanib, qoʻllarni yuqoriga koʻtaring. Bu bir marta.	Медленно выпрямитесь и поднимите руки вверх. Это один раз.
+Sekin yotib, boshlangʻich holatga qayting. Bu bir marta.	Медленно лягте и вернитесь в исходное положение. Это один раз.
+Shu holatda turing: tizzalar toʻgʻri burchak.	Держите это положение: колени под прямым углом.
+Sonlaringiz yerga parallel boʻlguncha tushing.	Опускайтесь, пока бёдра не станут параллельны полу.
+Stulga oʻtirayotgandek dumbani orqaga va pastga tushiring.	Отведите таз назад и вниз, как будто садитесь на стул.
+Tanangiz boshdan tovongacha toʻgʻri chiziq boʻlsin.	Тело — прямая линия от головы до пяток.
+Tanani koʻtaring: boshdan tovongacha toʻgʻri chiziq.	Поднимите тело: прямая линия от головы до пяток.
+Tayanch oyoq tizzasini qulflamang, nigohni bir nuqtaga qarating.	Не блокируйте колено опорной ноги, смотрите в одну точку.
+Telefonni 2 metr narida, yon tomoningizga yerga qoʻying: yotiq holatda, biror narsaga suyab tik turgʻizing. Kamera sizni yon tomondan koʻrsin.	Положите телефон в 2 метрах сбоку от себя: горизонтально, поставив его вертикально с опорой. Камера должна видеть вас сбоку.
+Telefonni roʻparangizga qoʻying: har engashganda ekranga bosing.	Поставьте телефон перед собой: при каждом наклоне нажимайте на экран.
+Telefonni roʻparangizga, 2–3 metr narida tik qoʻying: boshdan oyoqqacha kadrga sigʻing.	Поставьте телефон вертикально перед собой в 2–3 метрах: вы должны поместиться в кадр с головы до ног.
+Telefonni roʻparangizga, 2–3 metr narida, bel balandligida tik qoʻying: boshdan oyoqqacha kadrga sigʻing. Yon tomondan turib ham sanaydi.	Поставьте телефон вертикально перед собой в 2–3 метрах, на уровне пояса: вы должны поместиться в кадр с головы до ног. Считает и сбоку.
+Telefonni roʻparangizga, 3 metr narida tik qoʻying: boshdan oyoqqacha va arqon kadrga sigʻsin.	Поставьте телефон вертикально перед собой в 3 метрах: в кадре должны быть вы целиком и скакалка.
+Telefonni shim choʻntagiga soling.	Положите телефон в карман брюк.
+Telefonni turnikdan 2–3 metr narida, roʻparangizga tik qoʻying: turnik va butun tanangiz kadrda koʻrinsin.	Поставьте телефон вертикально в 2–3 метрах перед турником: в кадре должны быть турник и вы целиком.
+Telefonni yerga, koʻkragingiz ostiga qoʻying, ekrani tepaga qarasin.	Положите телефон на пол под грудь, экраном вверх.
+Telefonni yon tomoningizga, 2–3 metr narida tik qoʻying: boshdan oyoqqacha kadrga sigʻing.	Поставьте телефон вертикально сбоку от себя в 2–3 метрах: вы должны поместиться в кадр с головы до ног.
+Telefonni yon tomoningizga, 2–3 metr narida tik qoʻying: boshdan oyoqqacha kadrga sigʻing. Roʻparadan ham sanaydi.	Поставьте телефон вертикально сбоку от себя в 2–3 метрах: вы должны поместиться в кадр с головы до ног. Считает и спереди.
+Telefonni yoningizga qoʻying: har koʻtarilganda ekranga bosing.	Положите телефон рядом: при каждом подъёме нажимайте на экран.
+Telefonni yoningizga qoʻying: u vaqtni sanaydi.	Положите телефон рядом: он считает время.
+Telefonni yopiq shim choʻntagiga soling.	Положите телефон в закрытый карман брюк.
+Tirsaklaringizni yelka ostiga qoʻyib, yerga yoting.	Лягте на пол, локти под плечами.
+Tizzalar oyoq uchidan oldinga chiqmasin, orqa toʻgʻri tursin.	Колени не выходят за носки, спина прямая.
+Tizzalar oyoq uchidan oldinga chiqmasin; qoʻllar bilan songa tiralmang.	Колени не выходят за носки; не опирайтесь руками на бёдра.
+Tizzalarni bukmang va silkinmang: sekin, choʻzilib bajaring.	Не сгибайте колени и не раскачивайтесь: делайте медленно, с растяжкой.
+Tizzalarni bukmasdan engashib, qoʻllar bilan oyoq uchiga tegining.	Не сгибая колени, наклонитесь и коснитесь руками носков.
+Tizzani baland koʻtarish	Высокое поднимание коленей
+Tovonga emas, oyoq uchiga tushing; tizzalarni biroz bukib turing.	Приземляйтесь не на пятки, а на носки; колени слегка согнуты.
+Tovonga tayanib, tosni yuqoriga koʻtaring: yelka, tos va tizza bir chiziq boʻlsin.	Упираясь пятками, поднимите таз: плечи, таз и колени на одной линии.
+Tovoningizga tayanib, turing. Bu bir marta.	Упираясь на пятки, встаньте. Это один раз.
+Toʻgʻri turing, oyoqlar yelka kengligida.	Встаньте прямо, ноги на ширине плеч.
+Toʻgʻri turing, qoʻllar belda.	Встаньте прямо, руки на поясе.
+Toʻgʻri turing, qoʻllarni bel balandligida oldinga tuting.	Встаньте прямо, руки вытяните вперёд на уровне пояса.
+Toʻgʻri turing, qoʻllarni yonga yoying.	Встаньте прямо, разведите руки в стороны.
+Toʻgʻri turing: qoʻllar yonda, oyoqlar birga.	Встаньте прямо: руки по бокам, ноги вместе.
+Turnikda tortilish	Подтягивания на турнике
+Turnikni yelkadan biroz kengroq ushlang, kaftlar oldinga qarasin.	Возьмитесь за турник чуть шире плеч, ладони вперёд.
+Uni tushirib, ikkinchisini koʻtaring. Har bir tizza bir marta.	Опустите его и поднимите другое. Каждое колено — один раз.
+Yana sakrab, boshlangʻich holatga qayting. Bu bir marta.	Снова прыжком вернитесь в исходное положение. Это один раз.
+soniya	сек.
+ / {0} km	 / {0} км
+Boshqa mashqlar	Другие упражнения
+Bu telefonda qadam sensori yoʻq: qadamlar sanalmaydi.	На этом телефоне нет датчика шагов: шаги не считаются.
+Bugun batafsil	Сегодня подробно
+Bugun {0} qadam, maqsad {1}	Сегодня {0} {0|шаг|шага|шагов}, цель {1}
+Bugungi yoʻlim	Мой путь сегодня
+Bugungi yugurish maqsadi: {0} km	Цель по бегу на сегодня: {0} км
+Ch	Ср
+Du	Пн
+Hafta kunlari boʻyicha qadamlar: 	Шаги по дням недели: 
+Internet boʻlganda oila jadvali va haftalik qadamlar ham chiqadi.	Когда будет интернет, появятся и таблица семьи, и шаги за неделю.
+Ju	Пт
+Maqsad bajarildi!	Цель достигнута!
+Mashqlar	Упражнения
+Ochish	Открыть
+Oila reytingi	Рейтинг семьи
+Ota-onang bergan mashqlar: kamera koʻrib sanaydi.	Упражнения от родителей: считает камера.
+Ota-onang hali mashq bermagan. Pastdagi mashqlardan istaganingni qil.	Родители ещё не дали упражнений. Сделай любое из упражнений ниже.
+Oʻzing uchun: mashqni tanla, kamera koʻrib sanaydi va qanday qilishni koʻrsatadi.	Для себя: выбери упражнение, камера посчитает и покажет, как делать.
+Pa	Чт
+Qadamlarni sanashni yoqish	Включить подсчёт шагов
+Qaytarildi	Возвращено
+Se	Вт
+Sh	Сб
+Tekshirilmoqda	Проверяется
+Telefon qadamlarni oʻzi sanaydi: buning uchun ruxsat bering.	Телефон сам считает шаги: для этого дайте разрешение.
+Xaritadagi yoʻl: {0} km	Путь на карте: {0} км
+Ya	Вс
+Yoʻl internet boʻlganda chiqadi.	Путь появится, когда будет интернет.
+Yoʻl xaritaga chiziladi, ekran oʻchsa ham sanaydi	Путь рисуется на карте, считает даже при выключенном экране
+Yurish	Ходьба
+Yurish va yugurish	Ходьба и бег
+Yurish va yugurish. {0}	Ходьба и бег. {0}
+Yurish yoki yugurishni boshlasang, yoʻling shu yerda xaritada chiqadi.	Начни ходьбу или бег — твой путь появится здесь на карте.
+bugungi qadamlar	шаги сегодня
+oʻrtacha {0}	в среднем {0}
+qadam	шаг.
+yugurdi {0} km	пробежал(а) {0} км
+yurdi {0} km	прошёл(ла) {0} км
+{0} davom etmoqda: {1} km	{0} продолжается: {1} км
+{0} qadamgacha {1} qoldi	До {0} шагов осталось {1}
+{0} {1} · +{2} ball	{0} {1} · +{2} балл.
+ · yugurish {0} km	 · бег {0} км
+ · {0} mashq	 · {0} упр.
+ · {0} yugurish	 · {0} {0|пробежка|пробежки|пробежек}
+Apr	Апр
+Aprel	Апрель
+Avg	Авг
+Avgust	Август
+Chorshanba	Среда
+Dek	Дек
+Dekabr	Декабрь
+Dushanba	Понедельник
+Fev	Фев
+Fevral	Февраль
+Hafta	Неделя
+Internet yoʻq: tarix internet boʻlganda chiqadi.	Нет интернета: история появится, когда будет интернет.
+Iyl	Июл
+Iyn	Июн
+Iyul	Июль
+Iyun	Июнь
+Juma	Пятница
+Kaloriya taxminan, yoshga koʻra. Aniqroq boʻlishi uchun bola sahifasida «Vazn va boʻy» ni kiriting.	Калории примерно, по возрасту. Чтобы было точнее, введите «Вес и рост» на странице ребёнка.
+Kaloriya taxminan. Aniqroq boʻlishi uchun: Profil, Shaxsiy maʼlumotlar, vazn va boʻy.	Калории примерно. Чтобы было точнее: Профиль, Личные данные, вес и рост.
+Kaloriya taxminan: ota-onang vazn va boʻyingni kiritsa, aniqroq boʻladi.	Калории примерно: если родители введут твой вес и рост, будет точнее.
+Kunlar	Дни
+Mar	Мар
+Mart	Март
+May	Май
+Noy	Ноя
+Noyabr	Ноябрь
+Okt	Окт
+Oktabr	Октябрь
+Oy	Месяц
+Oylar	Месяцы
+Payshanba	Четверг
+Sen	Сен
+Sentabr	Сентябрь
+Seshanba	Вторник
+Shanba	Суббота
+Yakshanba	Воскресенье
+Yan	Янв
+Yanvar	Январь
+Yil	Год
+Yurish va yugurish, km: 	Ходьба и бег, км: 
+kkal	ккал
+km jami	км всего
+{0} qadam · {1} km	{0} {0|шаг|шага|шагов} · {1} км
+{0} qadam · {1} km · {2} kkal	{0} {0|шаг|шага|шагов} · {1} км · {2} ккал
+{0} · kunlar tarixi	{0} · история по дням
+{0}, {1}-{2}	{0}, {1} {2}
+{0}-{1}	{0} {1}
+Arqon oyoq ostida	Скакалка под ногами
+Arqon tepada	Скакалка над головой
+Bir tizza tepada	Одно колено вверху
+Ikkinchisi tepada	Другое вверху
+Koʻtarilgan holda	В подъёме
+Osilib	В висе
+Oyoq uchida	У носков
+Oyoqlar birga	Ноги вместе
+Oyoqlar ochiq	Ноги врозь
+Oʻtirgan holda	В приседе
+Pastda	Внизу
+Qadam tashlab pastda	В выпаде
+Qoʻllar tepada	Руки вверху
+Shu holatda turing	Держите это положение
+Tepada	Вверху
+Tos tepada	Таз вверху
+Tos yerda	Таз на полу
+Turgan holda	Стоя
+Yotgan holda	Лёжа
+Yuqorida	Вверху
+Belingizni osiltirmang.	Не прогибайте поясницу.
+Belingizni osiltirmang: tana toʻgʻri chiziq boʻlsin.	Не прогибайте поясницу: тело — прямая линия.
+Bir oyoqni koʻtaring	Поднимите одну ногу
+Butun tanangiz kadrda koʻrinsin: telefondan 2–3 metr uzoqlashing.	Вы должны быть в кадре целиком: отойдите от телефона на 2–3 метра.
+Chalqancha yoting	Лягте на спину
+Chuqurroq oʻtiring: sonlaringiz yerga parallel boʻlsin.	Приседайте глубже: бёдра параллельно полу.
+Chuqurroq tushing: oldingi son yerga parallel boʻlsin.	Опускайтесь ниже: переднее бедро параллельно полу.
+Dumbani koʻtarmang: tana toʻgʻri chiziq boʻlsin.	Не поднимайте таз: тело — прямая линия.
+Dumbani tushiring.	Опустите таз.
+Engashib oyoq uchiga tegining	Наклонитесь и коснитесь носков
+Gavdani tik tuting: oldinga egilmang.	Держите корпус прямо: не наклоняйтесь вперёд.
+Iyagingiz turnikdan oshsin.	Подбородок над перекладиной.
+Kamerani yoningizga qoʻying: tanangiz yon tomondan koʻrinsin.	Поставьте камеру сбоку: вас должно быть видно сбоку.
+Koʻkragingizni tik tuting: oldinga juda egilmang.	Держите грудь прямо: не наклоняйтесь сильно вперёд.
+Koʻkragingizni tizzangizga yaqinroq koʻtaring.	Поднимайте грудь ближе к коленям.
+Koʻtariling	Поднимитесь
+Oyoqlarni ham keng oching.	Ноги тоже расставьте шире.
+Pastga oʻtiring	Присядьте
+Pastroq engashing: qoʻllar oyoq uchiga yetsin.	Наклонитесь ниже: руки до носков.
+Pastroq oʻtiring	Опуститесь ниже
+Pastroq tushing: tirsak toʻgʻri burchak boʻlsin.	Опускайтесь ниже: локоть под прямым углом.
+Plankaga tushing	Встаньте в планку
+Qadam tashlab pastga tushing	Сделайте шаг и опуститесь
+Qoʻllarni boshdan yuqoriga koʻtaring.	Поднимите руки над головой.
+Qoʻllarni toʻgʻrilab osiling	Повисните на прямых руках
+Rostlaning	Выпрямитесь
+Sakrab oching	Прыжок — ноги врозь
+Sakrang	Прыгайте
+Sekin tushing	Медленно опускайтесь
+Sekin tushiring	Медленно опустите
+Sekin yoting	Медленно лягте
+Sonlar yerga parallel boʻlsin: tizzalar toʻgʻri burchak.	Бёдра параллельно полу: колени под прямым углом.
+Tanani toʻgʻrilang	Выпрямите тело
+Tizzalarni bukmang: oyoqlar toʻgʻri tursin.	Не сгибайте колени: ноги прямые.
+Tizzalarni navbat bilan koʻtaring	Поднимайте колени по очереди
+Tizzani bel balandligiga koʻtaring.	Поднимите колено до уровня пояса.
+Tizzani bel balandligigacha koʻtaring.	Поднимайте колено до уровня пояса.
+Tortiling	Подтягивайтесь
+Tosni balandroq koʻtaring: yelka, tos va tizza bir chiziq boʻlsin.	Поднимите таз выше: плечи, таз и колени на одной линии.
+Tosni koʻtaring	Поднимите таз
+Toʻgʻri turing	Встаньте прямо
+Turing	Встаньте
+Yoping	Ноги вместе
+Yotib boshlang	Начните лёжа
+Yoʻl hali yoʻq	Пути ещё нет
+Yugurish yoʻli: {0} km	Путь пробежки: {0} км
+ · {0} qadam	 · {0} {0|шаг|шага|шагов}
+: boshlashga tayyor.	: можно начинать.
+Aniq joylashuv kerak	Нужно точное местоположение
+Bugungi maqsad: {0} km	Цель на сегодня: {0} км
+Daq / km	Мин / км
+GPS qidirilmoqda… Ochiq joyda tezroq topadi; xona ichida va baland binolar orasida qiyin.	Поиск GPS… На открытом месте быстрее; в помещении и между высокими домами трудно.
+GPS signali kuchsiz (±{0} m): masofa aniqroq signalda sanaladi. Ochiq joyga chiqing.	Слабый сигнал GPS (±{0} м): расстояние считается при более точном сигнале. Выйдите на открытое место.
+GPS signali yoʻqoldi: ochiq joyga chiqing.	Сигнал GPS пропал: выйдите на открытое место.
+GPS yaxshi (±{0} m){1}	GPS хороший (±{0} м){1}
+Har kilometr	Каждый километр
+Hozir faqat taxminiy joylashuvga ruxsat bor: «Boshlash» ni bosing va «Aniq» ni yoqing.	Сейчас разрешено только приблизительное местоположение: нажмите «Начать» и включите «Точное».
+Joylashuv oʻchiq	Местоположение выключено
+Joylashuv yoqilmadi: masofa oʻlchanmaydi.	Местоположение не включено: расстояние не измеряется.
+Joylashuvga ruxsat yoʻq	Нет разрешения на местоположение
+Joylashuvsiz masofa va yoʻl oʻlchanmaydi.	Без местоположения расстояние и путь не измеряются.
+Kaloriya: {0}{1} kg × {2} km ≈ {3} kkal (taxminan).	Калории: {0}{1} кг × {2} км ≈ {3} ккал (примерно).
+Kkal	Ккал
+Maqsadgacha {0} km qoldi	До цели осталось {0} км
+Masofa	Расстояние
+Masofa sanalmadi: GPS aniq joyni topa olmadi. Keyingi safar ochiq joyda boshlang va «GPS yaxshi» yozuvini kuting.	Расстояние не посчитано: GPS не нашёл точное место. В следующий раз начните на открытом месте и дождитесь надписи «GPS хороший».
+Masofa va xarita uchun telefonda joylashuvni (GPS) yoqing, keyin shu yerga qaytib, yana «Boshlash» ni bosing.	Для расстояния и карты включите на телефоне местоположение (GPS), затем вернитесь сюда и снова нажмите «Начать».
+Oʻrtacha temp	Средний темп
+Pauza: masofa sanalmayapti.	Пауза: расстояние не считается.
+Qancha yugursangiz, shuncha	Сколько пробежите — столько и будет
+Qancha yursangiz, shuncha	Сколько пройдёте — столько и будет
+Qayta soʻrash	Спросить снова
+Saqlandi va yuborildi.	Сохранено и отправлено.
+Saqlandi. Internet paydo boʻlganda yuboriladi.	Сохранено. Отправится, когда появится интернет.
+Sozlamalar	Настройки
+Sozlamalarni ochish	Открыть настройки
+Taxminiy joylashuv bir necha yuz metr adashadi: yoʻl va masofa chiqmaydi. Ruxsat oynasida «Aniq» ni yoqing.	Приблизительное местоположение ошибается на сотни метров: пути и расстояния не будет. В окне разрешения включите «Точное».
+Telefon endi ruxsat oynasini koʻrsatmaydi. Sozlamalarda: Ruxsatlar → Joylashuv → «Faqat ilova ishlatilganda» va «Aniq joylashuv» ni yoqing.	Телефон больше не показывает окно разрешения. В настройках: Разрешения → Местоположение → «Только при использовании приложения» и «Точное местоположение».
+Telefon sozlamalarini oʻzingiz oching.	Откройте настройки телефона сами.
+Telefonda joylashuv (GPS) oʻchiq: «Boshlash» ni bossangiz, yoqishni soʻraydi.	Местоположение (GPS) на телефоне выключено: нажмите «Начать», и телефон предложит его включить.
+Yana yugurish	Бежать ещё
+Yana yurish	Идти ещё
+Yoqish	Включить
+Yoʻl xaritada chiziladi, masofa GPS bilan, qadamlar telefonning qadam sensori bilan sanaladi. Telefonni choʻntakka soling: ekran oʻchsa ham sanayveradi, har kilometrda signal chalinadi.	Путь рисуется на карте, расстояние считает GPS, шаги — датчик шагов телефона. Положите телефон в карман: считает даже при выключенном экране, каждый километр звучит сигнал.
+kilometr	километров
+yugurish	бега
+yurish	ходьбы
+{0} qadam	{0} {0|шаг|шага|шагов}
+{0}. Telefonni choʻntakka solsangiz boʻladi.	{0}. Телефон можно положить в карман.
+«Boshlash» ni bosing: telefon joylashuvga ruxsat soʻraydi. Faqat {0} paytida ishlatiladi.	Нажмите «Начать»: телефон попросит разрешение на местоположение. Используется только во время {0}.
+ · pauza	 · пауза
+{0} km · {1}	{0} км · {1}
+ +{0} ball.	 +{0} балл.
+ ball olasan.	 получишь баллы.
+Bu mashq bugun tasdiqlangan. Barakalla!	Это упражнение сегодня уже подтверждено. Молодец!
+Bu mashq bugun uchun emas. Natija saqlandi.	Это упражнение не на сегодня. Результат сохранён.
+Maqsadga {0} {1} kerak edi. Yana urinib koʻr!	Для цели нужно было {0} {1}. Попробуй ещё!
+Natija saqlandi.	Результат сохранён.
+Ota-onangga yuborildi: tasdiqlasa	Отправлено родителям: если подтвердят,
+Assalomu alaykum! «{0}» guruhi Birga ilovasida. Bolangiz haqida (ovqat, dori, kim olib ketadi) shu yerga yozing: ilovada bolani tanlab «Bogʻcha va maktab» → «Guruh kodi bilan» ga {1} kodini kiriting.	Здравствуйте! Группа «{0}» в приложении Birga. Пишите сюда о своём ребёнке (питание, лекарства, кто заберёт): в приложении выберите ребёнка → «Детсад и школа» → «По коду группы» и введите код {1}.
+Bir nechta guruhingiz boʻlsa	Если у вас несколько групп
+Eʼlon yozish	Написать объявление
+Eʼlon yuborildi	Объявление отправлено
+Guruh	Группа
+Guruh nomi	Название группы
+Guruhni yopish	Закрыть группу
+Hali hech kim qoʻshilmagan. Kodni ota-onalarga yuboring.	Пока никто не присоединился. Отправьте код родителям.
+Hamma ota-onalarga eʼlon	Объявление всем родителям
+Ikkinchi tarbiyachi	Второй воспитатель
+Masalan: Dushanba kuni tibbiy koʻrik	Например: в понедельник медосмотр
+Masalan: Quyoshcha	Например: Солнышко
+Ota-ona: Birga → bola → «Bogʻcha va maktab» → «Guruh kodi bilan». Soʻrovni siz tasdiqlaysiz.	Родитель: Birga → ребёнок → «Детсад и школа» → «По коду группы». Заявку подтверждаете вы.
+Ota-onalar endi yoza olmaydi	Родители больше не смогут писать
+Ota-onalar uchun guruh kodi	Код группы для родителей
+Qoʻngʻiroq ilovasi topilmadi	Приложение для звонков не найдено
+Qoʻngʻiroq qilish: {0}	Позвонить: {0}
+Qoʻshilish soʻrovlari	Заявки на вступление
+U «Ikkinchi tarbiyachimisiz?» orqali shu kod bilan qoʻshiladi	Он(а) присоединится с этим кодом через «Вы второй воспитатель?»
+Ulashish	Поделиться
+Yana bir guruh ochish	Открыть ещё одну группу
+Yangi guruh nomi	Название новой группы
+Yangi kod	Новый код
+Yangi kod olinsinmi? Eski kod ishlamay qoladi; qoʻshilganlar guruhda qoladi.	Получить новый код? Старый перестанет работать; присоединившиеся останутся в группе.
+Yopish	Закрыть
+Yozishma	Переписка
+{0} guruhdan chiqarilsinmi?	Исключить {0} из группы?
+{0} ta bola	{0} {0|ребёнок|ребёнка|детей}
+«{0}» yopilsinmi? Bu qaytarilmaydi.	Закрыть «{0}»? Это необратимо.
+. {0} ta yangi	. {0} {0|новое|новых|новых}
+Guruhda hali bola yoʻq.	В группе пока нет детей.
+Hali xabar yoʻq	Сообщений пока нет
+Xabarlar	Сообщения
+, soat {0}	, в {0}
+Allergiya	Аллергия
+Bajarildi {0}	Выполнено {0}
+Bugun xafa boʻldi	Сегодня расстроился(ась)
+Dori	Лекарство
+Hali belgilanmagan	Ещё не отмечено
+Kayfiyat	Настроение
+Kayfiyati yaxshi	Хорошее настроение
+Keldi {0}	Пришёл(ла) {0}
+Kelmadi	Не пришёл(ла)
+Kelmaydi	Не придёт
+Koʻrdi {0}	Прочитано {0}
+Olib ketildi {0}	Забрали {0}
+Olib ketish	Кто заберёт
+Ovqat	Питание
+Ovqatlanish	Питание
+SMS yuborildi {0}	SMS отправлено {0}
+SMS yuborilmoqda	SMS отправляется
+Tushlikni kam yedi	Обед съел(а) мало
+Tushlikni toʻliq yedi	Обед съел(а) полностью
+Tushlikni yemadi	Обед не ел(а)
+Uxlamadi	Не спал(а)
+Uyqu	Сон
+Yaxshi uxladi	Хорошо поспал(а)
+Yetkazildi {0}	Доставлено {0}
+bir necha kun	несколько дней
+bogʻcha	детсад
+bugun kelmaydi	сегодня не придёт
+doim	всегда
+faqat bugun	только сегодня
+javob berdi	ответил(а)
+maktab	школа
+{0} bermang	Не давать: {0}
+{0} gacha	до {0}
+{0} gacha kelmaydi	не придёт до {0}
+Allergiya yoki doim bermaslik kerak boʻlgan ovqat boʻlsa, shu yerga yozing.	Если есть аллергия или еда, которую нельзя давать никогда, напишите здесь.
+Bugun hali xabar yoʻq.	Сегодня сообщений ещё нет.
+Bugun: {0}	Сегодня: {0}
+Bugungi menyu	Меню на сегодня
+Doimiy eslatma	Постоянное напоминание
+Eʼlonlar	Объявления
+Guruh kodi	Код группы
+Guruh kodi bilan	По коду группы
+Guruhdan chiqish	Выйти из группы
+Ilovasi yoʻq: xabarlar SMS boʻlib boradi	Нет приложения: сообщения уходят по SMS
+Ism va telefon raqamini yozing	Введите имя и номер телефона
+Ismi	Имя
+Kod 6 ta belgidan iborat	Код состоит из 6 символов
+Masalan: allergiya — yongʻoq, asal	Например: аллергия — орехи, мёд
+Oʻqituvchi (SMS orqali)	Учитель (по SMS)
+Oʻqituvchini olib tashlash	Удалить учителя
+Raqamini yozing: xabarlaringiz unga SMS boʻlib boradi	Введите номер: ваши сообщения будут приходить ему по SMS
+Soʻrov yuborildi: tarbiyachi tasdiqlashi kerak	Заявка отправлена: воспитатель должен подтвердить
+Soʻrovni bekor qilish	Отменить заявку
+Tarbiyachi faqat siz yozgan xabarlar va doimiy eslatmalarni koʻradi. Joylashuv, ekran vaqti va boshqa maʼlumotlar unga koʻrinmaydi.	Воспитатель видит только ваши сообщения и постоянные напоминания. Местоположение, экранное время и другие данные ему не видны.
+Tarbiyachi ilovadan beradi: 6 belgi	Воспитатель даёт его в приложении: 6 символов
+Tarbiyachi tasdiqlagach, xabar yozish ochiladi.	Писать сообщения можно будет после подтверждения воспитателем.
+Tarbiyachi tasdiqlashi kutilmoqda	Ждём подтверждения воспитателя
+Tarbiyachi · ilovada, xabarlar darhol boradi	Воспитатель · в приложении, сообщения приходят сразу
+Tarbiyachida ilova yoʻq	У воспитателя нет приложения
+Tarbiyachiga yozish	Написать воспитателю
+Tarbiyachining ekranida har kuni turadi, oshpaz roʻyxatiga ham tushadi.	Каждый день видно на экране воспитателя и попадает в список для повара.
+Yana guruh yoki oʻqituvchi qoʻshish	Добавить ещё группу или учителя
+Yozishma va oldingi kunlar	Переписка и прошлые дни
+Yozishma · {0} ta yangi	Переписка · {0} {0|новое|новых|новых}
+allergiya	аллерги
+yoki	или
+{0} uchun tarbiyachi yoki oʻqituvchi	Воспитатель или учитель для {0}
+{0}: tarbiyachi yoki oʻqituvchi bilan aloqa	{0}: связь с воспитателем или учителем
+{0}?	{0}?
+«{0}» oʻchirilsinmi?	Удалить «{0}»?
+ guruhi	 (группа)
+Berdim	Дал(а)
+Berildi {0}	Дано {0}
+Bogʻcha guruhi	Группа детсада
+Bogʻcha yoki maktab, masalan: 12-son bogʻcha	Детсад или школа, например: детсад № 12
+Bugun eʼtibor bering	Сегодня обратите внимание
+Bugun ota-onalardan xabar yoʻq.	Сегодня сообщений от родителей нет.
+Davomat	Посещаемость
+Davomatni yopish	Закрыть посещаемость
+Doimiy eslatmalar	Постоянные напоминания
+Guruh nomi, masalan: Quyoshcha yoki 3-«A»	Название группы, например: Солнышко или 3 «А»
+Guruh nomini yozing	Напишите название группы
+Guruh yarating	Создайте группу
+Guruhning kodini birinchi tarbiyachidan oling.	Код группы возьмите у первого воспитателя.
+Har bir ovqat yangi qatorda yoki vergul bilan	Каждое блюдо с новой строки или через запятую
+Ikkinchi tarbiyachimisiz?	Вы второй воспитатель?
+Keldi	Пришёл
+Kelganini, kelmaganini va olib ketilganini belgilang: ota-onaga darhol xabar boradi.	Отмечайте, кто пришёл, кто нет и кого забрали: родителям сразу придёт сообщение.
+Ketdi	Ушёл
+Koʻrdim	Видел(а)
+Koʻrildi {0}	Просмотрено {0}
+Maktab sinfi	Школьный класс
+Masalan: onasi	Например: мама
+Menyuni ertalab qoʻysangiz, ota-onalar undan bolaga nima bermaslikni tanlaydi.	Если утром поставите меню, родители выберут из него, что не давать ребёнку.
+Oshpazga roʻyxat	Список для повара
+Ota-ona qismi kerakmi? Profil orqali oʻting.	Нужна часть родителя? Перейдите через Профиль.
+Ota-onalar bolalari haqida shu yerga yozadi: ovqat, dori, kim olib ketadi, kelmasligi. Siz koʻrganingizni belgilaysiz va javob berasiz.	Родители пишут сюда о своих детях: питание, лекарства, кто заберёт, если не придут. Вы отмечаете, что увидели, и отвечаете.
+Oʻzgartirish	Изменить
+Qoʻyish	Добавить
+Xabarlar · {0}	Сообщения · {0}
+Yangi	Новое
+belgilanmagan	не отмечены
+keldi	пришли
+kelmaydi	не придут
+{0} ta yangi qoʻshilish soʻrovi	{0} {0|новая заявка|новые заявки|новых заявок}
+{0}ni kim olib ketdi?	Кто забрал: {0}?
+«{0}» guruhi, {1}: ovqat boʻyicha eslatmalar	Группа «{0}», {1}: напоминания по питанию
+Masalan: Dilnoza Karimova	Например: Дилноза Каримова
+Ota-ona qismiga oʻtish	Перейти в часть родителя
+Ota-onalar shu ismni koʻradi	Родители видят это имя
+Oʻz farzandlaringiz uchun	Для своих детей
+Til va koʻrinish	Язык и внешний вид
+Hali xabar yoʻq.	Сообщений пока нет.
+Javob	Ответ
+Koʻrilmagan	Не прочитано
+Kunini belgilash	Отметить день
+Masalan: Tushundim, bugun mastava beraman.	Например: Поняла, сегодня дам ей суп.
+Ota-onaning xabarlari va sizning javoblaringiz, oxirgi 7 kun	Сообщения родителей и ваши ответы, последние 7 дней
+Tarbiyachi bilan yozishma, oxirgi 7 kun	Переписка с воспитателем, последние 7 дней
+Tarbiyachining ilovasi yoʻq: xabaringiz SMS boʻlib boradi.	У воспитателя нет приложения: ваше сообщение придёт по SMS.
+Xabar va javob	Сообщения и ответы
+15 daqiqada koʻrmasa, SMS ham yuborilsin	Если не прочитает за 15 минут, отправить и SMS
+Bir necha kun	Несколько дней
+Bugun nimani bermasin?	Что сегодня не давать?
+Bugungi menyu: tarbiyachi ertalab qoʻygan	Меню на сегодня: воспитатель поставил утром
+Doim	Всегда
+Dori nomi, masalan: yoʻtal siropi	Название лекарства, например: сироп от кашля
+Dori nomini yozing.	Напишите название лекарства.
+Faqat bugun	Только сегодня
+Izoh, ixtiyoriy	Комментарий, необязательно
+Kim olib ketadi?	Кто заберёт?
+Kim olib ketishini yozing.	Напишите, кто заберёт.
+Masalan: bobosi, Abdulla aka	Например: дедушка, Абдулла-ака
+Menyudan tanlang yoki ovqat nomini yozing.	Выберите из меню или напишите название блюда.
+Miqdori, masalan: 5 ml, ovqatdan keyin	Сколько, например: 5 мл, после еды
+Oxirgi kunni tanlang.	Выберите последний день.
+Qachon berilsin	Когда дать
+Qancha vaqtga	На какой срок
+Sababi, ixtiyoriy	Причина, необязательно
+Soat nechada	Во сколько
+Tarbiyachi bugungi menyuni hali qoʻymagan: ovqat nomini izohga yozing.	Воспитатель ещё не поставил меню на сегодня: напишите блюдо в комментарии.
+Xabarni yozing.	Напишите сообщение.
+Yuborildi	Отправлено
+Yuborildi: SMS boʻlib boradi	Отправлено: придёт по SMS
+{0} bugun kelmaydi. Bir necha kun boʻlsa, pastda oxirgi kunni tanlang.	{0} сегодня не придёт. Если на несколько дней, выберите последний день ниже.
+{0} gacha.	До {0}.
+{0} ilovada: xabar darhol boradi, koʻrganini koʻrasiz.	{0} в приложении: сообщение придёт сразу, вы увидите, когда его прочитают.
+{0} · {1} haqida	{0} · о ребёнке {1}
+{0}: {1}	{0}: {1}
+{0}ning ilovasi yoʻq: xabar SMS boʻlib boradi, javobni u havola orqali yozadi.	У {0} нет приложения: сообщение придёт по SMS, ответить можно по ссылке.
+«Doim» allergiya kabi doimiy eslatmaga aylanadi.	«Всегда» становится постоянным напоминанием, как аллергия.
+, tanlangan	, выбрано
+Belgi rangi	Цвет значка
+Boʻy 100 dan 250 sm gacha boʻlsin.	Рост должен быть от 100 до 250 см.
+Boʻy, sm	Рост, см
+Faqat sarflangan kaloriya va yurilgan masofani hisoblash uchun. Boʻsh qolsa, oʻrtacha olinadi.	Только для расчёта потраченных калорий и пройденного расстояния. Если пусто, берётся среднее.
+Ism	Имя
+Ismingiz	Ваше имя
+Ismingizni yozing.	Напишите ваше имя.
+Kamaytirish	Уменьшить
+Koʻpaytirish	Увеличить
+Kunlik qadam maqsadi	Цель шагов на день
+Raqam hisobga kirish uchun ishlatiladi. Almashtirish uchun «Yordam va fikr» orqali yozing.	Номер используется для входа в аккаунт. Чтобы сменить, напишите через «Помощь и отзыв».
+Saqlandi	Сохранено
+Saqlanmoqda…	Сохранение…
+Saqlash	Сохранить
+Shaxsiy maʼlumotlar	Личные данные
+Sogʻlom hayot boʻlimida	В разделе «Здоровая жизнь»
+Telefon raqami	Номер телефона
+Vazn 20 dan 300 kg gacha boʻlsin.	Вес должен быть от 20 до 300 кг.
+Vazn va boʻy	Вес и рост
+Vazn, kg	Вес, кг
+Hech qanday ogohlantirish yoʻq.	Предупреждений нет.
+Himoya oʻchirildi: 	Защита выключена: 
+Ilovani oʻchirishga urinildi	Пытались удалить приложение
+SOS tugmasi bosildi	Нажата кнопка SOS
+Telefon jim qoldi (aloqa yoʻq)	Телефон замолчал (нет связи)
+Telefon yana aloqada	Телефон снова на связи
+foydalanish maʼlumotlari	доступ к статистике
+ilovalar ustida koʻrsatish	показ поверх приложений
+ruxsat	разрешение
+Foydalanish shartlari	Условия использования
+Ilova haqida	О приложении
+Maxfiylik siyosati	Политика конфиденциальности
+Muammo haqida yozganingizda versiya va telefon nomini aytsangiz, tezroq yordam beramiz.	Если пишете о проблеме, укажите версию и модель телефона — поможем быстрее.
+Oila uchun ilova: vazifa, ragʻbat va ishonch orqali bolaning telefondagi vaqtini tartibga soladi. Yashirin ishlamaydi.	Приложение для семьи: упорядочивает время ребёнка в телефоне через задания, поощрение и доверие. Не работает тайно.
+Qanday maʼlumot yigʻiladi va saqlanadi	Какие данные собираются и хранятся
+Shriftlar	Шрифты
+Telefon	Телефон
+Unbounded va Onest: SIL Open Font License 1.1	Unbounded и Onest: SIL Open Font License 1.1
+Versiya {0}	Версия {0}
+{0} {1} · Android {2}	{0} {1} · Android {2}
+Doim ochiq	Всегда открыто
+Ilovalar	Приложения
+Oddiy	Обычное
+Oddiy: limitga kiradi	Обычное: входит в лимит
+Roʻyxat hali kelmagan. Bola telefoni ulangach, bir necha daqiqada chiqadi.	Списка ещё нет. Он появится через несколько минут после подключения телефона ребёнка.
+Saqlandi. Bola telefoniga 2 daqiqa ichida yetadi.	Сохранено. Дойдёт до телефона ребёнка в течение 2 минут.
+Yopiq	Закрыто
+{0} telefonidagi ilovalar. Roʻyxat {1} yangilangan.	Приложения на телефоне {0}. Список обновлён {1}.
+ · aniqlik {0} m	 · точность {0} м
+ · batareya {0}%	 · батарея {0}%
+ · ilova 	 · приложение 
+ · taxminan, yoshga koʻra	 · примерно, по возрасту
++15 daq	+15 мин
++{0} ball · {1} · {2}	+{0} балл. · {1} · {2}
+1 soat	1 час
+2 soat	2 часа
+30 daq	30 мин
+Android	Android
+Bajarilmagan	Не выполнено
+Ball va sovgʻalar · {0} ball	Баллы и подарки · {0} балл.
+Bola telefoni javob bermadi: u oʻchgan, internetsiz yoki joylashuv oʻchirilgan boʻlishi mumkin. Keyinroq yana urinib koʻring.	Телефон ребёнка не ответил: возможно, он выключен, без интернета или с выключенным местоположением. Попробуйте позже.
+Bola telefonida joylashuvga ruxsat berilsa, har 10 daqiqada keladi.	Если на телефоне ребёнка разрешено местоположение, оно приходит каждые 10 минут.
+Bola telefonida kod yozilgan. Tasdiqlamaguningizcha u oila haqida hech narsa koʻrmaydi.	На телефоне ребёнка введён код. Пока вы не подтвердите, он ничего не видит о семье.
+Bola telefoniga Birga ilovasini oʻrnating, «Bolaniki»ni tanlang va shu yerda kod oling.	Установите Birga на телефон ребёнка, выберите «Ребёнка» и получите код здесь.
+Bolani oʻchirish	Удалить ребёнка
+Bolaning ismi	Имя ребёнка
+Boʻy 50 dan 230 sm gacha boʻlsin.	Рост должен быть от 50 до 230 см.
+Bu bola oʻchirilgan	Этот ребёнок удалён
+Bugun sarfladi: {0} kkal	Сегодня потрачено: {0} ккал
+Bugun vazifa yoʻq.	Сегодня заданий нет.
+Bugungi ekran vaqti	Экранное время сегодня
+Bugungi vazifalar	Задания на сегодня
+Bugungi yoʻl	Путь сегодня
+Cheklovsiz	Без ограничений
+Ertalabki mashqlar	Утренние упражнения
+Hozir qulflash	Заблокировать сейчас
+Hozir yangilash	Обновить сейчас
+Ilovalar: yopiq va doim ochiq	Приложения: закрытые и всегда открытые
+Ismini oʻzgartirish	Изменить имя
+Joylashuv hali kelmagan	Местоположение ещё не пришло
+Joylashuv yangilandi	Местоположение обновлено
+Keyingisi	Далее
+Koʻrish va tasdiqlash	Посмотреть и подтвердить
+Kun davomidagi yoʻl	Путь за день
+Kuniga koʻpi bilan	Не больше чем в день
+Kunlar tarixi	История по дням
+Kunlik limit qoʻyish: 2 soat	Поставить дневной лимит: 2 часа
+Kunlik limit: cheklovsiz	Дневной лимит: без ограничений
+Kunlik limit: {0}	Дневной лимит: {0}
+Kunlik yugurish maqsadi, metr	Цель по бегу на день, метров
+Mashq berilmagan. Bola telefonining kamerasi adjimaniya, oʻtirib-turish va boshqalarni koʻrib sanaydi.	Упражнений не задано. Камера телефона ребёнка видит и считает отжимания, приседания и другие.
+Mashq berish	Дать упражнение
+Oxirgi aloqa: 	Последняя связь: 
+Oxirgi joylashuv	Последнее местоположение
+Oʻchirish	Удалить
+Qadam	Шаги
+Qadam maqsadi	Цель по шагам
+Qaytarilgan	Возвращено
+Qoidalar bola telefoniga 2 daqiqa ichida yetadi.	Правила дойдут до телефона ребёнка в течение 2 минут.
+Qoʻshilmasin	Не добавлять
+Qoʻshilsin	Добавлять
+Qulfni ochish	Разблокировать
+SOS paytidagi joy	Место при SOS
+Shu hafta qadamlar	Шаги за эту неделю
+Sogʻlom hayot: bugun	Здоровая жизнь: сегодня
+Soʻraldi. Bola telefoni joylashuvni odatda bir necha soniyada yuboradi; internet yoki push boʻlmasa, 2 daqiqagacha.	Запрошено. Телефон ребёнка обычно присылает местоположение за несколько секунд; без интернета или push — до 2 минут.
+Soʻraldi. Bola telefonining javobi kutilmoqda…	Запрошено. Ждём ответа телефона ребёнка…
+Tarbiyachiga yozish: ovqat, dori, kim olib ketadi	Написать воспитателю: питание, лекарства, кто заберёт
+Tasdiqlangan vazifaning bonus daqiqalari oʻsha kunning limitiga qoʻshiladi.	Бонусные минуты за подтверждённое задание добавляются к лимиту этого дня.
+Tasdiqlangan · +{0} ball	Подтверждено · +{0} балл.
+Tekshirish kutmoqda	Ждёт проверки
+Telefon tasdiqlashingizni kutmoqda	Телефон ждёт вашего подтверждения
+Telefon ulanmagan	Телефон не подключён
+Telefon ulash	Подключить телефон
+Telefon {0} gacha qulflangan	Телефон заблокирован до {0}
+Telefonni uzish	Отключить телефон
+Uzish	Отключить
+Vazifa berish	Дать задание
+Vazifa uchun ekran vaqti	Экранное время за задание
+Vazn 5 dan 200 kg gacha boʻlsin.	Вес должен быть от 5 до 200 кг.
+Vazn va boʻy kiritilmagan: kaloriya yoshga koʻra taxminan hisoblanadi.	Вес и рост не введены: калории считаются примерно по возрасту.
+Vazn {0} kg, boʻy {1} sm: kaloriya va yurilgan masofa shu bilan hisoblanadi.	Вес {0} кг, рост {1} см: по ним считаются калории и пройденное расстояние.
+Xarita ilovasi topilmadi	Приложение карт не найдено
+Xaritada ochish	Открыть на карте
+Yana telefon ulash	Подключить ещё телефон
+Yugurish	Бег
+Yugurish maqsadi	Цель по бегу
+Yurdi {0} km · hafta {1} kkal	Прошёл(ла) {0} км · неделя {1} ккал
+hali yoʻq	ещё нет
+{0} / {1} · tasdiqlangan	{0} / {1} · подтверждено
+{0} / {1} · tekshirish kutmoqda	{0} / {1} · ждёт проверки
+{0} boʻyi, sm	Рост {0}, см
+{0} dan	из {0}
+{0} km	{0} км
+{0} km dan	из {0} км
+{0} oʻchirildi	{0}: удалено
+{0} oʻchirilsinmi? Vazifalar, ball va telefon ulanishi ham oʻchadi.	Удалить {0}? Задания, баллы и подключение телефона тоже удалятся.
+{0} uzilsinmi? Qoidalar bu telefonda ishlamay qoladi.	Отключить {0}? Правила на этом телефоне перестанут работать.
+{0} vazni, kg	Вес {0}, кг
+{0}: {1} {2} (oʻzi)	{0}: {1} {2} (сам(а))
+−15 daq	−15 мин
+ (siz)	 (вы)
+ · {0} gacha	 · до {0}
+Bekor qilish	Отмена
+Birga ilovasida oilamizga qoʻshiling. Ilovani oching, «Taklif kodingiz bormi?» ga shu kodni yozing: {0}	Присоединяйтесь к нашей семье в приложении Birga. Откройте приложение и введите этот код в «Есть код приглашения?»: {0}
+Buvi yoki bobo	Бабушка или дедушка
+Chiqarish	Исключить
+Chiqish	Выйти
+Ikkinchi ota-ona	Второй родитель
+Kattalar	Взрослые
+Kod 7 kun ishlaydi va bir marta ishlatiladi. Kuzatuvchi koʻradi, lekin qoidalarni oʻzgartira olmaydi.	Код действует 7 дней и используется один раз. Наблюдатель видит всё, но не может менять правила.
+Kuzatuvchi	Наблюдатель
+Kuzatuvchi (buvi, bobo)	Наблюдатель (бабушка, дедушка)
+Kuzatuvchi qilish	Сделать наблюдателем
+Nomini oʻzgartirish	Изменить название
+Oila	Семья
+Oila nomi	Название семьи
+Oiladan chiqish	Выйти из семьи
+Oilaning yangi nomi	Новое название семьи
+Ota-ona qilish	Сделать родителем
+Taklif kodini yuborish	Отправить код приглашения
+Taklif qilish	Пригласить
+Tariflarni koʻrish  ›	Посмотреть тарифы  ›
+Telegram hisobot, chiqish va hisob sozlamalari «Profil» boʻlimida.	Отчёт в Telegram, выход и настройки аккаунта — в разделе «Профиль».
+Yuborish	Отправить
+cheksiz	без ограничений
+{0} bola · {1} katta · bolaga {2} telefon	{0} {0|ребёнок|ребёнка|детей} · {1} {1|взрослый|взрослых|взрослых} · у ребёнка {2} {2|телефон|телефона|телефонов}
+{0} oiladan chiqarilsinmi?	Исключить {0} из семьи?
+{0} oilasidan chiqasizmi?	Выйти из семьи «{0}»?
+Bu bolaning telefonimi? Bola sifatida ulash	Это телефон ребёнка? Подключить как ребёнка
+Davom etish	Продолжить
+Ismingizni oilangizdagi boshqa kattalar va bolangiz koʻradi.	Ваше имя увидят другие взрослые в семье и ваш ребёнок.
+Keyinroq	Позже
+Kirish	Войти
+Kod 5 daqiqa amal qiladi.	Код действует 5 минут.
+Kod 6 ta raqamdan iborat.	Код состоит из 6 цифр.
+Kod olish	Получить код
+Kod {0} raqamiga SMS bilan yuborildi.	Код отправлен по SMS на номер {0}.
+Kodni qayta olish	Получить код снова
+Kodni qayta olish: {0}:{1}	Получить код снова: {0}:{1}
+Kodni yozing	Введите код
+Masalan, Dilnoza	Например, Дилноза
+Raqamni oʻzgartirish	Изменить номер
+Raqamni toʻliq yozing: +998 dan keyin 9 ta raqam, masalan 90 123 45 67.	Введите номер полностью: 9 цифр после +998, например 90 123 45 67.
+SMS dagi 6 raqamli kod	6-значный код из SMS
+Sinov uchun yigʻilgan ilova: SMS xizmati ulanmaguncha kod kelmaydi. Sinov raqamining doimiy kodini yozing (serverda set-test-code.sh bilan qoʻyiladi).	Тестовая сборка: пока SMS-сервис не подключён, код не придёт. Введите постоянный код тестового номера (задаётся на сервере через set-test-code.sh).
+Sizni qanday chaqiraylik?	Как к вам обращаться?
+Tekshirilmoqda…	Проверка…
+Telefon raqami, +998 dan keyingi 9 ta raqam	Номер телефона, 9 цифр после +998
+Telefon raqamingiz bilan kiring: SMS orqali kod keladi, parol kerak emas.	Войдите по номеру телефона: код придёт по SMS, пароль не нужен.
+Xush kelibsiz!	Добро пожаловать!
+Yuborilmoqda…	Отправка…
+Ingliz tili	English
+Koʻrinish	Внешний вид
+Koʻrinish va til	Внешний вид и язык
+Lotin yozuvi	Oʻzbekcha
+Rus tili	Русский
+Tanlangan	Выбрано
+Til	Язык
+Til shu telefonda saqlanadi; bildirishnomalar va Telegram xabarlari ham shu tilda keladi.	Язык сохраняется на этом телефоне; уведомления и сообщения в Telegram тоже придут на этом языке.
+Tizim	Системная
+«Tizim» tanlansa, ilova telefon sozlamasiga qarab oʻzi almashadi. Tanlov shu telefonda saqlanadi.	Если выбрать «Системная», приложение само переключается по настройке телефона. Выбор сохраняется на этом телефоне.
+ · {0} tekshiruvda	 · {0} на проверке
+, limit {0}	, лимит {0}
+, limitsiz	, без лимита
+Ball va sovgʻalar	Баллы и подарки
+Ball yigʻadi, sovgʻaga almashtiradi	Копит баллы, меняет на подарки
+Birinchi bolaning ismi	Имя первого ребёнка
+Birinchi vazifani bering	Дайте первое задание
+Bola qoʻshildi	Ребёнок добавлен
+Bola qoʻshing	Добавьте ребёнка
+Bola qoʻshish	Добавить ребёнка
+Bola telefoni ulandi	Телефон ребёнка подключён
+Bola telefonini ulang	Подключите телефон ребёнка
+Bola yigʻgan ballini shunga almashtiradi	Ребёнок меняет на это накопленные баллы
+Bolalar	Дети
+Bolalar topshirgan vazifalar. Tasdiqlasangiz ball va bonus daqiqa beriladi  ›	Задания, сданные детьми. Если подтвердите, начисляются баллы и бонусные минуты  ›
+Bolalar topshirgan vazifalar: ota-ona tekshiradi  ›	Задания, сданные детьми: проверяют родители  ›
+Bolani qoʻshing va uning telefonini ulang: shunda vazifa, ekran vaqti va joylashuv shu yerda koʻrinadi.	Добавьте ребёнка и подключите его телефон: тогда задания, экранное время и местоположение будут видны здесь.
+Boshlash	Начать
+Bugun vazifa yoʻq	Сегодня заданий нет
+Bugun {0} ekran vaqti	Сегодня {0} экранного времени
+Ekran vaqti	Экранное время
+Emlash, shifokor qabuli, dori jadvali	Прививки, приём у врача, график лекарств
+Eslatmalar	Напоминания
+Faqat ismi kerak	Нужно только имя
+Hali bola qoʻshilmagan	Ребёнок ещё не добавлен
+Hozir qayerda, kun davomidagi yoʻl	Где сейчас, путь за день
+Joylashuv	Местоположение
+Keyingi bosqich	Следующий шаг
+Kod 8 ta belgidan iborat	Код состоит из 8 символов
+Kunlik limit va qulf	Дневной лимит и блокировка
+Limitsiz	Без лимита
+Masalan, Amir	Например, Амир
+Nima qila olasiz	Что вы можете
+Oila nomi, masalan Xalilovlar	Название семьи, например Халиловы
+Oila nomini yozing	Напишите название семьи
+Oila yaratildi	Семья создана
+Oila yarating	Создайте семью
+Oilaga qoʻshildingiz	Вы присоединились к семье
+Oilangizdagi ota-ona bergan 8 belgili kod.	8-значный код от родителя из вашей семьи.
+Ota-onalar uchun darslar	Уроки для родителей
+QR kod yoki 6 raqamli kod bilan	По QR-коду или 6-значному коду
+Qadam, mashq, yugurish: butun oila	Шаги, упражнения, бег: вся семья
+Qaysi bola?	Какой ребёнок?
+Qisqa darslar: tarbiya va ekran vaqti	Короткие уроки: воспитание и экранное время
+Qoʻshilish	Присоединиться
+Qoʻshish	Добавить
+Qulflangan: {0} gacha	Заблокирован: до {0}
+SOS, jim qolgan telefon yoki oʻchirilgan himoya  ›	SOS, замолчавший телефон или выключенная защита  ›
+Salom!	Здравствуйте!
+Salom, {0}!	Здравствуйте, {0}!
+Sinov rejimi: hozir {0}. Almashtirish	Тестовый режим: сейчас {0}. Сменить
+Sogʻlom hayot	Здоровая жизнь
+Sovgʻa qoʻyildi	Подарок добавлен
+Sovgʻa qoʻying	Добавьте подарок
+Taklif kodingiz bormi?	Есть код приглашения?
+Tayyor vazifalar, rasm bilan topshirish	Готовые задания, сдача с фото
+Tayyor vazifalardan tanlang	Выберите из готовых заданий
+Tekshirish	Проверка
+Tekshirish kutmoqda: {0}	Ждёт проверки: {0}
+Tez orada	Скоро
+Topshirilgan vazifalarni tasdiqlash	Подтверждение сданных заданий
+Vazifa berildi	Задание дано
+Vazifa, sovgʻa va qoidalar oilaga tegishli. Ikkinchi ota-ona va buvi-bobo keyin taklif kodi bilan qoʻshiladi.	Задания, подарки и правила принадлежат семье. Второй родитель и бабушки-дедушки присоединятся позже по коду приглашения.
+Vazifalar {0}/{1}	Задания {0}/{1}
+Yangi ogohlantirish: {0}	Новое предупреждение: {0}
+Yaratish	Создать
+Yopish yoki doim ochiq qoldirish	Закрыть или оставить всегда открытым
+buvi-bobo (faqat koʻradi)	бабушка-дедушка (только смотрит)
+daq	мин
+oilasiz hisob	аккаунт без семьи
+ota-ona	родитель
+tugadi	закончилось
+{0} ball	{0} балл.
+{0} dan {1} tasi	{1} из {0}
+{0} qadamdan {1} tasi bajarildi	Выполнено {1} из {0} шагов
+{0} qoʻshildi. Endi uning telefonini ulang.	{0} добавлен(а). Теперь подключите его (её) телефон.
+{0}, bajarildi	{0}, выполнено
+{0}. {1}. Tez orada	{0}. {1}. Скоро
+22:00 dan 07:00 gacha faqat SOS keladi	С 22:00 до 07:00 приходит только SOS
+30 daqiqa aloqa boʻlmasa va qaytganda	Если нет связи 30 минут и когда она вернулась
+Bildirishnomalar	Уведомления
+Bolaning bali sovgʻaga yetganda	Когда баллов ребёнка хватает на подарок
+Haftalik hisobot Telegram orqali keladi: Profil, «Telegram hisobot».	Еженедельный отчёт приходит в Telegram: Профиль, «Отчёт в Telegram».
+Har doim keladi, oʻchirib boʻlmaydi	Приходит всегда, отключить нельзя
+Himoya oʻchirildi	Защита выключена
+Kundalik	Повседневные
+Oilaga katta qoʻshildi	В семью добавлен взрослый
+Qaysi xabarlar telefoningizga kelishini tanlang. Har bir katta oʻzi uchun sozlaydi.	Выберите, какие сообщения приходят на ваш телефон. Каждый взрослый настраивает для себя.
+Ruxsat olib tashlandi yoki ilovani oʻchirishga urinish	Снято разрешение или попытка удалить приложение
+Shoshilinch	Срочные
+Shuning uchun SOS ham telefonga kelmaydi. Yoqish uchun pastdagi tugmani bosing.	Поэтому и SOS не придёт на телефон. Чтобы включить, нажмите кнопку ниже.
+Sovgʻaga yetildi	Хватает на подарок
+Sozlamalar ochilmadi: Telefon sozlamalari, Ilovalar, Birga, Bildirishnomalar.	Настройки не открылись: Настройки телефона, Приложения, Birga, Уведомления.
+Taklif kodi ishlatilganda	Когда использован код приглашения
+Tanlovingiz saqlanadi va xizmat ulangach ishlaydi. Hozircha hamma ogohlantirish bosh ekranda va «Ogohlantirishlar» roʻyxatida koʻrinadi.	Ваш выбор сохранится и заработает после подключения сервиса. Пока все предупреждения видны на главном экране и в списке «Предупреждения».
+Tasdiqlashingiz kerak boʻlganda	Когда нужно ваше подтверждение
+Telefon jim qoldi	Телефон замолчал
+Telefon sozlamalarini ochish	Открыть настройки телефона
+Telefonda Birga bildirishnomalari oʻchirilgan	Уведомления Birga на телефоне выключены
+Telefonga xabar yuborish xizmati ulanmoqda	Подключается сервис отправки сообщений на телефон
+Tinch vaqt	Тихое время
+Vaqt	Время
+Vazifa topshirildi	Задание сдано
+Yangi telefon ulanmoqchi	Подключается новый телефон
+1. Bola telefoniga Birga ilovasini oʻrnating va «Bolaniki»ni tanlang	1. Установите Birga на телефон ребёнка и выберите «Ребёнка»
+2. Bola telefonining kamerasi bilan QR kodni oʻqing yoki ilovada shu kodni yozing, keyin «Ulash»ni bosing	2. Отсканируйте QR-код камерой телефона ребёнка или введите этот код в приложении, затем нажмите «Подключить»
+3. Telefon shu yerda chiqadi: tasdiqlang	3. Телефон появится здесь: подтвердите
+Android telefon	Android-телефон
+Android {0} · {1}	Android {0} · {1}
+Bola telefonining kamerasini shu QR kodga tuting	Наведите камеру телефона ребёнка на этот QR-код
+Bu {0} ning telefonimi? Tasdiqlamaguningizcha telefon oila haqida hech narsa koʻrmaydi.	Это телефон {0}? Пока вы не подтвердите, телефон ничего не видит о семье.
+Kod eskirdi. Yangi kod oling.	Код устарел. Возьмите новый.
+Kod yana {0}:{1} ishlaydi	Код действует ещё {0}:{1}
+Rad etish	Отклонить
+Tasdiqlash	Подтвердить
+Ulash kodi	Код подключения
+Ulash kodi: 	Код подключения: 
+Ulash kodining QR kodi	QR-код кода подключения
+Yangi kod olish	Получить новый код
+{0} endi {1} ning telefoni	{0} теперь телефон {1}
+{0} uchun	Для {0}
+{0} ulanmoqchi	{0} хочет подключиться
+Bepul	Бесплатно
+Faqat oxirgi joylashuv	Только последнее местоположение
+Geozona: bola maktabga yetib borganda xabar	Геозона: уведомление, когда ребёнок дошёл до школы
+Har bir ilovaga alohida limit	Отдельный лимит для каждого приложения
+Hozirgi tarif	Текущий тариф
+Kun davomidagi yoʻl: {0} kun saqlanadi	Путь за день: хранится {0} {0|день|дня|дней}
+Oila Premium olish	Получить Семейный Premium
+Payme va Click orqali toʻlov tez orada. Hozircha soʻrov qoldiring: oʻzimiz bogʻlanamiz.	Оплата через Payme и Click скоро. Пока оставьте заявку: мы свяжемся сами.
+Tarif butun oilaga beriladi: oiladagi hamma kattalar va bolalar bir tarifda.	Тариф даётся всей семье: все взрослые и дети в семье на одном тарифе.
+Tariflar	Тарифы
+Vazifa rasmini sunʼiy intellekt tekshiradi	Фото задания проверяет искусственный интеллект
+Vazifa, ball va sovgʻalar, ekran vaqti, ilovalarni yopish, SOS	Задания, баллы и подарки, экранное время, блокировка приложений, SOS
+YouTube uchun ruxsat etilgan kanallar	Разрешённые каналы YouTube
+yoki {0} soʻm / yil	или {0} сум / год
+{0} soʻm / oy	{0} сум / мес.
+Bu telefondan chiqilsinmi?	Выйти на этом телефоне?
+Faqat shu telefondan	Только на этом телефоне
+Har yakshanba kechqurun	Каждое воскресенье вечером
+Hisob	Аккаунт
+Hisobingiz, siz yaratgan oila (boshqa ota-ona boʻlmasa), vazifalar, rasmlar va joylashuvlar oʻchiriladi. Bu qaytarilmaydi.	Будут удалены ваш аккаунт, созданная вами семья (если нет другого родителя), задания, фото и местоположения. Это необратимо.
+Hisobni oʻchirish	Удалить аккаунт
+Ilova	Приложение
+Ism, belgi rangi, qadam maqsadi	Имя, цвет значка, цель по шагам
+Ismingizni yozing	Напишите ваше имя
+Koʻrish	Посмотреть
+Premium	Premium
+Profil	Профиль
+SOS, vazifalar, ogohlantirishlar	SOS, задания, предупреждения
+Savol, muammo yoki gʻoya	Вопрос, проблема или идея
+Tahrirlash	Изменить
+Telegram hisobot	Отчёт в Telegram
+Ulangan	Подключено
+Ulanmagan	Не подключено
+Yordam	Помощь
+Yordam va fikr	Помощь и отзыв
++{0} ball, +{1} daqiqa	+{0} балл., +{1} мин
+Hammasi tekshirilgan. Yangi topshiriq kelsa, shu yerda chiqadi.	Всё проверено. Новые сданные задания появятся здесь.
+Masalan, choyshab yigʻilmagan	Например, постель не заправлена
+Mashq	Упражнение
+Nima uchun qaytaryapsiz? Bola shu izohni koʻradi.	Почему возвращаете? Ребёнок увидит этот комментарий.
+Ota-ona tekshiradi: tasdiqlaydi yoki izoh bilan qaytaradi.	Родитель проверяет: подтверждает или возвращает с комментарием.
+Qaytarish	Вернуть
+Rasmsiz vazifa	Задание без фото
+Topshiriq rasmi. Toʻliq koʻrish uchun bosing	Фото задания. Нажмите, чтобы открыть полностью
+Topshiriq rasmi. Yopish uchun bosing	Фото задания. Нажмите, чтобы закрыть
+kamera bilan sanalgan	посчитано камерой
+marta	раз
+qoʻlda sanalgan (telefonda sensor yoʻq)	посчитано вручную (на телефоне нет датчика)
+telefon sensori sanagan	посчитал датчик телефона
+{0} ichida · {1}	за {0} · {1}
+Ball tarixi	История баллов
+Berilgan · {0}	Вручено · {0}
+Berish	Вручить
+Boshqa	Другое
+Hali ball yoʻq.	Баллов пока нет.
+Hali sovgʻa yoʻq. Bola nimaga ball yigʻishini qoʻshing.	Подарков пока нет. Добавьте, на что ребёнок будет копить баллы.
+Necha ball? Ayirish uchun minus bilan yozing, masalan -20.	Сколько баллов? Чтобы вычесть, напишите с минусом, например -20.
+Ota-ona oʻzgartirdi	Изменено родителем
+Qanday sovgʻa? Masalan, velosiped yoki hayvonot bogʻiga borish.	Какой подарок? Например, велосипед или поход в зоопарк.
+Sovgʻa nomi	Название подарка
+Sovgʻa qoʻshish	Добавить подарок
+Sovgʻa: 	Подарок: 
+Sovgʻalar	Подарки
+Vazifa	Задание
+{0} / {1} ball · yana {2} kerak	{0} / {1} балл. · нужно ещё {2}
+{0} ball yigʻildi. Sovgʻani bering!	Накоплено {0} балл. Вручите подарок!
+{0} berilsinmi? Hisobdan {1} ball ayriladi.	Вручить «{0}»? Со счёта спишется {1} балл.
+{0} hisobida	На счету {0}
+{0} oʻchirilsinmi?	Удалить «{0}»?
+{0} uchun necha ball kerak?	Сколько баллов нужно для «{0}»?
+ · SOS	 · SOS
+Bola kun davomida qayerlarda boʻlgani 30 kun saqlanadi. Bepul tarifda faqat oxirgi joylashuv koʻrinadi.	Где ребёнок был в течение дня, хранится 30 дней. На бесплатном тарифе видно только последнее местоположение.
+Bu kunda joylashuv kelmagan. Bola telefonida joylashuvga ruxsat berilgan boʻlsa, har 10 daqiqada keladi.	В этот день местоположение не приходило. Если на телефоне ребёнка разрешено местоположение, оно приходит каждые 10 минут.
+Bugun	Сегодня
+Butun yoʻlni xaritada ochish	Открыть весь путь на карте
+Kecha	Вчера
+Oila Premium bilan	С Семейным Premium
+Oldingi kun	Предыдущий день
+Tariflarni koʻrish	Посмотреть тарифы
+aniqlik {0} m	точность {0} м
+batareya {0}%	батарея {0}%
+xaritada  ›	на карте  ›
+Asosiy	Главная
+Avval oila yarating yoki taklif kodi bilan qoʻshiling.	Сначала создайте семью или присоединитесь по коду приглашения.
+Brauzer topilmadi. Manzil: {0}	Браузер не найден. Адрес: {0}
+Bu telefondagi kirish tugagan. Qaytadan kiring.	Вход на этом телефоне истёк. Войдите снова.
+Orqaga	Назад
+Qayta urinish	Повторить
+Vazifalar	Задания
+Yuklanmoqda…	Загрузка…
+Boʻsh qoldirsangiz, hisobingizdagi raqamga javob beramiz.	Если оставите пустым, ответим на номер вашего аккаунта.
+Gʻoya	Идея
+Masalan: bola telefonida bloklash kech ishlayapti	Например: на телефоне ребёнка блокировка срабатывает с опозданием
+Muammo	Проблема
+Nima haqida	О чём
+Qanday bogʻlanaylik (ixtiyoriy)	Как с вами связаться (необязательно)
+Rahmat! Xabaringiz jamoaga yetdi.	Спасибо! Ваше сообщение дошло до команды.
+Savol	Вопрос
+Savolingiz, ishlamayotgan narsa yoki gʻoyangizni yozing. Jamoa oʻqiydi va javob beradi.	Напишите вопрос, что не работает, или вашу идею. Команда прочитает и ответит.
+Telegram yoki boshqa telefon raqami	Telegram или другой номер телефона
+Xabar	Сообщение
+Xabarni yozing	Напишите сообщение
+Bajarganingizda belgilaysiz; haftalik maqsadga qoʻshiladi.	Отмечаете, когда выполните; засчитывается в недельную цель.
+Ball	Баллы
+Bir marta	Один раз
+Bola telefonining kamerasi mashqni koʻrib sanaydi va maqsadga yetganda topshiradi: rasm kerak emas.	Камера телефона ребёнка видит и считает упражнение и сдаёт его, когда цель достигнута: фото не нужно.
+Bonus daqiqa	Бонусные минуты
+Bonus daqiqa: tasdiqlaganingizda bugungi ekran vaqtiga qoʻshiladi.	Бонусные минуты: при подтверждении добавляются к сегодняшнему экранному времени.
+Du–Ju	Пн–Пт
+Ertalabki mashq	Утренняя зарядка
+Haftada	Раз в неделю
+Har kuni	Каждый день
+Masalan, 20 daqiqa kitob oʻqish	Например, 20 минут чтения
+Masalan, xonani yigʻish	Например, убрать комнату
+Necha marta	Сколько раз
+Necha marta ekanini yozing	Напишите, сколько раз
+Necha soniya	Сколько секунд
+Necha soniya ekanini yozing	Напишите, сколько секунд
+Olib tashlangan vazifa boshqa chiqmaydi. Berilgan ballar tarixda qoladi.	Убранное задание больше не появится. Начисленные баллы останутся в истории.
+Olib tashlash	Убрать
+Oʻzim uchun vazifa	Задание для себя
+Rasm bilan tasdiqlash	Подтверждение фото
+Takrorlanish	Повторение
+Tayyor vazifalar	Готовые задания
+Vazifa berildi. Bola telefonida 30 soniya ichida chiqadi.	Задание дано. Появится на телефоне ребёнка в течение 30 секунд.
+Vazifa nomi	Название задания
+Vazifa nomini yozing yoki tayyor vazifani tanlang	Напишите название задания или выберите готовое
+Vazifa olib tashlandi	Задание убрано
+Vazifa qoʻshildi. Bajarganingizda belgilang.	Задание добавлено. Отметьте, когда выполните.
+Vazifani olib tashlash	Убрать задание
+Vazifani oʻzgartirish	Изменить задание
+«{0}» olib tashlansinmi?	Убрать «{0}»?
+ · bajarildi	 · выполнено
++{0} ball	+{0} балл.
++{0} daq	+{0} мин
+, bajarildi	, выполнено
+, bajarilmagan	, не выполнено
+Avval bosh ekranda bola qoʻshing.	Сначала добавьте ребёнка на главном экране.
+Barakalla! Bajarildi.	Молодец! Выполнено.
+Bu hafta hali vazifa yoʻq.	На этой неделе заданий пока нет.
+Bugun oʻzingiz uchun vazifa yoʻq. Bolalarga oʻrnak boʻling: kitob oʻqish, sport, oila bilan vaqt.	Сегодня у вас нет заданий для себя. Будьте примером для детей: чтение, спорт, время с семьёй.
+Dushanbadan yakshanbagacha: nechta vazifa bajarildi.	С понедельника по воскресенье: сколько заданий выполнено.
+Haftalik maqsad	Цель на неделю
+Hali vazifa berilmagan.	Заданий ещё не дано.
+Mening vazifalarim	Мои задания
+Oʻzgartirish  ›	Изменить  ›
+rasm bilan	с фото
+vazifa yoʻq	нет заданий
+{0} (siz)	{0} (вы)
+{0} uchun vazifa berish	Дать задание: {0}
+{0} vazifalari	Задания: {0}
+1. «Telegramga ulash» ni bosing: Telegram ochiladi.\n2. Botda «Start» ni bosing.\n3. Shu sahifaga qayting: «Ulangan» deb chiqadi.	1. Нажмите «Подключить Telegram»: откроется Telegram.\n2. В боте нажмите «Start».\n3. Вернитесь на эту страницу: появится «Подключено».
+Haftalik hisobot	Еженедельный отчёт
+Har yakshanba kechqurun oila haqida qisqa hisobot Telegramga keladi: vazifalar, ball, ekran vaqti va SOS.	Каждое воскресенье вечером в Telegram приходит короткий отчёт о семье: задания, баллы, экранное время и SOS.
+Qanday ulanadi	Как подключить
+Telegram hisobingiz	Ваш аккаунт Telegram
+Telegram uzilsinmi? Haftalik hisobot kelmay qoladi.	Отключить Telegram? Еженедельный отчёт перестанет приходить.
+Telegramga ulash	Подключить Telegram
+Telegramni uzish	Отключить Telegram
+Yakshanba, 20:00	Воскресенье, 20:00
+15 daqiqa oʻtib ketdi. Yangi kod bilan qayta ulang.	Прошло 15 минут. Подключите заново с новым кодом.
+Ball yetmaydi.	Не хватает баллов.
+Bir daqiqa kutib, qayta urinib koʻring.	Подождите минуту и попробуйте снова.
+Bu hisob oʻchirilgan.	Этот аккаунт удалён.
+Bu raqamga juda koʻp kod soʻraldi. Keyinroq urinib koʻring.	На этот номер запрошено слишком много кодов. Попробуйте позже.
+Bu sovgʻa berilgan, uni oʻzgartirib boʻlmaydi.	Этот подарок уже вручён, его нельзя изменить.
+Bu telefon uzilgan. Yangi kod bilan qayta ulang.	Этот телефон отключён. Подключите заново с новым кодом.
+Bu vazifa allaqachon tasdiqlangan.	Это задание уже подтверждено.
+Buni faqat ota-ona oʻzgartira oladi.	Изменить это может только родитель.
+Hozir boʻlmadi. Qayta urinib koʻring.	Сейчас не получилось. Попробуйте снова.
+Hozircha faqat +998 raqamlar bilan kirish mumkin.	Пока вход возможен только с номерами +998.
+Ilovalar qoidasi juda koʻp.	Слишком много правил для приложений.
+Internetga ulanib boʻlmadi. Aloqani tekshirib, qayta urinib koʻring.	Не удалось подключиться к интернету. Проверьте связь и попробуйте снова.
+Juda koʻp notoʻgʻri urinish. Yangi kod oling.	Слишком много неверных попыток. Возьмите новый код.
+Juda koʻp soʻrov yuborildi. Bir daqiqadan keyin urinib koʻring.	Слишком много запросов. Попробуйте через минуту.
+Kirish muddati tugagan. Qaytadan kiring.	Срок входа истёк. Войдите снова.
+Kod eskirgan. Yangi kod oling.	Код устарел. Возьмите новый.
+Kod notoʻgʻri.	Неверный код.
+Maʼlumot notoʻgʻri. Maydonlarni tekshiring.	Неверные данные. Проверьте поля.
+Oila Premium	Семейный Premium
+Oilada kamida bitta ota-ona qolishi kerak.	В семье должен остаться хотя бы один родитель.
+SMS yuborib boʻlmadi. Birozdan keyin urinib koʻring.	Не удалось отправить SMS. Попробуйте чуть позже.
+Server manzili topilmadi. Internet yoqilganini tekshiring. Internet bor boʻlsa, telefondagi DNS (Shaxsiy DNS) yoki VPN manzilni toʻsayotgan boʻlishi mumkin.	Адрес сервера не найден. Проверьте, включён ли интернет. Если интернет есть, адрес может блокировать DNS (Частный DNS) или VPN на телефоне.
+Server oʻz vaqtida javob bermadi. Internet sekin boʻlishi mumkin: qayta urinib koʻring.	Сервер не ответил вовремя. Возможно, интернет медленный: попробуйте снова.
+Serverda nosozlik ({0}). Birozdan keyin urinib koʻring.	Сбой на сервере ({0}). Попробуйте чуть позже.
+Serverga ulanib boʻlmadi. Internet aloqasini tekshiring.	Не удалось подключиться к серверу. Проверьте интернет.
+Siz bu oiladasiz.	Вы уже в этой семье.
+Siz juda koʻp oiladasiz.	Вы состоите в слишком многих семьях.
+Sizda oila bor. Yangi bolani oʻsha oilaga qoʻshing.	У вас уже есть семья. Добавьте нового ребёнка в неё.
+Sovgʻalar juda koʻp. Avval bir nechtasini bering yoki oʻchiring.	Слишком много подарков. Сначала вручите или удалите несколько.
+Soʻrov bajarilmadi ({0}). Qayta urinib koʻring.	Запрос не выполнен ({0}). Попробуйте снова.
+Taklif kodi notoʻgʻri, ishlatilgan yoki muddati oʻtgan.	Код приглашения неверный, уже использован или устарел.
+Tarif chegarasiga yetdingiz. Koʻproq bola, katta yoki telefon uchun Oila Premium kerak.	Достигнут предел тарифа. Для большего числа детей, взрослых или телефонов нужен Семейный Premium.
+Tarifingizda bir bolaga {0} ta telefon. Avval eski telefonni uzing yoki Oila Premium oling.	На вашем тарифе {0} {0|телефон|телефона|телефонов} на ребёнка. Сначала отключите старый телефон или оформите Семейный Premium.
+Tarifingizda {0} ta bola. Koʻproq bola uchun Oila Premium kerak.	На вашем тарифе {0} {0|ребёнок|ребёнка|детей}. Для большего числа детей нужен Семейный Premium.
+Tarifingizda {0} ta katta. Koʻproq katta uchun Oila Premium kerak.	На вашем тарифе {0} {0|взрослый|взрослых|взрослых}. Для большего числа взрослых нужен Семейный Premium.
+Telefon raqami notoʻgʻri. +998 dan keyin 9 ta raqam boʻlishi kerak.	Неверный номер телефона. После +998 должно быть 9 цифр.
+Telegram bot hali sozlanmagan.	Telegram-бот ещё не настроен.
+Texnik sabab: server {0}	Техническая причина: сервер {0}
+Texnik sabab: {0}	Техническая причина: {0}
+Topilmadi. Balki oʻchirilgan.	Не найдено. Возможно, удалено.
+Vazifa juda koʻp. Eskilarini arxivlang.	Слишком много заданий. Отправьте старые в архив.
+Vazifa nomini yozing yoki tayyor vazifani tanlang.	Напишите название задания или выберите готовое.
+Xavfsiz ulanish oʻrnatilmadi. Telefonning sanasi va soati toʻgʻriligini tekshiring.	Не удалось установить защищённое соединение. Проверьте дату и время на телефоне.
+aprel	апреля
+avgust	августа
+bir marta	один раз
+chorshanba	среда
+dekabr	декабря
+dushanba	понедельник
+dushanba–juma	понедельник–пятница
+fevral	февраля
+haftada bir	раз в неделю
+hali aloqa boʻlmagan	связи ещё не было
+har kuni	каждый день
+hozirgina	только что
+iyul	июля
+iyun	июня
+juma	пятница
+mart	марта
+may	мая
+noyabr	ноября
+oktabr	октября
+payshanba	четверг
+sentabr	сентября
+seshanba	вторник
+shanba	суббота
+yakshanba	воскресенье
+yanvar	января
+{0} daq	{0} мин
+{0} daqiqa oldin	{0} мин назад
+{0} soat	{0} ч
+{0} soat oldin	{0} ч назад
+{0} soat {1} daq	{0} ч {1} мин
+{0}-{1}, {2}	{0} {1}, {2}
+Cheksiz bola	Детей: без ограничений
+Cheksiz katta (ota-ona, buvi-bobo)	Взрослых (родители, бабушки и дедушки): без ограничений
+{0} ta katta (ota-ona, buvi-bobo)	{0} {0|взрослый|взрослых|взрослых} (родители, бабушки и дедушки)
+Har bolaga cheksiz telefon	Телефонов на ребёнка: без ограничений
+Har bolaga {0} ta telefon	{0} {0|телефон|телефона|телефонов} на ребёнка
+Oila Premium olmoqchiman. Qanday toʻlasam boʻladi?	Хочу подключить Семейный Premium. Как можно оплатить?
+Ota-ona	Родитель
+Kirgan: {0}	Вход: {0}
+Server: {0}	Сервер: {0}
+Versiya: {0}	Версия: {0}
+Bola: {0}	Ребёнок: {0}
+Ota-onaniki	Родителя
+Tarif: {0}	Тариф: {0}
+Telefon: {0}	Телефон: {0}
+Nuqtalar: {0}	Точки: {0}
+Maqsad: {0} {1}	Цель: {0} {1}
+Telefon yurishni boshlashga ruxsat bermadi. Ilovani yopib, qayta oching.	Телефон не разрешил начать ходьбу. Закройте приложение и откройте снова.
+Telefon yugurishni boshlashga ruxsat bermadi. Ilovani yopib, qayta oching.	Телефон не разрешил начать бег. Закройте приложение и откройте снова.
+Yurish tugatilsinmi?	Закончить ходьбу?
+Yugurish tugatilsinmi?	Закончить бег?
+{0} /km	{0} /км
+Saqlandi.	Сохранено.
+Himoya: 	Защита: 
+Tarbiyachi hali tasdiqlamagan.	Воспитатель ещё не подтвердил.
+Xabarni toʻliq yozing.	Допишите сообщение.
+Oxirgi kun bugun yoki keyinroq boʻlsin.	Последний день должен быть сегодня или позже.
+Til: {0}	Язык: {0}
+Tarbiyachi javobi, dori berildi, keldi va olib ketildi, eʼlonlar	Ответ воспитателя, лекарство дано, пришёл и забрали, объявления

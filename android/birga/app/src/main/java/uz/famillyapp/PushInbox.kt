@@ -29,6 +29,7 @@ object PushInbox {
     const val CHANNEL_SOS = "sos"
     const val CHANNEL_TASKS = "tasks"
     const val CHANNEL_ALERTS = "alerts"
+    const val CHANNEL_KINDER = "kinder"
 
     private val worker = Executors.newSingleThreadExecutor()
     private fun prefs(context: Context) = context.applicationContext.getSharedPreferences("push", Context.MODE_PRIVATE)
@@ -36,17 +37,20 @@ object PushInbox {
     /** This phone's token, or "" before Firebase gave one (or when push is not set up). */
     fun saved(context: Context): String = prefs(context).getString("token", "") ?: ""
 
-    /** The three channels the server names (push/services.py, CHANNELS). Made once; Android keeps them. */
+    /** The channels the server names (push/services.py, CHANNELS). Made once; Android keeps them (the names follow the language). */
     fun channels(context: Context) {
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         manager.createNotificationChannel(NotificationChannel(CHANNEL_SOS, "SOS", NotificationManager.IMPORTANCE_HIGH).apply {
-            description = "Bola SOS tugmasini bosganda"
+            description = tr("Bola SOS tugmasini bosganda")
         })
-        manager.createNotificationChannel(NotificationChannel(CHANNEL_TASKS, "Vazifalar va sovgʻalar", NotificationManager.IMPORTANCE_DEFAULT).apply {
-            description = "Topshirilgan vazifa, sovgʻaga yetilgani"
+        manager.createNotificationChannel(NotificationChannel(CHANNEL_TASKS, tr("Vazifalar va sovgʻalar"), NotificationManager.IMPORTANCE_DEFAULT).apply {
+            description = tr("Topshirilgan vazifa, sovgʻaga yetilgani")
         })
-        manager.createNotificationChannel(NotificationChannel(CHANNEL_ALERTS, "Ogohlantirishlar", NotificationManager.IMPORTANCE_DEFAULT).apply {
-            description = "Telefon jim qoldi, himoya oʻchirildi, yangi telefon ulanmoqchi"
+        manager.createNotificationChannel(NotificationChannel(CHANNEL_ALERTS, tr("Ogohlantirishlar"), NotificationManager.IMPORTANCE_DEFAULT).apply {
+            description = tr("Telefon jim qoldi, himoya oʻchirildi, yangi telefon ulanmoqchi")
+        })
+        manager.createNotificationChannel(NotificationChannel(CHANNEL_KINDER, tr("Bogʻcha va maktab"), NotificationManager.IMPORTANCE_DEFAULT).apply {
+            description = tr("Tarbiyachining javobi, keldi va olib ketildi, eʼlonlar")
         })
     }
 

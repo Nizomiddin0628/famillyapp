@@ -17,7 +17,7 @@ from tasks.models import Task, TaskSubmission
 
 from .models import Child, Family, Membership
 
-CODES = [f"{demo.PARENT_PHONE}:246810", f"{demo.GUARDIAN_PHONE}:246810"]
+CODES = [f"{demo.PARENT_PHONE}:246810", f"{demo.GUARDIAN_PHONE}:246810", f"{demo.TEACHER_PHONE}:246810"]
 
 
 @override_settings(OTP_TEST_CODES=CODES)
@@ -67,6 +67,24 @@ class DemoFamilyTests(ApiTestCase):
         demo.build()
         self.assertFalse(Family.objects.filter(pk=own.pk).exists())
         self.assertEqual(Membership.objects.filter(user=parent).count(), 1)
+
+    def test_the_teacher_and_lailos_group(self):
+        family, _ = demo.build()
+        teacher = self.sign_in(demo.TEACHER_PHONE)
+        self.assertEqual(teacher.get("/api/v1/families/").data, [])  # not in any family
+        [group] = teacher.get("/api/v1/kinder/groups/").data
+        self.assertEqual((group["name"], group["code"], group["children"]), ("Quyoshcha", "QUYOSH", 18))
+        day = teacher.get(f"/api/v1/kinder/groups/{group['id']}/today/").data
+        self.assertEqual(day["counts"], {"present": 15, "absent": 2, "unmarked": 1, "total": 18})
+        self.assertEqual(sorted({n["kind"] for n in day["notes"]}), ["absent", "food", "medicine", "pickup"])
+        parent = self.sign_in(demo.PARENT_PHONE)
+        laylo = family.children.get(name="Laylo")
+        [card] = parent.get(f"/api/v1/children/{laylo.pk}/kinder/").data
+        self.assertEqual((card["teacher"], card["unread"], len(card["today"]), card["menu"][0]), ("Sinov Tarbiyachi", 2, 4, "Sutli guruch boʻtqa"))
+        # Made anew: one group, the classmates once.
+        demo.build(reset=True)
+        self.assertEqual(len(teacher.get("/api/v1/kinder/groups/").data), 1)
+        self.assertEqual(Family.objects.filter(name="Sinov guruhdoshlari").count(), 1)
 
     def test_parent_and_grandmother(self):
         family, _ = demo.build()

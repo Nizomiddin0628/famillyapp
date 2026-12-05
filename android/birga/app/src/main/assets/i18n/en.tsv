@@ -1,0 +1,1336 @@
+# Birga: English texts. A line is the Uzbek text from the code (the key), a tab, the translation.
+# {0} {1}… are the values; {0|…} picks a word by the number (see L.kt). Check: python3 tools/i18n/check.py . --check
+Avval Ota-ona boʻlimida oila yarating va bola qoʻshing: bu telefon oʻsha bolaning telefoni sifatida ulanadi.	First create a family and add a child in the Parent part: this phone will be connected as that child's phone.
+Bitta telefonda ilovaning uchala qismi: ota-ona, buvi-bobo va bola. Oilalar bu ekranni koʻrmaydi.	All three parts of the app on one phone: parent, grandparent and child. Families never see this screen.
+Bola	Child
+Bola boʻlimini koʻrish uchun shu telefon bolaning telefoni sifatida ulanadi. Kod va tasdiq oʻzi bajariladi.	To see the child's part, this phone is connected as the child's phone. The code and the approval happen by themselves.
+Bola qismi kodni ishlata olmadi: {0}.	The child's part could not use the code: {0}.
+Boshqa hisoblar	Other accounts
+Bu telefon «{0}»ning telefoni sifatida ulanadi. Unga qoʻyilgan limit, qulf va yopiq ilovalar shu telefonga ham taʼsir qiladi. Keyin Ota-ona boʻlimida uzsa boʻladi.	This phone will be connected as «{0}»'s phone. The limit, lock and blocked apps set for this child will apply to it too. You can disconnect it later in the Parent part.
+Bu telefon «{0}»ning telefoni sifatida ulangan. Bola qismini ochish.	This phone is connected as «{0}»'s phone. Open the child's part.
+Buvi (faqat koʻradi)	Grandmother (view only)
+Hamma narsani boshqaradi: vazifa, qoida, tekshirish, sovgʻa.	Manages everything: tasks, rules, review, rewards.
+Hamma narsani koʻradi, hech narsani oʻzgartirmaydi.	Sees everything, changes nothing.
+Holat	Status
+Hozir shu hisobdasiz	You are in this account now
+Kim boʻlib koʻrasiz?	Who do you want to be?
+Kirish kodi: serverda «set-test-code.sh --demo» bilan oʻzingiz qoʻygan 6 raqam, SMS kelmaydi. Har hisobga bir marta kirasiz, keyin telefon uni eslab qoladi va almashtirish bir tegishda boʻladi.	Sign-in code: the 6 digits you set yourself on the server with «set-test-code.sh --demo»; no SMS comes. You sign in to each account once, then the phone remembers it and switching takes one tap.
+Limit, qulf va yopiq ilovalar shu telefonning oʻziga ham taʼsir qiladi (sinov oilasida Alining limiti yoʻq). Uzish: Ota-ona, Ali, «Telefonni uzish».	The limit, lock and blocked apps apply to this phone too (Ali has no limit in the test family). To disconnect: Parent, Ali, «Disconnect the phone».
+Shu hisobga qaytish	Back to this account
+Sinov rejimi	Test mode
+Sinov rejimi sababi: {0}	Test mode because of: {0}
+Telefon tasdiqlanmadi	The phone was not approved
+Telefonlar roʻyxati olinmadi	Could not get the list of phones
+Telefonni faqat ota-ona ulay oladi. Yuqorida «Ota-ona» ga oʻting, keyin shu yerda «Ali sifatida ulash» ni bosing.	Only a parent can connect a phone. Switch to «Parent» above, then tap «Connect as Ali» here.
+Ulangan telefon roʻyxatda topilmadi. Qayta urinib koʻring.	The connected phone was not found in the list. Try again.
+Ulanmoqda…	Connecting…
+Ulash	Connect
+Ulash boshlangan, ota-ona tasdigʻi kutilmoqda.	Connecting started; waiting for a parent to approve.
+Ulash kodi olinmadi	Could not get a pairing code
+bir tegishda	in one tap
+birinchi marta kod bilan	the first time with a code
+bola	child
+hech kim (ota-ona hisobiga kirilmagan)	nobody (not signed in as a parent)
+hozir shu hisobdasiz	you are in this account now
+server javobi {0} {1}	server answer {0} {1}
+serverdan javob kelmadi	the server did not answer
+sinov uchun yigʻilgan ilova (debug)	a test build of the app (debug)
+xodim hisobi	staff account
+«{0}» sifatida ulash	Connect as «{0}»
+English	English
+Oʻzbekcha	Oʻzbekcha
+Qorongʻi	Dark
+Tizim boʻyicha	As the phone is set
+Yorugʻ	Light
+Русский	Русский
+Bogʻcha va maktab	Kindergarten & school
+Bola SOS tugmasini bosganda	When a child presses SOS
+Ogohlantirishlar	Alerts
+Tarbiyachining javobi, keldi va olib ketildi, eʼlonlar	The teacher's answers, arrived and picked up, announcements
+Telefon jim qoldi, himoya oʻchirildi, yangi telefon ulanmoqchi	A phone went silent, protection was switched off, a new phone wants to connect
+Topshirilgan vazifa, sovgʻaga yetilgani	A task handed in, a reward reached
+Vazifalar va sovgʻalar	Tasks and rewards
+Birga	Birga
+Bogʻcha guruhi yoki maktab sinfi: ota-onalarning xabarlari, davomat va bugungi eslatmalar.	A kindergarten group or a school class: the parents' notes, attendance and today's reminders.
+Bolaniki	A child's
+Bu telefon kimniki?	Whose phone is this?
+Butun oila uchun: vazifalar, sovgʻalar va meʼyorida ekran vaqti	For the whole family: tasks, rewards and screen time in moderation
+Ota-ona bergan QR yoki kod bilan oilaga ulanadi. Vazifa, ball va sovgʻalar shu yerda.	Joins the family with the QR or code from a parent. Tasks, points and rewards are here.
+Sinov rejimi: sinov oilasi	Test mode: the test family
+Tarbiyachi yoki oʻqituvchiniki	A teacher's
+Telefon oilaga ulanmaguncha tanlovni oʻzgartirsa boʻladi.	You can change the choice until the phone is connected to a family.
+Vazifa bering, ekran vaqtini belgilang, farzandingiz qayerdaligini biling. Buvi va bobo ham shuni tanlaydi.	Give tasks, set screen time, know where your child is. Grandparents choose this too.
+Boshqaradi	Controls
+Brauzerda nimalarni ochganingni	What you open in the browser
+Bu ilova yashirin ishlamaydi. Ota-onang nimani koʻrishi va nimani koʻrmasligi shu yerda yozilgan.	This app does not work in secret. Here is what your parents see and what they do not.
+Ekraningda nima boʻlayotganini	What is on your screen
+Har bir ilovada bugun qancha vaqt oʻtkazganingni	How long you spent in each app today
+Himoya ruxsatlari oʻchirilsa, shu haqdagi xabarni	A message if the protection permissions are switched off
+Ilovaga yangi imkoniyat qoʻshilsa, bu sahifa ham yangilanadi.	When the app gets something new, this page is updated too.
+Koʻradi	Sees
+Koʻrmaydi	Does not see
+Kunlik ekran vaqtini	The daily screen time
+Ota-onam nimani koʻradi	What my parents see
+Parollaringni	Your passwords
+Qayerdaligingni, agar joylashuvga ruxsat bergan boʻlsang: har 10 daqiqada va SOS bosganingda	Where you are, if you allowed location: every 10 minutes and when you press SOS
+Qaysi ilovalar yopiq boʻlishini	Which apps are blocked
+Telefoning yoqiq va aloqada ekanini, batareya foizini	That your phone is on and connected, the battery level
+Telefoningga oʻrnatilgan ilovalar roʻyxatini	The list of apps on your phone
+Telefonni vaqtincha qulflashni	Locking the phone for a while
+Vazifa rasmidan boshqa rasm va videolaringni	Your photos and videos, other than task photos
+Vazifa uchun olgan rasmingni. U 7 kundan keyin oʻchiriladi	The photo you took for a task. It is deleted after 7 days
+Vazifalarni, ular uchun ball va sovgʻalarni	Tasks, their points and rewards
+Xabarlaring va yozishmalaringni	Your messages and chats
+Bosh ekranga qaytish	Back to the home screen
+5 daqiqa qoldi	5 minutes left
+Bu ilova yopiq	This app is blocked
+Bugungi ekran vaqti tugayapti.	Today's screen time is running out.
+Bugungi vaqt tugadi	Today's time is up
+Ekran vaqti ertaga yana ochiladi.	Screen time opens again tomorrow.
+Himoya	Protection
+Himoya toʻxtab qoldi	Protection stopped
+Himoya yoqilgan	Protection is on
+Ota-onang belgilagan qoidalar ishlayapti	Your parents' rules are working
+Ota-onang bu ilovani yopib qoʻygan.	Your parents have blocked this app.
+Ota-onang telefonni {0} gacha qulflagan.	Your parents locked the phone until {0}.
+Ruxsat oʻchirilgan. Ilovani ochib, qayta yoqing.	A permission is off. Open the app and switch it on again.
+Telefon dam olyapti	The phone is resting
+Bu telefon allaqachon ulangan. Boshqa oilaga ulash uchun avval ota-onaning telefonida uni uzing.	This phone is already connected. To connect it to another family, first disconnect it on the parent's phone.
+\n\n--- Jurnal (oxirgi {0} qator) ---\n	\n\n--- Journal (last {0} lines) ---\n
++{0} ball · +{1} daqiqa	+{0} {0|point|points} · +{1} min
+0,3 soniya ichida: {0} / {1}; 1 soniya ichida: {2} / {3}	Within 0.3 seconds: {0} / {1}; within 1 second: {2} / {3}
+Bajardim	Done
+Ballaring	Your points
+Boshlash: kamera sanaydi	Start: the camera counts
+Bu telefonda kamera ilovasi topilmadi	No camera app on this phone
+Bugun cheklov yoʻq	No limit today
+Bugun vazifa yoʻq. Ota-onang vazifa bersa, shu yerda chiqadi.	No tasks today. When your parents give one, it shows here.
+Himoya ishlamayapti. Ilovani yopib, qayta oching.	Protection is not working. Close the app and open it again.
+Internet yoʻq. SOS internet paydo boʻlishi bilan yuboriladi. Iloji boʻlsa, ota-onangga qoʻngʻiroq qil.	No internet. The SOS goes as soon as there is a connection. If you can, call your parents.
+Joylashuv olindi: {0} marta, olinmadi: {1} marta	Location taken: {0} {0|time|times}, not taken: {1} {1|time|times}
+Jurnal hali boʻsh.	The journal is empty so far.
+Jurnalni yuborish	Send the journal
+Navbatda: vazifa {0}, joylashuv {1}, 	Waiting: tasks {0}, locations {1}, 
+Ota-onang hali sovgʻa qoʻshmagan	Your parents have not added rewards yet
+Ota-onang tekshiryapti	Your parents are checking
+Ota-onangga darhol xabar boradi. Joylashuvga ruxsat bergan boʻlsang, qayerdaliging ham.	Your parents get a message at once, and where you are if you allowed location.
+Qayta yuborish	Send again
+Qaytarildi. Yana bir bor bajarib koʻr.	Sent back. Try doing it once more.
+Qaytarildi: {0}	Sent back: {0}
+Qoidalar hali yuklanmadi. Internetni tekshiring.	The rules have not loaded yet. Check the internet.
+Qoʻngʻiroq qilish	Call
+Rasm olish uchun kameraga ruxsat ber. Soʻralmasa: Sozlamalar → Ilovalar → Birga → Ruxsatlar → Kamera.	Allow the camera to take a photo. If it is not asked: Settings → Apps → Birga → Permissions → Camera.
+Rasm saqlanmadi. Yana bir bor urinib koʻr.	The photo was not saved. Try once more.
+Rasmga olish	Take a photo
+Ruxsat oʻchirilgan: {0} marta	Permission switched off: {0} {0|time|times}
+Ruxsatlar	Permissions
+SOS	SOS
+SOS yuborildi. Ota-onang xabarni oldi.	SOS sent. Your parents got the message.
+SOS yuborilgan: {0} marta	SOS sent: {0} {0|time|times}
+SOS yuborilsinmi?	Send an SOS?
+SOS {0}. Joylashuv ruxsati: 	SOS {0}. Location permission: 
+Server bilan hali aloqa boʻlmadi	No contact with the server yet
+Server bilan oxirgi aloqa: {0}	Last contact with the server: {0}
+Sinov davri: {0} – {1} ({2})	Trial period: {0} – {1} ({2})
+Sinov rejimi: kim boʻlib koʻrish	Test mode: who to be
+Sinov uchun	For testing
+Sovgʻalarni koʻrish	See the rewards
+Tasdiqlandi: +{0} ball	Approved: +{0} {0|point|points}
+Topshirilgan vazifalar: {0}	Tasks handed in: {0}
+Vaqt tugashi yoki qulf boʻyicha bloklash: {0} marta	Blocked for time or lock: {0} {0|time|times}
+Vazifalar uchun qoʻshimcha: +{0} daqiqa	Extra for tasks: +{0} min
+Xatolar: {0} (jurnalda ERROR qatorlari)	Errors: {0} (ERROR lines in the journal)
+Xavf boʻlsa yoki yordam kerak boʻlsa bos	Press if you are in danger or need help
+Xizmat qayta ishga tushgan: {0} marta	The service restarted: {0} {0|time|times}
+Xizmat toʻxtab qolgan vaqt: yoʻq	The service never stopped
+Xizmat toʻxtab qolgan vaqtlar:	When the service stopped:
+Yaxshi	Good
+Yopiq ilovani bloklash: hali boʻlmagan	Blocking a blocked app: not yet
+Yopiq ilovani bloklash: {0} marta, oʻrtacha {1} ms, eng uzoq {2} ms	Blocking a blocked app: {0} {0|time|times}, {1} ms on average, {2} ms at most
+faqat ochiq paytda	only while open
+har doim	always
+xizmat ishlamayapti	the service is not running
+xizmat ishlayapti	the service is running
+yoʻq	no
+{0} qoldi	{0} left
+{0} {1}, Android {2} (API {3}), ilova {4}	{0} {1}, Android {2} (API {3}), app {4}
+«{0}» ga yetding! Ota-onangga ayt.	You reached «{0}»! Tell your parents.
+«{0}» uchun yana {1} ball	{1} more {1|point|points} for «{0}»
+000000	000000
+Bu ota-onaning telefonimi? Ota-ona sifatida kirish	Is this a parent's phone? Sign in as a parent
+Juda koʻp urinish. Bir daqiqadan keyin qayta urinib koʻring.	Too many tries. Try again in a minute.
+Kod 6 ta raqamdan iborat	The code has 6 digits
+Kod QR koddan olindi. Ota-onaning telefonidagi kod bilan bir xil boʻlsa, «Ulash»ni bosing.	The code came from the QR code. If it matches the code on the parent's phone, tap «Connect».
+Kod notoʻgʻri yoki muddati oʻtgan. Ota-onaning telefonidan yangi kod oling.	The code is wrong or expired. Get a new code on the parent's phone.
+Oilaga ulash	Connect to the family
+Ota-onaning telefonida Birga ilovasini oching, bolani tanlab «Telefon ulash»ni bosing. Chiqqan QR kodni shu telefonning kamerasi bilan oʻqing yoki 6 raqamli kodni shu yerga yozing.	On the parent's phone open Birga, choose the child and tap «Connect a phone». Scan the QR code with this phone's camera, or type the 6-digit code here.
+Ota-onaning telefonida «{0} ulanmoqchi» degan xabar chiqadi. Uni tasdiqlang, shunda bu telefon ulanadi.	The parent's phone shows «{0} wants to connect». Approve it and this phone is connected.
+Server javob bermadi ({0}). Birozdan keyin urinib koʻring.	The server did not answer ({0}). Try again a bit later.
+Tasdiq kutilmoqda	Waiting for approval
+Tasdiqlanmadi yoki rad etildi. Yangi kod bilan qayta ulang.	Not approved, or refused. Connect again with a new code.
+Tasdiqlash uchun 15 daqiqa vaqt bor.	There are 15 minutes to approve.
+Ballar va sovgʻalar	Points and rewards
+Olingan	Received
+Vazifani bajarsang, ota-onang tasdiqlagach ball qoʻshiladi. Ball yetganda sovgʻani ota-onang beradi.	Do a task: once your parents approve it, you get points. When you have enough, your parents give you the reward.
+Yana {0} ball kerak	{0} more {0|point|points} needed
+Yetding! Ota-onangga ayt	Enough! Tell your parents
+Avtoishga tushirish	Autostart
+Avval yuqoridagi «Joylashuv»ni yoqing	First switch on «Location» above
+Avval «Shart» deb belgilangan ruxsatlarni yoqing	First switch on the permissions marked «Required»
+Batareya cheklovisiz ishlash	Run without battery limits
+Boshqa ilovalar ustida koʻrsatish	Show over other apps
+Bu telefonda bunday sozlama topilmadi	This phone has no such setting
+Fonda oyna ochish (Xiaomi)	Open windows in the background (Xiaomi)
+Foydalanish maʼlumoti	Usage access
+Himoya ishlashi uchun quyidagi ruxsatlar kerak. Har birini yoqib, shu ekranga qayting.	Protection needs the permissions below. Switch on each one and come back to this screen.
+Himoya yoqilgani doim koʻrinib turishi uchun.	So that it is always visible that protection is on.
+Ilova Play Marketdan oʻrnatilmagani uchun telefon bu ruxsatlarni toʻsishi mumkin. Ilova sahifasini oching, yuqori oʻngdagi uch nuqtani bosing va «Cheklangan sozlamalarga ruxsat berish»ni tanlang. Keyin ruxsatni qayta yoqing.	The app was not installed from Play Store, so the phone may block these permissions. Open the app's page, tap the three dots at the top right and choose «Allow restricted settings». Then switch the permission on again.
+Ilova sahifasini ochish	Open the app's page
+Ilova yopiq paytda ham har 10 daqiqada joylashuv yuborilishi uchun. Ochilgan sahifada «Har doim ruxsat berish»ni tanlang.	So that the location is sent every 10 minutes even when the app is closed. On the page that opens choose «Allow all the time».
+Joylashuv: har doim	Location: all the time
+Ota-onang qayerdaligingni koʻrishi va SOS bosganingda seni topishi uchun.	So that your parents see where you are and find you when you press SOS.
+Qadamlarni sanash	Step counting
+Qaysi ilova ochiqligini bilish va ekran vaqtini sanash uchun.	To know which app is open and count the screen time.
+Shart	Required
+Sogʻlom hayot uchun: telefon bugun necha qadam yurganingni sanaydi, ota-onang va oilang koʻradi.	For Healthy life: the phone counts your steps today; your parents and family see them.
+Tavsiya etiladi	Recommended
+Telefon ilovani fonda oʻchirib qoʻymasligi uchun.	So that the phone does not stop the app in the background.
+Telefon qayta yoqilganda himoya oʻzi ishga tushishi uchun. Xiaomi, Tecno, Oppo, Vivo va Huawei telefonlarida kerak.	So that protection starts by itself after the phone restarts. Needed on Xiaomi, Tecno, Oppo, Vivo and Huawei phones.
+Telefonda joylashuv (GPS) oʻchiq. Uni tezkor sozlamalardan yoqing.	Location (GPS) is off on the phone. Switch it on in the quick settings.
+Yopiq ilova ustidan toʻsiq oynasini chiqarish uchun.	To show the blocking screen over a blocked app.
+Yoqilgan	On
+«Boshqa ruxsatlar» ichida «Fonda ishlayotganda qalqib chiquvchi oynalarni koʻrsatish»ni yoqing.	In «Other permissions» switch on «Display pop-up windows while running in the background».
+«Cheklangan sozlama» degan oyna chiqsa	If a «Restricted setting» window appears
+Barakalla!	Well done!
+Kamera bilan sanash bu telefonda ishlamadi. Orqaga qaytib, «Kamerasiz» ni tanlang.	Counting with the camera did not work on this phone. Go back and choose «Without the camera».
+Kamera ishlamadi	The camera did not work
+Kamera ruxsati kerak	Camera permission needed
+Kameraga koʻrining	Get in front of the camera
+Koʻrinyapsiz. Joyingizdan qimirlamang.	You are visible. Stay where you are.
+Ovozni balandlating: har takrorlashda signal chalinadi	Turn the sound up: a beep sounds at every repetition
+Pauza	Pause
+Tayyor	Done
+Tayyorlaning	Get ready
+Tugatish	Finish
+Yana bir marta	Once more
+Yaxshi urinish	Good try
+soniyadan keyin	seconds to start
+{0} soniyadan	of {0} s
+Bu telefonda kamera topilmadi.	No camera was found on this phone.
+Kamera bu oʻlchamda ishlamadi.	The camera does not work at this size.
+Kamera ishga tushmadi: {0}.	The camera did not start: {0}.
+Kamera ochilmadi (xato {0}).	The camera did not open (error {0}).
+Kamera ochilmadi: {0}.	The camera did not open: {0}.
+Kamera topilmadi.	No camera found.
+Kamerani boshqa ilova ishlatyapti. Uni yoping va qayta urining.	Another app is using the camera. Close it and try again.
+Bir marta qoʻshish	Add one
+Bu telefonda kerakli sensor yoʻq, shuning uchun qoʻlda sanaymiz.	This phone lacks the sensor, so we count by hand.
+Choʻntakdan tasodifan bosilmasin: tugmani bosib turing	So it is not pressed in a pocket by accident: press and hold the button
+Davom eting	Keep going
+Har safar doirani bosing	Tap the circle every time
+Har safar koʻkragingiz telefonga yaqinlashganda bir marta sanaladi.	Counted each time your chest comes near the phone.
+Pastga tushing	Go down
+Sanamayaptimi? Telefon sensori sezmasa, har safar doirani bosing.	Not counting? If the sensor does not react, tap the circle every time.
+Telefon choʻntakda. Toʻxtatish uchun tugmani bosib turing.	The phone is in a pocket. To stop, press and hold the button.
+Telefon vaqtni sanaydi. Maqsadga yetganda oʻzi toʻxtaydi.	The phone counts the time. It stops by itself at the target.
+Ushlab turing	Hold it
+Yuqoriga chiqing	Come up
+ (yoshga koʻra oʻrtacha).	 (usual for the age).
+ · kamera sanadi	 · counted by the camera
+ · qoʻlda	 · by hand
+Bu kuni yozilmagan.	Nothing recorded that day.
+Bu kuni yurish yoki yugurish yozilmagan. Xaritaga yoʻl yoziladi: Sogʻlom hayot → Yurish yoki Yugurish → Boshlash.	No walk or run that day. A route goes on the map from Healthy life → Walk or Run → Start.
+Hisob uchun: vazn {0} kg, boʻy {1} sm	For the estimate: weight {0} kg, height {1} cm
+Internet yoʻq: bu kun internet boʻlganda chiqadi.	No internet: this day shows when there is a connection.
+Kun davomidagi yoʻl (joylashuv)	The day's trail (location)
+Sarfladi	Burnt
+Yugurdi	Ran
+Yurdi	Walked
+Yurish, yugurish va mashqlar	Walks, runs and exercises
+{0} kkal	{0} kcal
+{0} km · {1} · {2} /km	{0} km · {1} · {2} /km
+{0} marta	{0} {0|time|times}
+{0} soniya	{0} s
+{0}. {1}. {2} kilokaloriya	{0}. {1}. {2} kilocalories
+ Kamera har takrorlashni koʻrib sanaydi va toʻgʻri bajarishni tekshiradi; video hech qayerga yuborilmaydi va saqlanmaydi.	 The camera sees and counts each repetition and checks the form; the video is never sent anywhere or saved.
+ Kamera ishlamasa.	 If the camera does not work.
+ · +{0} ball	 · +{0} {0|point|points}
+. Tanlangan	. Chosen
+Biror joyingiz ogʻrisa, toʻxtang.	If something hurts, stop.
+Kamera bilan (AI)	With the camera (AI)
+Kamera ruxsati berilmadi: kamerasiz sanaymiz	The camera was not allowed: counting without it
+Kamerasiz: ekranga bosib sanaysiz	Without the camera: you tap the screen
+Kamerasiz: telefon sensori	Without the camera: the phone's sensor
+Kamerasiz: vaqtni telefon sanaydi	Without the camera: the phone counts the time
+Koʻp uchraydigan xato	A common mistake
+Qanday qilinadi	How to do it
+Qanday sanaladi	How it is counted
+Telefonni qoʻying, «Boshlash» ni bosing va kameradan 2–3 metr uzoqlashing.	Put the phone down, tap «Start» and step 2–3 metres away from the camera.
+Adjimaniya	Push-ups
+Arqon dastalarini ushlab, arqonni orqangizda tuting.	Hold the rope by its handles, the rope behind you.
+Arqon oyoq ostiga kelganda ikki oyoqda yengil sakrang. Har sakrash bir marta.	When the rope comes under your feet, jump lightly on both feet. Each jump counts once.
+Arqon sakrash	Jump rope
+Baland sakramang: 3–5 sm yetadi. Oyoq uchiga tushing, tizzalar yumshoq.	Do not jump high: 3–5 cm is enough. Land on your toes, knees soft.
+Belni haddan ortiq egmang: tos bilan koʻtaring, bel bilan emas.	Do not arch your lower back too much: lift with the hips, not the back.
+Belni pastga osiltirmang va dumbani koʻtarmang. Qiyin boʻlsa, tizzada qiling.	Do not let your lower back sag or your hips rise. If it is hard, do it on your knees.
+Bilak bilan arqonni boshdan oshirib aylantiring.	Swing the rope over your head with your wrists.
+Bir oyoq bilan katta qadam oldinga tashlang.	Take a big step forward with one leg.
+Bir oyoqda turish	Standing on one leg
+Bir soniya ushlab, sekin tushiring. Bu bir marta.	Hold for a second and lower slowly. That is one.
+Bir tizzani bel balandligiga koʻtaring.	Raise one knee to waist height.
+Boshni qoʻl bilan tortmang: qorin ishlasin. Oyoqlar yerdan koʻtarilmasin.	Do not pull your head with your hands: let the stomach work. Keep your feet on the floor.
+Chalqancha yoting, tizzalarni bukib, tovonlarni yerga qoʻying.	Lie on your back, knees bent, heels on the floor.
+Chalqancha yoting, tizzalarni bukib, tovonlarni yerga qoʻying; qoʻllar yonda.	Lie on your back, knees bent, heels on the floor; arms by your sides.
+Devor yonida oʻtirish	Wall sit
+Devorga orqa bilan suyaning, oyoqlarni devordan bir qadam oldinga qoʻying.	Lean your back against a wall, feet a step out from it.
+Devorga sirpanib, sonlar yerga parallel boʻlguncha pastga tushing.	Slide down the wall until your thighs are level with the floor.
+Dumbani koʻtarmang va belni osiltirmang. Nafasni ushlamang.	Do not raise your hips or let your back sag. Do not hold your breath.
+Engashib oyoq uchiga tegish	Toe touch
+Hamla (oldinga qadam)	Lunges (step forward)
+Ikkala tizza toʻgʻri burchak boʻlguncha pastga tushing: orqa tizza yerga deyarli tegsin.	Go down until both knees are at a right angle: the back knee nearly touches the floor.
+Iyagingiz turnikdan oshguncha tortiling.	Pull up until your chin is over the bar.
+Joyida yugurgandek bir tizzani bel balandligigacha koʻtaring.	As if running on the spot, raise one knee to waist height.
+Koʻkragingiz telefonga yaqinlashguncha sekin pastga tushing.	Go down slowly until your chest comes near the phone.
+Koʻprikcha	Glute bridge
+Muvozanatni saqlab turing; keyingi safar oyoqni almashtiring.	Keep your balance; next time switch legs.
+Oldingi oyoqqa tayanib, boshlangʻich holatga qayting. Bu bir marta; navbat bilan oyoq almashtiring.	Push off the front leg back to the start. That is one; switch legs each time.
+Oldingi tizza oyoq uchidan oldinga chiqmasin, gavda tik tursin.	The front knee stays behind the toes, the body upright.
+Orqaga egilmang; tizza belgacha chiqsin, oyoq uchiga yengil tushing.	Do not lean back; knee up to the waist, land lightly on the toes.
+Oyoqlaringizni yelka kengligida qoʻying, qoʻllaringizni oldinga choʻzing.	Feet shoulder-width apart, arms straight out in front.
+Oyoqlarni silkitmang: tana tebranmasdan torting.	Do not swing your legs: pull without rocking the body.
+Oʻtirib-turish	Squats
+Planka	Plank
+Qorin bilan tortib, gavdani tizzalarga qadar koʻtaring.	Using your stomach, lift your body up to your knees.
+Qorin pressi	Sit-ups
+Qorinni tortib, shu holatda turing.	Pull your stomach in and hold this position.
+Qoʻllaringizni toʻgʻrilab, yuqoriga chiqing. Bu bir marta.	Straighten your arms and push up. That is one.
+Qoʻllaringizni toʻliq toʻgʻrilab osilib turing.	Hang with your arms fully straight.
+Qoʻllaringizni yelka kengligida yerga qoʻying.	Put your hands on the floor shoulder-width apart.
+Qoʻllarni koʻkrakda chalishtiring yoki boshning orqasiga qoʻying.	Cross your arms on your chest or put them behind your head.
+Sakrab oyoqlarni oching va qoʻllarni boshdan yuqoriga koʻtaring.	Jump your feet apart and raise your arms over your head.
+Sakrab qoʻl-oyoq ochish	Jumping jacks
+Sekin pastga tushing. Bu bir marta.	Lower slowly. That is one.
+Sekin rostlanib, qoʻllarni yuqoriga koʻtaring. Bu bir marta.	Straighten up slowly and raise your arms. That is one.
+Sekin yotib, boshlangʻich holatga qayting. Bu bir marta.	Lie back slowly to the start. That is one.
+Shu holatda turing: tizzalar toʻgʻri burchak.	Hold this position: knees at a right angle.
+Sonlaringiz yerga parallel boʻlguncha tushing.	Go down until your thighs are level with the floor.
+Stulga oʻtirayotgandek dumbani orqaga va pastga tushiring.	Push your hips back and down as if sitting on a chair.
+Tanangiz boshdan tovongacha toʻgʻri chiziq boʻlsin.	Your body is a straight line from head to heels.
+Tanani koʻtaring: boshdan tovongacha toʻgʻri chiziq.	Lift your body: a straight line from head to heels.
+Tayanch oyoq tizzasini qulflamang, nigohni bir nuqtaga qarating.	Do not lock the standing knee; look at one point.
+Telefonni 2 metr narida, yon tomoningizga yerga qoʻying: yotiq holatda, biror narsaga suyab tik turgʻizing. Kamera sizni yon tomondan koʻrsin.	Put the phone on the floor 2 metres to your side: on its side, propped upright. The camera should see you from the side.
+Telefonni roʻparangizga qoʻying: har engashganda ekranga bosing.	Put the phone in front of you: tap the screen at every bend.
+Telefonni roʻparangizga, 2–3 metr narida tik qoʻying: boshdan oyoqqacha kadrga sigʻing.	Stand the phone upright in front of you, 2–3 metres away: you should fit in the picture from head to toe.
+Telefonni roʻparangizga, 2–3 metr narida, bel balandligida tik qoʻying: boshdan oyoqqacha kadrga sigʻing. Yon tomondan turib ham sanaydi.	Stand the phone upright in front of you, 2–3 metres away, at waist height: you should fit in the picture from head to toe. It counts from the side too.
+Telefonni roʻparangizga, 3 metr narida tik qoʻying: boshdan oyoqqacha va arqon kadrga sigʻsin.	Stand the phone upright in front of you, 3 metres away: you and the rope should fit in the picture.
+Telefonni shim choʻntagiga soling.	Put the phone in your trouser pocket.
+Telefonni turnikdan 2–3 metr narida, roʻparangizga tik qoʻying: turnik va butun tanangiz kadrda koʻrinsin.	Stand the phone upright 2–3 metres in front of the bar: the bar and all of you should be in the picture.
+Telefonni yerga, koʻkragingiz ostiga qoʻying, ekrani tepaga qarasin.	Put the phone on the floor under your chest, screen up.
+Telefonni yon tomoningizga, 2–3 metr narida tik qoʻying: boshdan oyoqqacha kadrga sigʻing.	Stand the phone upright 2–3 metres to your side: you should fit in the picture from head to toe.
+Telefonni yon tomoningizga, 2–3 metr narida tik qoʻying: boshdan oyoqqacha kadrga sigʻing. Roʻparadan ham sanaydi.	Stand the phone upright 2–3 metres to your side: you should fit in the picture from head to toe. It counts from the front too.
+Telefonni yoningizga qoʻying: har koʻtarilganda ekranga bosing.	Put the phone next to you: tap the screen at every lift.
+Telefonni yoningizga qoʻying: u vaqtni sanaydi.	Put the phone next to you: it counts the time.
+Telefonni yopiq shim choʻntagiga soling.	Put the phone in a closed trouser pocket.
+Tirsaklaringizni yelka ostiga qoʻyib, yerga yoting.	Lie on the floor with your elbows under your shoulders.
+Tizzalar oyoq uchidan oldinga chiqmasin, orqa toʻgʻri tursin.	Knees stay behind the toes, back straight.
+Tizzalar oyoq uchidan oldinga chiqmasin; qoʻllar bilan songa tiralmang.	Knees stay behind the toes; do not lean your hands on your thighs.
+Tizzalarni bukmang va silkinmang: sekin, choʻzilib bajaring.	Do not bend your knees or bounce: go slowly, stretching.
+Tizzalarni bukmasdan engashib, qoʻllar bilan oyoq uchiga tegining.	Without bending your knees, bend down and touch your toes.
+Tizzani baland koʻtarish	High knees
+Tovonga emas, oyoq uchiga tushing; tizzalarni biroz bukib turing.	Land on your toes, not your heels; keep your knees slightly bent.
+Tovonga tayanib, tosni yuqoriga koʻtaring: yelka, tos va tizza bir chiziq boʻlsin.	Pushing through your heels, lift your hips: shoulders, hips and knees in one line.
+Tovoningizga tayanib, turing. Bu bir marta.	Push through your heels and stand up. That is one.
+Toʻgʻri turing, oyoqlar yelka kengligida.	Stand straight, feet shoulder-width apart.
+Toʻgʻri turing, qoʻllar belda.	Stand straight, hands on your hips.
+Toʻgʻri turing, qoʻllarni bel balandligida oldinga tuting.	Stand straight, hands out in front at waist height.
+Toʻgʻri turing, qoʻllarni yonga yoying.	Stand straight, arms out to the sides.
+Toʻgʻri turing: qoʻllar yonda, oyoqlar birga.	Stand straight: arms at your sides, feet together.
+Turnikda tortilish	Pull-ups
+Turnikni yelkadan biroz kengroq ushlang, kaftlar oldinga qarasin.	Grip the bar a bit wider than your shoulders, palms forward.
+Uni tushirib, ikkinchisini koʻtaring. Har bir tizza bir marta.	Lower it and raise the other. Each knee counts once.
+Yana sakrab, boshlangʻich holatga qayting. Bu bir marta.	Jump back to the start. That is one.
+soniya	seconds
+ / {0} km	 / {0} km
+Boshqa mashqlar	More exercises
+Bu telefonda qadam sensori yoʻq: qadamlar sanalmaydi.	This phone has no step sensor: steps are not counted.
+Bugun batafsil	Today in detail
+Bugun {0} qadam, maqsad {1}	{0} {0|step|steps} today, goal {1}
+Bugungi yoʻlim	My route today
+Bugungi yugurish maqsadi: {0} km	Today's running goal: {0} km
+Ch	We
+Du	Mo
+Hafta kunlari boʻyicha qadamlar: 	Steps by day of the week: 
+Internet boʻlganda oila jadvali va haftalik qadamlar ham chiqadi.	With internet, the family table and the week's steps show too.
+Ju	Fr
+Maqsad bajarildi!	Goal reached!
+Mashqlar	Exercises
+Ochish	Open
+Oila reytingi	Family ranking
+Ota-onang bergan mashqlar: kamera koʻrib sanaydi.	Exercises from your parents: the camera counts.
+Ota-onang hali mashq bermagan. Pastdagi mashqlardan istaganingni qil.	Your parents have not given exercises yet. Do any of the ones below.
+Oʻzing uchun: mashqni tanla, kamera koʻrib sanaydi va qanday qilishni koʻrsatadi.	For yourself: pick an exercise, the camera counts and shows how to do it.
+Pa	Th
+Qadamlarni sanashni yoqish	Turn on step counting
+Qaytarildi	Sent back
+Se	Tu
+Sh	Sa
+Tekshirilmoqda	Being checked
+Telefon qadamlarni oʻzi sanaydi: buning uchun ruxsat bering.	The phone counts steps by itself: allow it for that.
+Xaritadagi yoʻl: {0} km	Route on the map: {0} km
+Ya	Su
+Yoʻl internet boʻlganda chiqadi.	The route shows when there is internet.
+Yoʻl xaritaga chiziladi, ekran oʻchsa ham sanaydi	The route is drawn on the map; it counts with the screen off
+Yurish	Walk
+Yurish va yugurish	Walking and running
+Yurish va yugurish. {0}	Walking and running. {0}
+Yurish yoki yugurishni boshlasang, yoʻling shu yerda xaritada chiqadi.	Start a walk or a run and your route shows here on the map.
+bugungi qadamlar	steps today
+oʻrtacha {0}	{0} on average
+qadam	steps
+yugurdi {0} km	ran {0} km
+yurdi {0} km	walked {0} km
+{0} davom etmoqda: {1} km	{0} in progress: {1} km
+{0} qadamgacha {1} qoldi	{1} left to {0} {0|step|steps}
+{0} {1} · +{2} ball	{0} {1} · +{2} {2|point|points}
+ · yugurish {0} km	 · running {0} km
+ · {0} mashq	 · {0} {0|exercise|exercises}
+ · {0} yugurish	 · {0} {0|run|runs}
+Apr	Apr
+Aprel	April
+Avg	Aug
+Avgust	August
+Chorshanba	Wednesday
+Dek	Dec
+Dekabr	December
+Dushanba	Monday
+Fev	Feb
+Fevral	February
+Hafta	Week
+Internet yoʻq: tarix internet boʻlganda chiqadi.	No internet: the history shows when there is a connection.
+Iyl	Jul
+Iyn	Jun
+Iyul	July
+Iyun	June
+Juma	Friday
+Kaloriya taxminan, yoshga koʻra. Aniqroq boʻlishi uchun bola sahifasida «Vazn va boʻy» ni kiriting.	Calories are estimated from the age. For a closer number, enter «Weight and height» on the child's page.
+Kaloriya taxminan. Aniqroq boʻlishi uchun: Profil, Shaxsiy maʼlumotlar, vazn va boʻy.	Calories are estimated. For a closer number: Profile, Personal details, weight and height.
+Kaloriya taxminan: ota-onang vazn va boʻyingni kiritsa, aniqroq boʻladi.	Calories are estimated: if your parents enter your weight and height, it gets closer.
+Kunlar	Days
+Mar	Mar
+Mart	March
+May	May
+Noy	Nov
+Noyabr	November
+Okt	Oct
+Oktabr	October
+Oy	Month
+Oylar	Months
+Payshanba	Thursday
+Sen	Sep
+Sentabr	September
+Seshanba	Tuesday
+Shanba	Saturday
+Yakshanba	Sunday
+Yan	Jan
+Yanvar	January
+Yil	Year
+Yurish va yugurish, km: 	Walking and running, km: 
+kkal	kcal
+km jami	km in all
+{0} qadam · {1} km	{0} {0|step|steps} · {1} km
+{0} qadam · {1} km · {2} kkal	{0} {0|step|steps} · {1} km · {2} kcal
+{0} · kunlar tarixi	{0} · history by day
+{0}, {1}-{2}	{0}, {2} {1}
+{0}-{1}	{1} {0}
+Arqon oyoq ostida	Rope under the feet
+Arqon tepada	Rope over the head
+Bir tizza tepada	One knee up
+Ikkinchisi tepada	The other one up
+Koʻtarilgan holda	Up
+Osilib	Hanging
+Oyoq uchida	At the toes
+Oyoqlar birga	Feet together
+Oyoqlar ochiq	Feet apart
+Oʻtirgan holda	Down
+Pastda	Down
+Qadam tashlab pastda	Down in the lunge
+Qoʻllar tepada	Arms up
+Shu holatda turing	Hold this position
+Tepada	At the top
+Tos tepada	Hips up
+Tos yerda	Hips on the floor
+Turgan holda	Standing
+Yotgan holda	Lying down
+Yuqorida	Up
+Belingizni osiltirmang.	Do not let your back sag.
+Belingizni osiltirmang: tana toʻgʻri chiziq boʻlsin.	Do not let your back sag: keep your body in a straight line.
+Bir oyoqni koʻtaring	Lift one leg
+Butun tanangiz kadrda koʻrinsin: telefondan 2–3 metr uzoqlashing.	Your whole body should be in the picture: step 2–3 metres back from the phone.
+Chalqancha yoting	Lie on your back
+Chuqurroq oʻtiring: sonlaringiz yerga parallel boʻlsin.	Squat deeper: thighs level with the floor.
+Chuqurroq tushing: oldingi son yerga parallel boʻlsin.	Go lower: the front thigh level with the floor.
+Dumbani koʻtarmang: tana toʻgʻri chiziq boʻlsin.	Do not raise your hips: keep your body in a straight line.
+Dumbani tushiring.	Lower your hips.
+Engashib oyoq uchiga tegining	Bend down and touch your toes
+Gavdani tik tuting: oldinga egilmang.	Keep your body upright: do not lean forward.
+Iyagingiz turnikdan oshsin.	Chin over the bar.
+Kamerani yoningizga qoʻying: tanangiz yon tomondan koʻrinsin.	Put the camera at your side: it should see you from the side.
+Koʻkragingizni tik tuting: oldinga juda egilmang.	Keep your chest up: do not lean far forward.
+Koʻkragingizni tizzangizga yaqinroq koʻtaring.	Bring your chest closer to your knees.
+Koʻtariling	Come up
+Oyoqlarni ham keng oching.	Open your legs wide too.
+Pastga oʻtiring	Squat down
+Pastroq engashing: qoʻllar oyoq uchiga yetsin.	Bend lower: hands to your toes.
+Pastroq oʻtiring	Sit lower
+Pastroq tushing: tirsak toʻgʻri burchak boʻlsin.	Go lower: elbows at a right angle.
+Plankaga tushing	Get into a plank
+Qadam tashlab pastga tushing	Step forward and go down
+Qoʻllarni boshdan yuqoriga koʻtaring.	Raise your arms over your head.
+Qoʻllarni toʻgʻrilab osiling	Hang with your arms straight
+Rostlaning	Straighten up
+Sakrab oching	Jump open
+Sakrang	Jump
+Sekin tushing	Lower slowly
+Sekin tushiring	Lower it slowly
+Sekin yoting	Lie back slowly
+Sonlar yerga parallel boʻlsin: tizzalar toʻgʻri burchak.	Thighs level with the floor: knees at a right angle.
+Tanani toʻgʻrilang	Straighten your body
+Tizzalarni bukmang: oyoqlar toʻgʻri tursin.	Do not bend your knees: keep your legs straight.
+Tizzalarni navbat bilan koʻtaring	Raise your knees in turn
+Tizzani bel balandligiga koʻtaring.	Raise your knee to waist height.
+Tizzani bel balandligigacha koʻtaring.	Raise your knee up to your waist.
+Tortiling	Pull up
+Tosni balandroq koʻtaring: yelka, tos va tizza bir chiziq boʻlsin.	Lift your hips higher: shoulders, hips and knees in one line.
+Tosni koʻtaring	Lift your hips
+Toʻgʻri turing	Stand straight
+Turing	Stand up
+Yoping	Close
+Yotib boshlang	Start lying down
+Yoʻl hali yoʻq	No route yet
+Yugurish yoʻli: {0} km	Running route: {0} km
+ · {0} qadam	 · {0} {0|step|steps}
+: boshlashga tayyor.	: ready to start.
+Aniq joylashuv kerak	Precise location needed
+Bugungi maqsad: {0} km	Today's goal: {0} km
+Daq / km	Min / km
+GPS qidirilmoqda… Ochiq joyda tezroq topadi; xona ichida va baland binolar orasida qiyin.	Looking for GPS… Faster in the open; hard indoors and between tall buildings.
+GPS signali kuchsiz (±{0} m): masofa aniqroq signalda sanaladi. Ochiq joyga chiqing.	Weak GPS signal (±{0} m): the distance counts with a better signal. Go somewhere open.
+GPS signali yoʻqoldi: ochiq joyga chiqing.	GPS signal lost: go somewhere open.
+GPS yaxshi (±{0} m){1}	GPS good (±{0} m){1}
+Har kilometr	Each kilometre
+Hozir faqat taxminiy joylashuvga ruxsat bor: «Boshlash» ni bosing va «Aniq» ni yoqing.	Only approximate location is allowed now: tap «Start» and switch on «Precise».
+Joylashuv oʻchiq	Location is off
+Joylashuv yoqilmadi: masofa oʻlchanmaydi.	Location was not switched on: no distance is measured.
+Joylashuvga ruxsat yoʻq	No location permission
+Joylashuvsiz masofa va yoʻl oʻlchanmaydi.	Without location there is no distance or route.
+Kaloriya: {0}{1} kg × {2} km ≈ {3} kkal (taxminan).	Calories: {0}{1} kg × {2} km ≈ {3} kcal (an estimate).
+Kkal	Kcal
+Maqsadgacha {0} km qoldi	{0} km to the goal
+Masofa	Distance
+Masofa sanalmadi: GPS aniq joyni topa olmadi. Keyingi safar ochiq joyda boshlang va «GPS yaxshi» yozuvini kuting.	No distance counted: GPS did not find a precise position. Next time start somewhere open and wait for «GPS good».
+Masofa va xarita uchun telefonda joylashuvni (GPS) yoqing, keyin shu yerga qaytib, yana «Boshlash» ni bosing.	For the distance and the map switch on location (GPS) on the phone, then come back and tap «Start» again.
+Oʻrtacha temp	Average pace
+Pauza: masofa sanalmayapti.	Paused: no distance is counted.
+Qancha yugursangiz, shuncha	Run as much as you like
+Qancha yursangiz, shuncha	Walk as much as you like
+Qayta soʻrash	Ask again
+Saqlandi va yuborildi.	Saved and sent.
+Saqlandi. Internet paydo boʻlganda yuboriladi.	Saved. It will be sent when there is internet.
+Sozlamalar	Settings
+Sozlamalarni ochish	Open settings
+Taxminiy joylashuv bir necha yuz metr adashadi: yoʻl va masofa chiqmaydi. Ruxsat oynasida «Aniq» ni yoqing.	Approximate location is off by hundreds of metres: no route or distance. Switch on «Precise» in the permission window.
+Telefon endi ruxsat oynasini koʻrsatmaydi. Sozlamalarda: Ruxsatlar → Joylashuv → «Faqat ilova ishlatilganda» va «Aniq joylashuv» ni yoqing.	The phone no longer shows the permission window. In settings: Permissions → Location → «Allow only while using the app» and «Use precise location».
+Telefon sozlamalarini oʻzingiz oching.	Open the phone's settings yourself.
+Telefonda joylashuv (GPS) oʻchiq: «Boshlash» ni bossangiz, yoqishni soʻraydi.	Location (GPS) is off on the phone: tap «Start» and it asks to switch it on.
+Yana yugurish	Run again
+Yana yurish	Walk again
+Yoqish	Switch on
+Yoʻl xaritada chiziladi, masofa GPS bilan, qadamlar telefonning qadam sensori bilan sanaladi. Telefonni choʻntakka soling: ekran oʻchsa ham sanayveradi, har kilometrda signal chalinadi.	The route is drawn on the map, GPS measures the distance and the phone's step sensor counts the steps. Put the phone in your pocket: it keeps counting with the screen off and beeps every kilometre.
+kilometr	kilometres
+yugurish	run
+yurish	walk
+{0} qadam	{0} {0|step|steps}
+{0}. Telefonni choʻntakka solsangiz boʻladi.	{0}. You can put the phone in your pocket.
+«Boshlash» ni bosing: telefon joylashuvga ruxsat soʻraydi. Faqat {0} paytida ishlatiladi.	Tap «Start»: the phone asks for the location permission. It is used only during the {0}.
+ · pauza	 · paused
+{0} km · {1}	{0} km · {1}
+ +{0} ball.	 +{0} {0|point|points}.
+ ball olasan.	 you get the points.
+Bu mashq bugun tasdiqlangan. Barakalla!	This exercise is already approved today. Well done!
+Bu mashq bugun uchun emas. Natija saqlandi.	This exercise is not for today. The result is saved.
+Maqsadga {0} {1} kerak edi. Yana urinib koʻr!	The target was {0} {1}. Try again!
+Natija saqlandi.	The result is saved.
+Ota-onangga yuborildi: tasdiqlasa	Sent to your parents: once they approve,
+Assalomu alaykum! «{0}» guruhi Birga ilovasida. Bolangiz haqida (ovqat, dori, kim olib ketadi) shu yerga yozing: ilovada bolani tanlab «Bogʻcha va maktab» → «Guruh kodi bilan» ga {1} kodini kiriting.	Hello! Group «{0}» is on the Birga app. Write here about your child (food, medicine, who picks up): in the app choose your child → «Kindergarten & school» → «With the group code» and enter the code {1}.
+Bir nechta guruhingiz boʻlsa	If you have several groups
+Eʼlon yozish	Write an announcement
+Eʼlon yuborildi	Announcement sent
+Guruh	Group
+Guruh nomi	Group name
+Guruhni yopish	Close the group
+Hali hech kim qoʻshilmagan. Kodni ota-onalarga yuboring.	Nobody has joined yet. Send the code to the parents.
+Hamma ota-onalarga eʼlon	An announcement to all parents
+Ikkinchi tarbiyachi	A second teacher
+Masalan: Dushanba kuni tibbiy koʻrik	For example: medical check on Monday
+Masalan: Quyoshcha	For example: Sunshine
+Ota-ona: Birga → bola → «Bogʻcha va maktab» → «Guruh kodi bilan». Soʻrovni siz tasdiqlaysiz.	Parent: Birga → the child → «Kindergarten & school» → «With the group code». You approve the request.
+Ota-onalar endi yoza olmaydi	Parents can no longer write
+Ota-onalar uchun guruh kodi	The group code for parents
+Qoʻngʻiroq ilovasi topilmadi	No phone app found
+Qoʻngʻiroq qilish: {0}	Call: {0}
+Qoʻshilish soʻrovlari	Requests to join
+U «Ikkinchi tarbiyachimisiz?» orqali shu kod bilan qoʻshiladi	They join with this code through «Are you a second teacher?»
+Ulashish	Share
+Yana bir guruh ochish	Open another group
+Yangi guruh nomi	The new group's name
+Yangi kod	New code
+Yangi kod olinsinmi? Eski kod ishlamay qoladi; qoʻshilganlar guruhda qoladi.	Get a new code? The old one stops working; those who joined stay in the group.
+Yopish	Close
+Yozishma	Messages
+{0} guruhdan chiqarilsinmi?	Remove {0} from the group?
+{0} ta bola	{0} {0|child|children}
+«{0}» yopilsinmi? Bu qaytarilmaydi.	Close «{0}»? This cannot be undone.
+. {0} ta yangi	. {0} new
+Guruhda hali bola yoʻq.	No children in the group yet.
+Hali xabar yoʻq	No messages yet
+Xabarlar	Messages
+, soat {0}	 at {0}
+Allergiya	Allergy
+Bajarildi {0}	Done {0}
+Bugun xafa boʻldi	Was upset today
+Dori	Medicine
+Hali belgilanmagan	Not marked yet
+Kayfiyat	Mood
+Kayfiyati yaxshi	In a good mood
+Keldi {0}	Arrived {0}
+Kelmadi	Absent
+Kelmaydi	Absent
+Koʻrdi {0}	Seen {0}
+Olib ketildi {0}	Picked up {0}
+Olib ketish	Pick-up
+Ovqat	Food
+Ovqatlanish	Meals
+SMS yuborildi {0}	SMS sent {0}
+SMS yuborilmoqda	Sending the SMS
+Tushlikni kam yedi	Ate little lunch
+Tushlikni toʻliq yedi	Ate all the lunch
+Tushlikni yemadi	Did not eat lunch
+Uxlamadi	Did not sleep
+Uyqu	Sleep
+Yaxshi uxladi	Slept well
+Yetkazildi {0}	Delivered {0}
+bir necha kun	a few days
+bogʻcha	kindergarten
+bugun kelmaydi	absent today
+doim	always
+faqat bugun	today only
+javob berdi	answered
+maktab	school
+{0} bermang	Do not give: {0}
+{0} gacha	until {0}
+{0} gacha kelmaydi	absent until {0}
+Allergiya yoki doim bermaslik kerak boʻlgan ovqat boʻlsa, shu yerga yozing.	If there is an allergy or a food never to give, write it here.
+Bugun hali xabar yoʻq.	No messages today yet.
+Bugun: {0}	Today: {0}
+Bugungi menyu	Today's menu
+Doimiy eslatma	Standing note
+Eʼlonlar	Announcements
+Guruh kodi	Group code
+Guruh kodi bilan	With the group code
+Guruhdan chiqish	Leave the group
+Ilovasi yoʻq: xabarlar SMS boʻlib boradi	No app: notes go by SMS
+Ism va telefon raqamini yozing	Enter the name and phone number
+Ismi	Name
+Kod 6 ta belgidan iborat	The code has 6 characters
+Masalan: allergiya — yongʻoq, asal	For example: allergy — nuts, honey
+Oʻqituvchi (SMS orqali)	Teacher (by SMS)
+Oʻqituvchini olib tashlash	Remove the teacher
+Raqamini yozing: xabarlaringiz unga SMS boʻlib boradi	Enter the number: your notes go to them by SMS
+Soʻrov yuborildi: tarbiyachi tasdiqlashi kerak	Request sent: the teacher has to approve it
+Soʻrovni bekor qilish	Cancel the request
+Tarbiyachi faqat siz yozgan xabarlar va doimiy eslatmalarni koʻradi. Joylashuv, ekran vaqti va boshqa maʼlumotlar unga koʻrinmaydi.	The teacher sees only your notes and standing notes. Location, screen time and everything else stay hidden from them.
+Tarbiyachi ilovadan beradi: 6 belgi	The teacher gives it in the app: 6 characters
+Tarbiyachi tasdiqlagach, xabar yozish ochiladi.	Writing opens once the teacher approves.
+Tarbiyachi tasdiqlashi kutilmoqda	Waiting for the teacher to approve
+Tarbiyachi · ilovada, xabarlar darhol boradi	Teacher · on the app, notes arrive at once
+Tarbiyachida ilova yoʻq	The teacher has no app
+Tarbiyachiga yozish	Write to the teacher
+Tarbiyachining ekranida har kuni turadi, oshpaz roʻyxatiga ham tushadi.	It stays on the teacher's screen every day and goes on the cook's list.
+Yana guruh yoki oʻqituvchi qoʻshish	Add another group or teacher
+Yozishma va oldingi kunlar	Messages and earlier days
+Yozishma · {0} ta yangi	Messages · {0} new
+allergiya	allerg
+yoki	or
+{0} uchun tarbiyachi yoki oʻqituvchi	A teacher for {0}
+{0}: tarbiyachi yoki oʻqituvchi bilan aloqa	{0}: in touch with the teacher
+{0}?	{0}?
+«{0}» oʻchirilsinmi?	Delete «{0}»?
+ guruhi	 group
+Berdim	Given
+Berildi {0}	Given {0}
+Bogʻcha guruhi	Kindergarten group
+Bogʻcha yoki maktab, masalan: 12-son bogʻcha	Kindergarten or school, for example: Kindergarten No. 12
+Bugun eʼtibor bering	Watch today
+Bugun ota-onalardan xabar yoʻq.	No notes from parents today.
+Davomat	Attendance
+Davomatni yopish	Close attendance
+Doimiy eslatmalar	Standing notes
+Guruh nomi, masalan: Quyoshcha yoki 3-«A»	Group name, for example: Sunshine or 3A
+Guruh nomini yozing	Write the group's name
+Guruh yarating	Make a group
+Guruhning kodini birinchi tarbiyachidan oling.	Get the group's code from the first teacher.
+Har bir ovqat yangi qatorda yoki vergul bilan	Each dish on its own line or with commas
+Ikkinchi tarbiyachimisiz?	Are you a second teacher?
+Keldi	Came
+Kelganini, kelmaganini va olib ketilganini belgilang: ota-onaga darhol xabar boradi.	Mark who came, who did not and who was picked up: the parents get a message at once.
+Ketdi	Left
+Koʻrdim	Seen
+Koʻrildi {0}	Seen {0}
+Maktab sinfi	School class
+Masalan: onasi	For example: mother
+Menyuni ertalab qoʻysangiz, ota-onalar undan bolaga nima bermaslikni tanlaydi.	Put the menu up in the morning and parents pick from it what not to give their child.
+Oshpazga roʻyxat	The cook's list
+Ota-ona qismi kerakmi? Profil orqali oʻting.	Need the parent part? Switch through Profile.
+Ota-onalar bolalari haqida shu yerga yozadi: ovqat, dori, kim olib ketadi, kelmasligi. Siz koʻrganingizni belgilaysiz va javob berasiz.	Parents write here about their children: food, medicine, who picks up, absences. You mark what you have seen and answer.
+Oʻzgartirish	Change
+Qoʻyish	Add
+Xabarlar · {0}	Messages · {0}
+Yangi	New
+belgilanmagan	not marked
+keldi	came
+kelmaydi	absent
+{0} ta yangi qoʻshilish soʻrovi	{0} new {0|request|requests} to join
+{0}ni kim olib ketdi?	Who picked up {0}?
+«{0}» guruhi, {1}: ovqat boʻyicha eslatmalar	Group «{0}», {1}: notes on food
+Masalan: Dilnoza Karimova	For example: Dilnoza Karimova
+Ota-ona qismiga oʻtish	Switch to the parent part
+Ota-onalar shu ismni koʻradi	Parents see this name
+Oʻz farzandlaringiz uchun	For your own children
+Til va koʻrinish	Language and look
+Hali xabar yoʻq.	No messages yet.
+Javob	Answer
+Koʻrilmagan	Not seen
+Kunini belgilash	Mark the day
+Masalan: Tushundim, bugun mastava beraman.	For example: Got it, I will give her soup today.
+Ota-onaning xabarlari va sizning javoblaringiz, oxirgi 7 kun	Parents' notes and your answers, last 7 days
+Tarbiyachi bilan yozishma, oxirgi 7 kun	Messages with the teacher, last 7 days
+Tarbiyachining ilovasi yoʻq: xabaringiz SMS boʻlib boradi.	The teacher has no app: your message goes by SMS.
+Xabar va javob	Notes and answers
+15 daqiqada koʻrmasa, SMS ham yuborilsin	If not seen in 15 minutes, send an SMS too
+Bir necha kun	A few days
+Bugun nimani bermasin?	What not to give today?
+Bugungi menyu: tarbiyachi ertalab qoʻygan	Today's menu: the teacher put it up in the morning
+Doim	Always
+Dori nomi, masalan: yoʻtal siropi	The medicine, for example: cough syrup
+Dori nomini yozing.	Write the medicine's name.
+Faqat bugun	Today only
+Izoh, ixtiyoriy	A comment, optional
+Kim olib ketadi?	Who picks up?
+Kim olib ketishini yozing.	Write who picks up.
+Masalan: bobosi, Abdulla aka	For example: grandfather, Abdulla aka
+Menyudan tanlang yoki ovqat nomini yozing.	Pick from the menu or write the dish.
+Miqdori, masalan: 5 ml, ovqatdan keyin	How much, for example: 5 ml, after a meal
+Oxirgi kunni tanlang.	Choose the last day.
+Qachon berilsin	When to give it
+Qancha vaqtga	For how long
+Sababi, ixtiyoriy	The reason, optional
+Soat nechada	At what time
+Tarbiyachi bugungi menyuni hali qoʻymagan: ovqat nomini izohga yozing.	The teacher has not put up today's menu yet: write the dish in the comment.
+Xabarni yozing.	Write the message.
+Yuborildi	Sent
+Yuborildi: SMS boʻlib boradi	Sent: it goes by SMS
+{0} bugun kelmaydi. Bir necha kun boʻlsa, pastda oxirgi kunni tanlang.	{0} is absent today. For several days, choose the last day below.
+{0} gacha.	Until {0}.
+{0} ilovada: xabar darhol boradi, koʻrganini koʻrasiz.	{0} is on the app: the note arrives at once and you see when it is read.
+{0} · {1} haqida	{0} · about {1}
+{0}: {1}	{0}: {1}
+{0}ning ilovasi yoʻq: xabar SMS boʻlib boradi, javobni u havola orqali yozadi.	{0} has no app: the note goes by SMS and they answer through a link.
+«Doim» allergiya kabi doimiy eslatmaga aylanadi.	«Always» becomes a standing note, like an allergy.
+, tanlangan	, chosen
+Belgi rangi	Badge colour
+Boʻy 100 dan 250 sm gacha boʻlsin.	Height should be from 100 to 250 cm.
+Boʻy, sm	Height, cm
+Faqat sarflangan kaloriya va yurilgan masofani hisoblash uchun. Boʻsh qolsa, oʻrtacha olinadi.	Only to work out the calories burnt and the distance walked. Left empty, the usual is taken.
+Ism	Name
+Ismingiz	Your name
+Ismingizni yozing.	Write your name.
+Kamaytirish	Less
+Koʻpaytirish	More
+Kunlik qadam maqsadi	Daily step goal
+Raqam hisobga kirish uchun ishlatiladi. Almashtirish uchun «Yordam va fikr» orqali yozing.	The number is used to sign in. To change it, write through «Help and feedback».
+Saqlandi	Saved
+Saqlanmoqda…	Saving…
+Saqlash	Save
+Shaxsiy maʼlumotlar	Personal details
+Sogʻlom hayot boʻlimida	In Healthy life
+Telefon raqami	Phone number
+Vazn 20 dan 300 kg gacha boʻlsin.	Weight should be from 20 to 300 kg.
+Vazn va boʻy	Weight and height
+Vazn, kg	Weight, kg
+Hech qanday ogohlantirish yoʻq.	No alerts.
+Himoya oʻchirildi: 	Protection switched off: 
+Ilovani oʻchirishga urinildi	Someone tried to uninstall the app
+SOS tugmasi bosildi	SOS pressed
+Telefon jim qoldi (aloqa yoʻq)	The phone went silent (no contact)
+Telefon yana aloqada	The phone is back in contact
+foydalanish maʼlumotlari	usage access
+ilovalar ustida koʻrsatish	display over other apps
+ruxsat	permission
+Foydalanish shartlari	Terms of use
+Ilova haqida	About the app
+Maxfiylik siyosati	Privacy policy
+Muammo haqida yozganingizda versiya va telefon nomini aytsangiz, tezroq yordam beramiz.	When you write about a problem, give the version and the phone model and we help faster.
+Oila uchun ilova: vazifa, ragʻbat va ishonch orqali bolaning telefondagi vaqtini tartibga soladi. Yashirin ishlamaydi.	A family app: it brings order to a child's phone time through tasks, rewards and trust. It never works in secret.
+Qanday maʼlumot yigʻiladi va saqlanadi	What data is collected and kept
+Shriftlar	Fonts
+Telefon	Phone
+Unbounded va Onest: SIL Open Font License 1.1	Unbounded and Onest: SIL Open Font License 1.1
+Versiya {0}	Version {0}
+{0} {1} · Android {2}	{0} {1} · Android {2}
+Doim ochiq	Always open
+Ilovalar	Apps
+Oddiy	Normal
+Oddiy: limitga kiradi	Normal: counts toward the limit
+Roʻyxat hali kelmagan. Bola telefoni ulangach, bir necha daqiqada chiqadi.	No list yet. It shows a few minutes after the child's phone is connected.
+Saqlandi. Bola telefoniga 2 daqiqa ichida yetadi.	Saved. It reaches the child's phone within 2 minutes.
+Yopiq	Blocked
+{0} telefonidagi ilovalar. Roʻyxat {1} yangilangan.	Apps on {0}'s phone. The list was updated {1}.
+ · aniqlik {0} m	 · accuracy {0} m
+ · batareya {0}%	 · battery {0}%
+ · ilova 	 · app 
+ · taxminan, yoshga koʻra	 · estimated from the age
++15 daq	+15 min
++{0} ball · {1} · {2}	+{0} {0|point|points} · {1} · {2}
+1 soat	1 hour
+2 soat	2 hours
+30 daq	30 min
+Android	Android
+Bajarilmagan	Not done
+Ball va sovgʻalar · {0} ball	Points and rewards · {0} {0|point|points}
+Bola telefoni javob bermadi: u oʻchgan, internetsiz yoki joylashuv oʻchirilgan boʻlishi mumkin. Keyinroq yana urinib koʻring.	The child's phone did not answer: it may be off, offline or with location switched off. Try again later.
+Bola telefonida joylashuvga ruxsat berilsa, har 10 daqiqada keladi.	If location is allowed on the child's phone, it arrives every 10 minutes.
+Bola telefonida kod yozilgan. Tasdiqlamaguningizcha u oila haqida hech narsa koʻrmaydi.	The code was typed on the child's phone. Until you approve, it sees nothing of the family.
+Bola telefoniga Birga ilovasini oʻrnating, «Bolaniki»ni tanlang va shu yerda kod oling.	Install Birga on the child's phone, choose «A child's» and get the code here.
+Bolani oʻchirish	Delete the child
+Bolaning ismi	The child's name
+Boʻy 50 dan 230 sm gacha boʻlsin.	Height should be from 50 to 230 cm.
+Bu bola oʻchirilgan	This child was deleted
+Bugun sarfladi: {0} kkal	Burnt today: {0} kcal
+Bugun vazifa yoʻq.	No tasks today.
+Bugungi ekran vaqti	Screen time today
+Bugungi vazifalar	Today's tasks
+Bugungi yoʻl	Today's route
+Cheklovsiz	No limit
+Ertalabki mashqlar	Morning exercises
+Hozir qulflash	Lock now
+Hozir yangilash	Update now
+Ilovalar: yopiq va doim ochiq	Apps: blocked and always open
+Ismini oʻzgartirish	Change the name
+Joylashuv hali kelmagan	No location yet
+Joylashuv yangilandi	Location updated
+Keyingisi	Next
+Koʻrish va tasdiqlash	See and approve
+Kun davomidagi yoʻl	The day's route
+Kuniga koʻpi bilan	At most per day
+Kunlar tarixi	History by day
+Kunlik limit qoʻyish: 2 soat	Set a daily limit: 2 hours
+Kunlik limit: cheklovsiz	Daily limit: none
+Kunlik limit: {0}	Daily limit: {0}
+Kunlik yugurish maqsadi, metr	Daily running goal, metres
+Mashq berilmagan. Bola telefonining kamerasi adjimaniya, oʻtirib-turish va boshqalarni koʻrib sanaydi.	No exercises given. The camera on the child's phone sees and counts push-ups, squats and more.
+Mashq berish	Give an exercise
+Oxirgi aloqa: 	Last contact: 
+Oxirgi joylashuv	Last location
+Oʻchirish	Delete
+Qadam	Steps
+Qadam maqsadi	Step goal
+Qaytarilgan	Sent back
+Qoidalar bola telefoniga 2 daqiqa ichida yetadi.	The rules reach the child's phone within 2 minutes.
+Qoʻshilmasin	Do not add
+Qoʻshilsin	Add
+Qulfni ochish	Unlock
+SOS paytidagi joy	Location at SOS
+Shu hafta qadamlar	Steps this week
+Sogʻlom hayot: bugun	Healthy life: today
+Soʻraldi. Bola telefoni joylashuvni odatda bir necha soniyada yuboradi; internet yoki push boʻlmasa, 2 daqiqagacha.	Requested. The child's phone usually sends its location in a few seconds; without internet or push, up to 2 minutes.
+Soʻraldi. Bola telefonining javobi kutilmoqda…	Requested. Waiting for the child's phone…
+Tarbiyachiga yozish: ovqat, dori, kim olib ketadi	Write to the teacher: food, medicine, who picks up
+Tasdiqlangan vazifaning bonus daqiqalari oʻsha kunning limitiga qoʻshiladi.	Bonus minutes for an approved task are added to that day's limit.
+Tasdiqlangan · +{0} ball	Approved · +{0} {0|point|points}
+Tekshirish kutmoqda	Waiting for review
+Telefon tasdiqlashingizni kutmoqda	The phone is waiting for your approval
+Telefon ulanmagan	No phone connected
+Telefon ulash	Connect a phone
+Telefon {0} gacha qulflangan	The phone is locked until {0}
+Telefonni uzish	Disconnect the phone
+Uzish	Disconnect
+Vazifa berish	Give a task
+Vazifa uchun ekran vaqti	Screen time for a task
+Vazn 5 dan 200 kg gacha boʻlsin.	Weight should be from 5 to 200 kg.
+Vazn va boʻy kiritilmagan: kaloriya yoshga koʻra taxminan hisoblanadi.	Weight and height are not entered: calories are estimated from the age.
+Vazn {0} kg, boʻy {1} sm: kaloriya va yurilgan masofa shu bilan hisoblanadi.	Weight {0} kg, height {1} cm: calories and distance walked are worked out from them.
+Xarita ilovasi topilmadi	No maps app found
+Xaritada ochish	Open on the map
+Yana telefon ulash	Connect another phone
+Yugurish	Run
+Yugurish maqsadi	Running goal
+Yurdi {0} km · hafta {1} kkal	Walked {0} km · week {1} kcal
+hali yoʻq	not yet
+{0} / {1} · tasdiqlangan	{0} / {1} · approved
+{0} / {1} · tekshirish kutmoqda	{0} / {1} · waiting for review
+{0} boʻyi, sm	{0}'s height, cm
+{0} dan	of {0}
+{0} km	{0} km
+{0} km dan	of {0} km
+{0} oʻchirildi	{0} deleted
+{0} oʻchirilsinmi? Vazifalar, ball va telefon ulanishi ham oʻchadi.	Delete {0}? Tasks, points and the phone connection are deleted too.
+{0} uzilsinmi? Qoidalar bu telefonda ishlamay qoladi.	Disconnect {0}? The rules stop working on this phone.
+{0} vazni, kg	{0}'s weight, kg
+{0}: {1} {2} (oʻzi)	{0}: {1} {2} (by themselves)
+−15 daq	−15 min
+ (siz)	 (you)
+ · {0} gacha	 · until {0}
+Bekor qilish	Cancel
+Birga ilovasida oilamizga qoʻshiling. Ilovani oching, «Taklif kodingiz bormi?» ga shu kodni yozing: {0}	Join our family on the Birga app. Open the app and enter this code under «Have an invite code?»: {0}
+Buvi yoki bobo	Grandparent
+Chiqarish	Remove
+Chiqish	Leave
+Ikkinchi ota-ona	Second parent
+Kattalar	Adults
+Kod 7 kun ishlaydi va bir marta ishlatiladi. Kuzatuvchi koʻradi, lekin qoidalarni oʻzgartira olmaydi.	The code works for 7 days and only once. A viewer sees everything but cannot change the rules.
+Kuzatuvchi	Viewer
+Kuzatuvchi (buvi, bobo)	Viewer (grandparents)
+Kuzatuvchi qilish	Make a viewer
+Nomini oʻzgartirish	Rename
+Oila	Family
+Oila nomi	Family name
+Oiladan chiqish	Leave the family
+Oilaning yangi nomi	The family's new name
+Ota-ona qilish	Make a parent
+Taklif kodini yuborish	Send the invite code
+Taklif qilish	Invite
+Tariflarni koʻrish  ›	See the plans  ›
+Telegram hisobot, chiqish va hisob sozlamalari «Profil» boʻlimida.	The Telegram report, signing out and account settings are in «Profile».
+Yuborish	Send
+cheksiz	unlimited
+{0} bola · {1} katta · bolaga {2} telefon	{0} {0|child|children} · {1} {1|adult|adults} · {2} {2|phone|phones} per child
+{0} oiladan chiqarilsinmi?	Remove {0} from the family?
+{0} oilasidan chiqasizmi?	Leave the {0} family?
+Bu bolaning telefonimi? Bola sifatida ulash	Is this a child's phone? Connect as a child
+Davom etish	Continue
+Ismingizni oilangizdagi boshqa kattalar va bolangiz koʻradi.	Your name is seen by the other adults in your family and by your child.
+Keyinroq	Later
+Kirish	Sign in
+Kod 5 daqiqa amal qiladi.	The code works for 5 minutes.
+Kod 6 ta raqamdan iborat.	The code has 6 digits.
+Kod olish	Get a code
+Kod {0} raqamiga SMS bilan yuborildi.	The code was sent by SMS to {0}.
+Kodni qayta olish	Get the code again
+Kodni qayta olish: {0}:{1}	Get the code again: {0}:{1}
+Kodni yozing	Enter the code
+Masalan, Dilnoza	For example, Dilnoza
+Raqamni oʻzgartirish	Change the number
+Raqamni toʻliq yozing: +998 dan keyin 9 ta raqam, masalan 90 123 45 67.	Enter the full number: 9 digits after +998, for example 90 123 45 67.
+SMS dagi 6 raqamli kod	The 6-digit code from the SMS
+Sinov uchun yigʻilgan ilova: SMS xizmati ulanmaguncha kod kelmaydi. Sinov raqamining doimiy kodini yozing (serverda set-test-code.sh bilan qoʻyiladi).	A test build: the code does not come until the SMS service is connected. Enter the test number's fixed code (set on the server with set-test-code.sh).
+Sizni qanday chaqiraylik?	What should we call you?
+Tekshirilmoqda…	Checking…
+Telefon raqami, +998 dan keyingi 9 ta raqam	Phone number, 9 digits after +998
+Telefon raqamingiz bilan kiring: SMS orqali kod keladi, parol kerak emas.	Sign in with your phone number: a code comes by SMS, no password needed.
+Xush kelibsiz!	Welcome!
+Yuborilmoqda…	Sending…
+Ingliz tili	English
+Koʻrinish	Look
+Koʻrinish va til	Look and language
+Lotin yozuvi	Oʻzbekcha
+Rus tili	Русский
+Tanlangan	Chosen
+Til	Language
+Til shu telefonda saqlanadi; bildirishnomalar va Telegram xabarlari ham shu tilda keladi.	The language is kept on this phone; notifications and Telegram messages come in it too.
+Tizim	System
+«Tizim» tanlansa, ilova telefon sozlamasiga qarab oʻzi almashadi. Tanlov shu telefonda saqlanadi.	With «System» the app follows the phone's setting by itself. The choice is kept on this phone.
+ · {0} tekshiruvda	 · {0} to review
+, limit {0}	, limit {0}
+, limitsiz	, no limit
+Ball va sovgʻalar	Points and rewards
+Ball yigʻadi, sovgʻaga almashtiradi	Saves points, trades them for rewards
+Birinchi bolaning ismi	The first child's name
+Birinchi vazifani bering	Give the first task
+Bola qoʻshildi	Child added
+Bola qoʻshing	Add a child
+Bola qoʻshish	Add a child
+Bola telefoni ulandi	The child's phone is connected
+Bola telefonini ulang	Connect the child's phone
+Bola yigʻgan ballini shunga almashtiradi	The child trades saved points for this
+Bolalar	Children
+Bolalar topshirgan vazifalar. Tasdiqlasangiz ball va bonus daqiqa beriladi  ›	Tasks handed in by the children. Approve them to give points and bonus minutes  ›
+Bolalar topshirgan vazifalar: ota-ona tekshiradi  ›	Tasks handed in by the children: parents review  ›
+Bolani qoʻshing va uning telefonini ulang: shunda vazifa, ekran vaqti va joylashuv shu yerda koʻrinadi.	Add a child and connect their phone: then tasks, screen time and location show here.
+Boshlash	Start
+Bugun vazifa yoʻq	No tasks today
+Bugun {0} ekran vaqti	{0} of screen time today
+Ekran vaqti	Screen time
+Emlash, shifokor qabuli, dori jadvali	Vaccinations, doctor visits, medicine schedule
+Eslatmalar	Reminders
+Faqat ismi kerak	Only the name is needed
+Hali bola qoʻshilmagan	No child added yet
+Hozir qayerda, kun davomidagi yoʻl	Where now, the day's route
+Joylashuv	Location
+Keyingi bosqich	Next step
+Kod 8 ta belgidan iborat	The code has 8 characters
+Kunlik limit va qulf	Daily limit and lock
+Limitsiz	No limit
+Masalan, Amir	For example, Amir
+Nima qila olasiz	What you can do
+Oila nomi, masalan Xalilovlar	Family name, for example The Khalilovs
+Oila nomini yozing	Write the family's name
+Oila yaratildi	Family created
+Oila yarating	Make a family
+Oilaga qoʻshildingiz	You joined the family
+Oilangizdagi ota-ona bergan 8 belgili kod.	The 8-character code from a parent in your family.
+Ota-onalar uchun darslar	Lessons for parents
+QR kod yoki 6 raqamli kod bilan	With a QR code or a 6-digit code
+Qadam, mashq, yugurish: butun oila	Steps, exercises, running: the whole family
+Qaysi bola?	Which child?
+Qisqa darslar: tarbiya va ekran vaqti	Short lessons: upbringing and screen time
+Qoʻshilish	Join
+Qoʻshish	Add
+Qulflangan: {0} gacha	Locked: until {0}
+SOS, jim qolgan telefon yoki oʻchirilgan himoya  ›	SOS, a silent phone or protection switched off  ›
+Salom!	Hello!
+Salom, {0}!	Hello, {0}!
+Sinov rejimi: hozir {0}. Almashtirish	Test mode: now {0}. Switch
+Sogʻlom hayot	Healthy life
+Sovgʻa qoʻyildi	Reward added
+Sovgʻa qoʻying	Add a reward
+Taklif kodingiz bormi?	Have an invite code?
+Tayyor vazifalar, rasm bilan topshirish	Ready-made tasks, handed in with a photo
+Tayyor vazifalardan tanlang	Pick from the ready-made tasks
+Tekshirish	Review
+Tekshirish kutmoqda: {0}	Waiting for review: {0}
+Tez orada	Coming soon
+Topshirilgan vazifalarni tasdiqlash	Approving handed-in tasks
+Vazifa berildi	Task given
+Vazifa, sovgʻa va qoidalar oilaga tegishli. Ikkinchi ota-ona va buvi-bobo keyin taklif kodi bilan qoʻshiladi.	Tasks, rewards and rules belong to the family. A second parent and grandparents join later with an invite code.
+Vazifalar {0}/{1}	Tasks {0}/{1}
+Yangi ogohlantirish: {0}	New alert: {0}
+Yaratish	Create
+Yopish yoki doim ochiq qoldirish	Block or keep always open
+buvi-bobo (faqat koʻradi)	grandparent (view only)
+daq	min
+oilasiz hisob	account without a family
+ota-ona	parent
+tugadi	ended
+{0} ball	{0} {0|point|points}
+{0} dan {1} tasi	{1} of {0}
+{0} qadamdan {1} tasi bajarildi	{1} of {0} {0|step|steps} done
+{0} qoʻshildi. Endi uning telefonini ulang.	{0} was added. Now connect their phone.
+{0}, bajarildi	{0}, done
+{0}. {1}. Tez orada	{0}. {1}. Coming soon
+22:00 dan 07:00 gacha faqat SOS keladi	From 22:00 to 07:00 only SOS comes through
+30 daqiqa aloqa boʻlmasa va qaytganda	If there is no contact for 30 minutes, and when it comes back
+Bildirishnomalar	Notifications
+Bolaning bali sovgʻaga yetganda	When the child's points reach a reward
+Haftalik hisobot Telegram orqali keladi: Profil, «Telegram hisobot».	The weekly report comes on Telegram: Profile, «Telegram report».
+Har doim keladi, oʻchirib boʻlmaydi	Always comes; cannot be switched off
+Himoya oʻchirildi	Protection switched off
+Kundalik	Everyday
+Oilaga katta qoʻshildi	An adult joined the family
+Qaysi xabarlar telefoningizga kelishini tanlang. Har bir katta oʻzi uchun sozlaydi.	Choose which messages come to your phone. Each adult sets this for themselves.
+Ruxsat olib tashlandi yoki ilovani oʻchirishga urinish	A permission was removed, or someone tried to uninstall the app
+Shoshilinch	Urgent
+Shuning uchun SOS ham telefonga kelmaydi. Yoqish uchun pastdagi tugmani bosing.	So SOS will not reach the phone either. Tap the button below to switch them on.
+Sovgʻaga yetildi	Enough for a reward
+Sozlamalar ochilmadi: Telefon sozlamalari, Ilovalar, Birga, Bildirishnomalar.	Settings did not open: phone Settings, Apps, Birga, Notifications.
+Taklif kodi ishlatilganda	When an invite code is used
+Tanlovingiz saqlanadi va xizmat ulangach ishlaydi. Hozircha hamma ogohlantirish bosh ekranda va «Ogohlantirishlar» roʻyxatida koʻrinadi.	Your choice is kept and works once the service is connected. For now every alert shows on the home screen and in the «Alerts» list.
+Tasdiqlashingiz kerak boʻlganda	When your approval is needed
+Telefon jim qoldi	The phone went silent
+Telefon sozlamalarini ochish	Open the phone's settings
+Telefonda Birga bildirishnomalari oʻchirilgan	Birga notifications are off on the phone
+Telefonga xabar yuborish xizmati ulanmoqda	The service that sends messages to the phone is being connected
+Tinch vaqt	Quiet hours
+Vaqt	Time
+Vazifa topshirildi	Task handed in
+Yangi telefon ulanmoqchi	A new phone wants to connect
+1. Bola telefoniga Birga ilovasini oʻrnating va «Bolaniki»ni tanlang	1. Install Birga on the child's phone and choose «A child's»
+2. Bola telefonining kamerasi bilan QR kodni oʻqing yoki ilovada shu kodni yozing, keyin «Ulash»ni bosing	2. Scan the QR code with the child's phone camera or enter this code in the app, then tap «Connect»
+3. Telefon shu yerda chiqadi: tasdiqlang	3. The phone shows up here: approve it
+Android telefon	Android phone
+Android {0} · {1}	Android {0} · {1}
+Bola telefonining kamerasini shu QR kodga tuting	Point the child's phone camera at this QR code
+Bu {0} ning telefonimi? Tasdiqlamaguningizcha telefon oila haqida hech narsa koʻrmaydi.	Is this {0}'s phone? Until you approve, the phone sees nothing of the family.
+Kod eskirdi. Yangi kod oling.	The code expired. Get a new one.
+Kod yana {0}:{1} ishlaydi	The code works for another {0}:{1}
+Rad etish	Refuse
+Tasdiqlash	Approve
+Ulash kodi	Pairing code
+Ulash kodi: 	Pairing code: 
+Ulash kodining QR kodi	QR code of the pairing code
+Yangi kod olish	Get a new code
+{0} endi {1} ning telefoni	{0} is now {1}'s phone
+{0} uchun	For {0}
+{0} ulanmoqchi	{0} wants to connect
+Bepul	Free
+Faqat oxirgi joylashuv	Only the last location
+Geozona: bola maktabga yetib borganda xabar	Geofence: a message when the child reaches school
+Har bir ilovaga alohida limit	A separate limit for each app
+Hozirgi tarif	Current plan
+Kun davomidagi yoʻl: {0} kun saqlanadi	The day's route: kept for {0} {0|day|days}
+Oila Premium olish	Get Family Premium
+Payme va Click orqali toʻlov tez orada. Hozircha soʻrov qoldiring: oʻzimiz bogʻlanamiz.	Payment through Payme and Click is coming soon. For now leave a request and we get in touch.
+Tarif butun oilaga beriladi: oiladagi hamma kattalar va bolalar bir tarifda.	The plan is for the whole family: every adult and child in it shares one plan.
+Tariflar	Plans
+Vazifa rasmini sunʼiy intellekt tekshiradi	AI checks the task photo
+Vazifa, ball va sovgʻalar, ekran vaqti, ilovalarni yopish, SOS	Tasks, points and rewards, screen time, blocking apps, SOS
+YouTube uchun ruxsat etilgan kanallar	Allowed YouTube channels
+yoki {0} soʻm / yil	or {0} soʻm / year
+{0} soʻm / oy	{0} soʻm / month
+Bu telefondan chiqilsinmi?	Sign out on this phone?
+Faqat shu telefondan	Only on this phone
+Har yakshanba kechqurun	Every Sunday evening
+Hisob	Account
+Hisobingiz, siz yaratgan oila (boshqa ota-ona boʻlmasa), vazifalar, rasmlar va joylashuvlar oʻchiriladi. Bu qaytarilmaydi.	Your account, the family you made (if there is no other parent), tasks, photos and locations are deleted. This cannot be undone.
+Hisobni oʻchirish	Delete the account
+Ilova	App
+Ism, belgi rangi, qadam maqsadi	Name, badge colour, step goal
+Ismingizni yozing	Write your name
+Koʻrish	View
+Premium	Premium
+Profil	Profile
+SOS, vazifalar, ogohlantirishlar	SOS, tasks, alerts
+Savol, muammo yoki gʻoya	A question, a problem or an idea
+Tahrirlash	Edit
+Telegram hisobot	Telegram report
+Ulangan	Connected
+Ulanmagan	Not connected
+Yordam	Help
+Yordam va fikr	Help and feedback
++{0} ball, +{1} daqiqa	+{0} {0|point|points}, +{1} {1|minute|minutes}
+Hammasi tekshirilgan. Yangi topshiriq kelsa, shu yerda chiqadi.	All reviewed. New hand-ins show up here.
+Masalan, choyshab yigʻilmagan	For example, the bed is not made
+Mashq	Exercise
+Nima uchun qaytaryapsiz? Bola shu izohni koʻradi.	Why are you sending it back? The child sees this comment.
+Ota-ona tekshiradi: tasdiqlaydi yoki izoh bilan qaytaradi.	A parent reviews: approves, or sends back with a comment.
+Qaytarish	Send back
+Rasmsiz vazifa	Task without a photo
+Topshiriq rasmi. Toʻliq koʻrish uchun bosing	The task photo. Tap to see it full size
+Topshiriq rasmi. Yopish uchun bosing	The task photo. Tap to close
+kamera bilan sanalgan	counted by the camera
+marta	times
+qoʻlda sanalgan (telefonda sensor yoʻq)	counted by hand (the phone has no sensor)
+telefon sensori sanagan	counted by the phone's sensor
+{0} ichida · {1}	in {0} · {1}
+Ball tarixi	Points history
+Berilgan · {0}	Given · {0}
+Berish	Give
+Boshqa	Other
+Hali ball yoʻq.	No points yet.
+Hali sovgʻa yoʻq. Bola nimaga ball yigʻishini qoʻshing.	No rewards yet. Add what the child saves points for.
+Necha ball? Ayirish uchun minus bilan yozing, masalan -20.	How many points? To take some away, write a minus, for example -20.
+Ota-ona oʻzgartirdi	Changed by a parent
+Qanday sovgʻa? Masalan, velosiped yoki hayvonot bogʻiga borish.	What reward? For example, a bike or a trip to the zoo.
+Sovgʻa nomi	Reward name
+Sovgʻa qoʻshish	Add a reward
+Sovgʻa: 	Reward: 
+Sovgʻalar	Rewards
+Vazifa	Task
+{0} / {1} ball · yana {2} kerak	{0} / {1} {1|point|points} · {2} more needed
+{0} ball yigʻildi. Sovgʻani bering!	{0} {0|point|points} saved. Give the reward!
+{0} berilsinmi? Hisobdan {1} ball ayriladi.	Give «{0}»? {1} {1|point|points} are taken off the balance.
+{0} hisobida	{0}'s balance
+{0} oʻchirilsinmi?	Delete «{0}»?
+{0} uchun necha ball kerak?	How many points for «{0}»?
+ · SOS	 · SOS
+Bola kun davomida qayerlarda boʻlgani 30 kun saqlanadi. Bepul tarifda faqat oxirgi joylashuv koʻrinadi.	Where the child was during the day is kept for 30 days. The free plan shows only the last location.
+Bu kunda joylashuv kelmagan. Bola telefonida joylashuvga ruxsat berilgan boʻlsa, har 10 daqiqada keladi.	No location came that day. If location is allowed on the child's phone, it arrives every 10 minutes.
+Bugun	Today
+Butun yoʻlni xaritada ochish	Open the whole route on the map
+Kecha	Yesterday
+Oila Premium bilan	With Family Premium
+Oldingi kun	Previous day
+Tariflarni koʻrish	See the plans
+aniqlik {0} m	accuracy {0} m
+batareya {0}%	battery {0}%
+xaritada  ›	on the map  ›
+Asosiy	Home
+Avval oila yarating yoki taklif kodi bilan qoʻshiling.	First create a family or join with an invite code.
+Brauzer topilmadi. Manzil: {0}	No browser found. Address: {0}
+Bu telefondagi kirish tugagan. Qaytadan kiring.	The sign-in on this phone expired. Sign in again.
+Orqaga	Back
+Qayta urinish	Try again
+Vazifalar	Tasks
+Yuklanmoqda…	Loading…
+Boʻsh qoldirsangiz, hisobingizdagi raqamga javob beramiz.	Leave it empty and we answer to your account's number.
+Gʻoya	Idea
+Masalan: bola telefonida bloklash kech ishlayapti	For example: blocking works late on the child's phone
+Muammo	Problem
+Nima haqida	About
+Qanday bogʻlanaylik (ixtiyoriy)	How to reach you (optional)
+Rahmat! Xabaringiz jamoaga yetdi.	Thank you! Your message reached the team.
+Savol	Question
+Savolingiz, ishlamayotgan narsa yoki gʻoyangizni yozing. Jamoa oʻqiydi va javob beradi.	Write your question, what does not work, or your idea. The team reads it and answers.
+Telegram yoki boshqa telefon raqami	Telegram or another phone number
+Xabar	Message
+Xabarni yozing	Write the message
+Bajarganingizda belgilaysiz; haftalik maqsadga qoʻshiladi.	Mark it when you do it; it counts toward the weekly goal.
+Ball	Points
+Bir marta	Once
+Bola telefonining kamerasi mashqni koʻrib sanaydi va maqsadga yetganda topshiradi: rasm kerak emas.	The camera on the child's phone sees and counts the exercise and hands it in at the target: no photo needed.
+Bonus daqiqa	Bonus minutes
+Bonus daqiqa: tasdiqlaganingizda bugungi ekran vaqtiga qoʻshiladi.	Bonus minutes: added to today's screen time when you approve.
+Du–Ju	Mon–Fri
+Ertalabki mashq	Morning exercise
+Haftada	Weekly
+Har kuni	Every day
+Masalan, 20 daqiqa kitob oʻqish	For example, 20 minutes of reading
+Masalan, xonani yigʻish	For example, tidy the room
+Necha marta	How many times
+Necha marta ekanini yozing	Write how many times
+Necha soniya	How many seconds
+Necha soniya ekanini yozing	Write how many seconds
+Olib tashlangan vazifa boshqa chiqmaydi. Berilgan ballar tarixda qoladi.	A removed task does not come back. Points already given stay in the history.
+Olib tashlash	Remove
+Oʻzim uchun vazifa	A task for myself
+Rasm bilan tasdiqlash	Approve with a photo
+Takrorlanish	Repeat
+Tayyor vazifalar	Ready-made tasks
+Vazifa berildi. Bola telefonida 30 soniya ichida chiqadi.	Task given. It shows on the child's phone within 30 seconds.
+Vazifa nomi	Task name
+Vazifa nomini yozing yoki tayyor vazifani tanlang	Write the task name or pick a ready-made one
+Vazifa olib tashlandi	Task removed
+Vazifa qoʻshildi. Bajarganingizda belgilang.	Task added. Mark it when you do it.
+Vazifani olib tashlash	Remove the task
+Vazifani oʻzgartirish	Change the task
+«{0}» olib tashlansinmi?	Remove «{0}»?
+ · bajarildi	 · done
++{0} ball	+{0} {0|point|points}
++{0} daq	+{0} min
+, bajarildi	, done
+, bajarilmagan	, not done
+Avval bosh ekranda bola qoʻshing.	First add a child on the home screen.
+Barakalla! Bajarildi.	Well done! Done.
+Bu hafta hali vazifa yoʻq.	No tasks this week yet.
+Bugun oʻzingiz uchun vazifa yoʻq. Bolalarga oʻrnak boʻling: kitob oʻqish, sport, oila bilan vaqt.	No tasks for yourself today. Set an example for the children: reading, sport, family time.
+Dushanbadan yakshanbagacha: nechta vazifa bajarildi.	Monday to Sunday: how many tasks were done.
+Haftalik maqsad	Weekly goal
+Hali vazifa berilmagan.	No tasks given yet.
+Mening vazifalarim	My tasks
+Oʻzgartirish  ›	Change  ›
+rasm bilan	with a photo
+vazifa yoʻq	no tasks
+{0} (siz)	{0} (you)
+{0} uchun vazifa berish	Give {0} a task
+{0} vazifalari	{0}'s tasks
+1. «Telegramga ulash» ni bosing: Telegram ochiladi.\n2. Botda «Start» ni bosing.\n3. Shu sahifaga qayting: «Ulangan» deb chiqadi.	1. Tap «Connect Telegram»: Telegram opens.\n2. In the bot tap «Start».\n3. Come back to this page: it shows «Connected».
+Haftalik hisobot	Weekly report
+Har yakshanba kechqurun oila haqida qisqa hisobot Telegramga keladi: vazifalar, ball, ekran vaqti va SOS.	Every Sunday evening a short family report comes on Telegram: tasks, points, screen time and SOS.
+Qanday ulanadi	How to connect
+Telegram hisobingiz	Your Telegram account
+Telegram uzilsinmi? Haftalik hisobot kelmay qoladi.	Disconnect Telegram? The weekly report stops coming.
+Telegramga ulash	Connect Telegram
+Telegramni uzish	Disconnect Telegram
+Yakshanba, 20:00	Sunday, 20:00
+15 daqiqa oʻtib ketdi. Yangi kod bilan qayta ulang.	15 minutes passed. Connect again with a new code.
+Ball yetmaydi.	Not enough points.
+Bir daqiqa kutib, qayta urinib koʻring.	Wait a minute and try again.
+Bu hisob oʻchirilgan.	This account was deleted.
+Bu raqamga juda koʻp kod soʻraldi. Keyinroq urinib koʻring.	Too many codes were asked for this number. Try later.
+Bu sovgʻa berilgan, uni oʻzgartirib boʻlmaydi.	This reward was already given; it cannot be changed.
+Bu telefon uzilgan. Yangi kod bilan qayta ulang.	This phone was disconnected. Connect again with a new code.
+Bu vazifa allaqachon tasdiqlangan.	This task is already approved.
+Buni faqat ota-ona oʻzgartira oladi.	Only a parent can change this.
+Hozir boʻlmadi. Qayta urinib koʻring.	It did not work just now. Try again.
+Hozircha faqat +998 raqamlar bilan kirish mumkin.	For now only +998 numbers can sign in.
+Ilovalar qoidasi juda koʻp.	Too many app rules.
+Internetga ulanib boʻlmadi. Aloqani tekshirib, qayta urinib koʻring.	Could not connect to the internet. Check the connection and try again.
+Juda koʻp notoʻgʻri urinish. Yangi kod oling.	Too many wrong tries. Get a new code.
+Juda koʻp soʻrov yuborildi. Bir daqiqadan keyin urinib koʻring.	Too many requests. Try in a minute.
+Kirish muddati tugagan. Qaytadan kiring.	The sign-in expired. Sign in again.
+Kod eskirgan. Yangi kod oling.	The code expired. Get a new one.
+Kod notoʻgʻri.	Wrong code.
+Maʼlumot notoʻgʻri. Maydonlarni tekshiring.	The details are wrong. Check the fields.
+Oila Premium	Family Premium
+Oilada kamida bitta ota-ona qolishi kerak.	At least one parent has to stay in the family.
+SMS yuborib boʻlmadi. Birozdan keyin urinib koʻring.	Could not send the SMS. Try a bit later.
+Server manzili topilmadi. Internet yoqilganini tekshiring. Internet bor boʻlsa, telefondagi DNS (Shaxsiy DNS) yoki VPN manzilni toʻsayotgan boʻlishi mumkin.	The server's address was not found. Check the internet is on. If it is, the phone's DNS (Private DNS) or a VPN may be blocking the address.
+Server oʻz vaqtida javob bermadi. Internet sekin boʻlishi mumkin: qayta urinib koʻring.	The server did not answer in time. The internet may be slow: try again.
+Serverda nosozlik ({0}). Birozdan keyin urinib koʻring.	A server fault ({0}). Try a bit later.
+Serverga ulanib boʻlmadi. Internet aloqasini tekshiring.	Could not reach the server. Check the internet connection.
+Siz bu oiladasiz.	You are already in this family.
+Siz juda koʻp oiladasiz.	You are in too many families.
+Sizda oila bor. Yangi bolani oʻsha oilaga qoʻshing.	You already have a family. Add the new child to it.
+Sovgʻalar juda koʻp. Avval bir nechtasini bering yoki oʻchiring.	Too many rewards. Give or delete a few first.
+Soʻrov bajarilmadi ({0}). Qayta urinib koʻring.	The request failed ({0}). Try again.
+Taklif kodi notoʻgʻri, ishlatilgan yoki muddati oʻtgan.	The invite code is wrong, used or expired.
+Tarif chegarasiga yetdingiz. Koʻproq bola, katta yoki telefon uchun Oila Premium kerak.	You reached the plan's limit. More children, adults or phones need Family Premium.
+Tarifingizda bir bolaga {0} ta telefon. Avval eski telefonni uzing yoki Oila Premium oling.	Your plan allows {0} {0|phone|phones} per child. Disconnect the old phone first or get Family Premium.
+Tarifingizda {0} ta bola. Koʻproq bola uchun Oila Premium kerak.	Your plan allows {0} {0|child|children}. More children need Family Premium.
+Tarifingizda {0} ta katta. Koʻproq katta uchun Oila Premium kerak.	Your plan allows {0} {0|adult|adults}. More adults need Family Premium.
+Telefon raqami notoʻgʻri. +998 dan keyin 9 ta raqam boʻlishi kerak.	Wrong phone number. There should be 9 digits after +998.
+Telegram bot hali sozlanmagan.	The Telegram bot is not set up yet.
+Texnik sabab: server {0}	Technical reason: server {0}
+Texnik sabab: {0}	Technical reason: {0}
+Topilmadi. Balki oʻchirilgan.	Not found. Maybe it was deleted.
+Vazifa juda koʻp. Eskilarini arxivlang.	Too many tasks. Archive the old ones.
+Vazifa nomini yozing yoki tayyor vazifani tanlang.	Write the task name or pick a ready-made one.
+Xavfsiz ulanish oʻrnatilmadi. Telefonning sanasi va soati toʻgʻriligini tekshiring.	Could not make a secure connection. Check the phone's date and time.
+aprel	April
+avgust	August
+bir marta	once
+chorshanba	Wednesday
+dekabr	December
+dushanba	Monday
+dushanba–juma	Monday–Friday
+fevral	February
+haftada bir	once a week
+hali aloqa boʻlmagan	no contact yet
+har kuni	every day
+hozirgina	just now
+iyul	July
+iyun	June
+juma	Friday
+mart	March
+may	May
+noyabr	November
+oktabr	October
+payshanba	Thursday
+sentabr	September
+seshanba	Tuesday
+shanba	Saturday
+yakshanba	Sunday
+yanvar	January
+{0} daq	{0} min
+{0} daqiqa oldin	{0} min ago
+{0} soat	{0} h
+{0} soat oldin	{0} h ago
+{0} soat {1} daq	{0} h {1} min
+{0}-{1}, {2}	{2}, {1} {0}
+Cheksiz bola	Unlimited children
+Cheksiz katta (ota-ona, buvi-bobo)	Unlimited adults (parents, grandparents)
+{0} ta katta (ota-ona, buvi-bobo)	{0} {0|adult|adults} (parents, grandparents)
+Har bolaga cheksiz telefon	Unlimited phones per child
+Har bolaga {0} ta telefon	{0} {0|phone|phones} per child
+Oila Premium olmoqchiman. Qanday toʻlasam boʻladi?	I would like Family Premium. How can I pay?
+Ota-ona	Parent
+Kirgan: {0}	Signed in: {0}
+Server: {0}	Server: {0}
+Versiya: {0}	Version: {0}
+Bola: {0}	Child: {0}
+Ota-onaniki	A parent's
+Tarif: {0}	Plan: {0}
+Telefon: {0}	Phone: {0}
+Nuqtalar: {0}	Points on the map: {0}
+Maqsad: {0} {1}	Target: {0} {1}
+Telefon yurishni boshlashga ruxsat bermadi. Ilovani yopib, qayta oching.	The phone did not let the walk start. Close the app and open it again.
+Telefon yugurishni boshlashga ruxsat bermadi. Ilovani yopib, qayta oching.	The phone did not let the run start. Close the app and open it again.
+Yurish tugatilsinmi?	Finish the walk?
+Yugurish tugatilsinmi?	Finish the run?
+{0} /km	{0} /km
+Saqlandi.	Saved.
+Himoya: 	Protection: 
+Tarbiyachi hali tasdiqlamagan.	The teacher has not approved yet.
+Xabarni toʻliq yozing.	Please complete the note.
+Oxirgi kun bugun yoki keyinroq boʻlsin.	The last day must be today or later.
+Til: {0}	Language: {0}
+Tarbiyachi javobi, dori berildi, keldi va olib ketildi, eʼlonlar	The teacher's answer, medicine given, arrived and picked up, announcements

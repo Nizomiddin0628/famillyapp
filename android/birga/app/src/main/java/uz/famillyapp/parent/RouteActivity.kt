@@ -1,5 +1,7 @@
 package uz.famillyapp.parent
 
+import uz.famillyapp.tr
+
 import uz.famillyapp.R
 import uz.famillyapp.Ui
 
@@ -24,7 +26,7 @@ class RouteActivity : Screen() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        loading("Kun davomidagi yoʻl")
+        loading(tr("Kun davomidagi yoʻl"))
     }
 
     override fun onResume() {
@@ -37,9 +39,9 @@ class RouteActivity : Screen() {
     }
 
     private fun show(reply: Reply) {
-        if (!reply.ok && reply.code != "plan_limit") return trouble("Kun davomidagi yoʻl", reply) { load() }
+        if (!reply.ok && reply.code != "plan_limit") return trouble(tr("Kun davomidagi yoʻl"), reply) { load() }
         clear()
-        title("Kun davomidagi yoʻl")
+        title(tr("Kun davomidagi yoʻl"))
         page.addView(text("$name · ${Texts.date(day)}", 15f, R.color.text_second))
         gap(10)
         val today = LocalDate.now()
@@ -48,7 +50,7 @@ class RouteActivity : Screen() {
             today.minusDays(1) -> "yesterday"
             else -> "before"
         }
-        page.addView(choices(listOf("today" to "Bugun", "yesterday" to "Kecha", "before" to "Oldingi kun"), picked) { pick ->
+        page.addView(choices(listOf("today" to tr("Bugun"), "yesterday" to tr("Kecha"), "before" to tr("Oldingi kun")), picked) { pick ->
             day = when (pick) {
                 "today" -> today
                 "yesterday" -> today.minusDays(1)
@@ -60,11 +62,11 @@ class RouteActivity : Screen() {
 
         if (reply.code == "plan_limit") {
             val card = Ui.card(this, R.color.brand, 28)
-            card.addView(Ui.label(this, "Oila Premium bilan", 20f, R.color.on_brand, heading = true))
+            card.addView(Ui.label(this, tr("Oila Premium bilan"), 20f, R.color.on_brand, heading = true))
             card.addView(Ui.gap(this, 6))
-            card.addView(Ui.label(this, "Bola kun davomida qayerlarda boʻlgani 30 kun saqlanadi. Bepul tarifda faqat oxirgi joylashuv koʻrinadi.", 15f, R.color.on_brand))
+            card.addView(Ui.label(this, tr("Bola kun davomida qayerlarda boʻlgani 30 kun saqlanadi. Bepul tarifda faqat oxirgi joylashuv koʻrinadi."), 15f, R.color.on_brand))
             card.addView(Ui.gap(this, 14))
-            val more = Ui.label(this, "Tariflarni koʻrish", 16f, R.color.brand, weight = 600).apply {
+            val more = Ui.label(this, tr("Tariflarni koʻrish"), 16f, R.color.brand, weight = 600).apply {
                 gravity = android.view.Gravity.CENTER
                 minHeight = Ui.dp(this@RouteActivity, 52)
                 background = Ui.rounded(this@RouteActivity, R.color.on_brand, 16)
@@ -77,12 +79,12 @@ class RouteActivity : Screen() {
 
         val points = reply.obj?.optJSONArray("points") ?: JSONArray()
         if (points.length() == 0) {
-            page.addView(text("Bu kunda joylashuv kelmagan. Bola telefonida joylashuvga ruxsat berilgan boʻlsa, har 10 daqiqada keladi.", 15f, R.color.text_second))
+            page.addView(text(tr("Bu kunda joylashuv kelmagan. Bola telefonida joylashuvga ruxsat berilgan boʻlsa, har 10 daqiqada keladi."), 15f, R.color.text_second))
             return
         }
-        page.addView(Ui.button(this, "Butun yoʻlni xaritada ochish") { openRoute(points) })
+        page.addView(Ui.button(this, tr("Butun yoʻlni xaritada ochish")) { openRoute(points) })
         gap(14)
-        section("Nuqtalar: ${points.length()}")
+        section(tr("Nuqtalar: {0}", points.length()))
         // Newest first: the parent usually wants to know where the child is now.
         for (i in points.length() - 1 downTo 0) {
             page.addView(pointCard(points.getJSONObject(i)))
@@ -94,12 +96,12 @@ class RouteActivity : Screen() {
         val card = Ui.card(this)
         val lat = point.optDouble("latitude")
         val lon = point.optDouble("longitude")
-        val head = Texts.clock(point.optString("recorded_at")) + if (point.optBoolean("is_sos")) " · SOS" else ""
+        val head = Texts.clock(point.optString("recorded_at")) + if (point.optBoolean("is_sos")) tr(" · SOS") else ""
         card.addView(text(head, 16f, if (point.optBoolean("is_sos")) R.color.danger else R.color.text, 700))
         val extra = buildList {
-            if (!point.isNull("accuracy_m")) add("aniqlik ${point.optInt("accuracy_m")} m")
-            if (!point.isNull("battery_percent")) add("batareya ${point.optInt("battery_percent")}%")
-            add("xaritada  ›")
+            if (!point.isNull("accuracy_m")) add(tr("aniqlik {0} m", point.optInt("accuracy_m")))
+            if (!point.isNull("battery_percent")) add(tr("batareya {0}%", point.optInt("battery_percent")))
+            add(tr("xaritada  ›"))
         }
         card.addView(text(extra.joinToString(" · "), 13f, R.color.text_second))
         Ui.tap(card, 22) { openPoint(lat, lon) }
@@ -123,7 +125,7 @@ class RouteActivity : Screen() {
             .append("&origin=").append(Uri.encode(at(0)))
             .append("&destination=").append(Uri.encode(at(last)))
         if (between.isNotEmpty()) url.append("&waypoints=").append(Uri.encode(between.joinToString("|") { at(it) }))
-        if (!start(Intent(Intent.ACTION_VIEW, Uri.parse(url.toString())))) notice("Xarita ilovasi topilmadi", error = true)
+        if (!start(Intent(Intent.ACTION_VIEW, Uri.parse(url.toString())))) notice(tr("Xarita ilovasi topilmadi"), error = true)
     }
 
     private fun start(intent: Intent): Boolean = try {

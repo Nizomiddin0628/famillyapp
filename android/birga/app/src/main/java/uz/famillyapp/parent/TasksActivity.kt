@@ -1,5 +1,7 @@
 package uz.famillyapp.parent
 
+import uz.famillyapp.tr
+
 import uz.famillyapp.R
 import uz.famillyapp.Ui
 
@@ -32,7 +34,7 @@ class TasksActivity : Screen() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        loading("Vazifalar", back = false)
+        loading(tr("Vazifalar"), back = false)
         tabs(Tab.TASKS) { passOn("family", "parent", "phones", "me", "plan") }
     }
 
@@ -61,26 +63,26 @@ class TasksActivity : Screen() {
 
     private fun show(data: Data) {
         if (data.problem != null) {
-            if (drawn) notice(Texts.problem(data.problem), error = true) else trouble("Vazifalar", data.problem, back = false) { load() }
+            if (drawn) notice(Texts.problem(data.problem), error = true) else trouble(tr("Vazifalar"), data.problem, back = false) { load() }
             return
         }
         drawn = true
         me = data.me?.optString("id").orEmpty()
         clear()
-        title("Vazifalar", back = false)
+        title(tr("Vazifalar"), back = false)
 
         // --- The weekly goal ---
         val week = data.week
         if (week != null) {
-            section("Haftalik maqsad")
+            section(tr("Haftalik maqsad"))
             val card = Ui.card(this, radiusDp = 28)
             val everyone = mutableListOf<Triple<String, Int, Int>>()
             val adults = week.optJSONArray("adults") ?: JSONArray()
             for (i in 0 until adults.length()) {
                 val adult = adults.getJSONObject(i)
-                val name = adult.optString("full_name").ifEmpty { "Ota-ona" }
+                val name = adult.optString("full_name").ifEmpty { tr("Ota-ona") }
                 if (adult.optInt("due") > 0 || adult.optString("user_id") == me) {
-                    everyone += Triple(if (adult.optString("user_id") == me) "$name (siz)" else name, adult.optInt("done"), adult.optInt("due"))
+                    everyone += Triple(if (adult.optString("user_id") == me) tr("{0} (siz)", name) else name, adult.optInt("done"), adult.optInt("due"))
                 }
             }
             val kids = week.optJSONArray("children") ?: JSONArray()
@@ -93,32 +95,32 @@ class TasksActivity : Screen() {
                 val (name, done, due) = item
                 card.addView(row(
                     text(name, 15f, weight = 600).also { it.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f) },
-                    text(if (due == 0) "vazifa yoʻq" else "$done / $due", 14f, R.color.text_second, 600),
+                    text(if (due == 0) tr("vazifa yoʻq") else "$done / $due", 14f, R.color.text_second, 600),
                 ))
                 card.addView(Ui.gap(this, 6))
                 card.addView(bar(done, due))
             }
-            if (everyone.isEmpty()) card.addView(text("Bu hafta hali vazifa yoʻq.", 15f, R.color.text_second))
+            if (everyone.isEmpty()) card.addView(text(tr("Bu hafta hali vazifa yoʻq."), 15f, R.color.text_second))
             card.addView(Ui.gap(this, 10))
-            card.addView(text("Dushanbadan yakshanbagacha: nechta vazifa bajarildi.", 13f, R.color.text_second))
+            card.addView(text(tr("Dushanbadan yakshanbagacha: nechta vazifa bajarildi."), 13f, R.color.text_second))
             page.addView(card)
             gap(14)
         }
 
         // --- The adult's own tasks for today ---
-        section("Mening vazifalarim")
+        section(tr("Mening vazifalarim"))
         val myDay = data.myDay
         val today = myDay?.optString("date").orEmpty()
         val mine = myDay?.optJSONArray("tasks") ?: JSONArray()
         if (mine.length() == 0) {
-            page.addView(text("Bugun oʻzingiz uchun vazifa yoʻq. Bolalarga oʻrnak boʻling: kitob oʻqish, sport, oila bilan vaqt.", 14f, R.color.text_second))
+            page.addView(text(tr("Bugun oʻzingiz uchun vazifa yoʻq. Bolalarga oʻrnak boʻling: kitob oʻqish, sport, oila bilan vaqt."), 14f, R.color.text_second))
             gap(8)
         }
         for (i in 0 until mine.length()) {
             page.addView(ownTask(mine.getJSONObject(i), today))
             gap(8)
         }
-        page.addView(Ui.button(this, "Oʻzim uchun vazifa", primary = false) {
+        page.addView(Ui.button(this, tr("Oʻzim uchun vazifa"), primary = false) {
             open(TaskActivity::class.java, "mode" to "own", "family" to family, "me" to me)
         })
         gap(18)
@@ -129,10 +131,10 @@ class TasksActivity : Screen() {
             val child = children.getJSONObject(c)
             val childId = child.optString("id")
             val name = child.optString("name")
-            section("$name vazifalari")
+            section(tr("{0} vazifalari", name))
             val theirs = (0 until data.tasks.length()).map { data.tasks.getJSONObject(it) }.filter { it.optString("child") == childId }
             if (theirs.isEmpty()) {
-                page.addView(text("Hali vazifa berilmagan.", 14f, R.color.text_second))
+                page.addView(text(tr("Hali vazifa berilmagan."), 14f, R.color.text_second))
                 gap(8)
             }
             for (task in theirs) {
@@ -140,13 +142,13 @@ class TasksActivity : Screen() {
                 gap(8)
             }
             if (parent) {
-                page.addView(Ui.button(this, "$name uchun vazifa berish", primary = false) {
+                page.addView(Ui.button(this, tr("{0} uchun vazifa berish", name), primary = false) {
                     open(TaskActivity::class.java, "child" to childId, "family" to family, "name" to name)
                 })
             }
             gap(18)
         }
-        if (children.length() == 0) page.addView(text("Avval bosh ekranda bola qoʻshing.", 15f, R.color.text_second))
+        if (children.length() == 0) page.addView(text(tr("Avval bosh ekranda bola qoʻshing."), 15f, R.color.text_second))
     }
 
     private fun bar(done: Int, due: Int) = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
@@ -177,9 +179,9 @@ class TasksActivity : Screen() {
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
         words.addView(text(task.optString("title"), 16f, if (done) R.color.text_second else R.color.text, 600))
-        words.addView(text(Texts.repeat(task.optString("repeat")) + if (done) " · bajarildi" else "", 13f, R.color.text_second))
+        words.addView(text(Texts.repeat(task.optString("repeat")) + if (done) tr(" · bajarildi") else "", 13f, R.color.text_second))
         card.addView(row(mark, words))
-        card.contentDescription = task.optString("title") + if (done) ", bajarildi" else ", bajarilmagan"
+        card.contentDescription = task.optString("title") + if (done) tr(", bajarildi") else tr(", bajarilmagan")
         val id = task.optString("id")
         Ui.tap(card, 22) {
             if (done) {
@@ -187,7 +189,7 @@ class TasksActivity : Screen() {
             } else {
                 call("POST", "tasks/$id/done/", JSONObject().put("for_date", today)) { reply ->
                     if (failed(reply)) return@call
-                    notice("Barakalla! Bajarildi.")
+                    notice(tr("Barakalla! Bajarildi."))
                     load()
                 }
             }
@@ -200,14 +202,14 @@ class TasksActivity : Screen() {
         val card = Ui.card(this)
         card.addView(text(task.optString("title"), 16f, weight = 600))
         val details = buildList {
-            add("+${task.optInt("points")} ball")
-            if (task.optInt("bonus_minutes") > 0) add("+${task.optInt("bonus_minutes")} daq")
+            add(tr("+{0} ball", task.optInt("points")))
+            if (task.optInt("bonus_minutes") > 0) add(tr("+{0} daq", task.optInt("bonus_minutes")))
             add(Texts.repeat(task.optString("repeat")))
-            if (task.optBoolean("requires_photo")) add("rasm bilan")
+            if (task.optBoolean("requires_photo")) add(tr("rasm bilan"))
         }
         card.addView(text(details.joinToString(" · "), 13f, R.color.text_second))
         if (parent) {
-            card.addView(text("Oʻzgartirish  ›", 13f, R.color.brand, 600).apply { gravity = Gravity.END })
+            card.addView(text(tr("Oʻzgartirish  ›"), 13f, R.color.brand, 600).apply { gravity = Gravity.END })
             Ui.tap(card, 22) {
                 open(TaskActivity::class.java, "mode" to "edit", "task" to task.toString(), "family" to family, "name" to name)
             }

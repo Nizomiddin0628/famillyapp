@@ -1,5 +1,7 @@
 package uz.famillyapp.child
 
+import uz.famillyapp.tr
+
 import uz.famillyapp.BaseActivity
 import uz.famillyapp.R
 import uz.famillyapp.Ui
@@ -54,18 +56,18 @@ class PairActivity : BaseActivity() {
         codeBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         codeBox.addView(ImageView(this).apply {
             setImageResource(R.drawable.ic_logo)
-            contentDescription = getString(R.string.app_name)
+            contentDescription = tr("Birga")
         }, LinearLayout.LayoutParams(Ui.dp(this, 64), Ui.dp(this, 64)))
         codeBox.addView(Ui.gap(this, 16))
-        codeBox.addView(Ui.label(this, getString(R.string.pair_title), 24f, heading = true))
+        codeBox.addView(Ui.label(this, tr("Oilaga ulash"), 24f, heading = true))
         codeBox.addView(Ui.gap(this, 10))
-        codeBox.addView(Ui.label(this, getString(R.string.pair_intro), 16f, R.color.text_second))
+        codeBox.addView(Ui.label(this, tr("Ota-onaning telefonida Birga ilovasini oching, bolani tanlab «Telefon ulash»ni bosing. Chiqqan QR kodni shu telefonning kamerasi bilan oʻqing yoki 6 raqamli kodni shu yerga yozing."), 16f, R.color.text_second))
         codeBox.addView(Ui.gap(this, 20))
         val card = Ui.card(this, radiusDp = 28)
         codeField = EditText(this).apply {
             inputType = InputType.TYPE_CLASS_NUMBER
             filters = arrayOf(InputFilter.LengthFilter(6))
-            hint = getString(R.string.pair_code_hint)
+            hint = tr("000000")
             gravity = Gravity.CENTER
             textSize = 32f
             letterSpacing = 0.3f
@@ -86,17 +88,17 @@ class PairActivity : BaseActivity() {
         card.addView(codeField)
         codeBox.addView(card)
         codeBox.addView(Ui.gap(this, 12))
-        scanned = Ui.label(this, getString(R.string.pair_scanned), 15f, weight = 600).apply { visibility = View.GONE }
+        scanned = Ui.label(this, tr("Kod QR koddan olindi. Ota-onaning telefonidagi kod bilan bir xil boʻlsa, «Ulash»ni bosing."), 15f, weight = 600).apply { visibility = View.GONE }
         codeBox.addView(scanned)
         message = Ui.label(this, "", 14f, R.color.danger)
         codeBox.addView(message)
         codeBox.addView(Ui.gap(this, 12))
-        connect = Ui.button(this, getString(R.string.pair_button)) { sendCode() }
+        connect = Ui.button(this, tr("Ulash")) { sendCode() }
         codeBox.addView(connect)
         codeBox.addView(Ui.gap(this, 12))
         // Chosen "Bolaniki" by mistake on a parent's phone: back to the parent part. Only here,
         // before the phone is connected; a connected phone is let go by a parent only.
-        codeBox.addView(Ui.label(this, getString(R.string.pair_switch), 14f, R.color.brand, weight = 600).apply {
+        codeBox.addView(Ui.label(this, tr("Bu ota-onaning telefonimi? Ota-ona sifatida kirish"), 14f, R.color.brand, weight = 600).apply {
             gravity = Gravity.CENTER
             minHeight = Ui.dp(this@PairActivity, 44)
             Ui.tap(this, 12) { uz.famillyapp.Role.switchTo(this@PairActivity, uz.famillyapp.Role.PARENT) }
@@ -105,15 +107,15 @@ class PairActivity : BaseActivity() {
 
         // --- Step 2: waiting for the parent ---
         waitBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        waitBox.addView(Ui.label(this, getString(R.string.wait_title), 24f, heading = true))
+        waitBox.addView(Ui.label(this, tr("Tasdiq kutilmoqda"), 24f, heading = true))
         waitBox.addView(Ui.gap(this, 10))
         val waitCard = Ui.card(this, R.color.brand_tint, radiusDp = 28)
-        waitCard.addView(Ui.label(this, getString(R.string.wait_body, deviceName()), 16f))
+        waitCard.addView(Ui.label(this, tr("Ota-onaning telefonida «{0} ulanmoqchi» degan xabar chiqadi. Uni tasdiqlang, shunda bu telefon ulanadi.", deviceName()), 16f))
         waitCard.addView(Ui.gap(this, 8))
-        waitCard.addView(Ui.label(this, getString(R.string.wait_hint), 14f, R.color.text_second))
+        waitCard.addView(Ui.label(this, tr("Tasdiqlash uchun 15 daqiqa vaqt bor."), 14f, R.color.text_second))
         waitBox.addView(waitCard)
         waitBox.addView(Ui.gap(this, 16))
-        waitBox.addView(Ui.button(this, getString(R.string.wait_cancel), primary = false) { cancelWaiting("") })
+        waitBox.addView(Ui.button(this, tr("Bekor qilish"), primary = false) { cancelWaiting("") })
         page.addView(waitBox)
         takeCode(intent)
     }
@@ -172,12 +174,12 @@ class PairActivity : BaseActivity() {
         if (busy) return
         val code = codeField.text.toString().trim()
         if (code.length != 6) {
-            message.text = getString(R.string.pair_short_code)
+            message.text = tr("Kod 6 ta raqamdan iborat")
             return
         }
         busy = true
         message.text = ""
-        connect.text = getString(R.string.pair_checking)
+        connect.text = tr("Tekshirilmoqda…")
         val body = JSONObject()
             .put("code", code)
             .put("platform", "android")
@@ -189,7 +191,7 @@ class PairActivity : BaseActivity() {
             val reply = Api.call("POST", "pair/", body = body)
             runOnUiThread {
                 busy = false
-                connect.text = getString(R.string.pair_button)
+                connect.text = tr("Ulash")
                 val token = reply.json?.optString("device_token").orEmpty()
                 when {
                     reply.status == 201 && token.isNotEmpty() -> {
@@ -202,10 +204,10 @@ class PairActivity : BaseActivity() {
                             handler.post(askApproval)
                         }
                     }
-                    reply.offline -> message.text = getString(R.string.pair_offline)
-                    reply.status == 429 -> message.text = getString(R.string.pair_too_many)
-                    reply.status == 400 -> message.text = getString(R.string.pair_bad_code)
-                    else -> message.text = getString(R.string.pair_error, reply.status)
+                    reply.offline -> message.text = tr("Internetga ulanib boʻlmadi. Aloqani tekshirib, qayta urinib koʻring.")
+                    reply.status == 429 -> message.text = tr("Juda koʻp urinish. Bir daqiqadan keyin qayta urinib koʻring.")
+                    reply.status == 400 -> message.text = tr("Kod notoʻgʻri yoki muddati oʻtgan. Ota-onaning telefonidan yangi kod oling.")
+                    else -> message.text = tr("Server javob bermadi ({0}). Birozdan keyin urinib koʻring.", reply.status)
                 }
             }
         }
@@ -237,7 +239,7 @@ class PairActivity : BaseActivity() {
                         next()
                     }
                     // 401: the parent refused, or 15 minutes passed without an approval.
-                    reply.status == 401 -> cancelWaiting(getString(R.string.wait_expired))
+                    reply.status == 401 -> cancelWaiting(tr("Tasdiqlanmadi yoki rad etildi. Yangi kod bilan qayta ulang."))
                     else -> handler.postDelayed(askApproval, Config.APPROVAL_POLL_MS)
                 }
             }

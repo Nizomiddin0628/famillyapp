@@ -1,5 +1,7 @@
 package uz.famillyapp.parent
 
+import uz.famillyapp.tr
+
 import uz.famillyapp.R
 import uz.famillyapp.Ui
 
@@ -25,7 +27,7 @@ class ReviewActivity : Screen() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        loading("Tekshirish")
+        loading(tr("Tekshirish"))
     }
 
     override fun onResume() {
@@ -40,12 +42,12 @@ class ReviewActivity : Screen() {
 
     private fun load() {
         call("GET", "families/$family/submissions/") { reply ->
-            if (!reply.ok) return@call trouble("Tekshirish", reply) { load() }
+            if (!reply.ok) return@call trouble(tr("Tekshirish"), reply) { load() }
             clear()
-            title("Tekshirish")
+            title(tr("Tekshirish"))
             val list = reply.arr
             if (list.length() == 0) {
-                page.addView(text("Hammasi tekshirilgan. Yangi topshiriq kelsa, shu yerda chiqadi.", 16f, R.color.text_second))
+                page.addView(text(tr("Hammasi tekshirilgan. Yangi topshiriq kelsa, shu yerda chiqadi."), 16f, R.color.text_second))
                 return@call
             }
             for (i in 0 until list.length()) {
@@ -67,7 +69,7 @@ class ReviewActivity : Screen() {
                 scaleType = ImageView.ScaleType.CENTER_CROP
                 background = Ui.rounded(this@ReviewActivity, R.color.bg, 16)
                 clipToOutline = true
-                contentDescription = "Topshiriq rasmi. Toʻliq koʻrish uchun bosing"
+                contentDescription = tr("Topshiriq rasmi. Toʻliq koʻrish uchun bosing")
                 // The card shows the middle of the photo; a tap shows all of it.
                 setOnClickListener { pictures[id]?.let { showWhole(it) } }
             }
@@ -89,35 +91,35 @@ class ReviewActivity : Screen() {
             val exercise = uz.famillyapp.health.Exercises.byCode(workout.optString("kind"))
             val amount = if (exercise?.timed == true) workout.optInt("seconds") else workout.optInt("count")
             val how = when (workout.optString("method")) {
-                "manual" -> "qoʻlda sanalgan (telefonda sensor yoʻq)"
-                "camera" -> "kamera bilan sanalgan"
-                else -> "telefon sensori sanagan"
+                "manual" -> tr("qoʻlda sanalgan (telefonda sensor yoʻq)")
+                "camera" -> tr("kamera bilan sanalgan")
+                else -> tr("telefon sensori sanagan")
             }
             val box = Ui.card(this, R.color.teal_tint, 18)
-            box.addView(text("${exercise?.name ?: "Mashq"}: $amount ${exercise?.unit ?: "marta"}", 17f, weight = 700))
-            box.addView(text("${uz.famillyapp.health.Format.clock(workout.optInt("seconds"))} ichida · $how", 14f))
+            box.addView(text("${exercise?.name ?: tr("Mashq")}: $amount ${exercise?.unit ?: tr("marta")}", 17f, weight = 700))
+            box.addView(text(tr("{0} ichida · {1}", uz.famillyapp.health.Format.clock(workout.optInt("seconds")), how), 14f))
             card.addView(Ui.gap(this, 10))
             card.addView(box)
         } else {
-            card.addView(text("Rasmsiz vazifa", 14f, R.color.text_second))
+            card.addView(text(tr("Rasmsiz vazifa"), 14f, R.color.text_second))
         }
         card.addView(Ui.gap(this, 12))
         if (!parent) {
-            card.addView(text("Ota-ona tekshiradi: tasdiqlaydi yoki izoh bilan qaytaradi.", 14f, R.color.text_second))
+            card.addView(text(tr("Ota-ona tekshiradi: tasdiqlaydi yoki izoh bilan qaytaradi."), 14f, R.color.text_second))
             return card
         }
         val buttons = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        buttons.addView(Ui.button(this, "Tasdiqlash") {
+        buttons.addView(Ui.button(this, tr("Tasdiqlash")) {
             call("POST", "submissions/$id/approve/", JSONObject().put("note", "")) { reply ->
                 if (failed(reply)) return@call
                 val done = reply.obj
-                toast("+${done?.optInt("points_awarded")} ball, +${done?.optInt("bonus_minutes_awarded")} daqiqa")
+                toast(tr("+{0} ball, +{1} daqiqa", done?.optInt("points_awarded"), done?.optInt("bonus_minutes_awarded")))
                 load()
             }
         }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         buttons.addView(android.view.View(this), LinearLayout.LayoutParams(Ui.dp(this, 10), 1))
-        buttons.addView(Ui.button(this, "Qaytarish", primary = false) {
-            ask("Nima uchun qaytaryapsiz? Bola shu izohni koʻradi.", "Masalan, choyshab yigʻilmagan", "Qaytarish") { note ->
+        buttons.addView(Ui.button(this, tr("Qaytarish"), primary = false) {
+            ask(tr("Nima uchun qaytaryapsiz? Bola shu izohni koʻradi."), tr("Masalan, choyshab yigʻilmagan"), tr("Qaytarish")) { note ->
                 call("POST", "submissions/$id/reject/", JSONObject().put("note", note.take(200))) { reply ->
                     if (!failed(reply)) load()
                 }
@@ -144,7 +146,7 @@ class ReviewActivity : Screen() {
                 setImageBitmap(picture)
                 scaleType = ImageView.ScaleType.FIT_CENTER
                 setBackgroundColor(getColor(R.color.block_bg))
-                contentDescription = "Topshiriq rasmi. Yopish uchun bosing"
+                contentDescription = tr("Topshiriq rasmi. Yopish uchun bosing")
                 setOnClickListener { dialog.dismiss() }
             },
         )

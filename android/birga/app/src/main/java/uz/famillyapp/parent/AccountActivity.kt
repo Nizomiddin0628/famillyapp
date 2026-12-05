@@ -1,5 +1,7 @@
 package uz.famillyapp.parent
 
+import uz.famillyapp.tr
+
 import uz.famillyapp.R
 import uz.famillyapp.Ui
 
@@ -31,21 +33,21 @@ class AccountActivity : Screen() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        loading("Shaxsiy maʼlumotlar")
+        loading(tr("Shaxsiy maʼlumotlar"))
         load()
     }
 
     private fun load() {
         call("GET", "me/") { reply ->
             val me = reply.obj
-            if (!reply.ok || me == null) return@call trouble("Shaxsiy maʼlumotlar", reply) { load() }
+            if (!reply.ok || me == null) return@call trouble(tr("Shaxsiy maʼlumotlar"), reply) { load() }
             draw(me)
         }
     }
 
     private fun draw(me: JSONObject) {
         clear()
-        title("Shaxsiy maʼlumotlar")
+        title(tr("Shaxsiy maʼlumotlar"))
         color = me.optInt("avatar")
         goal = me.optInt("steps_goal", 8000)
         letter = me.optString("full_name").trim().ifEmpty { "?" }
@@ -56,7 +58,7 @@ class AccountActivity : Screen() {
         picture = LinearLayout(this).apply { gravity = Gravity.CENTER }
         look.addView(picture)
         look.addView(Ui.gap(this, 12))
-        look.addView(text("Belgi rangi", 14f, R.color.text_second).apply { gravity = Gravity.CENTER })
+        look.addView(text(tr("Belgi rangi"), 14f, R.color.text_second).apply { gravity = Gravity.CENTER })
         look.addView(Ui.gap(this, 10))
         dots = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -69,12 +71,12 @@ class AccountActivity : Screen() {
 
         // --- Name and phone ---
         val form = Ui.card(this)
-        form.addView(text("Ism", 14f, R.color.text_second, 600))
+        form.addView(text(tr("Ism"), 14f, R.color.text_second, 600))
         form.addView(Ui.gap(this, 6))
-        nameField = field("Ismingiz", me.optString("full_name"), Kind.NAME)
+        nameField = field(tr("Ismingiz"), me.optString("full_name"), Kind.NAME)
         form.addView(nameField)
         form.addView(Ui.gap(this, 16))
-        form.addView(text("Telefon raqami", 14f, R.color.text_second, 600))
+        form.addView(text(tr("Telefon raqami"), 14f, R.color.text_second, 600))
         form.addView(Ui.gap(this, 6))
         val number = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -92,7 +94,7 @@ class AccountActivity : Screen() {
         }, LinearLayout.LayoutParams(Ui.dp(this, 18), Ui.dp(this, 18)))
         form.addView(number)
         form.addView(Ui.gap(this, 6))
-        form.addView(text("Raqam hisobga kirish uchun ishlatiladi. Almashtirish uchun «Yordam va fikr» orqali yozing.", 13f, R.color.text_second))
+        form.addView(text(tr("Raqam hisobga kirish uchun ishlatiladi. Almashtirish uchun «Yordam va fikr» orqali yozing."), 13f, R.color.text_second))
         page.addView(form)
         gap(12)
 
@@ -105,8 +107,8 @@ class AccountActivity : Screen() {
         }
         head.addView(iconBox(R.drawable.ic_walk, R.color.teal_tint))
         val words = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        words.addView(text("Kunlik qadam maqsadi", 16f, weight = 600))
-        words.addView(text("Sogʻlom hayot boʻlimida", 13f, R.color.text_second))
+        words.addView(text(tr("Kunlik qadam maqsadi"), 16f, weight = 600))
+        words.addView(text(tr("Sogʻlom hayot boʻlimida"), 13f, R.color.text_second))
         head.addView(words, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { leftMargin = Ui.dp(this@AccountActivity, 12) })
         steps.addView(head)
         steps.addView(Ui.gap(this, 14))
@@ -116,9 +118,9 @@ class AccountActivity : Screen() {
             isBaselineAligned = false
         }
         goalView = Ui.label(this, "", 24f, heading = true).apply { gravity = Gravity.CENTER }
-        counter.addView(step("−", "Kamaytirish") { changeGoal(-STEP) })
+        counter.addView(step("−", tr("Kamaytirish")) { changeGoal(-STEP) })
         counter.addView(goalView, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        counter.addView(step("+", "Koʻpaytirish") { changeGoal(STEP) })
+        counter.addView(step("+", tr("Koʻpaytirish")) { changeGoal(STEP) })
         steps.addView(counter)
         page.addView(steps)
         changeGoal(0)
@@ -126,23 +128,23 @@ class AccountActivity : Screen() {
 
         // --- Weight and height: only for the calories and the metres walked (0.10) ---
         val body = Ui.card(this)
-        body.addView(text("Vazn va boʻy", 16f, weight = 600))
-        body.addView(text("Faqat sarflangan kaloriya va yurilgan masofani hisoblash uchun. Boʻsh qolsa, oʻrtacha olinadi.", 13f, R.color.text_second))
+        body.addView(text(tr("Vazn va boʻy"), 16f, weight = 600))
+        body.addView(text(tr("Faqat sarflangan kaloriya va yurilgan masofani hisoblash uchun. Boʻsh qolsa, oʻrtacha olinadi."), 13f, R.color.text_second))
         body.addView(Ui.gap(this, 12))
         fun known(key: String) = if (me.isNull(key)) "" else me.optInt(key).toString()
-        weightField = field("Vazn, kg", known("weight_kg"), Kind.NUMBER)
-        heightField = field("Boʻy, sm", known("height_cm"), Kind.NUMBER)
+        weightField = field(tr("Vazn, kg"), known("weight_kg"), Kind.NUMBER)
+        heightField = field(tr("Boʻy, sm"), known("height_cm"), Kind.NUMBER)
         fun column(label: String, input: EditText): LinearLayout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             addView(text(label, 14f, R.color.text_second, 600))
             addView(Ui.gap(this@AccountActivity, 6))
             addView(input)
         }
-        body.addView(Ui.pair(this, column("Vazn, kg", weightField), column("Boʻy, sm", heightField), 10))
+        body.addView(Ui.pair(this, column(tr("Vazn, kg"), weightField), column(tr("Boʻy, sm"), heightField), 10))
         page.addView(body)
         gap(16)
 
-        save = Ui.button(this, "Saqlash") { submit() }
+        save = Ui.button(this, tr("Saqlash")) { submit() }
         page.addView(save)
     }
 
@@ -159,7 +161,7 @@ class AccountActivity : Screen() {
                     // The chosen colour has a brand ring; the others a hairline, so a pale colour shows on the card.
                     setStroke(Ui.dp(this@AccountActivity, if (picked) 3 else 1), getColor(if (picked) R.color.brand else R.color.line))
                 }
-                contentDescription = "${index + 1}-rang" + if (picked) ", tanlangan" else ""
+                contentDescription = "${index + 1}-rang" + if (picked) tr(", tanlangan") else ""
             }
             Ui.tap(dot, 22) {
                 color = index
@@ -189,7 +191,7 @@ class AccountActivity : Screen() {
     private fun submit() {
         val name = nameField.text.toString().trim()
         if (name.isEmpty()) {
-            notice("Ismingizni yozing.", error = true)
+            notice(tr("Ismingizni yozing."), error = true)
             return
         }
         val weightText = weightField.text.toString().trim()
@@ -197,20 +199,20 @@ class AccountActivity : Screen() {
         val weight = weightText.toIntOrNull()
         val height = heightText.toIntOrNull()
         if (weightText.isNotEmpty() && (weight == null || weight !in 20..300)) {
-            notice("Vazn 20 dan 300 kg gacha boʻlsin.", error = true)
+            notice(tr("Vazn 20 dan 300 kg gacha boʻlsin."), error = true)
             return
         }
         if (heightText.isNotEmpty() && (height == null || height !in 100..250)) {
-            notice("Boʻy 100 dan 250 sm gacha boʻlsin.", error = true)
+            notice(tr("Boʻy 100 dan 250 sm gacha boʻlsin."), error = true)
             return
         }
-        Ui.busy(save, true, "Saqlanmoqda…")
+        Ui.busy(save, true, tr("Saqlanmoqda…"))
         val body = JSONObject().put("full_name", name.take(120)).put("avatar", color).put("steps_goal", goal)
             .put("weight_kg", weight ?: JSONObject.NULL).put("height_cm", height ?: JSONObject.NULL)
         call("PATCH", "me/", body) { reply ->
-            Ui.busy(save, false, "Saqlash")
+            Ui.busy(save, false, tr("Saqlash"))
             if (failed(reply)) return@call
-            finishWith("Saqlandi")
+            finishWith(tr("Saqlandi"))
         }
     }
 

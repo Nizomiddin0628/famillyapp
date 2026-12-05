@@ -1,5 +1,5 @@
 // The exercise counters of Sog'lom hayot, on made-up sensor readings. Not part of the app:
-//   kotlinc app/src/main/java/uz/famillyapp/health/Exercises.kt checks/ExerciseTest.kt -d out && kotlin -cp out ExerciseTestKt
+//   kotlinc app/src/main/java/uz/famillyapp/L.kt app/src/main/java/uz/famillyapp/health/Exercises.kt checks/ExerciseTest.kt -d out && kotlin -cp out ExerciseTestKt
 
 import uz.famillyapp.health.Exercises
 import uz.famillyapp.health.MotionCounter

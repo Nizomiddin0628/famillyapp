@@ -1,5 +1,7 @@
 package uz.famillyapp.health
 
+import uz.famillyapp.tr
+
 import uz.famillyapp.BaseActivity
 import uz.famillyapp.R
 import uz.famillyapp.Ui
@@ -54,7 +56,7 @@ class DayActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val page = Ui.page(this)
-        val title = if (date.isEmpty()) "Bugun" else Days.label(date)
+        val title = if (date.isEmpty()) tr("Bugun") else Days.label(date)
         page.addView(Days.head(this, if (name.isEmpty()) title else "$name · $title"))
         page.addView(Ui.gap(this, 14))
         body = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -97,7 +99,7 @@ class DayActivity : BaseActivity() {
         drawn = key
         body.removeAllViews()
         if (day == null) {
-            body.addView(Ui.label(this, "Internet yoʻq: bu kun internet boʻlganda chiqadi.", 15f, R.color.text_second))
+            body.addView(Ui.label(this, tr("Internet yoʻq: bu kun internet boʻlganda chiqadi."), 15f, R.color.text_second))
             return
         }
         val routes = HealthSync.routes(day)
@@ -115,7 +117,7 @@ class DayActivity : BaseActivity() {
             body.addView(card)
         } else {
             val card = Ui.card(this, R.color.brand_tint)
-            card.addView(Ui.label(this, "Bu kuni yurish yoki yugurish yozilmagan. Xaritaga yoʻl yoziladi: Sogʻlom hayot → Yurish yoki Yugurish → Boshlash.", 14f))
+            card.addView(Ui.label(this, tr("Bu kuni yurish yoki yugurish yozilmagan. Xaritaga yoʻl yoziladi: Sogʻlom hayot → Yurish yoki Yugurish → Boshlash."), 14f))
             body.addView(card)
         }
         body.addView(Ui.gap(this, 10))
@@ -126,28 +128,28 @@ class DayActivity : BaseActivity() {
             box.addView(Ui.label(this, value, 21f, color, heading = true))
             return box
         }
-        body.addView(Ui.pair(this, tile("Qadam", Format.number(day.optInt("steps"))), tile("Yurdi", "${Format.km(day.optInt("walk_m").toDouble())} km", R.color.brand_tint), 8))
+        body.addView(Ui.pair(this, tile(tr("Qadam"), Format.number(day.optInt("steps"))), tile(tr("Yurdi"), tr("{0} km", Format.km(day.optInt("walk_m").toDouble())), R.color.brand_tint), 8))
         body.addView(Ui.gap(this, 8))
         body.addView(Ui.pair(this,
-            tile("Yugurdi", "${Format.km(day.optInt("run_m").toDouble())} km", R.color.teal_tint),
-            tile("Sarfladi", "${Format.number(day.optInt("kcal"))} kkal", R.color.saffron_tint, R.color.saffron_text), 8))
+            tile(tr("Yugurdi"), tr("{0} km", Format.km(day.optInt("run_m").toDouble())), R.color.teal_tint),
+            tile(tr("Sarfladi"), tr("{0} kkal", Format.number(day.optInt("kcal"))), R.color.saffron_tint, R.color.saffron_text), 8))
         body.addView(Ui.gap(this, 12))
 
         val workouts = day.optJSONArray("workouts")?.let { list -> (0 until list.length()).map { list.getJSONObject(it) } }.orEmpty()
         val list = Ui.card(this, radiusDp = 28)
-        list.addView(Ui.label(this, "Yurish, yugurish va mashqlar", 16f, weight = 700))
-        if (workouts.isEmpty()) list.addView(Ui.label(this, "Bu kuni yozilmagan.", 14f, R.color.text_second))
+        list.addView(Ui.label(this, tr("Yurish, yugurish va mashqlar"), 16f, weight = 700))
+        if (workouts.isEmpty()) list.addView(Ui.label(this, tr("Bu kuni yozilmagan."), 14f, R.color.text_second))
         for (workout in workouts) list.addView(row(workout))
         body.addView(list)
         body.addView(Ui.gap(this, 10))
         val known = day.optBoolean("body_known", true)
         body.addView(Ui.label(this,
-            "Hisob uchun: vazn ${day.optInt("weight_kg")} kg, boʻy ${day.optInt("height_cm")} sm" + if (known) "." else " (yoshga koʻra oʻrtacha).",
+            tr("Hisob uchun: vazn {0} kg, boʻy {1} sm", day.optInt("weight_kg"), day.optInt("height_cm")) + if (known) "." else tr(" (yoshga koʻra oʻrtacha)."),
             13f, R.color.text_second))
         if (!known) body.addView(Ui.label(this, Days.bodyNote(who), 13f, R.color.text_second))
         if (who == HealthSync.PARENT) {
             body.addView(Ui.gap(this, 12))
-            body.addView(Ui.button(this, "Kun davomidagi yoʻl (joylashuv)", primary = false) {
+            body.addView(Ui.button(this, tr("Kun davomidagi yoʻl (joylashuv)"), primary = false) {
                 startActivity(Intent(this, uz.famillyapp.parent.RouteActivity::class.java).putExtra("child", child).putExtra("name", name).putExtra("family", family))
             })
         }
@@ -168,12 +170,12 @@ class DayActivity : BaseActivity() {
         val seconds = workout.optInt("seconds")
         val metres = workout.optInt("distance_m").toDouble()
         val line = when {
-            run -> "${Format.km(metres)} km · ${Format.clock(seconds)} · ${Format.pace(seconds, metres)} /km"
-            exercise?.timed == true -> "$seconds soniya"
-            else -> "${workout.optInt("count")} marta"
+            run -> tr("{0} km · {1} · {2} /km", Format.km(metres), Format.clock(seconds), Format.pace(seconds, metres))
+            exercise?.timed == true -> tr("{0} soniya", seconds)
+            else -> tr("{0} marta", workout.optInt("count"))
         } + when (workout.optString("method")) {
-            "camera" -> " · kamera sanadi"
-            "manual" -> " · qoʻlda"
+            "camera" -> tr(" · kamera sanadi")
+            "manual" -> tr(" · qoʻlda")
             else -> ""
         }
         val row = LinearLayout(this).apply {
@@ -190,8 +192,8 @@ class DayActivity : BaseActivity() {
         words.addView(Ui.label(this, title, 15f, weight = 700))
         words.addView(Ui.label(this, line, 13f, R.color.text_second))
         row.addView(words, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        row.addView(Ui.label(this, "${workout.optInt("kcal")} kkal", 14f, R.color.saffron_text, weight = 700))
-        row.contentDescription = "$title. $line. ${workout.optInt("kcal")} kilokaloriya"
+        row.addView(Ui.label(this, tr("{0} kkal", workout.optInt("kcal")), 14f, R.color.saffron_text, weight = 700))
+        row.contentDescription = tr("{0}. {1}. {2} kilokaloriya", title, line, workout.optInt("kcal"))
         return row
     }
 }

@@ -83,6 +83,7 @@
     </queries>
 
     <application
+        android:name=".BirgaApp"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
@@ -212,6 +213,15 @@
         <receiver
             android:name=".health.StepsReceiver"
             android:exported="false" />
+
+        <!-- ===== Bogʻcha va maktab (kinder/): the parent's card and the teacher's part (0.12) ===== -->
+        <activity android:name=".kinder.KinderActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".kinder.WriteActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".kinder.ThreadActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".kinder.TeacherActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".kinder.GroupActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
+        <activity android:name=".kinder.InboxActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
+        <activity android:name=".kinder.TeacherProfileActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
 
         <!-- ===== A parent's (or grandparent's) phone ===== -->
         <activity android:name=".parent.MainActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />

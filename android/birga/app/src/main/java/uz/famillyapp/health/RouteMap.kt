@@ -1,5 +1,7 @@
 package uz.famillyapp.health
 
+import uz.famillyapp.tr
+
 import uz.famillyapp.R
 import uz.famillyapp.lib.Maps
 
@@ -116,7 +118,7 @@ class RouteView(context: Context) : View(context) {
     fun show(routes: List<List<RoutePoint>>, live: Boolean) {
         this.routes = routes.filter { it.isNotEmpty() }
         this.live = live
-        contentDescription = if (this.routes.isEmpty()) "Yoʻl hali yoʻq" else "Yugurish yoʻli: ${Format.km(this.routes.sumOf { Route.length(it) })} km"
+        contentDescription = if (this.routes.isEmpty()) tr("Yoʻl hali yoʻq") else tr("Yugurish yoʻli: {0} km", Format.km(this.routes.sumOf { Route.length(it) }))
         invalidate()
     }
 
@@ -173,6 +175,6 @@ class RouteView(context: Context) : View(context) {
         val base = h - 10 * density
         canvas.drawLine(margin, base, margin + bar, base, grid.apply { strokeWidth = 2 * density })
         grid.strokeWidth = density
-        canvas.drawText(if (metres >= 1000) "${metres / 1000} km" else "$metres m", margin, base - 4 * density, label)
+        canvas.drawText(if (metres >= 1000) tr("{0} km", metres / 1000) else "$metres m", margin, base - 4 * density, label)
     }
 }

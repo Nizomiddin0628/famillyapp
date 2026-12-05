@@ -1,5 +1,7 @@
 package uz.famillyapp.parent
 
+import uz.famillyapp.tr
+
 import uz.famillyapp.BaseActivity
 import uz.famillyapp.R
 import uz.famillyapp.Ui
@@ -80,7 +82,7 @@ abstract class Screen : BaseActivity() {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 if (!Session.signedIn(this) && needsSignIn()) {
                     // The sign-in ended (refused by the server): back to the sign-in screen.
-                    carried = "Bu telefondagi kirish tugagan. Qaytadan kiring."
+                    carried = tr("Bu telefondagi kirish tugagan. Qaytadan kiring.")
                     toSignIn()
                     return@runOnUiThread
                 }
@@ -177,10 +179,10 @@ abstract class Screen : BaseActivity() {
      */
     protected fun tabs(current: Tab, extras: () -> List<Pair<String, String>>) {
         val places = listOf(
-            Triple(Tab.HOME, "Asosiy", R.drawable.ic_home),
-            Triple(Tab.TASKS, "Vazifalar", R.drawable.ic_tasks),
-            Triple(Tab.FAMILY, "Oila", R.drawable.ic_family),
-            Triple(Tab.PROFILE, "Profil", R.drawable.ic_person),
+            Triple(Tab.HOME, tr("Asosiy"), R.drawable.ic_home),
+            Triple(Tab.TASKS, tr("Vazifalar"), R.drawable.ic_tasks),
+            Triple(Tab.FAMILY, tr("Oila"), R.drawable.ic_family),
+            Triple(Tab.PROFILE, tr("Profil"), R.drawable.ic_person),
         )
         Ui.menu(this, page, places.map { (tab, name, icon) -> Ui.Place(name, icon, tab == current) { go(current, tab, extras) } })
         menuShown = true
@@ -200,7 +202,7 @@ abstract class Screen : BaseActivity() {
         val given = extras()
         // The profile is the adult's own: it needs no family. The other two show the family's.
         if (target != Tab.PROFILE && given.none { it.first == "family" && it.second.isNotEmpty() }) {
-            notice("Avval oila yarating yoki taklif kodi bilan qoʻshiling.")
+            notice(tr("Avval oila yarating yoki taklif kodi bilan qoʻshiling."))
             return
         }
         val screen = when (target) {
@@ -230,7 +232,7 @@ abstract class Screen : BaseActivity() {
     protected fun loading(heading: String, back: Boolean = true) {
         clear()
         title(heading, back)
-        page.addView(text("Yuklanmoqda…", 15f, R.color.text_second))
+        page.addView(text(tr("Yuklanmoqda…"), 15f, R.color.text_second))
     }
 
     /** The first answer did not come: the reason and a way to try again. */
@@ -241,7 +243,7 @@ abstract class Screen : BaseActivity() {
         val detail = Texts.detail(reply)
         if (detail.isNotEmpty()) page.addView(text(detail, 12f, R.color.text_second).apply { setPadding(0, Ui.dp(this@Screen, 6), 0, 0) })
         gap(14)
-        page.addView(Ui.button(this, "Qayta urinish") { retry() })
+        page.addView(Ui.button(this, tr("Qayta urinish")) { retry() })
     }
 
     protected fun title(text: String, back: Boolean = true) {
@@ -254,7 +256,7 @@ abstract class Screen : BaseActivity() {
                 setImageResource(R.drawable.ic_back)
                 scaleType = ImageView.ScaleType.CENTER
                 background = Ui.rounded(this@Screen, R.color.card, 22)
-                contentDescription = "Orqaga"
+                contentDescription = tr("Orqaga")
             }
             Ui.tap(button, 22) { finish() }
             row.addView(button, LinearLayout.LayoutParams(Ui.dp(this, 44), Ui.dp(this, 44)))
@@ -386,7 +388,7 @@ abstract class Screen : BaseActivity() {
         try {
             startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(address)))
         } catch (e: Exception) {
-            notice("Brauzer topilmadi. Manzil: $address", error = true)
+            notice(tr("Brauzer topilmadi. Manzil: {0}", address), error = true)
         }
     }
 
@@ -468,7 +470,7 @@ abstract class Screen : BaseActivity() {
         AlertDialog.Builder(this)
             .setMessage(question)
             .setPositiveButton(yes) { _, _ -> onYes() }
-            .setNegativeButton("Bekor qilish", null)
+            .setNegativeButton(tr("Bekor qilish"), null)
             .show()
     }
 
@@ -483,7 +485,7 @@ abstract class Screen : BaseActivity() {
             .setMessage(question)
             .setView(box)
             .setPositiveButton(yes) { _, _ -> onText(input.text.toString().trim()) }
-            .setNegativeButton("Bekor qilish", null)
+            .setNegativeButton(tr("Bekor qilish"), null)
             .create()
         // The question is only its field: the keyboard comes up with it.
         dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)

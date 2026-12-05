@@ -1,5 +1,5 @@
 // Counting with the camera (health/PoseRules.kt), on made-up frames of the body's joints. Not part of the app:
-//   kotlinc app/src/main/java/uz/famillyapp/health/PoseRules.kt checks/PoseTest.kt -d out && kotlin -cp out PoseTestKt
+//   kotlinc app/src/main/java/uz/famillyapp/L.kt app/src/main/java/uz/famillyapp/health/PoseRules.kt checks/PoseTest.kt -d out && kotlin -cp out PoseTestKt
 
 import uz.famillyapp.health.Joint
 import uz.famillyapp.health.Joints

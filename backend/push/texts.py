@@ -49,6 +49,57 @@ TEXTS = {
 }
 
 
+# Bog'cha va maktab (0.10.0). To the teacher:
+TEXTS.update({
+    "kinder_join": {
+        "uz": ("Guruhga qoʻshilish soʻrovi", "{child} ({parent}) «{group}» guruhiga qoʻshilmoqchi. Ilovada tasdiqlang."),
+        "ru": ("Заявка в группу", "{child} ({parent}) хочет в группу «{group}». Подтвердите в приложении."),
+        "en": ("A request to join", "{child} ({parent}) wants to join «{group}». Approve it in the app."),
+    },
+    "kinder_note": {
+        "uz": ("{child}: {kind}", "{text}"),
+        "ru": ("{child}: {kind}", "{text}"),
+        "en": ("{child}: {kind}", "{text}"),
+    },
+    "kinder_parent_message": {
+        "uz": ("{child} ota-onasidan xabar", "{text}"),
+        "ru": ("Сообщение от родителей {child}", "{text}"),
+        "en": ("A message from {child}'s parents", "{text}"),
+    },
+    # To the family:
+    "kinder_approved": {
+        "uz": ("{child} guruhga qoʻshildi", "{group}: endi tarbiyachiga yozishingiz mumkin."),
+        "ru": ("{child} в группе", "{group}: теперь можно писать воспитателю."),
+        "en": ("{child} joined the group", "{group}: you can write to the teacher now."),
+    },
+    "kinder_reply": {
+        "uz": ("{teacher} javob berdi", "{child}: {text}"),
+        "ru": ("{teacher} ответил(а)", "{child}: {text}"),
+        "en": ("{teacher} replied", "{child}: {text}"),
+    },
+    "kinder_given": {
+        "uz": ("{child}ga dori berildi", "{medicine}, {time}"),
+        "ru": ("{child}: лекарство дано", "{medicine}, {time}"),
+        "en": ("{child} was given the medicine", "{medicine}, {time}"),
+    },
+    "kinder_arrived": {
+        "uz": ("{child} keldi", "{group}, {time}"),
+        "ru": ("{child} пришёл(ла)", "{group}, {time}"),
+        "en": ("{child} arrived", "{group}, {time}"),
+    },
+    "kinder_left": {
+        "uz": ("{child}ni olib ketishdi", "{who} · {time}"),
+        "ru": ("{child} забрали", "{who} · {time}"),
+        "en": ("{child} was picked up", "{who} · {time}"),
+    },
+    "kinder_announcement": {
+        "uz": ("{group}: eʼlon", "{text}"),
+        "ru": ("{group}: объявление", "{text}"),
+        "en": ("{group}: announcement", "{text}"),
+    },
+})
+
+
 def render(kind: str, language: str, params: dict) -> tuple[str, str]:
     variants = TEXTS[kind]
     title, body = variants.get(language) or variants["uz"]

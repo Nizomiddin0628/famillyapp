@@ -29,6 +29,9 @@ ALL_ADULTS = ("parent", "guardian")
 
 # Android notification channel per kind; the parent app creates these channels.
 CHANNELS = {"sos": "sos", "submission_new": "tasks", "reward_reached": "tasks"}
+for _kind in ("kinder_join", "kinder_note", "kinder_parent_message", "kinder_approved", "kinder_reply", "kinder_given",
+              "kinder_arrived", "kinder_left", "kinder_announcement"):
+    CHANNELS[_kind] = "kinder"
 
 # The adult's own switch for each kind (Profil, Bildirishnomalar). A kind that is not here, SOS
 # above all, has no switch and always comes.
@@ -41,6 +44,12 @@ SWITCHES = {
     "reward_reached": "notify_rewards",
     "device_pending": "notify_pairing",
     "member_joined": "notify_members",
+    "kinder_reply": "notify_kinder",
+    "kinder_given": "notify_kinder",
+    "kinder_arrived": "notify_kinder",
+    "kinder_left": "notify_kinder",
+    "kinder_announcement": "notify_kinder",
+    "kinder_approved": "notify_kinder",
 }
 QUIET_FROM, QUIET_UNTIL = 22, 7
 
@@ -145,6 +154,33 @@ def notify_parents(family_id, kind: str, params: dict, *, roles=PARENTS, data=No
                 title=title,
                 body=body,
                 high_priority=kind == "sos",
+                channel=CHANNELS.get(kind, "alerts"),
+            )
+        )
+    deliver(messages)
+
+
+def notify_users(user_ids, kind: str, params: dict, *, data=None) -> None:
+    """A notification to these adults (a group's teachers, say), whatever family they are in."""
+    from accounts.models import AuthSession
+
+    sessions = (
+        AuthSession.objects.filter(revoked_at__isnull=True, user__is_active=True, user_id__in=list(user_ids))
+        .exclude(fcm_token="")
+        .select_related("user")
+    )
+    messages, seen = [], set()
+    for session in sessions:
+        if session.fcm_token in seen:
+            continue
+        seen.add(session.fcm_token)
+        title, body = render(kind, session.user.language, params)
+        messages.append(
+            Message(
+                token=session.fcm_token,
+                data={"kind": kind, **(data or {})},
+                title=title,
+                body=body,
                 channel=CHANNELS.get(kind, "alerts"),
             )
         )

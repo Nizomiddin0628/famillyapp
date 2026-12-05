@@ -1,5 +1,7 @@
 package uz.famillyapp.parent
 
+import uz.famillyapp.tr
+
 import uz.famillyapp.R
 import uz.famillyapp.Ui
 
@@ -21,36 +23,36 @@ class SupportActivity : Screen() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         kind = intent.getStringExtra("kind") ?: "question"
-        title("Yordam va fikr")
-        page.addView(text("Savolingiz, ishlamayotgan narsa yoki gʻoyangizni yozing. Jamoa oʻqiydi va javob beradi.", 15f, R.color.text_second))
+        title(tr("Yordam va fikr"))
+        page.addView(text(tr("Savolingiz, ishlamayotgan narsa yoki gʻoyangizni yozing. Jamoa oʻqiydi va javob beradi."), 15f, R.color.text_second))
         gap(14)
         val card = Ui.card(this, radiusDp = 28)
-        card.addView(text("Nima haqida", 13f, R.color.text_second, 600))
+        card.addView(text(tr("Nima haqida"), 13f, R.color.text_second, 600))
         card.addView(Ui.gap(this, 6))
         kinds = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         card.addView(kinds)
         drawKinds()
         card.addView(Ui.gap(this, 14))
-        card.addView(text("Xabar", 13f, R.color.text_second, 600))
+        card.addView(text(tr("Xabar"), 13f, R.color.text_second, 600))
         card.addView(Ui.gap(this, 6))
-        message = longField("Masalan: bola telefonida bloklash kech ishlayapti", intent.getStringExtra("message").orEmpty())
+        message = longField(tr("Masalan: bola telefonida bloklash kech ishlayapti"), intent.getStringExtra("message").orEmpty())
         card.addView(message)
         card.addView(Ui.gap(this, 14))
-        card.addView(text("Qanday bogʻlanaylik (ixtiyoriy)", 13f, R.color.text_second, 600))
+        card.addView(text(tr("Qanday bogʻlanaylik (ixtiyoriy)"), 13f, R.color.text_second, 600))
         card.addView(Ui.gap(this, 6))
-        contact = field("Telegram yoki boshqa telefon raqami")
+        contact = field(tr("Telegram yoki boshqa telefon raqami"))
         card.addView(contact)
         card.addView(Ui.gap(this, 6))
-        card.addView(text("Boʻsh qoldirsangiz, hisobingizdagi raqamga javob beramiz.", 12f, R.color.text_second))
+        card.addView(text(tr("Boʻsh qoldirsangiz, hisobingizdagi raqamga javob beramiz."), 12f, R.color.text_second))
         page.addView(card)
         gap(14)
-        send = Ui.button(this, "Yuborish") { submit() }
+        send = Ui.button(this, tr("Yuborish")) { submit() }
         page.addView(send)
     }
 
     private fun drawKinds() {
         kinds.removeAllViews()
-        kinds.addView(choices(listOf("question" to "Savol", "problem" to "Muammo", "idea" to "Gʻoya"), kind) {
+        kinds.addView(choices(listOf("question" to tr("Savol"), "problem" to tr("Muammo"), "idea" to tr("Gʻoya")), kind) {
             kind = it
             drawKinds()
         })
@@ -59,20 +61,20 @@ class SupportActivity : Screen() {
     private fun submit() {
         val text = message.text.toString().trim()
         if (text.length < 5) {
-            notice("Xabarni yozing", error = true)
+            notice(tr("Xabarni yozing"), error = true)
             return
         }
         val body = JSONObject()
             .put("kind", kind)
             .put("message", text.take(2000))
             .put("contact", contact.text.toString().trim().take(100))
-            .put("app_version", "ota-ona ${Config.APP_VERSION}")
+            .put("app_version", "ota-ona ${Config.APP_VERSION}")  // for the team, not translated
             .put("phone_model", "${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}".take(80))
         if (family.isNotEmpty()) body.put("family", family)
-        Ui.busy(send, true, "Yuborilmoqda…")
+        Ui.busy(send, true, tr("Yuborilmoqda…"))
         call("POST", "support/", body) { reply ->
-            Ui.busy(send, false, "Yuborish")
-            if (!failed(reply)) finishWith("Rahmat! Xabaringiz jamoaga yetdi.")
+            Ui.busy(send, false, tr("Yuborish"))
+            if (!failed(reply)) finishWith(tr("Rahmat! Xabaringiz jamoaga yetdi."))
         }
     }
 }

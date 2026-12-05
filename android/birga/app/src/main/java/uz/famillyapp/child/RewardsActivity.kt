@@ -1,5 +1,7 @@
 package uz.famillyapp.child
 
+import uz.famillyapp.tr
+
 import uz.famillyapp.BaseActivity
 import uz.famillyapp.R
 import uz.famillyapp.Ui
@@ -19,14 +21,14 @@ class RewardsActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val page = Ui.page(this)
-        page.addView(Ui.label(this, getString(R.string.rewards_title), 24f, heading = true))
+        page.addView(Ui.label(this, tr("Ballar va sovgʻalar"), 24f, heading = true))
         page.addView(Ui.gap(this, 16))
 
         val card = Ui.card(this, R.color.saffron_tint, radiusDp = 28)
-        card.addView(Ui.label(this, getString(R.string.points_title), 14f, R.color.text_second, weight = 500))
+        card.addView(Ui.label(this, tr("Ballaring"), 14f, R.color.text_second, weight = 500))
         balance = Ui.label(this, "0", 44f, heading = true)
         card.addView(balance)
-        card.addView(Ui.label(this, getString(R.string.rewards_hint), 14f, R.color.text_second))
+        card.addView(Ui.label(this, tr("Vazifani bajarsang, ota-onang tasdiqlagach ball qoʻshiladi. Ball yetganda sovgʻani ota-onang beradi."), 14f, R.color.text_second))
         page.addView(card)
         page.addView(Ui.gap(this, 16))
 
@@ -52,7 +54,7 @@ class RewardsActivity : BaseActivity() {
         val rewards = Lists.rewards(json)
         if (rewards.isEmpty()) {
             val empty = Ui.card(this)
-            empty.addView(Ui.label(this, getString(R.string.points_none), 15f, R.color.text_second))
+            empty.addView(Ui.label(this, tr("Ota-onang hali sovgʻa qoʻshmagan"), 15f, R.color.text_second))
             list.addView(empty)
             return
         }
@@ -74,7 +76,7 @@ class RewardsActivity : BaseActivity() {
         val given = reward.status == "given"
         val card = Ui.card(this, if (given) R.color.bg else R.color.card)
         card.addView(Ui.label(this, reward.title, 17f, if (given) R.color.text_second else R.color.text, weight = 600))
-        card.addView(Ui.label(this, getString(R.string.reward_cost, reward.cost), 14f, R.color.text_second))
+        card.addView(Ui.label(this, tr("{0} ball", reward.cost), 14f, R.color.text_second))
         if (!given) {
             val bar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
                 max = 1000
@@ -91,9 +93,9 @@ class RewardsActivity : BaseActivity() {
             )
         }
         val (line, color) = when (reward.status) {
-            "reached" -> getString(R.string.reward_reached) to R.color.teal
-            "given" -> getString(R.string.reward_given) to R.color.text_second
-            else -> getString(R.string.reward_left, reward.needed) to R.color.text
+            "reached" -> tr("Yetding! Ota-onangga ayt") to R.color.teal
+            "given" -> tr("Olingan") to R.color.text_second
+            else -> tr("Yana {0} ball kerak", reward.needed) to R.color.text
         }
         card.addView(Ui.label(this, line, 15f, color, weight = 600))
         return card

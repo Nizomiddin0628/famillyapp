@@ -1,5 +1,7 @@
 package uz.famillyapp.child
 
+import uz.famillyapp.tr
+
 import uz.famillyapp.BaseActivity
 import uz.famillyapp.R
 import uz.famillyapp.Ui
@@ -77,7 +79,7 @@ class MainActivity : BaseActivity() {
 
         // --- Screen time ---
         val time = Ui.card(this, radiusDp = 28)
-        time.addView(Ui.label(this, getString(R.string.time_card_title), 14f, R.color.text_second, weight = 500))
+        time.addView(Ui.label(this, tr("Bugungi ekran vaqti"), 14f, R.color.text_second, weight = 500))
         usedView = Ui.label(this, "", 34f, heading = true).apply { setPadding(0, Ui.dp(this@MainActivity, 6), 0, 0) }
         time.addView(usedView)
         limitView = Ui.label(this, "", 15f, R.color.text_second)
@@ -98,7 +100,7 @@ class MainActivity : BaseActivity() {
         page.addView(Ui.gap(this, 20))
 
         // --- Today's tasks ---
-        page.addView(Ui.label(this, getString(R.string.tasks_title), 19f, heading = true))
+        page.addView(Ui.label(this, tr("Bugungi vazifalar"), 19f, heading = true))
         page.addView(Ui.gap(this, 10))
         tasksBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         page.addView(tasksBox)
@@ -107,18 +109,18 @@ class MainActivity : BaseActivity() {
         // --- Points ---
         val points = Ui.card(this, R.color.saffron_tint, radiusDp = 28)
         Ui.tap(points, 28) { startActivity(Intent(this@MainActivity, RewardsActivity::class.java)) }
-        points.addView(Ui.label(this, getString(R.string.points_title), 14f, R.color.text_second, weight = 500))
+        points.addView(Ui.label(this, tr("Ballaring"), 14f, R.color.text_second, weight = 500))
         pointsView = Ui.label(this, "0", 34f, heading = true)
         points.addView(pointsView)
         nextRewardView = Ui.label(this, "", 15f)
         points.addView(nextRewardView)
         points.addView(Ui.gap(this, 6))
-        points.addView(Ui.label(this, getString(R.string.points_open) + "  ›", 14f, R.color.brand, weight = 600))
+        points.addView(Ui.label(this, tr("Sovgʻalarni koʻrish") + "  ›", 14f, R.color.brand, weight = 600))
         page.addView(points)
         page.addView(Ui.gap(this, 12))
 
         // --- SOS ---
-        sosButton = Ui.label(this, getString(R.string.sos_button), 30f, R.color.on_brand, heading = true, weight = 800).apply {
+        sosButton = Ui.label(this, tr("SOS"), 30f, R.color.on_brand, heading = true, weight = 800).apply {
             gravity = Gravity.CENTER
             minHeight = Ui.dp(this@MainActivity, 72)
             background = Ui.rounded(this@MainActivity, R.color.danger, 22)
@@ -126,7 +128,7 @@ class MainActivity : BaseActivity() {
         }
         page.addView(sosButton)
         page.addView(
-            Ui.label(this, getString(R.string.sos_hint), 13f, R.color.text_second).apply {
+            Ui.label(this, tr("Xavf boʻlsa yoki yordam kerak boʻlsa bos"), 13f, R.color.text_second).apply {
                 gravity = Gravity.CENTER
                 setPadding(0, Ui.dp(this@MainActivity, 6), 0, 0)
             },
@@ -142,24 +144,27 @@ class MainActivity : BaseActivity() {
         page.addView(state)
         page.addView(Ui.gap(this, 12))
 
-        page.addView(Ui.button(this, getString(R.string.about_button)) { startActivity(Intent(this, AboutActivity::class.java)) })
+        page.addView(Ui.button(this, tr("Ota-onam nimani koʻradi")) { startActivity(Intent(this, AboutActivity::class.java)) })
         page.addView(Ui.gap(this, 10))
-        page.addView(Ui.button(this, getString(R.string.perms_button), primary = false) {
+        page.addView(Ui.button(this, tr("Ruxsatlar"), primary = false) {
             startActivity(Intent(this, SetupActivity::class.java).putExtra(SetupActivity.EXTRA_REVIEW, true))
         })
+        page.addView(Ui.gap(this, 10))
+        // The child's own language (0.12): the screens, the protection notice and the reminders.
+        page.addView(Ui.button(this, tr("Til: {0}", uz.famillyapp.Lang.name(uz.famillyapp.Lang.chosen(this))), primary = false) { pickLanguage() })
 
         // Until the pilot is over the journal is how we learn what each phone model does to the service.
         page.addView(Ui.gap(this, 24))
-        page.addView(Ui.label(this, getString(R.string.testing_title), 13f, R.color.text_second, weight = 600))
+        page.addView(Ui.label(this, tr("Sinov uchun"), 13f, R.color.text_second, weight = 600))
         page.addView(Ui.gap(this, 6))
-        page.addView(Ui.button(this, getString(R.string.journal_button), primary = false) { shareJournal() })
+        page.addView(Ui.button(this, tr("Jurnalni yuborish"), primary = false) { shareJournal() })
         page.addView(Ui.gap(this, 10))
         if (uz.famillyapp.Dev.on(this)) {
-            page.addView(Ui.button(this, getString(R.string.dev_button), primary = false) { uz.famillyapp.Dev.open(this) })
+            page.addView(Ui.button(this, tr("Sinov rejimi: kim boʻlib koʻrish"), primary = false) { uz.famillyapp.Dev.open(this) })
             page.addView(Ui.gap(this, 10))
         }
         page.addView(
-            Ui.label(this, getString(R.string.version_line, Config.APP_VERSION), 12f, R.color.text_second).apply {
+            Ui.label(this, tr("Versiya {0}", Config.APP_VERSION), 12f, R.color.text_second).apply {
                 gravity = Gravity.CENTER
             },
         )
@@ -205,7 +210,7 @@ class MainActivity : BaseActivity() {
             finish()
             return
         }
-        hello.text = getString(R.string.home_hello, Store.childName(this))
+        hello.text = tr("Salom, {0}!", Store.childName(this))
         val rules = Store.rules(this)
         val now = TrueTime.now(System.currentTimeMillis(), SystemClock.elapsedRealtime())
         val used = if (GuardService.isRunning) GuardService.usedSeconds else 0
@@ -214,30 +219,30 @@ class MainActivity : BaseActivity() {
         val limit = rules?.let { Decider.limitSeconds(it, now) }
         val locked = rules?.lockedUntil?.takeIf { it > now }
         if (limit == null) {
-            limitView.text = getString(R.string.time_no_limit)
+            limitView.text = tr("Bugun cheklov yoʻq")
             bar.progress = 0
             leftView.text = ""
         } else {
-            limitView.text = getString(R.string.time_of_limit, duration(limit))
+            limitView.text = tr("{0} dan", duration(limit))
             bar.progress = if (limit == 0) 1000 else (used.toLong() * 1000 / limit).toInt().coerceIn(0, 1000)
             val left = limit - used
-            leftView.text = if (left > 0) getString(R.string.time_left, duration(left)) else getString(R.string.time_up)
+            leftView.text = if (left > 0) tr("{0} qoldi", duration(left)) else tr("Bugungi vaqt tugadi")
             leftView.setTextColor(getColor(if (left > 0) R.color.text else R.color.danger))
         }
         val bonus = if (rules != null && rules.date == Decider.today(rules.zone, now)) rules.bonusMinutes else 0
-        bonusView.text = if (bonus > 0) getString(R.string.time_bonus, bonus) else ""
+        bonusView.text = if (bonus > 0) tr("Vazifalar uchun qoʻshimcha: +{0} daqiqa", bonus) else ""
 
         stateView.text = when {
-            !GuardService.isRunning -> getString(R.string.state_service_off)
-            rules == null -> getString(R.string.state_no_rules)
-            locked != null -> getString(R.string.state_locked, clock(locked, rules.zone))
-            else -> getString(R.string.state_on)
+            !GuardService.isRunning -> tr("Himoya ishlamayapti. Ilovani yopib, qayta oching.")
+            rules == null -> tr("Qoidalar hali yuklanmadi. Internetni tekshiring.")
+            locked != null -> tr("Telefon {0} gacha qulflangan", clock(locked, rules.zone))
+            else -> tr("Himoya yoqilgan")
         }
         val contact = Store.getLong(this, Store.LAST_CONTACT)
         contactView.text = if (contact == 0L) {
-            getString(R.string.last_contact_never)
+            tr("Server bilan hali aloqa boʻlmadi")
         } else {
-            getString(R.string.last_contact, SimpleDateFormat("dd.MM HH:mm", Locale.US).format(Date(contact)))
+            tr("Server bilan oxirgi aloqa: {0}", SimpleDateFormat("dd.MM HH:mm", Locale.US).format(Date(contact)))
         }
 
         val uptime = SystemClock.elapsedRealtime()
@@ -265,7 +270,7 @@ class MainActivity : BaseActivity() {
         tasksBox.removeAllViews()
         if (tasks.isEmpty()) {
             val empty = Ui.card(this)
-            empty.addView(Ui.label(this, getString(R.string.tasks_empty), 15f, R.color.text_second))
+            empty.addView(Ui.label(this, tr("Bugun vazifa yoʻq. Ota-onang vazifa bersa, shu yerda chiqadi."), 15f, R.color.text_second))
             tasksBox.addView(empty)
         }
         for (task in tasks) {
@@ -279,9 +284,9 @@ class MainActivity : BaseActivity() {
         val reached = open.firstOrNull { it.status == "reached" }
         val next = open.filter { it.status == "active" }.minByOrNull { it.needed }
         nextRewardView.text = when {
-            reached != null -> getString(R.string.points_reached, reached.title)
-            next != null -> getString(R.string.points_next, next.title, next.needed)
-            else -> getString(R.string.points_none)
+            reached != null -> tr("«{0}» ga yetding! Ota-onangga ayt.", reached.title)
+            next != null -> tr("«{0}» uchun yana {1} ball", next.title, next.needed)
+            else -> tr("Ota-onang hali sovgʻa qoʻshmagan")
         }
     }
 
@@ -305,20 +310,20 @@ class MainActivity : BaseActivity() {
         }
         text.addView(Ui.label(this, task.title, 17f, weight = 600))
         val reward = if (task.bonusMinutes > 0) {
-            getString(R.string.task_points_minutes, task.points, task.bonusMinutes)
+            tr("+{0} ball · +{1} daqiqa", task.points, task.bonusMinutes)
         } else {
-            getString(R.string.task_points, task.points)
+            tr("+{0} ball", task.points)
         }
         text.addView(Ui.label(this, reward, 14f, R.color.text_second))
         row.addView(text, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         card.addView(row)
 
         val status: Pair<String, Int>? = when {
-            sending -> getString(R.string.task_sending) to R.color.text_second
-            task.status == "pending" -> getString(R.string.task_pending) to R.color.brand
-            task.status == "approved" -> getString(R.string.task_approved, task.pointsAwarded) to R.color.teal
-            task.status == "rejected" && task.note.isNotEmpty() -> getString(R.string.task_rejected_note, task.note) to R.color.danger
-            task.status == "rejected" -> getString(R.string.task_rejected) to R.color.danger
+            sending -> tr("Yuborilmoqda…") to R.color.text_second
+            task.status == "pending" -> tr("Ota-onang tekshiryapti") to R.color.brand
+            task.status == "approved" -> tr("Tasdiqlandi: +{0} ball", task.pointsAwarded) to R.color.teal
+            task.status == "rejected" && task.note.isNotEmpty() -> tr("Qaytarildi: {0}", task.note) to R.color.danger
+            task.status == "rejected" -> tr("Qaytarildi. Yana bir bor bajarib koʻr.") to R.color.danger
             else -> null
         }
         if (status != null) {
@@ -329,7 +334,7 @@ class MainActivity : BaseActivity() {
         if (canHandIn && task.exercise.isNotEmpty()) {
             // An exercise is handed in by counting it: the phone does that on the next screen.
             card.addView(Ui.gap(this, 12))
-            card.addView(Ui.button(this, getString(R.string.task_exercise_button)) {
+            card.addView(Ui.button(this, tr("Boshlash: kamera sanaydi")) {
                 startActivity(
                     Intent(this, uz.famillyapp.health.ExerciseActivity::class.java)
                         .putExtra(uz.famillyapp.health.ExerciseActivity.EXTRA_CODE, task.exercise)
@@ -343,9 +348,9 @@ class MainActivity : BaseActivity() {
         } else if (canHandIn) {
             card.addView(Ui.gap(this, 12))
             val label = when {
-                task.status == "rejected" -> getString(R.string.task_again_button)
-                task.requiresPhoto -> getString(R.string.task_photo_button)
-                else -> getString(R.string.task_done_button)
+                task.status == "rejected" -> tr("Qayta yuborish")
+                task.requiresPhoto -> tr("Rasmga olish")
+                else -> tr("Bajardim")
             }
             card.addView(Ui.button(this, label) {
                 if (task.requiresPhoto) takePhoto(task, day) else Sync.submit(this, task.id, task.title, day, "")
@@ -377,7 +382,7 @@ class MainActivity : BaseActivity() {
         @Suppress("DEPRECATION")
         val cameras = packageManager.queryIntentActivities(capture, 0).map { it.activityInfo.packageName }.toSet()
         if (cameras.isEmpty()) {
-            Toast.makeText(this, getString(R.string.no_camera), Toast.LENGTH_LONG).show()
+            Toast.makeText(this, tr("Bu telefonda kamera ilovasi topilmadi"), Toast.LENGTH_LONG).show()
             return
         }
         // Since 0.9 the app may use the camera itself (counting exercises), so its manifest asks for
@@ -398,7 +403,7 @@ class MainActivity : BaseActivity() {
             startActivityForResult(capture, REQUEST_PHOTO)
         } catch (e: Exception) {
             GuardService.endPass()
-            Toast.makeText(this, getString(R.string.no_camera), Toast.LENGTH_LONG).show()
+            Toast.makeText(this, tr("Bu telefonda kamera ilovasi topilmadi"), Toast.LENGTH_LONG).show()
         }
     }
 
@@ -410,7 +415,7 @@ class MainActivity : BaseActivity() {
         if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
             takePhoto(waiting.first, waiting.second)
         } else {
-            Toast.makeText(this, getString(R.string.photo_needs_camera), Toast.LENGTH_LONG).show()
+            Toast.makeText(this, tr("Rasm olish uchun kameraga ruxsat ber. Soʻralmasa: Sozlamalar → Ilovalar → Birga → Ruxsatlar → Kamera."), Toast.LENGTH_LONG).show()
         }
     }
 
@@ -433,7 +438,7 @@ class MainActivity : BaseActivity() {
                 Sync.submit(app, note.optString("task"), note.optString("title"), note.optString("date"), name)
             } else {
                 file.delete()
-                runOnUiThread { Toast.makeText(app, getString(R.string.photo_failed), Toast.LENGTH_LONG).show() }
+                runOnUiThread { Toast.makeText(app, tr("Rasm saqlanmadi. Yana bir bor urinib koʻr."), Toast.LENGTH_LONG).show() }
             }
             runOnUiThread {
                 shownLists = ""
@@ -447,31 +452,31 @@ class MainActivity : BaseActivity() {
     private fun askSos() {
         if (sosBusy) return
         AlertDialog.Builder(this)
-            .setTitle(getString(R.string.sos_confirm_title))
-            .setMessage(getString(R.string.sos_confirm_body))
-            .setPositiveButton(getString(R.string.sos_send)) { _, _ -> sendSos() }
-            .setNegativeButton(getString(R.string.cancel), null)
+            .setTitle(tr("SOS yuborilsinmi?"))
+            .setMessage(tr("Ota-onangga darhol xabar boradi. Joylashuvga ruxsat bergan boʻlsang, qayerdaliging ham."))
+            .setPositiveButton(tr("Yuborish")) { _, _ -> sendSos() }
+            .setNegativeButton(tr("Bekor qilish"), null)
             .show()
     }
 
     private fun sendSos() {
         sosBusy = true
-        sosButton.text = getString(R.string.sos_sending)
+        sosButton.text = tr("Yuborilmoqda…")
         val app = applicationContext
         Thread {
             val location = Places.current(app, 6_000)
             Sync.sos(app, location) { sent ->
                 runOnUiThread {
                     sosBusy = false
-                    sosButton.text = getString(R.string.sos_button)
+                    sosButton.text = tr("SOS")
                     if (isFinishing) return@runOnUiThread
                     if (sent) {
-                        Toast.makeText(this, getString(R.string.sos_sent), Toast.LENGTH_LONG).show()
+                        Toast.makeText(this, tr("SOS yuborildi. Ota-onang xabarni oldi."), Toast.LENGTH_LONG).show()
                     } else {
                         AlertDialog.Builder(this)
-                            .setMessage(getString(R.string.sos_waiting))
-                            .setPositiveButton(getString(R.string.sos_call)) { _, _ -> openDialer() }
-                            .setNegativeButton(getString(R.string.ok), null)
+                            .setMessage(tr("Internet yoʻq. SOS internet paydo boʻlishi bilan yuboriladi. Iloji boʻlsa, ota-onangga qoʻngʻiroq qil."))
+                            .setPositiveButton(tr("Qoʻngʻiroq qilish")) { _, _ -> openDialer() }
+                            .setNegativeButton(tr("Yaxshi"), null)
                             .show()
                     }
                 }
@@ -499,9 +504,9 @@ class MainActivity : BaseActivity() {
     private fun duration(seconds: Int): String {
         val minutes = seconds / 60
         return if (minutes >= 60) {
-            getString(R.string.duration_hours, minutes / 60, minutes % 60)
+            tr("{0} soat {1} daq", minutes / 60, minutes % 60)
         } else {
-            getString(R.string.duration_minutes, minutes)
+            tr("{0} daq", minutes)
         }
     }
 
@@ -512,18 +517,31 @@ class MainActivity : BaseActivity() {
     }
 
     private fun deviceLine(): String =
-        "${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}), ilova ${Config.APP_VERSION}"
+        tr("{0} {1}, Android {2} (API {3}), ilova {4}", Build.MANUFACTURER, Build.MODEL, Build.VERSION.RELEASE, Build.VERSION.SDK_INT, Config.APP_VERSION)
+
+    private fun pickLanguage() {
+        val langs = uz.famillyapp.L.ALL
+        val current = langs.indexOf(uz.famillyapp.Lang.chosen(this))
+        AlertDialog.Builder(this)
+            .setTitle(tr("Til"))
+            .setSingleChoiceItems(langs.map { uz.famillyapp.Lang.name(it) }.toTypedArray(), current) { dialog, which ->
+                dialog.dismiss()
+                if (which != current) uz.famillyapp.Lang.change(this, langs[which])
+            }
+            .setNegativeButton(tr("Bekor qilish"), null)
+            .show()
+    }
 
     private fun shareJournal() {
         val lines = Journal.lines(this)
-        val queues = "Navbatda: vazifa ${Queues.size(this, Queues.SUBMISSIONS)}, joylashuv ${Queues.size(this, Queues.LOCATIONS)}, " +
-            "SOS ${Queues.size(this, Queues.SOS)}. Joylashuv ruxsati: " +
-            (if (Places.allowedAlways(this)) "har doim" else if (Places.allowed(this)) "faqat ochiq paytda" else "yoʻq")
+        val queues = tr("Navbatda: vazifa {0}, joylashuv {1}, ", Queues.size(this, Queues.SUBMISSIONS), Queues.size(this, Queues.LOCATIONS)) +
+            tr("SOS {0}. Joylashuv ruxsati: ", Queues.size(this, Queues.SOS)) +
+            (if (Places.allowedAlways(this)) tr("har doim") else if (Places.allowed(this)) tr("faqat ochiq paytda") else tr("yoʻq"))
         val body = Report.build(lines, deviceLine(), GuardService.isRunning) + "\n" + queues +
-            "\n\n--- Jurnal (oxirgi ${minOf(lines.size, 400)} qator) ---\n" +
+            tr("\n\n--- Jurnal (oxirgi {0} qator) ---\n", minOf(lines.size, 400)) +
             lines.takeLast(400).joinToString("\n")
         val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, body)
-        startActivity(Intent.createChooser(send, getString(R.string.journal_button)))
+        startActivity(Intent.createChooser(send, tr("Jurnalni yuborish")))
     }
 }
 
@@ -539,16 +557,16 @@ object Report {
     fun build(lines: List<String>, device: String, running: Boolean): String {
         val entries = lines.mapNotNull(::parse)
         val out = StringBuilder()
-        out.appendLine("Telefon: $device")
-        out.appendLine("Himoya: " + if (running) "xizmat ishlayapti" else "xizmat ishlamayapti")
+        out.appendLine(tr("Telefon: {0}", device))
+        out.appendLine(tr("Himoya: ") + if (running) tr("xizmat ishlayapti") else tr("xizmat ishlamayapti"))
         if (entries.isEmpty()) {
-            out.append("Jurnal hali boʻsh.")
+            out.append(tr("Jurnal hali boʻsh."))
             return out.toString()
         }
 
         val first = entries.first().time
         val last = entries.last().time
-        out.appendLine("Sinov davri: ${shortFormat.format(Date(first))} – ${shortFormat.format(Date(last))} (${hours(last - first)})")
+        out.appendLine(tr("Sinov davri: {0} – {1} ({2})", shortFormat.format(Date(first)), shortFormat.format(Date(last)), hours(last - first)))
 
         // Only a blocked app that was just opened measures the speed; "time is up" and "locked"
         // also close apps that have been open for a while.
@@ -556,15 +574,15 @@ object Report {
             .mapNotNull { delayPattern.find(it.details)?.groupValues?.get(1)?.toLongOrNull() }
             .filter { it in 0..60_000 } // an app already open when it became blocked is not a delay
         if (delays.isEmpty()) {
-            out.appendLine("Yopiq ilovani bloklash: hali boʻlmagan")
+            out.appendLine(tr("Yopiq ilovani bloklash: hali boʻlmagan"))
         } else {
             val within = delays.count { it <= 1_000 }
             val fast = delays.count { it <= 300 }
-            out.appendLine("Yopiq ilovani bloklash: ${delays.size} marta, oʻrtacha ${delays.average().toLong()} ms, eng uzoq ${delays.max()} ms")
-            out.appendLine("0,3 soniya ichida: $fast / ${delays.size}; 1 soniya ichida: $within / ${delays.size}")
+            out.appendLine(tr("Yopiq ilovani bloklash: {0} marta, oʻrtacha {1} ms, eng uzoq {2} ms", delays.size, delays.average().toLong(), delays.max()))
+            out.appendLine(tr("0,3 soniya ichida: {0} / {1}; 1 soniya ichida: {2} / {3}", fast, delays.size, within, delays.size))
         }
         val others = entries.count { it.type == "BLOCK" && !it.details.contains("why=app") }
-        if (others > 0) out.appendLine("Vaqt tugashi yoki qulf boʻyicha bloklash: $others marta")
+        if (others > 0) out.appendLine(tr("Vaqt tugashi yoki qulf boʻyicha bloklash: {0} marta", others))
 
         // Downtime: from the last sign of a run to the next START.
         val gaps = mutableListOf<Pair<Long, Long>>()
@@ -584,26 +602,26 @@ object Report {
                 "UNPAIRED" -> lastSeen = null
             }
         }
-        out.appendLine("Xizmat qayta ishga tushgan: $restarts marta")
+        out.appendLine(tr("Xizmat qayta ishga tushgan: {0} marta", restarts))
         if (gaps.isEmpty()) {
-            out.appendLine("Xizmat toʻxtab qolgan vaqt: yoʻq")
+            out.appendLine(tr("Xizmat toʻxtab qolgan vaqt: yoʻq"))
         } else {
-            out.appendLine("Xizmat toʻxtab qolgan vaqtlar:")
+            out.appendLine(tr("Xizmat toʻxtab qolgan vaqtlar:"))
             for ((from, to) in gaps) {
                 out.appendLine("  ${shortFormat.format(Date(from))} – ${shortFormat.format(Date(to))} (${minutes(to - from)})")
             }
         }
         val lost = entries.count { it.type == "PERMISSION" && it.details.startsWith("lost") }
-        if (lost > 0) out.appendLine("Ruxsat oʻchirilgan: $lost marta")
+        if (lost > 0) out.appendLine(tr("Ruxsat oʻchirilgan: {0} marta", lost))
         val handedIn = entries.count { it.type == "TASK" && it.details.startsWith("handed in") }
-        if (handedIn > 0) out.appendLine("Topshirilgan vazifalar: $handedIn")
+        if (handedIn > 0) out.appendLine(tr("Topshirilgan vazifalar: {0}", handedIn))
         val sos = entries.count { it.type == "SOS" && it.details == "sent" }
-        if (sos > 0) out.appendLine("SOS yuborilgan: $sos marta")
+        if (sos > 0) out.appendLine(tr("SOS yuborilgan: {0} marta", sos))
         val placesTaken = entries.count { it.type == "PLACE" && it.details == "taken" }
         val placesMissed = entries.count { it.type == "PLACE" && it.details == "none" }
-        if (placesTaken + placesMissed > 0) out.appendLine("Joylashuv olindi: $placesTaken marta, olinmadi: $placesMissed marta")
+        if (placesTaken + placesMissed > 0) out.appendLine(tr("Joylashuv olindi: {0} marta, olinmadi: {1} marta", placesTaken, placesMissed))
         val errors = entries.count { it.type == "ERROR" }
-        if (errors > 0) out.appendLine("Xatolar: $errors (jurnalda ERROR qatorlari)")
+        if (errors > 0) out.appendLine(tr("Xatolar: {0} (jurnalda ERROR qatorlari)", errors))
         return out.toString().trimEnd()
     }
 
@@ -618,11 +636,11 @@ object Report {
         return Entry(time, parts[1], parts.getOrElse(2) { "" })
     }
 
-    private fun minutes(ms: Long) = "${ms / 60_000} daq"
+    private fun minutes(ms: Long) = tr("{0} daq", ms / 60_000)
 
     private fun hours(ms: Long): String {
         val h = ms / 3_600_000
         val m = (ms % 3_600_000) / 60_000
-        return "$h soat $m daq"
+        return tr("{0} soat {1} daq", h, m)
     }
 }

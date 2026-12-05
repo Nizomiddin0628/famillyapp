@@ -1,5 +1,7 @@
 package uz.famillyapp.child
 
+import uz.famillyapp.tr
+
 import uz.famillyapp.BaseActivity
 import uz.famillyapp.R
 import uz.famillyapp.Ui
@@ -40,18 +42,18 @@ class SetupActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val page = Ui.page(this)
-        page.addView(Ui.label(this, getString(R.string.setup_title), 24f, heading = true))
+        page.addView(Ui.label(this, tr("Ruxsatlar"), 24f, heading = true))
         page.addView(Ui.gap(this, 10))
-        page.addView(Ui.label(this, getString(R.string.setup_intro), 16f, R.color.text_second))
+        page.addView(Ui.label(this, tr("Himoya ishlashi uchun quyidagi ruxsatlar kerak. Har birini yoqib, shu ekranga qayting."), 16f, R.color.text_second))
         page.addView(Ui.gap(this, 16))
 
         if (Permissions.installedFromFile(this)) {
             val hint = Ui.card(this, R.color.saffron_tint)
-            hint.addView(Ui.label(this, getString(R.string.restricted_title), 16f, weight = 600))
+            hint.addView(Ui.label(this, tr("«Cheklangan sozlama» degan oyna chiqsa"), 16f, weight = 600))
             hint.addView(Ui.gap(this, 6))
-            hint.addView(Ui.label(this, getString(R.string.restricted_body), 14f))
+            hint.addView(Ui.label(this, tr("Ilova Play Marketdan oʻrnatilmagani uchun telefon bu ruxsatlarni toʻsishi mumkin. Ilova sahifasini oching, yuqori oʻngdagi uch nuqtani bosing va «Cheklangan sozlamalarga ruxsat berish»ni tanlang. Keyin ruxsatni qayta yoqing."), 14f))
             hint.addView(Ui.gap(this, 12))
-            hint.addView(Ui.button(this, getString(R.string.restricted_button), primary = false) {
+            hint.addView(Ui.button(this, tr("Ilova sahifasini ochish"), primary = false) {
                 open(Permissions.appDetailsScreen(this))
             })
             page.addView(hint)
@@ -61,12 +63,12 @@ class SetupActivity : BaseActivity() {
         rows = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         page.addView(rows)
         page.addView(Ui.gap(this, 8))
-        page.addView(Ui.button(this, getString(R.string.setup_continue)) { onContinue() })
+        page.addView(Ui.button(this, tr("Davom etish")) { onContinue() })
         if (uz.famillyapp.Dev.on(this)) {
             // The home screen of the child part opens only with the required permissions on: a
             // developer who is not giving them now must still be able to leave this part.
             page.addView(Ui.gap(this, 10))
-            page.addView(Ui.button(this, getString(R.string.dev_button), primary = false) { uz.famillyapp.Dev.open(this) })
+            page.addView(Ui.button(this, tr("Sinov rejimi: kim boʻlib koʻrish"), primary = false) { uz.famillyapp.Dev.open(this) })
         }
     }
 
@@ -82,13 +84,13 @@ class SetupActivity : BaseActivity() {
 
     private fun refresh() {
         rows.removeAllViews()
-        row(R.string.perm_usage, R.string.perm_usage_why, Permissions.hasUsageAccess(this), required = true) {
+        row(tr("Foydalanish maʼlumoti"), tr("Qaysi ilova ochiqligini bilish va ekran vaqtini sanash uchun."), Permissions.hasUsageAccess(this), required = true) {
             open(Permissions.usageAccessScreen())
         }
-        row(R.string.perm_overlay, R.string.perm_overlay_why, Permissions.hasOverlay(this), required = true) {
+        row(tr("Boshqa ilovalar ustida koʻrsatish"), tr("Yopiq ilova ustidan toʻsiq oynasini chiqarish uchun."), Permissions.hasOverlay(this), required = true) {
             open(Permissions.overlayScreen(this))
         }
-        row(R.string.perm_notify, R.string.perm_notify_why, Permissions.hasNotifications(this), required = true) {
+        row(tr("Bildirishnomalar"), tr("Himoya yoqilgani doim koʻrinib turishi uchun."), Permissions.hasNotifications(this), required = true) {
             // Android shows its own question once or twice; after that only the settings page can turn them on.
             if (Build.VERSION.SDK_INT >= 33 && !askedForNotifications) {
                 askedForNotifications = true
@@ -100,8 +102,8 @@ class SetupActivity : BaseActivity() {
         // Location: first "while using the app", then (Android 10 and newer) "all the time", which Android
         // only lets an app ask for once the first one is given.
         val located = Places.allowed(this)
-        val locationWhy = if (located && !Places.switchedOn(this)) R.string.location_switched_off else R.string.perm_location_why
-        row(R.string.perm_location, locationWhy, located, required = false) {
+        val locationWhy = if (located && !Places.switchedOn(this)) tr("Telefonda joylashuv (GPS) oʻchiq. Uni tezkor sozlamalardan yoqing.") else tr("Ota-onang qayerdaligingni koʻrishi va SOS bosganingda seni topishi uchun.")
+        row(tr("Joylashuv"), locationWhy, located, required = false) {
             if (!askedForLocation) {
                 askedForLocation = true
                 requestPermissions(
@@ -113,9 +115,9 @@ class SetupActivity : BaseActivity() {
             }
         }
         if (Build.VERSION.SDK_INT >= 29) {
-            row(R.string.perm_location_always, R.string.perm_location_always_why, Places.allowedAlways(this), required = false) {
+            row(tr("Joylashuv: har doim"), tr("Ilova yopiq paytda ham har 10 daqiqada joylashuv yuborilishi uchun. Ochilgan sahifada «Har doim ruxsat berish»ni tanlang."), Places.allowedAlways(this), required = false) {
                 when {
-                    !located -> Toast.makeText(this, getString(R.string.perm_location_first), Toast.LENGTH_LONG).show()
+                    !located -> Toast.makeText(this, tr("Avval yuqoridagi «Joylashuv»ni yoqing"), Toast.LENGTH_LONG).show()
                     !askedForLocationAlways -> {
                         askedForLocationAlways = true
                         requestPermissions(arrayOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION), ASK_LOCATION_ALWAYS)
@@ -126,7 +128,7 @@ class SetupActivity : BaseActivity() {
         }
         // Sogʻlom hayot: Android 10 and newer ask before an app may read the step counter.
         if (Build.VERSION.SDK_INT >= 29 && uz.famillyapp.health.Steps.available(this)) {
-            row(R.string.perm_steps, R.string.perm_steps_why, uz.famillyapp.health.Steps.allowed(this), required = false) {
+            row(tr("Qadamlarni sanash"), tr("Sogʻlom hayot uchun: telefon bugun necha qadam yurganingni sanaydi, ota-onang va oilang koʻradi."), uz.famillyapp.health.Steps.allowed(this), required = false) {
                 if (!askedForSteps) {
                     askedForSteps = true
                     requestPermissions(arrayOf(Manifest.permission.ACTIVITY_RECOGNITION), ASK_STEPS)
@@ -135,14 +137,14 @@ class SetupActivity : BaseActivity() {
                 }
             }
         }
-        row(R.string.perm_battery, R.string.perm_battery_why, Permissions.ignoresBatteryLimits(this), required = false) {
+        row(tr("Batareya cheklovisiz ishlash"), tr("Telefon ilovani fonda oʻchirib qoʻymasligi uchun."), Permissions.ignoresBatteryLimits(this), required = false) {
             open(Permissions.batteryScreen(this))
         }
-        row(R.string.perm_autostart, R.string.perm_autostart_why, null, required = false) {
+        row(tr("Avtoishga tushirish"), tr("Telefon qayta yoqilganda himoya oʻzi ishga tushishi uchun. Xiaomi, Tecno, Oppo, Vivo va Huawei telefonlarida kerak."), null, required = false) {
             open(Permissions.autostartScreen(this))
         }
         if (Permissions.isXiaomi()) {
-            row(R.string.perm_popup, R.string.perm_popup_why, null, required = false) {
+            row(tr("Fonda oyna ochish (Xiaomi)"), tr("«Boshqa ruxsatlar» ichida «Fonda ishlayotganda qalqib chiquvchi oynalarni koʻrsatish»ni yoqing."), null, required = false) {
                 open(Permissions.xiaomiOtherPermissions(this))
             }
         }
@@ -153,12 +155,12 @@ class SetupActivity : BaseActivity() {
     }
 
     /** [granted] null = the phone cannot tell us, so the row only offers to open the page. */
-    private fun row(title: Int, why: Int, granted: Boolean?, required: Boolean, onOpen: () -> Unit) {
+    private fun row(title: String, why: String, granted: Boolean?, required: Boolean, onOpen: () -> Unit) {
         val card = Ui.card(this)
         val state = when {
-            granted == true -> getString(R.string.perm_on)
-            required -> getString(R.string.perm_required)
-            else -> getString(R.string.perm_recommended)
+            granted == true -> tr("Yoqilgan")
+            required -> tr("Shart")
+            else -> tr("Tavsiya etiladi")
         }
         val stateColor = when {
             granted == true -> R.color.teal
@@ -166,11 +168,11 @@ class SetupActivity : BaseActivity() {
             else -> R.color.text_second
         }
         card.addView(Ui.label(this, state, 12f, stateColor, weight = 600))
-        card.addView(Ui.label(this, getString(title), 17f, weight = 600))
-        card.addView(Ui.label(this, getString(why), 14f, R.color.text_second))
+        card.addView(Ui.label(this, title, 17f, weight = 600))
+        card.addView(Ui.label(this, why, 14f, R.color.text_second))
         if (granted != true) {
             card.addView(Ui.gap(this, 12))
-            val label = getString(if (granted == null) R.string.perm_open else R.string.perm_turn_on)
+            val label = if (granted == null) tr("Ochish") else tr("Yoqish")
             card.addView(Ui.button(this, label, primary = granted == false && required) { onOpen() })
         }
         rows.addView(card)
@@ -179,7 +181,7 @@ class SetupActivity : BaseActivity() {
 
     private fun onContinue() {
         if (!Permissions.complete(this)) {
-            Toast.makeText(this, getString(R.string.setup_missing), Toast.LENGTH_LONG).apply {
+            Toast.makeText(this, tr("Avval «Shart» deb belgilangan ruxsatlarni yoqing"), Toast.LENGTH_LONG).apply {
                 setGravity(Gravity.CENTER, 0, 0)
             }.show()
             return
@@ -198,7 +200,7 @@ class SetupActivity : BaseActivity() {
             try {
                 startActivity(Permissions.appDetailsScreen(this))
             } catch (ignored: Exception) {
-                Toast.makeText(this, getString(R.string.no_such_screen), Toast.LENGTH_LONG).show()
+                Toast.makeText(this, tr("Bu telefonda bunday sozlama topilmadi"), Toast.LENGTH_LONG).show()
             }
         }
     }

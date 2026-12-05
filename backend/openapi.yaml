@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Family app API
-  version: 0.9.1
+  version: 0.10.0
   description: Backend for the parent app and the child companion app.
 paths:
   /api/v1/auth/code/:
@@ -335,6 +335,88 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Days'
+          description: ''
+  /api/v1/children/{child_id}/kinder/:
+    get:
+      operationId: v1_children_kinder_list
+      description: The child's kindergarten groups or school classes (and teachers
+        by SMS), with today's notes.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - kinder
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Enrollment'
+          description: ''
+  /api/v1/children/{child_id}/kinder/contact/:
+    post:
+      operationId: v1_children_kinder_contact_create
+      description: 'A teacher without the app: notes go to this number by SMS.'
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - kinder
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContactInputRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Enrollment'
+          description: ''
+  /api/v1/children/{child_id}/kinder/join/:
+    post:
+      operationId: v1_children_kinder_join_create
+      description: Join a group with the teacher's 6-letter code; the teacher approves
+        (status pending until then).
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - kinder
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CodeRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Enrollment'
           description: ''
   /api/v1/children/{child_id}/locate/:
     post:
@@ -1567,6 +1649,577 @@ paths:
               schema:
                 $ref: '#/components/schemas/InviteAcceptResponse'
           description: ''
+  /api/v1/kinder/enrollments/{enrollment_id}/:
+    delete:
+      operationId: v1_kinder_enrollments_destroy
+      description: A parent leaves the group (or removes the teacher by SMS); the
+        group's teacher removes the child.
+      parameters:
+      - in: path
+        name: enrollment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - kinder
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/kinder/enrollments/{enrollment_id}/approve/:
+    post:
+      operationId: v1_kinder_enrollments_approve_create
+      parameters:
+      - in: path
+        name: enrollment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - kinder
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/kinder/enrollments/{enrollment_id}/decline/:
+    post:
+      operationId: v1_kinder_enrollments_decline_create
+      parameters:
+      - in: path
+        name: enrollment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - kinder
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/kinder/enrollments/{enrollment_id}/notes/:
+    post:
+      operationId: v1_kinder_enrollments_notes_create
+      description: |-
+        A parent's note: food (dishes not to give), medicine (name, dose, time), pick-up (who, when),
+        absent, or other. span "always" also makes a standing note.
+      parameters:
+      - in: path
+        name: enrollment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - kinder
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoteInputRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Note'
+          description: ''
+  /api/v1/kinder/enrollments/{enrollment_id}/replies/:
+    post:
+      operationId: v1_kinder_enrollments_replies_create
+      description: 'A message in the thread. A teacher may also mark the day: kind
+        meal, sleep or mood.'
+      parameters:
+      - in: path
+        name: enrollment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - kinder
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReplyInputRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reply'
+          description: ''
+  /api/v1/kinder/enrollments/{enrollment_id}/standing/:
+    post:
+      operationId: v1_kinder_enrollments_standing_create
+      description: 'A standing note (allergy and the like): on the teacher''s screen
+        every day.'
+      parameters:
+      - in: path
+        name: enrollment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - kinder
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StandingInputRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Standing'
+          description: ''
+  /api/v1/kinder/enrollments/{enrollment_id}/standing/{standing_id}/:
+    patch:
+      operationId: v1_kinder_enrollments_standing_partial_update
+      parameters:
+      - in: path
+        name: enrollment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: standing_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - kinder
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedStandingInputRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Standing'
+          description: ''
+    delete:
+      operationId: v1_kinder_enrollments_standing_destroy
+      parameters:
+      - in: path
+        name: enrollment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: standing_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - kinder
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/kinder/enrollments/{enrollment_id}/thread/:
+    get:
+      operationId: v1_kinder_enrollments_thread_list
+      description: Notes and replies of the last days, oldest first. What the other
+        side wrote is marked seen.
+      parameters:
+      - in: query
+        name: days
+        schema:
+          type: integer
+        description: 1–30, default 7.
+      - in: path
+        name: enrollment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - kinder
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ThreadItem'
+          description: ''
+  /api/v1/kinder/groups/:
+    get:
+      operationId: v1_kinder_groups_list
+      description: The groups this adult teaches.
+      tags:
+      - kinder
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Group'
+          description: ''
+    post:
+      operationId: v1_kinder_groups_create
+      description: A new group or class; its code is for the parents.
+      tags:
+      - kinder
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GroupInputRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Group'
+          description: ''
+  /api/v1/kinder/groups/{group_id}/:
+    patch:
+      operationId: v1_kinder_groups_partial_update
+      parameters:
+      - in: path
+        name: group_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - kinder
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedGroupInputRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Group'
+          description: ''
+    delete:
+      operationId: v1_kinder_groups_destroy
+      description: 'The group is closed: the parents can no longer write to it.'
+      parameters:
+      - in: path
+        name: group_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - kinder
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/kinder/groups/{group_id}/announcements/:
+    get:
+      operationId: v1_kinder_groups_announcements_list
+      parameters:
+      - in: path
+        name: group_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - kinder
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Announcement'
+          description: ''
+    post:
+      operationId: v1_kinder_groups_announcements_create
+      description: 'To every family of the group: a push and the parents'' Bog''cha
+        card.'
+      parameters:
+      - in: path
+        name: group_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - kinder
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnnouncementInputRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Announcement'
+          description: ''
+  /api/v1/kinder/groups/{group_id}/attendance/:
+    post:
+      operationId: v1_kinder_groups_attendance_create
+      description: 'Came, absent or picked up (with who): the family gets a push for
+        came and picked up.'
+      parameters:
+      - in: path
+        name: group_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - kinder
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AttendanceInputRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/kinder/groups/{group_id}/children/:
+    get:
+      operationId: v1_kinder_groups_children_list
+      description: The children (joined and waiting), their parents' names and numbers,
+        and standing notes.
+      parameters:
+      - in: path
+        name: group_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - kinder
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GroupChild'
+          description: ''
+  /api/v1/kinder/groups/{group_id}/code/:
+    post:
+      operationId: v1_kinder_groups_code_create
+      description: 'A new code: the old one stops working (someone who should not
+        have it got it).'
+      parameters:
+      - in: path
+        name: group_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - kinder
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Group'
+          description: ''
+  /api/v1/kinder/groups/{group_id}/inbox/:
+    get:
+      operationId: v1_kinder_groups_inbox_list
+      description: 'Per child: the last note or message and how many the teacher has
+        not seen.'
+      parameters:
+      - in: path
+        name: group_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - kinder
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/InboxItem'
+          description: ''
+  /api/v1/kinder/groups/{group_id}/menu/:
+    put:
+      operationId: v1_kinder_groups_menu_update
+      description: 'Today''s menu: the parents pick from it what the child must not
+        get.'
+      parameters:
+      - in: path
+        name: group_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - kinder
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MenuRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Menu'
+          description: ''
+  /api/v1/kinder/groups/{group_id}/today/:
+    get:
+      operationId: v1_kinder_groups_today_retrieve
+      description: 'The teacher''s «Bugun»: attendance, and today''s food, medicine,
+        pick-ups and absences.'
+      parameters:
+      - in: path
+        name: group_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - kinder
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeacherDay'
+          description: ''
+  /api/v1/kinder/groups/join/:
+    post:
+      operationId: v1_kinder_groups_join_create
+      description: A second teacher (an assistant) joins a group with its code.
+      tags:
+      - kinder
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CodeRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Group'
+          description: ''
+  /api/v1/kinder/notes/{note_id}/done/:
+    post:
+      operationId: v1_kinder_notes_done_create
+      description: 'The teacher''s «Berdim» (medicine given): the family gets a push.'
+      parameters:
+      - in: path
+        name: note_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - kinder
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Note'
+          description: ''
+  /api/v1/kinder/notes/{note_id}/seen/:
+    post:
+      operationId: v1_kinder_notes_seen_create
+      description: The teacher's «Koʻrdim».
+      parameters:
+      - in: path
+        name: note_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - kinder
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Note'
+          description: ''
   /api/v1/me/:
     get:
       operationId: v1_me_retrieve
@@ -2201,6 +2854,33 @@ components:
       - alerts
       - next_before
       - unseen_count
+    Announcement:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        text:
+          type: string
+        author:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - author
+      - created_at
+      - id
+      - text
+    AnnouncementInputRequest:
+      type: object
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 1000
+      required:
+      - text
     AppRule:
       type: object
       description: 'mode: blocked = never allowed, always = allowed and not counted
@@ -2247,6 +2927,51 @@ components:
       - label
       - package_name
       - seconds
+    Attendance:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/AttendanceStatusEnum'
+        arrived_at:
+          type: string
+          format: date-time
+          nullable: true
+        left_at:
+          type: string
+          format: date-time
+          nullable: true
+        picked_by:
+          type: string
+      required:
+      - arrived_at
+      - left_at
+      - picked_by
+      - status
+    AttendanceInputRequest:
+      type: object
+      properties:
+        child:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/AttendanceStatusEnum'
+        picked_by:
+          type: string
+          default: ''
+          maxLength: 80
+      required:
+      - child
+      - status
+    AttendanceStatusEnum:
+      enum:
+      - present
+      - absent
+      - left
+      type: string
+      description: |-
+        * `present` - Came
+        * `absent` - Absent
+        * `left` - Picked up
     AudienceEnum:
       enum:
       - child
@@ -2565,6 +3290,29 @@ components:
       - due
       - name
       - points_earned
+    CodeRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 8
+      required:
+      - code
+    ContactInputRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        phone:
+          type: string
+          minLength: 1
+          maxLength: 24
+      required:
+      - name
+      - phone
     Day:
       type: object
       properties:
@@ -3005,6 +3753,68 @@ components:
           description: The day it was done (this week), in the family's time zone.
       required:
       - for_date
+    Enrollment:
+      type: object
+      description: A child's group (or teacher by SMS), as the family sees it.
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          type: string
+        by_sms:
+          type: boolean
+          description: 'The teacher has no app: notes go by SMS.'
+        group:
+          type: object
+          additionalProperties: {}
+          nullable: true
+          description: id, name, place, kind
+        teacher:
+          type: string
+          description: The teacher's name.
+        contact_phone:
+          type: string
+          description: 'By SMS: the teacher''s number.'
+        standing:
+          type: array
+          items:
+            $ref: '#/components/schemas/Standing'
+        today:
+          type: array
+          items:
+            $ref: '#/components/schemas/ThreadItem'
+          description: Today's notes and replies, oldest first.
+        unread:
+          type: integer
+          description: The teacher's replies not seen yet.
+        attendance:
+          allOf:
+          - $ref: '#/components/schemas/Attendance'
+          nullable: true
+        menu:
+          type: array
+          items:
+            type: string
+          description: Today's menu, as the teacher put it.
+        announcements:
+          type: array
+          items:
+            $ref: '#/components/schemas/Announcement'
+          description: The group's last three.
+      required:
+      - announcements
+      - attendance
+      - by_sms
+      - contact_phone
+      - group
+      - id
+      - menu
+      - standing
+      - status
+      - teacher
+      - today
+      - unread
     EventEnum:
       enum:
       - shutdown
@@ -3151,6 +3961,100 @@ components:
       - geofences
       - per_app_limits
       - youtube_whitelist
+    Group:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        place:
+          type: string
+        kind:
+          type: string
+        code:
+          type: string
+          description: 'Teachers only: parents join with it.'
+        children:
+          type: integer
+        pending:
+          type: integer
+        teachers:
+          type: array
+          items:
+            type: string
+      required:
+      - children
+      - code
+      - id
+      - kind
+      - name
+      - pending
+      - place
+      - teachers
+    GroupChild:
+      type: object
+      properties:
+        enrollment:
+          type: string
+          format: uuid
+        child:
+          type: string
+          format: uuid
+        name:
+          type: string
+        birth_year:
+          type: integer
+          nullable: true
+        status:
+          type: string
+        parents:
+          type: array
+          items:
+            $ref: '#/components/schemas/Parent'
+        standing:
+          type: array
+          items:
+            $ref: '#/components/schemas/Standing'
+        attendance:
+          allOf:
+          - $ref: '#/components/schemas/Attendance'
+          nullable: true
+      required:
+      - attendance
+      - birth_year
+      - child
+      - enrollment
+      - name
+      - parents
+      - standing
+      - status
+    GroupInputKindEnum:
+      enum:
+      - kindergarten
+      - school
+      type: string
+      description: |-
+        * `kindergarten` - Kindergarten group
+        * `school` - School class
+    GroupInputRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        place:
+          type: string
+          default: ''
+          maxLength: 120
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/GroupInputKindEnum'
+          default: kindergarten
+      required:
+      - name
     HeartbeatRequest:
       type: object
       properties:
@@ -3182,6 +4086,28 @@ components:
           format: date-time
       required:
       - server_time
+    InboxItem:
+      type: object
+      properties:
+        enrollment:
+          type: string
+          format: uuid
+        child:
+          type: string
+        last:
+          type: string
+        last_at:
+          type: string
+          format: date-time
+          nullable: true
+        unread:
+          type: integer
+      required:
+      - child
+      - enrollment
+      - last
+      - last_at
+      - unread
     InstalledAppRequest:
       type: object
       properties:
@@ -3426,6 +4352,29 @@ components:
       - due
       - full_name
       - user_id
+    Menu:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: string
+            maxLength: 80
+          maxItems: 20
+      required:
+      - items
+    MenuRequest:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 80
+          maxItems: 20
+      required:
+      - items
     MethodEnum:
       enum:
       - sensor
@@ -3446,6 +4395,145 @@ components:
       description: |-
         * `blocked` - Never allowed
         * `always` - Always allowed, not counted
+    Note:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+        text:
+          type: string
+        items:
+          type: array
+          items:
+            type: string
+        medicine:
+          type: string
+        dose:
+          type: string
+        at_time:
+          type: string
+          format: time
+          nullable: true
+        person:
+          type: string
+        span:
+          type: string
+        date:
+          type: string
+          format: date
+        until:
+          type: string
+          format: date
+          nullable: true
+        sms_wanted:
+          type: boolean
+        sms_sent_at:
+          type: string
+          format: date-time
+          nullable: true
+        seen_at:
+          type: string
+          format: date-time
+          nullable: true
+        done_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        author:
+          type: string
+        child:
+          type: string
+        enrollment:
+          type: string
+          format: uuid
+      required:
+      - at_time
+      - author
+      - child
+      - created_at
+      - date
+      - done_at
+      - dose
+      - enrollment
+      - id
+      - items
+      - kind
+      - medicine
+      - person
+      - seen_at
+      - sms_sent_at
+      - sms_wanted
+      - span
+      - text
+      - until
+    NoteInputKindEnum:
+      enum:
+      - food
+      - medicine
+      - pickup
+      - absent
+      - other
+      type: string
+      description: |-
+        * `food` - Food
+        * `medicine` - Medicine
+        * `pickup` - Pick-up
+        * `absent` - Absent
+        * `other` - Other
+    NoteInputRequest:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/NoteInputKindEnum'
+        text:
+          type: string
+          default: ''
+          maxLength: 500
+        items:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 80
+          description: 'Food: dishes of today''s menu not to give.'
+          maxItems: 12
+        medicine:
+          type: string
+          default: ''
+          maxLength: 120
+        dose:
+          type: string
+          default: ''
+          maxLength: 60
+        at_time:
+          type: string
+          format: time
+          nullable: true
+          description: Medicine or pick-up time, HH:MM.
+        person:
+          type: string
+          default: ''
+          maxLength: 80
+        span:
+          allOf:
+          - $ref: '#/components/schemas/SpanEnum'
+          default: today
+        until:
+          type: string
+          format: date
+          nullable: true
+        sms_wanted:
+          type: boolean
+          default: false
+          description: SMS the teacher if not seen in 15 minutes.
+      required:
+      - kind
     Notifications:
       type: object
       description: 'Which notifications this adult gets. SOS is not here: it always
@@ -3469,6 +4557,9 @@ components:
         members:
           type: boolean
           description: An adult joined the family.
+        kinder:
+          type: boolean
+          description: 'Bog''cha va maktab: answers, arrived, picked up.'
         quiet_hours:
           type: boolean
           description: '22:00 to 07:00 (family time): only SOS.'
@@ -3495,6 +4586,9 @@ components:
         members:
           type: boolean
           description: An adult joined the family.
+        kinder:
+          type: boolean
+          description: 'Bog''cha va maktab: answers, arrived, picked up.'
         quiet_hours:
           type: boolean
           description: '22:00 to 07:00 (family time): only SOS.'
@@ -3597,6 +4691,19 @@ components:
       - code
       - expires_at
       - expires_in
+    Parent:
+      type: object
+      properties:
+        name:
+          type: string
+        phone:
+          type: string
+        role:
+          type: string
+      required:
+      - name
+      - phone
+      - role
     ParentDevice:
       type: object
       description: A child's phone as the parent sees it, including phones waiting
@@ -3689,6 +4796,21 @@ components:
           type: string
           minLength: 1
           maxLength: 64
+    PatchedGroupInputRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        place:
+          type: string
+          default: ''
+          maxLength: 120
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/GroupInputKindEnum'
+          default: kindergarten
     PatchedMemberRoleRequest:
       type: object
       properties:
@@ -3734,6 +4856,17 @@ components:
           nullable: true
           description: 'The "lock now" button: no apps until this moment. null = not
             locked.'
+    PatchedStandingInputRequest:
+      type: object
+      properties:
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/StandingNoteKindEnum'
+          default: other
+        text:
+          type: string
+          minLength: 1
+          maxLength: 300
     PatchedTaskUpdateRequest:
       type: object
       description: A task as the parent sees and edits it. Either child (a child's
@@ -4073,6 +5206,76 @@ components:
         * `daily` - Every day
         * `weekdays` - Monday to Friday
         * `weekly` - Once a week
+    Reply:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+        text:
+          type: string
+        by_teacher:
+          type: boolean
+        author:
+          type: string
+        note:
+          type: string
+          format: uuid
+          nullable: true
+        seen_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - author
+      - by_teacher
+      - created_at
+      - id
+      - kind
+      - note
+      - seen_at
+      - text
+    ReplyInputKindEnum:
+      enum:
+      - text
+      - meal
+      - sleep
+      - mood
+      type: string
+      description: |-
+        * `text` - Message
+        * `meal` - Meal
+        * `sleep` - Sleep
+        * `mood` - Mood
+    ReplyInputRequest:
+      type: object
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 500
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/ReplyInputKindEnum'
+          default: text
+          description: |-
+            Teachers: meal, sleep, mood.
+
+            * `text` - Message
+            * `meal` - Meal
+            * `sleep` - Sleep
+            * `mood` - Mood
+        note:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - text
     RequestCodeRequest:
       type: object
       properties:
@@ -4264,6 +5467,55 @@ components:
           maximum: 100
           minimum: 0
           nullable: true
+    SpanEnum:
+      enum:
+      - today
+      - days
+      - always
+      type: string
+      description: |-
+        * `today` - Today only
+        * `days` - Until a date
+        * `always` - Always (becomes a standing note)
+    Standing:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          $ref: '#/components/schemas/StandingNoteKindEnum'
+        text:
+          type: string
+      required:
+      - id
+      - kind
+      - text
+    StandingInputRequest:
+      type: object
+      properties:
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/StandingNoteKindEnum'
+          default: other
+        text:
+          type: string
+          minLength: 1
+          maxLength: 300
+      required:
+      - text
+    StandingNoteKindEnum:
+      enum:
+      - allergy
+      - food
+      - medicine
+      - other
+      type: string
+      description: |-
+        * `allergy` - Allergy
+        * `food` - Food
+        * `medicine` - Medicine
+        * `other` - Other
     StepsRequest:
       type: object
       properties:
@@ -4700,6 +5952,53 @@ components:
       - category
       - id
       - title_uz
+    TeacherDay:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        group:
+          $ref: '#/components/schemas/Group'
+        counts:
+          type: object
+          additionalProperties:
+            type: integer
+          description: present, absent, unmarked, total
+        children:
+          type: array
+          items:
+            $ref: '#/components/schemas/GroupChild'
+        notes:
+          type: array
+          items:
+            $ref: '#/components/schemas/Note'
+          description: Today's (and lasting) notes of the group's children.
+        standing:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          description: child, enrollment, kind, text
+        menu:
+          type: array
+          items:
+            type: string
+        unread:
+          type: integer
+        pending:
+          type: integer
+          description: Join requests waiting.
+      required:
+      - children
+      - counts
+      - date
+      - group
+      - menu
+      - notes
+      - pending
+      - standing
+      - unread
     TelegramLink:
       type: object
       properties:
@@ -4727,6 +6026,31 @@ components:
       - linked
       - username
       - weekly_report
+    ThreadItem:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/TypeEnum'
+        note:
+          allOf:
+          - $ref: '#/components/schemas/Note'
+          nullable: true
+        reply:
+          allOf:
+          - $ref: '#/components/schemas/Reply'
+          nullable: true
+      required:
+      - note
+      - reply
+      - type
+    TypeEnum:
+      enum:
+      - note
+      - reply
+      type: string
+      description: |-
+        * `note` - note
+        * `reply` - reply
     UsageUploadRequest:
       type: object
       description: The phone's own totals for one day so far. Sending again replaces

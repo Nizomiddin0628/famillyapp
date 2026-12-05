@@ -45,6 +45,7 @@ class NotificationsSerializer(serializers.Serializer):
     rewards = serializers.BooleanField(source="notify_rewards", required=False, help_text="A reward was reached.")
     pairing = serializers.BooleanField(source="notify_pairing", required=False, help_text="A new phone waits for approval.")
     members = serializers.BooleanField(source="notify_members", required=False, help_text="An adult joined the family.")
+    kinder = serializers.BooleanField(source="notify_kinder", required=False, help_text="Bog'cha va maktab: answers, arrived, picked up.")
     quiet_hours = serializers.BooleanField(required=False, help_text="22:00 to 07:00 (family time): only SOS.")
 
 

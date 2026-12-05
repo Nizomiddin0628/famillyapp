@@ -1,5 +1,7 @@
 package uz.famillyapp.child
 
+import uz.famillyapp.tr
+
 import uz.famillyapp.R
 import uz.famillyapp.Ui
 
@@ -95,7 +97,7 @@ class BlockOverlay(private val context: Context) {
             setPadding(0, Ui.dp(context, 12), 0, Ui.dp(context, 28))
         }
         column.addView(bodyView)
-        val button = Ui.label(context, context.getString(R.string.block_home), 16f, R.color.on_brand, weight = 600).apply {
+        val button = Ui.label(context, tr("Bosh ekranga qaytish"), 16f, R.color.on_brand, weight = 600).apply {
             gravity = Gravity.CENTER
             minHeight = Ui.dp(context, 52)
             setPadding(Ui.dp(context, 28), 0, Ui.dp(context, 28), 0)

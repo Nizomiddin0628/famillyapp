@@ -1,5 +1,7 @@
 package uz.famillyapp.child
 
+import uz.famillyapp.tr
+
 import uz.famillyapp.R
 
 import android.app.KeyguardManager
@@ -355,16 +357,16 @@ class GuardService : Service() {
         val body: String
         when (why) {
             Block.LOCKED -> {
-                title = getString(R.string.block_lock_title)
-                body = getString(R.string.block_lock_body, clock(current?.lockedUntil ?: 0L, current?.zone ?: ""))
+                title = tr("Telefon dam olyapti")
+                body = tr("Ota-onang telefonni {0} gacha qulflagan.", clock(current?.lockedUntil ?: 0L, current?.zone ?: ""))
             }
             Block.TIME_UP -> {
-                title = getString(R.string.block_time_title)
-                body = getString(R.string.block_time_body)
+                title = tr("Bugungi vaqt tugadi")
+                body = tr("Ekran vaqti ertaga yana ochiladi.")
             }
             else -> {
-                title = getString(R.string.block_app_title)
-                body = getString(R.string.block_app_body)
+                title = tr("Bu ilova yopiq")
+                body = tr("Ota-onang bu ilovani yopib qoʻygan.")
             }
         }
         val delay = wall - foregroundSince
@@ -388,8 +390,8 @@ class GuardService : Service() {
         Store.setString(this, Store.WARNED_DAY, today)
         val warning = Notification.Builder(this, CHANNEL_TIME)
             .setSmallIcon(R.drawable.ic_notify)
-            .setContentTitle(getString(R.string.warn_title))
-            .setContentText(getString(R.string.warn_text))
+            .setContentTitle(tr("5 daqiqa qoldi"))
+            .setContentText(tr("Bugungi ekran vaqti tugayapti."))
             .setContentIntent(openApp())
             .setAutoCancel(true)
             .build()
@@ -498,15 +500,15 @@ class GuardService : Service() {
     private fun notification(ok: Boolean): Notification {
         val manager = getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL_GUARD, getString(R.string.channel_guard), NotificationManager.IMPORTANCE_LOW),
+            NotificationChannel(CHANNEL_GUARD, tr("Himoya"), NotificationManager.IMPORTANCE_LOW),
         )
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL_TIME, getString(R.string.channel_time), NotificationManager.IMPORTANCE_DEFAULT),
+            NotificationChannel(CHANNEL_TIME, tr("Ekran vaqti"), NotificationManager.IMPORTANCE_DEFAULT),
         )
         return Notification.Builder(this, CHANNEL_GUARD)
             .setSmallIcon(R.drawable.ic_notify)
-            .setContentTitle(getString(if (ok) R.string.notif_on_title else R.string.notif_off_title))
-            .setContentText(getString(if (ok) R.string.notif_on_text else R.string.notif_off_text))
+            .setContentTitle(if (ok) tr("Himoya yoqilgan") else tr("Himoya toʻxtab qoldi"))
+            .setContentText(if (ok) tr("Ota-onang belgilagan qoidalar ishlayapti") else tr("Ruxsat oʻchirilgan. Ilovani ochib, qayta yoqing."))
             .setOngoing(true)
             .setContentIntent(openApp())
             .build()

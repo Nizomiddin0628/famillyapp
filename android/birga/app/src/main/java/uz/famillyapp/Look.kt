@@ -1,8 +1,11 @@
 package uz.famillyapp
 
 import android.app.Activity
+import android.app.Application
 import android.content.Context
+import android.content.Intent
 import android.content.res.Configuration
+import java.util.Locale
 
 /**
  * Light or dark: as the phone is set, or as the family chose in Profil, "Koʻrinish va til".
@@ -29,9 +32,83 @@ object Look {
     }
 
     fun name(mode: String): String = when (mode) {
-        LIGHT -> "Yorugʻ"
-        DARK -> "Qorongʻi"
-        else -> "Tizim boʻyicha"
+        LIGHT -> tr("Yorugʻ")
+        DARK -> tr("Qorongʻi")
+        else -> tr("Tizim boʻyicha")
+    }
+}
+
+/**
+ * The app's language on this phone (0.12): Oʻzbekcha, Русский or English, chosen on the first
+ * screen or in Profil, "Koʻrinish va til". The texts are translated by [L] from assets/i18n.
+ * A signed-in adult's account gets the language too, so pushes, Telegram and SMS follow it.
+ */
+object Lang {
+    private fun prefs(context: Context) = context.applicationContext.getSharedPreferences("look", Context.MODE_PRIVATE)
+
+    @Volatile
+    private var loaded = ""
+
+    fun chosen(context: Context): String = prefs(context).getString("lang", L.UZ)?.takeIf { it in L.ALL } ?: L.UZ
+
+    /** Whether the language was ever chosen (the first screen asks until it is, with Uzbek marked). */
+    fun picked(context: Context): Boolean = prefs(context).contains("lang")
+
+    fun name(lang: String): String = when (lang) {
+        L.RU -> tr("Русский")
+        L.EN -> tr("English")
+        else -> tr("Oʻzbekcha")
+    }
+
+    fun locale(context: Context): Locale = Locale.forLanguageTag(chosen(context))
+
+    /** The chosen language's translations, read once per process and again after a change. */
+    @Synchronized
+    fun load(context: Context) {
+        val lang = chosen(context)
+        if (loaded == lang) return
+        val table = if (lang == L.UZ) {
+            emptyMap()
+        } else {
+            try {
+                context.assets.open("i18n/$lang.tsv").bufferedReader(Charsets.UTF_8).use { L.parse(it.readText()) }
+            } catch (e: Exception) {
+                emptyMap()
+            }
+        }
+        L.use(lang, table)
+        loaded = lang
+    }
+
+    /**
+     * A new language: kept on this phone, told to the account (in the background), and the app
+     * opened again from its first screen so every screen is drawn in it.
+     */
+    fun change(activity: Activity, lang: String) {
+        prefs(activity).edit().putString("lang", lang).commit()
+        load(activity)
+        val app = activity.applicationContext
+        if (uz.famillyapp.parent.Session.signedIn(app)) {
+            Thread {
+                uz.famillyapp.parent.Api.call(app, "PATCH", "me/", org.json.JSONObject().put("language", lang))
+            }.start()
+        }
+        activity.startActivity(Intent(activity, StartActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        activity.finish()
+    }
+
+    /** First screen only: the choice kept, nothing else (no account yet). */
+    fun pick(context: Context, lang: String) {
+        prefs(context).edit().putString("lang", lang).commit()
+        load(context)
+    }
+}
+
+/** The app itself: the language is ready before any screen, service or push draws a text. */
+class BirgaApp : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        Lang.load(this)
     }
 }
 
@@ -43,20 +120,26 @@ object Look {
  */
 open class BaseActivity : Activity() {
     private var look = Look.SYSTEM
+    private var lang = L.UZ
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(newBase)
+        Lang.load(newBase)
         look = Look.mode(newBase)
-        val night = Look.night(newBase) ?: return
+        lang = Lang.chosen(newBase)
         val change = Configuration()
         // A new Configuration says "font scale 1": 0 means "leave the phone's own font size".
         change.fontScale = 0f
-        change.uiMode = if (night) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
+        // Android's own words (the buttons of a date picker, say) in the app's language too.
+        change.setLocale(Lang.locale(newBase))
+        Look.night(newBase)?.let { night ->
+            change.uiMode = if (night) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
+        }
         applyOverrideConfiguration(change)
     }
 
     override fun onResume() {
         super.onResume()
-        if (look != Look.mode(this)) recreate()
+        if (look != Look.mode(this) || lang != Lang.chosen(this)) recreate()
     }
 }

@@ -104,11 +104,15 @@ class PushTests(PushTestCase):
         self.assertEqual([m.data["kind"] for m in self.pushes() if m.title], ["sos"])
 
     def test_every_kind_with_a_text_has_a_switch_or_is_sos(self):
-        """A new kind of notification must be given a switch (or be left out on purpose, like SOS)."""
+        """A new kind of notification must be given a switch (or be left out on purpose, like SOS).
+
+        The teacher's own work messages (a join request, a parent's note or message) always come: the
+        teacher has no notification settings, and muting the kindergarten as a parent must not mute them.
+        """
         from . import services
         from .texts import TEXTS
 
-        self.assertEqual(set(TEXTS) - set(services.SWITCHES), {"sos"})
+        self.assertEqual(set(TEXTS) - set(services.SWITCHES), {"sos", "kinder_join", "kinder_note", "kinder_parent_message"})
 
     def test_child_phone_is_told_to_refresh(self):
         self.phone_token()

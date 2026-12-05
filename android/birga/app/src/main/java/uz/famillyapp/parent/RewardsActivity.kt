@@ -1,5 +1,7 @@
 package uz.famillyapp.parent
 
+import uz.famillyapp.tr
+
 import uz.famillyapp.R
 import uz.famillyapp.Ui
 
@@ -20,7 +22,7 @@ class RewardsActivity : Screen() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        loading("Ball va sovgʻalar")
+        loading(tr("Ball va sovgʻalar"))
     }
 
     override fun onResume() {
@@ -30,31 +32,31 @@ class RewardsActivity : Screen() {
 
     private fun load() {
         work({ Api.call(this, "GET", "children/$child/rewards/") to Api.call(this, "GET", "children/$child/points/") }) { (rewards, points) ->
-            if (!rewards.ok) return@work trouble("Ball va sovgʻalar", rewards) { load() }
+            if (!rewards.ok) return@work trouble(tr("Ball va sovgʻalar"), rewards) { load() }
             clear()
-            title("Ball va sovgʻalar")
+            title(tr("Ball va sovgʻalar"))
             val balance = rewards.obj?.optInt("points_balance") ?: 0
             val top = Ui.card(this, R.color.saffron, 28)
-            top.addView(text("$name hisobida", 14f, R.color.on_saffron, 600))
-            top.addView(Ui.label(this, "$balance ball", 34f, R.color.on_saffron, heading = true))
+            top.addView(text(tr("{0} hisobida", name), 14f, R.color.on_saffron, 600))
+            top.addView(Ui.label(this, tr("{0} ball", balance), 34f, R.color.on_saffron, heading = true))
             page.addView(top)
             gap(14)
 
-            section("Sovgʻalar")
+            section(tr("Sovgʻalar"))
             val list = rewards.obj?.optJSONArray("rewards") ?: JSONArray()
-            if (list.length() == 0) page.addView(text("Hali sovgʻa yoʻq. Bola nimaga ball yigʻishini qoʻshing.", 15f, R.color.text_second))
+            if (list.length() == 0) page.addView(text(tr("Hali sovgʻa yoʻq. Bola nimaga ball yigʻishini qoʻshing."), 15f, R.color.text_second))
             for (i in 0 until list.length()) {
                 page.addView(rewardCard(list.getJSONObject(i), balance))
                 gap(10)
             }
-            if (parent) page.addView(Ui.button(this, "Sovgʻa qoʻshish", primary = false) { addReward() })
+            if (parent) page.addView(Ui.button(this, tr("Sovgʻa qoʻshish"), primary = false) { addReward() })
             gap(18)
 
-            section("Ball tarixi")
+            section(tr("Ball tarixi"))
             if (parent) {
-                page.addView(choices(listOf("+5" to "+5", "+10" to "+10", "-5" to "−5", "other" to "Boshqa"), "") { pick ->
+                page.addView(choices(listOf("+5" to "+5", "+10" to "+10", "-5" to "−5", "other" to tr("Boshqa")), "") { pick ->
                     if (pick == "other") {
-                        ask("Necha ball? Ayirish uchun minus bilan yozing, masalan -20.", "10", "Saqlash", Kind.SIGNED) { value ->
+                        ask(tr("Necha ball? Ayirish uchun minus bilan yozing, masalan -20."), "10", tr("Saqlash"), Kind.SIGNED) { value ->
                             value.toIntOrNull()?.let { adjust(it) }
                         }
                     } else {
@@ -64,14 +66,14 @@ class RewardsActivity : Screen() {
                 gap(10)
             }
             val entries = points.obj?.optJSONArray("entries") ?: JSONArray()
-            if (entries.length() == 0) page.addView(text("Hali ball yoʻq.", 15f, R.color.text_second))
+            if (entries.length() == 0) page.addView(text(tr("Hali ball yoʻq."), 15f, R.color.text_second))
             for (i in 0 until minOf(entries.length(), 30)) {
                 val entry = entries.getJSONObject(i)
                 val amount = entry.optInt("amount")
                 val what = when (entry.optString("reason")) {
-                    "task" -> entry.optString("task_title").ifEmpty { "Vazifa" }
-                    "reward" -> "Sovgʻa: " + entry.optString("reward_title")
-                    else -> entry.optString("note").ifEmpty { "Ota-ona oʻzgartirdi" }
+                    "task" -> entry.optString("task_title").ifEmpty { tr("Vazifa") }
+                    "reward" -> tr("Sovgʻa: ") + entry.optString("reward_title")
+                    else -> entry.optString("note").ifEmpty { tr("Ota-ona oʻzgartirdi") }
                 }
                 val line = Ui.card(this)
                 val sign = if (amount > 0) "+$amount" else "$amount"
@@ -92,9 +94,9 @@ class RewardsActivity : Screen() {
         val status = reward.optString("status")
         card.addView(text(reward.optString("title"), 17f, weight = 700))
         when (status) {
-            "given" -> card.addView(text("Berilgan · ${Texts.time(reward.optString("given_at"))}", 14f, R.color.text_second))
-            "reached" -> card.addView(text("$cost ball yigʻildi. Sovgʻani bering!", 14f, R.color.teal, 700))
-            else -> card.addView(text("${minOf(balance, cost)} / $cost ball · yana ${reward.optInt("points_needed")} kerak", 14f, R.color.text_second))
+            "given" -> card.addView(text(tr("Berilgan · {0}", Texts.time(reward.optString("given_at"))), 14f, R.color.text_second))
+            "reached" -> card.addView(text(tr("{0} ball yigʻildi. Sovgʻani bering!", cost), 14f, R.color.teal, 700))
+            else -> card.addView(text(tr("{0} / {1} ball · yana {2} kerak", minOf(balance, cost), cost, reward.optInt("points_needed")), 14f, R.color.text_second))
         }
         if (status != "given") {
             card.addView(Ui.gap(this, 8))
@@ -108,15 +110,15 @@ class RewardsActivity : Screen() {
             val buttons = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
             // "Berish" only once the points are there: before that the server refuses it.
             if (balance >= cost) {
-                buttons.addView(Ui.button(this, "Berish") {
-                    confirm("${reward.optString("title")} berilsinmi? Hisobdan $cost ball ayriladi.", "Berish") {
+                buttons.addView(Ui.button(this, tr("Berish")) {
+                    confirm(tr("{0} berilsinmi? Hisobdan {1} ball ayriladi.", reward.optString("title"), cost), tr("Berish")) {
                         call("POST", "rewards/$id/give/") { reply -> if (!failed(reply)) load() }
                     }
                 }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
                 buttons.addView(android.view.View(this), LinearLayout.LayoutParams(Ui.dp(this, 10), 1))
             }
-            buttons.addView(Ui.button(this, "Oʻchirish", primary = false) {
-                confirm("${reward.optString("title")} oʻchirilsinmi?", "Oʻchirish") {
+            buttons.addView(Ui.button(this, tr("Oʻchirish"), primary = false) {
+                confirm(tr("{0} oʻchirilsinmi?", reward.optString("title")), tr("Oʻchirish")) {
                     call("DELETE", "rewards/$id/") { reply -> if (!failed(reply)) load() }
                 }
             }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
@@ -134,9 +136,9 @@ class RewardsActivity : Screen() {
     }
 
     private fun addReward() {
-        ask("Qanday sovgʻa? Masalan, velosiped yoki hayvonot bogʻiga borish.", "Sovgʻa nomi", "Keyingisi") { title ->
+        ask(tr("Qanday sovgʻa? Masalan, velosiped yoki hayvonot bogʻiga borish."), tr("Sovgʻa nomi"), tr("Keyingisi")) { title ->
             if (title.isEmpty()) return@ask
-            ask("$title uchun necha ball kerak?", "200", "Qoʻshish", Kind.NUMBER) { value ->
+            ask(tr("{0} uchun necha ball kerak?", title), "200", tr("Qoʻshish"), Kind.NUMBER) { value ->
                 val cost = value.toIntOrNull()?.coerceIn(1, 100000) ?: return@ask
                 call("POST", "children/$child/rewards/", JSONObject().put("title", title.take(80)).put("cost_points", cost)) { reply ->
                     if (!failed(reply)) load()

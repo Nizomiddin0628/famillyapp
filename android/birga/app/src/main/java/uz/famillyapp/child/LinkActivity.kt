@@ -1,5 +1,7 @@
 package uz.famillyapp.child
 
+import uz.famillyapp.tr
+
 import uz.famillyapp.BaseActivity
 import uz.famillyapp.R
 
@@ -25,7 +27,7 @@ class LinkActivity : BaseActivity() {
             .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         when {
             // A connected phone stays with its family: it is disconnected in the parent app first.
-            connected -> Toast.makeText(this, getString(R.string.link_already), Toast.LENGTH_LONG).show()
+            connected -> Toast.makeText(this, tr("Bu telefon allaqachon ulangan. Boshqa oilaga ulash uchun avval ota-onaning telefonida uni uzing."), Toast.LENGTH_LONG).show()
             code.length == 6 && code.all { it in '0'..'9' } -> {
                 Journal.add(this, "PAIR", "code came with a link")
                 next.putExtra(PairActivity.EXTRA_CODE, code)

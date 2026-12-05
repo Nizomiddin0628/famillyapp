@@ -1,5 +1,7 @@
 package uz.famillyapp.parent
 
+import uz.famillyapp.tr
+
 import uz.famillyapp.R
 import uz.famillyapp.Ui
 
@@ -87,17 +89,17 @@ class LoginActivity : Screen() {
         gap(12)
         page.addView(ImageView(this).apply {
             setImageResource(R.drawable.ic_logo)
-            contentDescription = "Birga"
+            contentDescription = tr("Birga")
         }, LinearLayout.LayoutParams(Ui.dp(this, 72), Ui.dp(this, 72)))
         gap(16)
-        page.addView(Ui.label(this, "Xush kelibsiz!", 26f, heading = true, weight = 700))
+        page.addView(Ui.label(this, tr("Xush kelibsiz!"), 26f, heading = true, weight = 700))
         gap(6)
-        page.addView(text("Telefon raqamingiz bilan kiring: SMS orqali kod keladi, parol kerak emas.", 16f, R.color.text_second))
+        page.addView(text(tr("Telefon raqamingiz bilan kiring: SMS orqali kod keladi, parol kerak emas."), 16f, R.color.text_second))
         gap(24)
 
         // --- Step 1: the phone number ---
         phoneCard = Ui.card(this, radiusDp = 28)
-        phoneCard.addView(text("Telefon raqami", 14f, R.color.text_second, 600))
+        phoneCard.addView(text(tr("Telefon raqami"), 14f, R.color.text_second, 600))
         phoneCard.addView(Ui.gap(this, 6))
         // +998 stands beside the field, not inside it: nothing to delete by mistake or to type in front of.
         val prefix = Ui.label(this, "+998", 17f, R.color.text, weight = 600).apply {
@@ -106,7 +108,7 @@ class LoginActivity : Screen() {
             setPadding(Ui.dp(this@LoginActivity, 14), 0, Ui.dp(this@LoginActivity, 14), 0)
         }
         phone = field("90 123 45 67", kind = Kind.PHONE).apply {
-            contentDescription = "Telefon raqami, +998 dan keyingi 9 ta raqam"
+            contentDescription = tr("Telefon raqami, +998 dan keyingi 9 ta raqam")
             imeOptions = EditorInfo.IME_ACTION_DONE
             setOnEditorActionListener { _, action, _ -> if (action == EditorInfo.IME_ACTION_DONE) requestCode().let { true } else false }
             addTextChangedListener(phoneFormatter())
@@ -118,11 +120,11 @@ class LoginActivity : Screen() {
         phoneCard.addView(number)
         phoneProblem = problem(phoneCard)
         phoneCard.addView(Ui.gap(this, 16))
-        send = Ui.button(this, "Kod olish") { requestCode() }
+        send = Ui.button(this, tr("Kod olish")) { requestCode() }
         phoneCard.addView(send)
         phoneCard.addView(Ui.gap(this, 8))
         // Chosen "Ota-onaniki" on the child's phone by mistake: to the child part.
-        phoneCard.addView(text("Bu bolaning telefonimi? Bola sifatida ulash", 14f, R.color.brand, 600).apply {
+        phoneCard.addView(text(tr("Bu bolaning telefonimi? Bola sifatida ulash"), 14f, R.color.brand, 600).apply {
             gravity = Gravity.CENTER
             minHeight = Ui.dp(this@LoginActivity, 44)
             Ui.tap(this, 12) { uz.famillyapp.Role.switchTo(this@LoginActivity, uz.famillyapp.Role.CHILD) }
@@ -132,12 +134,12 @@ class LoginActivity : Screen() {
 
         // --- Step 2: the code ---
         codeCard = Ui.card(this, radiusDp = 28).apply { visibility = View.GONE }
-        codeCard.addView(Ui.label(this, "Kodni yozing", 20f, heading = true))
+        codeCard.addView(Ui.label(this, tr("Kodni yozing"), 20f, heading = true))
         codeCard.addView(Ui.gap(this, 4))
         sentLine = text("", 14f, R.color.text_second)
         codeCard.addView(sentLine)
         codeCard.addView(Ui.gap(this, 4))
-        codeCard.addView(text("Raqamni oʻzgartirish", 14f, R.color.brand, 600).apply {
+        codeCard.addView(text(tr("Raqamni oʻzgartirish"), 14f, R.color.brand, 600).apply {
             minHeight = Ui.dp(this@LoginActivity, 40)
             gravity = Gravity.CENTER_VERTICAL
             Ui.tap(this, 8) { backToPhone() }
@@ -148,7 +150,7 @@ class LoginActivity : Screen() {
             letterSpacing = 0.35f
             gravity = Gravity.CENTER
             typeface = Ui.typeface(this@LoginActivity, true, 600)
-            contentDescription = "SMS dagi 6 raqamli kod"
+            contentDescription = tr("SMS dagi 6 raqamli kod")
             imeOptions = EditorInfo.IME_ACTION_DONE
             setOnEditorActionListener { _, action, _ -> if (action == EditorInfo.IME_ACTION_DONE) verify().let { true } else false }
             // All six digits typed (or filled in from the SMS): checked at once, no extra tap.
@@ -164,7 +166,7 @@ class LoginActivity : Screen() {
         codeCard.addView(code)
         codeProblem = problem(codeCard)
         codeCard.addView(Ui.gap(this, 16))
-        enter = Ui.button(this, "Kirish") { verify() }
+        enter = Ui.button(this, tr("Kirish")) { verify() }
         codeCard.addView(enter)
         codeCard.addView(Ui.gap(this, 8))
         resend = text("", 15f, R.color.brand, 600).apply {
@@ -173,11 +175,11 @@ class LoginActivity : Screen() {
             Ui.tap(this, 12) { requestCode() }
         }
         codeCard.addView(resend)
-        codeCard.addView(text("Kod 5 daqiqa amal qiladi.", 13f, R.color.text_second).apply { gravity = Gravity.CENTER })
+        codeCard.addView(text(tr("Kod 5 daqiqa amal qiladi."), 13f, R.color.text_second).apply { gravity = Gravity.CENTER })
         if (uz.famillyapp.Dev.debugBuild(this)) {
             // Until the SMS service is connected no SMS comes: say so instead of leaving the developer waiting.
             codeCard.addView(Ui.gap(this, 8))
-            codeCard.addView(text("Sinov uchun yigʻilgan ilova: SMS xizmati ulanmaguncha kod kelmaydi. Sinov raqamining doimiy kodini yozing (serverda set-test-code.sh bilan qoʻyiladi).", 12f, R.color.text_second).apply {
+            codeCard.addView(text(tr("Sinov uchun yigʻilgan ilova: SMS xizmati ulanmaguncha kod kelmaydi. Sinov raqamining doimiy kodini yozing (serverda set-test-code.sh bilan qoʻyiladi)."), 12f, R.color.text_second).apply {
                 gravity = Gravity.CENTER
             })
         }
@@ -185,20 +187,20 @@ class LoginActivity : Screen() {
 
         // --- Step 3: the name, for a new account ---
         nameCard = Ui.card(this, radiusDp = 28).apply { visibility = View.GONE }
-        nameCard.addView(Ui.label(this, "Sizni qanday chaqiraylik?", 20f, heading = true))
+        nameCard.addView(Ui.label(this, tr("Sizni qanday chaqiraylik?"), 20f, heading = true))
         nameCard.addView(Ui.gap(this, 4))
-        nameCard.addView(text("Ismingizni oilangizdagi boshqa kattalar va bolangiz koʻradi.", 14f, R.color.text_second))
+        nameCard.addView(text(tr("Ismingizni oilangizdagi boshqa kattalar va bolangiz koʻradi."), 14f, R.color.text_second))
         nameCard.addView(Ui.gap(this, 14))
-        name = field("Masalan, Dilnoza", kind = Kind.NAME).apply {
+        name = field(tr("Masalan, Dilnoza"), kind = Kind.NAME).apply {
             imeOptions = EditorInfo.IME_ACTION_DONE
             setOnEditorActionListener { _, action, _ -> if (action == EditorInfo.IME_ACTION_DONE) saveName().let { true } else false }
         }
         nameCard.addView(name)
         nameProblem = problem(nameCard)
         nameCard.addView(Ui.gap(this, 16))
-        save = Ui.button(this, "Davom etish") { saveName() }
+        save = Ui.button(this, tr("Davom etish")) { saveName() }
         nameCard.addView(save)
-        nameCard.addView(text("Keyinroq", 15f, R.color.brand, 600).apply {
+        nameCard.addView(text(tr("Keyinroq"), 15f, R.color.brand, 600).apply {
             gravity = Gravity.CENTER
             minHeight = Ui.dp(this@LoginActivity, 44)
             Ui.tap(this, 12) { home() }
@@ -271,7 +273,7 @@ class LoginActivity : Screen() {
         val number = number()
         if (number == null) {
             backToPhone()
-            phoneProblem.show("Raqamni toʻliq yozing: +998 dan keyin 9 ta raqam, masalan 90 123 45 67.")
+            phoneProblem.show(tr("Raqamni toʻliq yozing: +998 dan keyin 9 ta raqam, masalan 90 123 45 67."))
             return
         }
         // The same number while its code is still fresh: back to that code, no new SMS.
@@ -282,11 +284,11 @@ class LoginActivity : Screen() {
         busy = true
         phoneProblem.hide()
         codeProblem.hide()
-        Ui.busy(send, true, "Yuborilmoqda…")
-        resend.text = "Yuborilmoqda…"
+        Ui.busy(send, true, tr("Yuborilmoqda…"))
+        resend.text = tr("Yuborilmoqda…")
         work({ Api.call(this, "POST", "auth/code/", JSONObject().put("phone", number), auth = false) }) { reply ->
             busy = false
-            Ui.busy(send, false, "Kod olish")
+            Ui.busy(send, false, tr("Kod olish"))
             if (!reply.ok) {
                 val shown = codeCard.visibility == View.VISIBLE && number == sentTo
                 if (reply.code == "code_requested_too_soon" && shown) {
@@ -307,7 +309,7 @@ class LoginActivity : Screen() {
         phone.isEnabled = false
         phone.alpha = 0.6f
         send.visibility = View.GONE
-        sentLine.text = "Kod ${grouped(sentTo.removePrefix("+998")).let { "+998 $it" }} raqamiga SMS bilan yuborildi."
+        sentLine.text = tr("Kod {0} raqamiga SMS bilan yuborildi.", grouped(sentTo.removePrefix("+998")).let { "+998 $it" })
         code.setText("")
         codeCard.visibility = View.VISIBLE
         focus(code)
@@ -334,11 +336,11 @@ class LoginActivity : Screen() {
     private fun drawResend() {
         val left = ((resendAt - SystemClock.elapsedRealtime() + 999) / 1_000).coerceAtLeast(0)
         if (left > 0) {
-            resend.text = "Kodni qayta olish: ${left / 60}:${"%02d".format(left % 60)}"
+            resend.text = tr("Kodni qayta olish: {0}:{1}", left / 60, "%02d".format(left % 60))
             resend.setTextColor(getColor(R.color.text_second))
             resend.isEnabled = false
         } else {
-            resend.text = "Kodni qayta olish"
+            resend.text = tr("Kodni qayta olish")
             resend.setTextColor(getColor(R.color.brand))
             resend.isEnabled = true
         }
@@ -350,16 +352,16 @@ class LoginActivity : Screen() {
         if (busy) return
         val digits = code.text.toString().filter { it in '0'..'9' }
         if (digits.length != 6) {
-            codeProblem.show("Kod 6 ta raqamdan iborat.")
+            codeProblem.show(tr("Kod 6 ta raqamdan iborat."))
             return
         }
         busy = true
         codeProblem.hide()
-        Ui.busy(enter, true, "Tekshirilmoqda…")
+        Ui.busy(enter, true, tr("Tekshirilmoqda…"))
         val body = JSONObject().put("phone", sentTo).put("code", digits).put("language", "uz")
         work({ Api.call(this, "POST", "auth/verify/", body, auth = false) }) { reply ->
             busy = false
-            Ui.busy(enter, false, "Kirish")
+            Ui.busy(enter, false, tr("Kirish"))
             if (!reply.ok) {
                 codeProblem.show(Texts.problem(reply), Texts.detail(reply))
                 // A dead code cannot be fixed by typing: offer a new one at once.
@@ -391,13 +393,13 @@ class LoginActivity : Screen() {
     private fun saveName() {
         val value = name.text.toString().trim()
         if (value.length < 2) {
-            nameProblem.show("Ismingizni yozing.")
+            nameProblem.show(tr("Ismingizni yozing."))
             return
         }
         nameProblem.hide()
-        Ui.busy(save, true, "Saqlanmoqda…")
+        Ui.busy(save, true, tr("Saqlanmoqda…"))
         call("PATCH", "me/", JSONObject().put("full_name", value.take(120))) { reply ->
-            Ui.busy(save, false, "Davom etish")
+            Ui.busy(save, false, tr("Davom etish"))
             if (!reply.ok) {
                 nameProblem.show(Texts.problem(reply), Texts.detail(reply))
                 return@call
@@ -407,7 +409,9 @@ class LoginActivity : Screen() {
     }
 
     private fun home() {
-        startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        // The part chosen on the first screen: the parent's, or the teacher's (0.12).
+        val target = uz.famillyapp.Role.screen(this) ?: MainActivity::class.java
+        startActivity(Intent(this, target).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
         finish()
     }
 

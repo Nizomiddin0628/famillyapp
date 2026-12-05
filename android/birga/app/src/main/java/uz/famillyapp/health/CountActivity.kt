@@ -1,5 +1,7 @@
 package uz.famillyapp.health
 
+import uz.famillyapp.tr
+
 import uz.famillyapp.BaseActivity
 import uz.famillyapp.R
 import uz.famillyapp.Ui
@@ -173,7 +175,7 @@ class CountActivity : BaseActivity(), SensorEventListener {
         box.addView(inside, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         if (tappable) {
             Ui.tap(box, 130, onDark = true) { countByHand() }
-            box.contentDescription = "Bir marta qoʻshish"
+            box.contentDescription = tr("Bir marta qoʻshish")
         }
         page.addView(box, LinearLayout.LayoutParams(Ui.dp(this, 260), Ui.dp(this, 260)).apply { gravity = Gravity.CENTER_HORIZONTAL })
         page.addView(Ui.gap(this, 22))
@@ -188,12 +190,12 @@ class CountActivity : BaseActivity(), SensorEventListener {
         page.addView(Ui.gap(this, 28))
 
         buttons = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        pause = Ui.label(this, "Pauza", 16f, R.color.on_brand, weight = 700).apply {
+        pause = Ui.label(this, tr("Pauza"), 16f, R.color.on_brand, weight = 700).apply {
             gravity = Gravity.CENTER
             minHeight = Ui.dp(this@CountActivity, 56)
             background = translucent(16)
         }
-        stop = Ui.label(this, "Tugatish", 16f, R.color.brand, weight = 700).apply {
+        stop = Ui.label(this, tr("Tugatish"), 16f, R.color.brand, weight = 700).apply {
             gravity = Gravity.CENTER
             minHeight = Ui.dp(this@CountActivity, 56)
             background = Ui.rounded(this@CountActivity, R.color.on_brand, 16)
@@ -219,7 +221,7 @@ class CountActivity : BaseActivity(), SensorEventListener {
             Ui.tap(view, 16, onDark) { action() }
             return
         }
-        Ui.tap(view, 16, onDark) { Toast.makeText(this, "Choʻntakdan tasodifan bosilmasin: tugmani bosib turing", Toast.LENGTH_SHORT).show() }
+        Ui.tap(view, 16, onDark) { Toast.makeText(this, tr("Choʻntakdan tasodifan bosilmasin: tugmani bosib turing"), Toast.LENGTH_SHORT).show() }
         view.setOnLongClickListener {
             action()
             true
@@ -242,9 +244,9 @@ class CountActivity : BaseActivity(), SensorEventListener {
         timer.text = Format.clock(seconds())
         if (state == READY) {
             number.text = countdown.toString()
-            of.text = "soniyadan keyin"
+            of.text = tr("soniyadan keyin")
             ring.fraction = 0f
-            cue.text = "Tayyorlaning"
+            cue.text = tr("Tayyorlaning")
             hint.text = exercise.phone
             pause.visibility = View.INVISIBLE
             return
@@ -252,22 +254,22 @@ class CountActivity : BaseActivity(), SensorEventListener {
         pause.visibility = View.VISIBLE
         val done = achieved()
         number.text = done.toString()
-        of.text = "$target ${if (exercise.timed) "soniyadan" else "dan"}"
+        of.text = if (exercise.timed) tr("{0} soniyadan", target) else tr("{0} dan", target)
         ring.fraction = done / target.toFloat()
-        pause.text = if (state == PAUSED) "Davom etish" else "Pauza"
+        pause.text = if (state == PAUSED) tr("Davom etish") else tr("Pauza")
         cue.text = when {
-            state == PAUSED -> "Pauza"
-            manual -> "Har safar doirani bosing"
-            exercise.timed -> "Ushlab turing"
-            proximity != null -> if (proximity?.near == true) "Yuqoriga chiqing" else "Pastga tushing"
-            else -> "Davom eting"
+            state == PAUSED -> tr("Pauza")
+            manual -> tr("Har safar doirani bosing")
+            exercise.timed -> tr("Ushlab turing")
+            proximity != null -> if (proximity?.near == true) tr("Yuqoriga chiqing") else tr("Pastga tushing")
+            else -> tr("Davom eting")
         }
         hint.text = when {
-            manual -> "Bu telefonda kerakli sensor yoʻq, shuning uchun qoʻlda sanaymiz."
-            exercise.timed -> "Telefon vaqtni sanaydi. Maqsadga yetganda oʻzi toʻxtaydi."
-            proximity != null && achieved() == 0 && seconds() >= 12 -> "Sanamayaptimi? Telefon sensori sezmasa, har safar doirani bosing."
-            proximity != null -> "Har safar koʻkragingiz telefonga yaqinlashganda bir marta sanaladi."
-            else -> "Telefon choʻntakda. Toʻxtatish uchun tugmani bosib turing."
+            manual -> tr("Bu telefonda kerakli sensor yoʻq, shuning uchun qoʻlda sanaymiz.")
+            exercise.timed -> tr("Telefon vaqtni sanaydi. Maqsadga yetganda oʻzi toʻxtaydi.")
+            proximity != null && achieved() == 0 && seconds() >= 12 -> tr("Sanamayaptimi? Telefon sensori sezmasa, har safar doirani bosing.")
+            proximity != null -> tr("Har safar koʻkragingiz telefonga yaqinlashganda bir marta sanaladi.")
+            else -> tr("Telefon choʻntakda. Toʻxtatish uchun tugmani bosib turing.")
         }
     }
 
@@ -374,8 +376,8 @@ class CountActivity : BaseActivity(), SensorEventListener {
         number.text = done.toString()
         of.text = exercise.unit + " · " + Format.clock(seconds)
         ring.fraction = done / target.toFloat()
-        cue.text = if (reached) "Barakalla!" else "Yaxshi urinish"
-        hint.text = "Yuborilmoqda…"
+        cue.text = if (reached) tr("Barakalla!") else tr("Yaxshi urinish")
+        hint.text = tr("Yuborilmoqda…")
         buttons.visibility = View.GONE
         showButtons()
         HealthSync.saveWorkout(this, who, body) { problem ->
@@ -387,7 +389,7 @@ class CountActivity : BaseActivity(), SensorEventListener {
         result.removeAllViews()
         result.visibility = View.VISIBLE
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        val again = Ui.label(this, "Yana bir marta", 16f, R.color.on_brand, weight = 700).apply {
+        val again = Ui.label(this, tr("Yana bir marta"), 16f, R.color.on_brand, weight = 700).apply {
             gravity = Gravity.CENTER
             minHeight = Ui.dp(this@CountActivity, 56)
             background = translucent(16)
@@ -396,7 +398,7 @@ class CountActivity : BaseActivity(), SensorEventListener {
             startActivity(Intent(this, CountActivity::class.java).putExtras(intent))
             finish()
         }
-        val ready = Ui.label(this, "Tayyor", 16f, R.color.brand, weight = 700).apply {
+        val ready = Ui.label(this, tr("Tayyor"), 16f, R.color.brand, weight = 700).apply {
             gravity = Gravity.CENTER
             minHeight = Ui.dp(this@CountActivity, 56)
             background = Ui.rounded(this@CountActivity, R.color.on_brand, 16)

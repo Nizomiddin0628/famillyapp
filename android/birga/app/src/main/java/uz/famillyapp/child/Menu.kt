@@ -1,5 +1,7 @@
 package uz.famillyapp.child
 
+import uz.famillyapp.tr
+
 import uz.famillyapp.R
 import uz.famillyapp.Ui
 
@@ -23,9 +25,9 @@ object ChildMenu {
             activity,
             page,
             listOf(
-                Ui.Place("Bugun", R.drawable.ic_home, current == TODAY) { go(activity, current, TODAY) },
-                Ui.Place("Sogʻlom hayot", R.drawable.ic_heart, current == HEALTH) { go(activity, current, HEALTH) },
-                Ui.Place("Sovgʻalar", R.drawable.ic_gift, current == REWARDS) { go(activity, current, REWARDS) },
+                Ui.Place(tr("Bugun"), R.drawable.ic_home, current == TODAY) { go(activity, current, TODAY) },
+                Ui.Place(tr("Sogʻlom hayot"), R.drawable.ic_heart, current == HEALTH) { go(activity, current, HEALTH) },
+                Ui.Place(tr("Sovgʻalar"), R.drawable.ic_gift, current == REWARDS) { go(activity, current, REWARDS) },
             ),
         )
     }

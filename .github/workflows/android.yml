@@ -1,0 +1,26 @@
+name: android
+
+# Fast checks of the app that need no Android build: every text has its Russian and English
+# translation (0.12). The app itself is built on the computer with gradlew.
+on:
+  push:
+    paths:
+      - "android/**"
+      - ".github/workflows/android.yml"
+  pull_request:
+    paths:
+      - "android/**"
+
+jobs:
+  texts:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android/birga
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Every text is translated (ru, en)
+        run: python tools/i18n/check.py . --check

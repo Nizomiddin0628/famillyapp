@@ -1,5 +1,7 @@
 package uz.famillyapp.parent
 
+import uz.famillyapp.tr
+
 import uz.famillyapp.R
 import uz.famillyapp.Ui
 
@@ -24,7 +26,7 @@ class FamilyActivity : Screen() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        loading("Oila", back = false)
+        loading(tr("Oila"), back = false)
         tabs(Tab.FAMILY) { passOn("family", "parent", "phones", "me", "plan") }
     }
 
@@ -53,7 +55,7 @@ class FamilyActivity : Screen() {
     private fun show(data: Data) {
         if (data.problem != null) {
             // A failed refresh keeps what is on the screen; only an empty screen shows the reason.
-            if (drawn) notice(Texts.problem(data.problem), error = true) else trouble("Oila", data.problem, back = false) { load() }
+            if (drawn) notice(Texts.problem(data.problem), error = true) else trouble(tr("Oila"), data.problem, back = false) { load() }
             return
         }
         val info = data.family
@@ -69,11 +71,11 @@ class FamilyActivity : Screen() {
         drawn = true
         title(info.optString("name"), back = false)
         if (parent) {
-            page.addView(text("Nomini oʻzgartirish", 14f, R.color.brand, 600).apply {
+            page.addView(text(tr("Nomini oʻzgartirish"), 14f, R.color.brand, 600).apply {
                 minHeight = Ui.dp(this@FamilyActivity, 40)
                 gravity = Gravity.CENTER_VERTICAL
                 Ui.tap(this, 8) {
-                    ask("Oilaning yangi nomi", "Oila nomi", "Saqlash", Kind.NAME, info.optString("name")) { name ->
+                    ask(tr("Oilaning yangi nomi"), tr("Oila nomi"), tr("Saqlash"), Kind.NAME, info.optString("name")) { name ->
                         if (name.isNotEmpty()) call("PATCH", "families/$family/", JSONObject().put("name", name.take(80))) { reply -> if (!failed(reply)) load() }
                     }
                 }
@@ -84,24 +86,24 @@ class FamilyActivity : Screen() {
         val plan = info.optJSONObject("plan")
         val limits = plan?.optJSONObject("limits")
         val planCard = Ui.card(this, R.color.brand_tint)
-        planCard.addView(text("Tarif: " + Texts.plan(plan?.optString("code")), 16f, weight = 700))
+        planCard.addView(text(tr("Tarif: {0}", Texts.plan(plan?.optString("code"))), 16f, weight = 700))
         if (limits != null) {
-            fun count(key: String) = if (limits.isNull(key)) "cheksiz" else limits.optInt(key).toString()
-            planCard.addView(text("${count("children")} bola · ${count("adults")} katta · bolaga ${count("devices_per_child")} telefon", 14f, R.color.text_second))
+            fun count(key: String) = if (limits.isNull(key)) tr("cheksiz") else limits.optInt(key).toString()
+            planCard.addView(text(tr("{0} bola · {1} katta · bolaga {2} telefon", count("children"), count("adults"), count("devices_per_child")), 14f, R.color.text_second))
         }
         planCard.addView(Ui.gap(this, 8))
-        planCard.addView(text("Tariflarni koʻrish  ›", 14f, R.color.brand, 600))
+        planCard.addView(text(tr("Tariflarni koʻrish  ›"), 14f, R.color.brand, 600))
         Ui.tap(planCard, 22) { open(PlanActivity::class.java, "family" to family, "plan" to plan?.optString("code").orEmpty()) }
         page.addView(planCard)
         gap(14)
 
         // --- Adults ---
-        section("Kattalar")
+        section(tr("Kattalar"))
         val members = info.optJSONArray("members") ?: JSONArray()
         for (i in 0 until members.length()) {
             val member = members.getJSONObject(i)
             val id = member.optString("user_id")
-            val role = if (member.optString("role") == "parent") "Ota-ona" else "Kuzatuvchi (buvi, bobo)"
+            val role = if (member.optString("role") == "parent") tr("Ota-ona") else tr("Kuzatuvchi (buvi, bobo)")
             val card = Ui.card(this)
             val words = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
@@ -109,17 +111,17 @@ class FamilyActivity : Screen() {
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             }
             val name = member.optString("full_name").ifEmpty { member.optString("phone") }
-            words.addView(text(name + if (id == me) " (siz)" else "", 16f, weight = 600))
+            words.addView(text(name + if (id == me) tr(" (siz)") else "", 16f, weight = 600))
             words.addView(text("$role · ${member.optString("phone")}", 13f, R.color.text_second))
             card.addView(row(avatar(name, Ui.avatarColor(member.optInt("avatar")), 40), words))
             if (parent && id != me) {
                 card.addView(Ui.gap(this, 8))
                 val other = if (member.optString("role") == "parent") "guardian" else "parent"
-                card.addView(choices(listOf("role" to if (other == "parent") "Ota-ona qilish" else "Kuzatuvchi qilish", "remove" to "Chiqarish"), "") { pick ->
+                card.addView(choices(listOf("role" to if (other == "parent") tr("Ota-ona qilish") else tr("Kuzatuvchi qilish"), "remove" to tr("Chiqarish")), "") { pick ->
                     if (pick == "role") {
                         call("PATCH", "families/$family/members/$id/", JSONObject().put("role", other)) { reply -> if (!failed(reply)) load() }
                     } else {
-                        confirm("$name oiladan chiqarilsinmi?", "Chiqarish") {
+                        confirm(tr("{0} oiladan chiqarilsinmi?", name), tr("Chiqarish")) {
                             call("DELETE", "families/$family/members/$id/") { reply -> if (!failed(reply)) load() }
                         }
                     }
@@ -132,20 +134,20 @@ class FamilyActivity : Screen() {
         // --- Invites ---
         if (parent) {
             gap(6)
-            section("Taklif qilish")
-            page.addView(text("Kod 7 kun ishlaydi va bir marta ishlatiladi. Kuzatuvchi koʻradi, lekin qoidalarni oʻzgartira olmaydi.", 14f, R.color.text_second))
+            section(tr("Taklif qilish"))
+            page.addView(text(tr("Kod 7 kun ishlaydi va bir marta ishlatiladi. Kuzatuvchi koʻradi, lekin qoidalarni oʻzgartira olmaydi."), 14f, R.color.text_second))
             gap(8)
-            page.addView(choices(listOf("parent" to "Ikkinchi ota-ona", "guardian" to "Buvi yoki bobo"), "") { role -> invite(role) })
+            page.addView(choices(listOf("parent" to tr("Ikkinchi ota-ona"), "guardian" to tr("Buvi yoki bobo")), "") { role -> invite(role) })
             gap(8)
             for (i in 0 until data.invites.length()) {
                 val invite = data.invites.getJSONObject(i)
                 val card = Ui.card(this, R.color.saffron_tint)
                 val code = invite.optString("code")
                 card.addView(Ui.label(this, code, 26f, heading = true).apply { letterSpacing = 0.12f })
-                card.addView(text((if (invite.optString("role") == "parent") "Ota-ona" else "Kuzatuvchi") + " · ${Texts.time(invite.optString("expires_at"))} gacha", 13f, R.color.text_second))
+                card.addView(text((if (invite.optString("role") == "parent") tr("Ota-ona") else tr("Kuzatuvchi")) + tr(" · {0} gacha", Texts.time(invite.optString("expires_at"))), 13f, R.color.text_second))
                 card.addView(Ui.gap(this, 8))
                 val id = invite.optString("id")
-                card.addView(choices(listOf("share" to "Yuborish", "close" to "Bekor qilish"), "") { pick ->
+                card.addView(choices(listOf("share" to tr("Yuborish"), "close" to tr("Bekor qilish")), "") { pick ->
                     if (pick == "share") share(code) else call("DELETE", "invites/$id/") { reply -> if (!failed(reply)) load() }
                 })
                 page.addView(card)
@@ -154,13 +156,13 @@ class FamilyActivity : Screen() {
         }
 
         gap(14)
-        page.addView(text("Telegram hisobot, chiqish va hisob sozlamalari «Profil» boʻlimida.", 13f, R.color.text_second).apply {
+        page.addView(text(tr("Telegram hisobot, chiqish va hisob sozlamalari «Profil» boʻlimida."), 13f, R.color.text_second).apply {
             gravity = Gravity.CENTER
         })
         gap(8)
         if (members.length() > 1 || !parent) {
-            page.addView(link("Oiladan chiqish", R.color.danger) {
-                confirm("${info.optString("name")} oilasidan chiqasizmi?", "Chiqish") {
+            page.addView(link(tr("Oiladan chiqish"), R.color.danger) {
+                confirm(tr("{0} oilasidan chiqasizmi?", info.optString("name")), tr("Chiqish")) {
                     call("DELETE", "families/$family/members/$me/") { reply ->
                         if (failed(reply)) return@call
                         Session.setFamily(this, "")
@@ -186,8 +188,8 @@ class FamilyActivity : Screen() {
     }
 
     private fun share(code: String) {
-        val message = "Birga ilovasida oilamizga qoʻshiling. Ilovani oching, «Taklif kodingiz bormi?» ga shu kodni yozing: $code"
+        val message = tr("Birga ilovasida oilamizga qoʻshiling. Ilovani oching, «Taklif kodingiz bormi?» ga shu kodni yozing: {0}", code)
         val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, message)
-        startActivity(Intent.createChooser(send, "Taklif kodini yuborish"))
+        startActivity(Intent.createChooser(send, tr("Taklif kodini yuborish")))
     }
 }

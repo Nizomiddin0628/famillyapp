@@ -1,5 +1,7 @@
 package uz.famillyapp.health
 
+import uz.famillyapp.tr
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.ImageFormat
@@ -84,8 +86,8 @@ class CameraFeed(
     @SuppressLint("MissingPermission") // the counting screen opens only with the camera permission given
     fun start() {
         if (running) return
-        val manager = context.getSystemService(CameraManager::class.java) ?: return problem("Kamera topilmadi.")
-        val chosen = pick() ?: return problem("Bu telefonda kamera topilmadi.")
+        val manager = context.getSystemService(CameraManager::class.java) ?: return problem(tr("Kamera topilmadi."))
+        val chosen = pick() ?: return problem(tr("Bu telefonda kamera topilmadi."))
         running = true
         front = chosen.second
         val characteristics = manager.getCameraCharacteristics(chosen.first)
@@ -134,11 +136,11 @@ class CameraFeed(
                 override fun onError(camera: CameraDevice, error: Int) {
                     camera.close()
                     device = null
-                    problem(if (error == ERROR_CAMERA_IN_USE || error == ERROR_MAX_CAMERAS_IN_USE) "Kamerani boshqa ilova ishlatyapti. Uni yoping va qayta urining." else "Kamera ochilmadi (xato $error).")
+                    problem(if (error == ERROR_CAMERA_IN_USE || error == ERROR_MAX_CAMERAS_IN_USE) tr("Kamerani boshqa ilova ishlatyapti. Uni yoping va qayta urining.") else tr("Kamera ochilmadi (xato {0}).", error))
                 }
             }, workerHandler)
         } catch (e: Exception) {
-            problem("Kamera ochilmadi: ${e.javaClass.simpleName}.")
+            problem(tr("Kamera ochilmadi: {0}.", e.javaClass.simpleName))
         }
     }
 
@@ -189,12 +191,12 @@ class CameraFeed(
                     }
                     created.setRepeatingRequest(request.build(), null, workerHandler)
                 } catch (e: Exception) {
-                    problem("Kamera ishga tushmadi: ${e.javaClass.simpleName}.")
+                    problem(tr("Kamera ishga tushmadi: {0}.", e.javaClass.simpleName))
                 }
             }
 
             override fun onConfigureFailed(failed: CameraCaptureSession) {
-                problem("Kamera bu oʻlchamda ishlamadi.")
+                problem(tr("Kamera bu oʻlchamda ishlamadi."))
             }
         }
         try {
@@ -206,7 +208,7 @@ class CameraFeed(
                 camera.createCaptureSession(listOf(target), callback, workerHandler)
             }
         } catch (e: Exception) {
-            problem("Kamera ishga tushmadi: ${e.javaClass.simpleName}.")
+            problem(tr("Kamera ishga tushmadi: {0}.", e.javaClass.simpleName))
         }
     }
 

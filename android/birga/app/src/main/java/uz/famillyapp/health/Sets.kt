@@ -1,5 +1,7 @@
 package uz.famillyapp.health
 
+import uz.famillyapp.tr
+
 import org.json.JSONObject
 import java.util.UUID
 
@@ -21,12 +23,12 @@ object Sets {
 
     /** What the server's answer means for the child (or adult), in one line. */
     fun said(problem: String?, reached: Boolean, task: String, points: Int, target: Int, unit: String): String = when {
-        problem == null -> "Saqlandi. Internet paydo boʻlganda yuboriladi."
-        task.isEmpty() -> "Saqlandi."
-        problem.isEmpty() -> "Ota-onangga yuborildi: tasdiqlasa" + (if (points > 0) " +$points ball." else " ball olasan.")
-        problem == "target_not_reached" || !reached -> "Maqsadga $target $unit kerak edi. Yana urinib koʻr!"
-        problem == "already_approved" -> "Bu mashq bugun tasdiqlangan. Barakalla!"
-        problem == "task_not_due" -> "Bu mashq bugun uchun emas. Natija saqlandi."
-        else -> "Natija saqlandi."
+        problem == null -> tr("Saqlandi. Internet paydo boʻlganda yuboriladi.")
+        task.isEmpty() -> tr("Saqlandi.")
+        problem.isEmpty() -> tr("Ota-onangga yuborildi: tasdiqlasa") + (if (points > 0) tr(" +{0} ball.", points) else tr(" ball olasan."))
+        problem == "target_not_reached" || !reached -> tr("Maqsadga {0} {1} kerak edi. Yana urinib koʻr!", target, unit)
+        problem == "already_approved" -> tr("Bu mashq bugun tasdiqlangan. Barakalla!")
+        problem == "task_not_due" -> tr("Bu mashq bugun uchun emas. Natija saqlandi.")
+        else -> tr("Natija saqlandi.")
     }
 }

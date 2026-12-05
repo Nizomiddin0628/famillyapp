@@ -99,8 +99,8 @@ class WeeklyReportTests(TelegramTestCase):
         self.assertIn("<b>Amir</b>", text)
         self.assertIn("✅ Vazifalar: 1 / 7", text)
         self.assertIn("⭐ Ball: +10 (jami 10)", text)
-        self.assertIn("🎁 Sovg'aga yetdi: Velosiped", text)
-        self.assertIn("📱 Ekran vaqti: kuniga o'rtacha 1 soat 35 daqiqa", text)
+        self.assertIn("🎁 Sovgʻaga yetdi: Velosiped", text)
+        self.assertIn("📱 Ekran vaqti: kuniga oʻrtacha 1 soat 35 daqiqa", text)
         self.assertIn("🆘 SOS bosilgan: 1 marta", text)
         self.assertIn("Задания: 1 / 7", family_report(self.family, "ru"))
 

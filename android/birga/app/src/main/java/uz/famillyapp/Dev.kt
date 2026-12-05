@@ -99,7 +99,7 @@ class DevActivity : Screen() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        loading("Sinov rejimi")
+        loading(tr("Sinov rejimi"))
     }
 
     // Works without an adult signed in too (opened from the child part): the accounts are here.
@@ -132,33 +132,33 @@ class DevActivity : Screen() {
 
     private fun show(state: State) {
         if (state.problem != null) {
-            trouble("Sinov rejimi", state.problem) { load() }
+            trouble(tr("Sinov rejimi"), state.problem) { load() }
             return
         }
         state.me?.let { Session.setStaff(this, it.optBoolean("is_staff")) }
         myPhone = state.me?.optString("phone").orEmpty()
         clear()
-        title("Sinov rejimi")
-        page.addView(text("Bitta telefonda ilovaning uchala qismi: ota-ona, buvi-bobo va bola. Oilalar bu ekranni koʻrmaydi.", 15f, R.color.text_second))
+        title(tr("Sinov rejimi"))
+        page.addView(text(tr("Bitta telefonda ilovaning uchala qismi: ota-ona, buvi-bobo va bola. Oilalar bu ekranni koʻrmaydi."), 15f, R.color.text_second))
         gap(16)
 
-        section("Kim boʻlib koʻrasiz?")
-        page.addView(adult("Ota-ona", DevAccounts.PARENT, "Hamma narsani boshqaradi: vazifa, qoida, tekshirish, sovgʻa.", R.color.brand, R.color.on_brand))
+        section(tr("Kim boʻlib koʻrasiz?"))
+        page.addView(adult(tr("Ota-ona"), DevAccounts.PARENT, tr("Hamma narsani boshqaradi: vazifa, qoida, tekshirish, sovgʻa."), R.color.brand, R.color.on_brand))
         gap(12)
-        page.addView(adult("Buvi (faqat koʻradi)", DevAccounts.GUARDIAN, "Hamma narsani koʻradi, hech narsani oʻzgartirmaydi.", R.color.violet_tint, R.color.text))
+        page.addView(adult(tr("Buvi (faqat koʻradi)"), DevAccounts.GUARDIAN, tr("Hamma narsani koʻradi, hech narsani oʻzgartirmaydi."), R.color.violet_tint, R.color.text))
         gap(12)
         childPart(state.family)
         gap(12)
-        page.addView(text("Kirish kodi: serverda «set-test-code.sh --demo» bilan oʻzingiz qoʻygan 6 raqam, SMS kelmaydi. Har hisobga bir marta kirasiz, keyin telefon uni eslab qoladi va almashtirish bir tegishda boʻladi.", 14f, R.color.text_second))
+        page.addView(text(tr("Kirish kodi: serverda «set-test-code.sh --demo» bilan oʻzingiz qoʻygan 6 raqam, SMS kelmaydi. Har hisobga bir marta kirasiz, keyin telefon uni eslab qoladi va almashtirish bir tegishda boʻladi."), 14f, R.color.text_second))
 
         val others = (DevAccounts.kept(this) + myPhone).filter { it.isNotEmpty() && it != DevAccounts.PARENT && it != DevAccounts.GUARDIAN }.distinct()
         if (others.isNotEmpty()) {
             gap(20)
-            section("Boshqa hisoblar")
+            section(tr("Boshqa hisoblar"))
             for (phone in others) {
                 val card = Ui.card(this)
                 card.addView(text(DevAccounts.shown(phone), 16f, R.color.text, 600))
-                card.addView(text(if (phone == myPhone) "Hozir shu hisobdasiz" else "Shu hisobga qaytish", 14f, R.color.text_second))
+                card.addView(text(if (phone == myPhone) tr("Hozir shu hisobdasiz") else tr("Shu hisobga qaytish"), 14f, R.color.text_second))
                 Ui.tap(card, 22) { become(phone) }
                 page.addView(card)
                 gap(10)
@@ -166,18 +166,18 @@ class DevActivity : Screen() {
         }
 
         gap(20)
-        section("Holat")
+        section(tr("Holat"))
         val me = state.me
         val who = listOf(me?.optString("full_name").orEmpty(), DevAccounts.shown(myPhone)).filter { it.isNotEmpty() }.joinToString(" · ")
         val reason = listOfNotNull(
-            "sinov uchun yigʻilgan ilova (debug)".takeIf { Dev.debugBuild(this) },
-            "xodim hisobi".takeIf { Session.staff(this) },
+            tr("sinov uchun yigʻilgan ilova (debug)").takeIf { Dev.debugBuild(this) },
+            tr("xodim hisobi").takeIf { Session.staff(this) },
         ).joinToString(", ")
         val info = Ui.card(this)
-        info.addView(text("Kirgan: ${who.ifEmpty { "hech kim (ota-ona hisobiga kirilmagan)" }}", 14f))
-        info.addView(text("Sinov rejimi sababi: $reason", 14f))
-        info.addView(text("Server: ${Config.HOST.removePrefix("https://")}", 14f))
-        info.addView(text("Versiya: $APP_VERSION", 14f))
+        info.addView(text(tr("Kirgan: {0}", who.ifEmpty { tr("hech kim (ota-ona hisobiga kirilmagan)") }), 14f))
+        info.addView(text(tr("Sinov rejimi sababi: {0}", reason), 14f))
+        info.addView(text(tr("Server: {0}", Config.HOST.removePrefix("https://")), 14f))
+        info.addView(text(tr("Versiya: {0}", APP_VERSION), 14f))
         page.addView(info)
     }
 
@@ -185,9 +185,9 @@ class DevActivity : Screen() {
     private fun adult(title: String, phone: String, line: String, surface: Int, ink: Int): LinearLayout {
         val now = phone == myPhone
         val state = when {
-            now -> "hozir shu hisobdasiz"
-            phone in DevAccounts.kept(this) -> "bir tegishda"
-            else -> "birinchi marta kod bilan"
+            now -> tr("hozir shu hisobdasiz")
+            phone in DevAccounts.kept(this) -> tr("bir tegishda")
+            else -> tr("birinchi marta kod bilan")
         }
         return choice(title, "${DevAccounts.shown(phone)} · $state\n$line", surface, ink) {
             if (now) Role.switchTo(this, Role.PARENT) else become(phone)
@@ -219,15 +219,15 @@ class DevActivity : Screen() {
     private fun childPart(family: JSONObject?) {
         when (Store.status(this)) {
             Store.ACTIVE -> {
-                val name = Store.childName(this).ifEmpty { "bola" }
-                page.addView(choice("Bola: $name", "Bu telefon «$name»ning telefoni sifatida ulangan. Bola qismini ochish.", R.color.saffron, R.color.on_saffron) {
+                val name = Store.childName(this).ifEmpty { tr("bola") }
+                page.addView(choice(tr("Bola: {0}", name), tr("Bu telefon «{0}»ning telefoni sifatida ulangan. Bola qismini ochish.", name), R.color.saffron, R.color.on_saffron) {
                     Role.switchTo(this, Role.CHILD)
                 })
                 gap(10)
-                page.addView(text("Limit, qulf va yopiq ilovalar shu telefonning oʻziga ham taʼsir qiladi (sinov oilasida Alining limiti yoʻq). Uzish: Ota-ona, Ali, «Telefonni uzish».", 14f, R.color.text_second))
+                page.addView(text(tr("Limit, qulf va yopiq ilovalar shu telefonning oʻziga ham taʼsir qiladi (sinov oilasida Alining limiti yoʻq). Uzish: Ota-ona, Ali, «Telefonni uzish»."), 14f, R.color.text_second))
             }
             Store.PENDING -> {
-                page.addView(choice("Bola", "Ulash boshlangan, ota-ona tasdigʻi kutilmoqda.", R.color.saffron, R.color.on_saffron) {
+                page.addView(choice(tr("Bola"), tr("Ulash boshlangan, ota-ona tasdigʻi kutilmoqda."), R.color.saffron, R.color.on_saffron) {
                     Role.switchTo(this, Role.CHILD)
                 })
             }
@@ -238,27 +238,27 @@ class DevActivity : Screen() {
     /** This phone is not a child's yet: a button for every child of the family. */
     private fun connectCard(family: JSONObject?) {
         val card = Ui.card(this, R.color.saffron_tint, 28)
-        card.addView(Ui.label(this, "Bola", 20f, heading = true, weight = 600))
+        card.addView(Ui.label(this, tr("Bola"), 20f, heading = true, weight = 600))
         card.addView(Ui.gap(this, 4))
         val children = family?.optJSONArray("children")
         val parent = family?.optString("role") == "parent"
         when {
             family == null || children == null || children.length() == 0 ->
-                card.addView(text("Avval Ota-ona boʻlimida oila yarating va bola qoʻshing: bu telefon oʻsha bolaning telefoni sifatida ulanadi.", 14f))
+                card.addView(text(tr("Avval Ota-ona boʻlimida oila yarating va bola qoʻshing: bu telefon oʻsha bolaning telefoni sifatida ulanadi."), 14f))
             !parent ->
-                card.addView(text("Telefonni faqat ota-ona ulay oladi. Yuqorida «Ota-ona» ga oʻting, keyin shu yerda «Ali sifatida ulash» ni bosing.", 14f))
+                card.addView(text(tr("Telefonni faqat ota-ona ulay oladi. Yuqorida «Ota-ona» ga oʻting, keyin shu yerda «Ali sifatida ulash» ni bosing."), 14f))
             else -> {
-                card.addView(text("Bola boʻlimini koʻrish uchun shu telefon bolaning telefoni sifatida ulanadi. Kod va tasdiq oʻzi bajariladi.", 14f))
+                card.addView(text(tr("Bola boʻlimini koʻrish uchun shu telefon bolaning telefoni sifatida ulanadi. Kod va tasdiq oʻzi bajariladi."), 14f))
                 progress = text("", 14f, R.color.text, 600).apply { visibility = android.view.View.GONE }
                 card.addView(progress)
                 for (i in 0 until children.length()) {
                     val child = children.getJSONObject(i)
                     val name = child.optString("name")
                     card.addView(Ui.gap(this, 10))
-                    card.addView(Ui.button(this, "«$name» sifatida ulash") {
+                    card.addView(Ui.button(this, tr("«{0}» sifatida ulash", name)) {
                         confirm(
-                            "Bu telefon «$name»ning telefoni sifatida ulanadi. Unga qoʻyilgan limit, qulf va yopiq ilovalar shu telefonga ham taʼsir qiladi. Keyin Ota-ona boʻlimida uzsa boʻladi.",
-                            "Ulash",
+                            tr("Bu telefon «{0}»ning telefoni sifatida ulanadi. Unga qoʻyilgan limit, qulf va yopiq ilovalar shu telefonga ham taʼsir qiladi. Keyin Ota-ona boʻlimida uzsa boʻladi.", name),
+                            tr("Ulash"),
                         ) { connect(child.optString("id")) }
                     })
                 }
@@ -271,7 +271,7 @@ class DevActivity : Screen() {
         if (connecting) return
         connecting = true
         progress?.apply {
-            this.text = "Ulanmoqda…"
+            this.text = tr("Ulanmoqda…")
             visibility = android.view.View.VISIBLE
         }
         work({ pair(child) }) { outcome ->
@@ -307,9 +307,9 @@ class DevActivity : Screen() {
      */
     private fun pair(child: String): Outcome {
         val before = Api.call(this, "GET", "children/$child/devices/")
-        if (!before.ok) return refused("Telefonlar roʻyxati olinmadi", before)
+        if (!before.ok) return refused(tr("Telefonlar roʻyxati olinmadi"), before)
         val code = Api.call(this, "POST", "children/$child/pairing-code/")
-        if (!code.ok) return refused("Ulash kodi olinmadi", code)
+        if (!code.ok) return refused(tr("Ulash kodi olinmadi"), code)
 
         val body = JSONObject()
             .put("code", code.obj?.optString("code").orEmpty())
@@ -321,8 +321,8 @@ class DevActivity : Screen() {
         val used = uz.famillyapp.child.Api.call("POST", "pair/", body = body)
         val token = used.json?.optString("device_token").orEmpty()
         if (used.status != 201 || token.isEmpty()) {
-            val why = if (used.offline) "serverdan javob kelmadi" else "server javobi ${used.status} ${used.code}".trim()
-            return Outcome(false, "Bola qismi kodni ishlata olmadi: $why.")
+            val why = if (used.offline) tr("serverdan javob kelmadi") else tr("server javobi {0} {1}", used.status, used.code).trim()
+            return Outcome(false, tr("Bola qismi kodni ishlata olmadi: {0}.", why))
         }
         Store.setPending(this, token)
         Journal.add(this, "PAIR", "developer mode: code accepted")
@@ -331,14 +331,14 @@ class DevActivity : Screen() {
         val mine = (pendingIds(after) - pendingIds(before)).firstOrNull()
         if (!after.ok || mine == null) {
             Store.clearPairing(this)
-            return if (after.ok) Outcome(false, "Ulangan telefon roʻyxatda topilmadi. Qayta urinib koʻring.") else refused("Telefonlar roʻyxati olinmadi", after)
+            return if (after.ok) Outcome(false, tr("Ulangan telefon roʻyxatda topilmadi. Qayta urinib koʻring.")) else refused(tr("Telefonlar roʻyxati olinmadi"), after)
         }
         val approved = Api.call(this, "POST", "devices/$mine/approve/")
         if (!approved.ok) {
             // Most often the plan's limit: the child already has a phone. Nothing is left half-done.
             Api.call(this, "DELETE", "devices/$mine/")
             Store.clearPairing(this)
-            return refused("Telefon tasdiqlanmadi", approved)
+            return refused(tr("Telefon tasdiqlanmadi"), approved)
         }
 
         // When this last answer does not come, the phone stays "waiting" and the child part's

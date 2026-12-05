@@ -1,5 +1,7 @@
 package uz.famillyapp.parent
 
+import uz.famillyapp.tr
+
 import uz.famillyapp.R
 import uz.famillyapp.Ui
 
@@ -20,13 +22,13 @@ class AppsActivity : Screen() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        loading("Ilovalar")
+        loading(tr("Ilovalar"))
         load()
     }
 
     private fun load() {
         call("GET", "children/$child/apps/") { reply ->
-            if (!reply.ok) return@call trouble("Ilovalar", reply) { load() }
+            if (!reply.ok) return@call trouble(tr("Ilovalar"), reply) { load() }
             apps = reply.obj?.optJSONArray("apps") ?: JSONArray()
             draw(reply.obj?.optString("updated_at"))
         }
@@ -34,11 +36,11 @@ class AppsActivity : Screen() {
 
     private fun draw(updated: String?) {
         clear()
-        title("Ilovalar")
-        page.addView(text("$name telefonidagi ilovalar. Roʻyxat ${Texts.ago(updated)} yangilangan.", 14f, R.color.text_second))
+        title(tr("Ilovalar"))
+        page.addView(text(tr("{0} telefonidagi ilovalar. Roʻyxat {1} yangilangan.", name, Texts.ago(updated)), 14f, R.color.text_second))
         gap(10)
         if (apps.length() == 0) {
-            page.addView(text("Roʻyxat hali kelmagan. Bola telefoni ulangach, bir necha daqiqada chiqadi.", 15f, R.color.text_second))
+            page.addView(text(tr("Roʻyxat hali kelmagan. Bola telefoni ulangach, bir necha daqiqada chiqadi."), 15f, R.color.text_second))
             return
         }
         val order = listOf("blocked", "always", "")
@@ -49,14 +51,14 @@ class AppsActivity : Screen() {
             card.addView(text(app.optString("label").ifEmpty { app.optString("package_name") }, 16f, weight = 600))
             if (parent) {
                 card.addView(Ui.gap(this, 8))
-                card.addView(choices(listOf("" to "Oddiy", "blocked" to "Yopiq", "always" to "Doim ochiq"), mode(app)) { pick ->
+                card.addView(choices(listOf("" to tr("Oddiy"), "blocked" to tr("Yopiq"), "always" to tr("Doim ochiq")), mode(app)) { pick ->
                     if (pick != mode(app)) save(app.optString("package_name"), pick)
                 })
             } else {
                 val words = when (mode(app)) {
-                    "blocked" -> "Yopiq" to R.color.danger
-                    "always" -> "Doim ochiq" to R.color.teal
-                    else -> "Oddiy: limitga kiradi" to R.color.text_second
+                    "blocked" -> tr("Yopiq") to R.color.danger
+                    "always" -> tr("Doim ochiq") to R.color.teal
+                    else -> tr("Oddiy: limitga kiradi") to R.color.text_second
                 }
                 card.addView(text(words.first, 14f, words.second, 600))
             }
@@ -79,7 +81,7 @@ class AppsActivity : Screen() {
         }
         call("PUT", "children/$child/app-rules/", rules) { reply ->
             if (failed(reply)) return@call
-            toast("Saqlandi. Bola telefoniga 2 daqiqa ichida yetadi.")
+            toast(tr("Saqlandi. Bola telefoniga 2 daqiqa ichida yetadi."))
             load()
         }
     }

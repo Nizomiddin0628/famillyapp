@@ -4,6 +4,7 @@ from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 from common.pages import privacy, terms
 from families.pair_page import asset_links, pair_page
+from kinder.web import teacher_page
 
 from .views import health
 
@@ -28,4 +29,6 @@ urlpatterns = [
     path("api/v1/", include("health.urls")),
     path("api/v1/", include("tgbot.urls")),
     path("api/v1/", include("support.urls")),
+    path("api/v1/", include("kinder.urls")),
+    path("t/<str:token>/", teacher_page, name="kinder-teacher-page"),
 ]

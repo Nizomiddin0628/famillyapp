@@ -1,5 +1,7 @@
 package uz.famillyapp.health
 
+import uz.famillyapp.tr
+
 import kotlin.math.abs
 import kotlin.math.acos
 import kotlin.math.hypot
@@ -111,7 +113,7 @@ class PoseCounter(val code: String) {
         private set
     var visible = false
         private set
-    var cue = "Kameraga koʻrining"
+    var cue = tr("Kameraga koʻrining")
         private set
     var tip = ""
         private set
@@ -171,18 +173,18 @@ class PoseCounter(val code: String) {
         val foot = side.ankle ?: side.knee ?: return unseen()
         visible = true
         if (!Geometry.lying(side.shoulder, foot)) {
-            cue = "Yotib boshlang"
-            tip = "Kamerani yoningizga qoʻying: tanangiz yon tomondan koʻrinsin."
+            cue = tr("Yotib boshlang")
+            tip = tr("Kamerani yoningizga qoʻying: tanangiz yon tomondan koʻrinsin.")
             return false
         }
         val angle = smoothed(Geometry.angle(side.shoulder, elbow, wrist))
         val body = Geometry.angle(side.shoulder, hip, foot)
         if (body < STRAIGHT_BODY) {
             badFrames++
-            if (formBroken()) tip = if (Geometry.belowLine(hip, side.shoulder, foot) > 0) "Belingizni osiltirmang: tana toʻgʻri chiziq boʻlsin." else "Dumbani koʻtarmang: tana toʻgʻri chiziq boʻlsin."
+            if (formBroken()) tip = if (Geometry.belowLine(hip, side.shoulder, foot) > 0) tr("Belingizni osiltirmang: tana toʻgʻri chiziq boʻlsin.") else tr("Dumbani koʻtarmang: tana toʻgʻri chiziq boʻlsin.")
         }
         return bend(angle, low = PUSHUP_DOWN, high = PUSHUP_UP, shallow = PUSHUP_SHALLOW, timeMs = timeMs, minGapMs = 500L,
-            goDeep = "Pastga tushing", goBack = "Yuqoriga chiqing", tooShallow = "Pastroq tushing: tirsak toʻgʻri burchak boʻlsin.")
+            goDeep = tr("Pastga tushing"), goBack = tr("Yuqoriga chiqing"), tooShallow = tr("Pastroq tushing: tirsak toʻgʻri burchak boʻlsin."))
     }
 
     /**
@@ -204,10 +206,10 @@ class PoseCounter(val code: String) {
         val lean = Math.toDegrees(kotlin.math.atan2(abs(side.shoulder.x - hip.x).toDouble(), abs(hip.y - side.shoulder.y).toDouble())).toFloat()
         if (rise < SQUAT_LEAN_FROM && lean > SQUAT_LEAN) {
             badFrames++
-            if (formBroken()) tip = "Koʻkragingizni tik tuting: oldinga juda egilmang."
+            if (formBroken()) tip = tr("Koʻkragingizni tik tuting: oldinga juda egilmang.")
         }
         return bend(rise, low = SQUAT_DOWN, high = SQUAT_UP, shallow = SQUAT_SHALLOW, timeMs = timeMs, minGapMs = 700L,
-            goDeep = "Pastga oʻtiring", goBack = "Turing", tooShallow = "Chuqurroq oʻtiring: sonlaringiz yerga parallel boʻlsin.")
+            goDeep = tr("Pastga oʻtiring"), goBack = tr("Turing"), tooShallow = tr("Chuqurroq oʻtiring: sonlaringiz yerga parallel boʻlsin."))
     }
 
     /** How high the hips are above the knees, in shin lengths; both legs averaged when facing the camera. */
@@ -249,18 +251,18 @@ class PoseCounter(val code: String) {
         val open = armsUp && feet > JACK_OPEN
         val closed = armsDown && feet < JACK_CLOSED
         if (!deep) {
-            cue = "Sakrab oching"
+            cue = tr("Sakrab oching")
             when {
                 open -> {
                     deep = true
                     tip = ""
                 }
-                armsUp && feet <= JACK_OPEN -> tip = "Oyoqlarni ham keng oching."
-                feet > JACK_OPEN && !armsUp -> tip = "Qoʻllarni boshdan yuqoriga koʻtaring."
+                armsUp && feet <= JACK_OPEN -> tip = tr("Oyoqlarni ham keng oching.")
+                feet > JACK_OPEN && !armsUp -> tip = tr("Qoʻllarni boshdan yuqoriga koʻtaring.")
             }
             return false
         }
-        cue = "Yoping"
+        cue = tr("Yoping")
         if (closed && timeMs - lastCountAt >= 300L) {
             deep = false
             return counted(timeMs)
@@ -278,7 +280,7 @@ class PoseCounter(val code: String) {
         val chinOver = nose.y < wrist.y
         if (!started) {
             // The first count needs arms straight first: hanging, not jumping up to the bar.
-            cue = "Qoʻllarni toʻgʻrilab osiling"
+            cue = tr("Qoʻllarni toʻgʻrilab osiling")
             if (angle > PULLUP_STRAIGHT) {
                 started = true
                 tip = ""
@@ -286,20 +288,20 @@ class PoseCounter(val code: String) {
             return false
         }
         if (!deep) {
-            cue = "Tortiling"
+            cue = tr("Tortiling")
             if (chinOver) {
                 deep = true
                 tip = ""
                 return counted(timeMs)
             }
             if (!best.isNaN() && best < PULLUP_BENT && angle > PULLUP_STRAIGHT) {
-                tip = "Iyagingiz turnikdan oshsin."
+                tip = tr("Iyagingiz turnikdan oshsin.")
                 best = Float.NaN
             }
             best = if (best.isNaN()) angle else minOf(best, angle)
             return false
         }
-        cue = "Sekin tushing"
+        cue = tr("Sekin tushing")
         if (angle > PULLUP_STRAIGHT) {
             deep = false
             best = Float.NaN
@@ -322,18 +324,18 @@ class PoseCounter(val code: String) {
         }
         visible = true
         if (!Geometry.lying(side.shoulder, foot)) {
-            cue = "Plankaga tushing"
-            tip = "Kamerani yoningizga qoʻying: tanangiz yon tomondan koʻrinsin."
+            cue = tr("Plankaga tushing")
+            tip = tr("Kamerani yoningizga qoʻying: tanangiz yon tomondan koʻrinsin.")
             return
         }
         val body = Geometry.angle(side.shoulder, hip, foot)
         if (body >= STRAIGHT_BODY) {
-            cue = "Ushlab turing"
+            cue = tr("Ushlab turing")
             tip = ""
             heldMs += gapMs
         } else {
-            cue = "Tanani toʻgʻrilang"
-            tip = if (Geometry.belowLine(hip, side.shoulder, foot) > 0) "Belingizni osiltirmang." else "Dumbani tushiring."
+            cue = tr("Tanani toʻgʻrilang")
+            tip = if (Geometry.belowLine(hip, side.shoulder, foot) > 0) tr("Belingizni osiltirmang.") else tr("Dumbani tushiring.")
         }
     }
 
@@ -356,10 +358,10 @@ class PoseCounter(val code: String) {
         val hip = side?.hip
         if (side != null && hip != null && low < LUNGE_SHALLOW && lean(side.shoulder, hip) > LUNGE_LEAN) {
             badFrames++
-            if (formBroken()) tip = "Gavdani tik tuting: oldinga egilmang."
+            if (formBroken()) tip = tr("Gavdani tik tuting: oldinga egilmang.")
         }
         return bend(low, low = LUNGE_DOWN, high = LUNGE_UP, shallow = LUNGE_SHALLOW, timeMs = timeMs, minGapMs = 700L,
-            goDeep = "Qadam tashlab pastga tushing", goBack = "Turing", tooShallow = "Chuqurroq tushing: oldingi son yerga parallel boʻlsin.")
+            goDeep = tr("Qadam tashlab pastga tushing"), goBack = tr("Turing"), tooShallow = tr("Chuqurroq tushing: oldingi son yerga parallel boʻlsin."))
     }
 
     private val kneeUp = BooleanArray(2)
@@ -374,11 +376,11 @@ class PoseCounter(val code: String) {
         if (legs.all { it == null }) return unseen()
         visible = true
         if (!started) {
-            cue = "Toʻgʻri turing"
+            cue = tr("Toʻgʻri turing")
             if (legs.all { it == null || it > KNEE_DOWN }) started = true
             return false
         }
-        cue = "Tizzalarni navbat bilan koʻtaring"
+        cue = tr("Tizzalarni navbat bilan koʻtaring")
         var any = false
         for ((i, rise) in legs.withIndex()) {
             if (rise == null) continue
@@ -397,7 +399,7 @@ class PoseCounter(val code: String) {
                 }
                 rise < KNEE_HALF -> kneeBest[i] = if (kneeBest[i].isNaN()) rise else minOf(kneeBest[i], rise)
                 rise > KNEE_DOWN && !kneeBest[i].isNaN() -> {
-                    tip = "Tizzani bel balandligigacha koʻtaring."
+                    tip = tr("Tizzani bel balandligigacha koʻtaring.")
                     kneeBest[i] = Float.NaN
                 }
             }
@@ -412,13 +414,13 @@ class PoseCounter(val code: String) {
         val knee = side.knee ?: return unseen()
         visible = true
         if (!started && !Geometry.lying(side.shoulder, hip)) {
-            cue = "Chalqancha yoting"
-            tip = "Kamerani yoningizga qoʻying: tanangiz yon tomondan koʻrinsin."
+            cue = tr("Chalqancha yoting")
+            tip = tr("Kamerani yoningizga qoʻying: tanangiz yon tomondan koʻrinsin.")
             return false
         }
         val angle = smoothed(Geometry.angle(side.shoulder, hip, knee))
         return bend(angle, low = SITUP_UP, high = SITUP_DOWN, shallow = SITUP_SHALLOW, timeMs = timeMs, minGapMs = 700L,
-            goDeep = "Koʻtariling", goBack = "Sekin yoting", tooShallow = "Koʻkragingizni tizzangizga yaqinroq koʻtaring.")
+            goDeep = tr("Koʻtariling"), goBack = tr("Sekin yoting"), tooShallow = tr("Koʻkragingizni tizzangizga yaqinroq koʻtaring."))
     }
 
     /** A glute bridge from the side: up when shoulder, hip and knee make one line. */
@@ -428,14 +430,14 @@ class PoseCounter(val code: String) {
         val knee = side.knee ?: return unseen()
         visible = true
         if (!Geometry.lying(side.shoulder, knee)) {
-            cue = "Chalqancha yoting"
-            tip = "Kamerani yoningizga qoʻying: tanangiz yon tomondan koʻrinsin."
+            cue = tr("Chalqancha yoting")
+            tip = tr("Kamerani yoningizga qoʻying: tanangiz yon tomondan koʻrinsin.")
             return false
         }
         // How far the line shoulder–hip–knee is from straight: about 40 with the hips down, near 0 up.
         val off = smoothed(180f - Geometry.angle(side.shoulder, hip, knee))
         return bend(off, low = BRIDGE_UP, high = BRIDGE_DOWN, shallow = BRIDGE_SHALLOW, timeMs = timeMs, minGapMs = 700L,
-            goDeep = "Tosni koʻtaring", goBack = "Sekin tushiring", tooShallow = "Tosni balandroq koʻtaring: yelka, tos va tizza bir chiziq boʻlsin.")
+            goDeep = tr("Tosni koʻtaring"), goBack = tr("Sekin tushiring"), tooShallow = tr("Tosni balandroq koʻtaring: yelka, tos va tizza bir chiziq boʻlsin."))
     }
 
     /**
@@ -461,10 +463,10 @@ class PoseCounter(val code: String) {
             Geometry.angle(legHip, legKnee, legAnkle) < TOE_KNEE
         ) {
             badFrames++
-            if (formBroken()) tip = "Tizzalarni bukmang: oyoqlar toʻgʻri tursin."
+            if (formBroken()) tip = tr("Tizzalarni bukmang: oyoqlar toʻgʻri tursin.")
         }
         return bend(reach, low = TOE_DOWN, high = TOE_UP, shallow = TOE_SHALLOW, timeMs = timeMs, minGapMs = 800L,
-            goDeep = "Engashib oyoq uchiga tegining", goBack = "Rostlaning", tooShallow = "Pastroq engashing: qoʻllar oyoq uchiga yetsin.")
+            goDeep = tr("Engashib oyoq uchiga tegining"), goBack = tr("Rostlaning"), tooShallow = tr("Pastroq engashing: qoʻllar oyoq uchiga yetsin."))
     }
 
     /** Where the feet stand on the floor (picture y), learnt from the frames: the lowest the ankles get. */
@@ -485,7 +487,7 @@ class PoseCounter(val code: String) {
         // Down in the picture is a bigger y. The floor follows the person slowly if they step closer or away.
         floorY = if (floorY.isNaN() || y > floorY) y else floorY + (y - floorY) * FLOOR_DRIFT
         val lift = (floorY - y) / shin
-        cue = "Sakrang"
+        cue = tr("Sakrang")
         if (!deep) {
             if (lift > JUMP_UP) deep = true
             return false
@@ -512,12 +514,12 @@ class PoseCounter(val code: String) {
         }
         visible = true
         if (smoothed(rise) < WALL_SIT) {
-            cue = "Ushlab turing"
+            cue = tr("Ushlab turing")
             tip = ""
             heldMs += gapMs
         } else {
-            cue = "Pastroq oʻtiring"
-            tip = "Sonlar yerga parallel boʻlsin: tizzalar toʻgʻri burchak."
+            cue = tr("Pastroq oʻtiring")
+            tip = tr("Sonlar yerga parallel boʻlsin: tizzalar toʻgʻri burchak.")
         }
     }
 
@@ -538,12 +540,12 @@ class PoseCounter(val code: String) {
         }
         visible = true
         if (abs(la.y - ra.y) / shin > ONE_LEG_UP) {
-            cue = "Ushlab turing"
+            cue = tr("Ushlab turing")
             tip = ""
             heldMs += gapMs
         } else {
-            cue = "Bir oyoqni koʻtaring"
-            tip = "Tizzani bel balandligiga koʻtaring."
+            cue = tr("Bir oyoqni koʻtaring")
+            tip = tr("Tizzani bel balandligiga koʻtaring.")
         }
     }
 
@@ -624,7 +626,7 @@ class PoseCounter(val code: String) {
 
     private fun unseen(): Boolean {
         visible = false
-        cue = "Kameraga koʻrining"
+        cue = tr("Kameraga koʻrining")
         tip = WHOLE_BODY
         smooth = Float.NaN
         return false
@@ -660,7 +662,7 @@ class PoseCounter(val code: String) {
     }
 
     companion object {
-        const val WHOLE_BODY = "Butun tanangiz kadrda koʻrinsin: telefondan 2–3 metr uzoqlashing."
+        val WHOLE_BODY: String get() = tr("Butun tanangiz kadrda koʻrinsin: telefondan 2–3 metr uzoqlashing.")
         const val SMOOTH = 0.5f
 
         // Push-up: the elbow angle.

@@ -1,5 +1,7 @@
 package uz.famillyapp.health
 
+import uz.famillyapp.tr
+
 import uz.famillyapp.BaseActivity
 import uz.famillyapp.R
 import uz.famillyapp.Ui
@@ -64,7 +66,7 @@ class ExerciseActivity : BaseActivity() {
             setImageResource(R.drawable.ic_back)
             scaleType = ImageView.ScaleType.CENTER
             background = Ui.rounded(this@ExerciseActivity, R.color.card, 22)
-            contentDescription = "Orqaga"
+            contentDescription = tr("Orqaga")
         }
         Ui.tap(back, 22) { finish() }
         head.addView(back, LinearLayout.LayoutParams(Ui.dp(this, 44), Ui.dp(this, 44)))
@@ -103,7 +105,7 @@ class ExerciseActivity : BaseActivity() {
 
         // --- How it is done ---
         val how = Ui.card(this, radiusDp = 28)
-        how.addView(Ui.label(this, "Qanday qilinadi", 17f, heading = true))
+        how.addView(Ui.label(this, tr("Qanday qilinadi"), 17f, heading = true))
         for ((index, step) in exercise.steps.withIndex()) {
             how.addView(Ui.gap(this, 12))
             val line = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
@@ -119,11 +121,11 @@ class ExerciseActivity : BaseActivity() {
         page.addView(Ui.gap(this, 12))
 
         val mistake = Ui.card(this, R.color.saffron_tint)
-        mistake.addView(Ui.label(this, "Koʻp uchraydigan xato", 15f, weight = 700))
+        mistake.addView(Ui.label(this, tr("Koʻp uchraydigan xato"), 15f, weight = 700))
         mistake.addView(Ui.gap(this, 4))
         mistake.addView(Ui.label(this, exercise.mistake, 14f))
         mistake.addView(Ui.gap(this, 6))
-        mistake.addView(Ui.label(this, "Biror joyingiz ogʻrisa, toʻxtang.", 14f, R.color.text_second))
+        mistake.addView(Ui.label(this, tr("Biror joyingiz ogʻrisa, toʻxtang."), 14f, R.color.text_second))
         page.addView(mistake)
         page.addView(Ui.gap(this, 12))
 
@@ -131,9 +133,9 @@ class ExerciseActivity : BaseActivity() {
         // A new key: the camera is the default for everyone, also where 0.9 kept "no camera".
         camera = hasCamera && prefs().getBoolean("count_camera_${exercise.code}", true)
         val counted = Ui.card(this, radiusDp = 28)
-        counted.addView(Ui.label(this, "Qanday sanaladi", 15f, weight = 700))
+        counted.addView(Ui.label(this, tr("Qanday sanaladi"), 15f, weight = 700))
         counted.addView(Ui.gap(this, 2))
-        counted.addView(Ui.label(this, "Telefonni qoʻying, «Boshlash» ni bosing va kameradan 2–3 metr uzoqlashing.", 13f, R.color.text_second))
+        counted.addView(Ui.label(this, tr("Telefonni qoʻying, «Boshlash» ni bosing va kameradan 2–3 metr uzoqlashing."), 13f, R.color.text_second))
         counted.addView(Ui.gap(this, 8))
         methods = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         counted.addView(methods)
@@ -157,7 +159,7 @@ class ExerciseActivity : BaseActivity() {
         page.addView(goal)
         setTarget(target)
         page.addView(Ui.gap(this, 12))
-        page.addView(Ui.button(this, "Boshlash") { start() })
+        page.addView(Ui.button(this, tr("Boshlash")) { start() })
     }
 
     private fun start() {
@@ -182,7 +184,7 @@ class ExerciseActivity : BaseActivity() {
         } else {
             // No camera: the phone counts as before.
             pick(false)
-            android.widget.Toast.makeText(this, "Kamera ruxsati berilmadi: kamerasiz sanaymiz", android.widget.Toast.LENGTH_LONG).show()
+            android.widget.Toast.makeText(this, tr("Kamera ruxsati berilmadi: kamerasiz sanaymiz"), android.widget.Toast.LENGTH_LONG).show()
         }
     }
 
@@ -195,30 +197,30 @@ class ExerciseActivity : BaseActivity() {
     private fun drawMethods() {
         methods.removeAllViews()
         val line = if (hasCamera) {
-            exercise.camera + " Kamera har takrorlashni koʻrib sanaydi va toʻgʻri bajarishni tekshiradi; video hech qayerga yuborilmaydi va saqlanmaydi."
+            exercise.camera + tr(" Kamera har takrorlashni koʻrib sanaydi va toʻgʻri bajarishni tekshiradi; video hech qayerga yuborilmaydi va saqlanmaydi.")
         } else {
-            "Bu telefonda kamera topilmadi."
+            tr("Bu telefonda kamera topilmadi.")
         }
-        methods.addView(method("Kamera bilan (AI)", line, chosen = camera, enabled = hasCamera) { pick(true) })
+        methods.addView(method(tr("Kamera bilan (AI)"), line, chosen = camera, enabled = hasCamera) { pick(true) })
         methods.addView(Ui.gap(this, 8))
         val without = when (exercise.sensing) {
-            Sensing.TIMER -> "Kamerasiz: vaqtni telefon sanaydi"
-            Sensing.TAP -> "Kamerasiz: ekranga bosib sanaysiz"
-            else -> "Kamerasiz: telefon sensori"
+            Sensing.TIMER -> tr("Kamerasiz: vaqtni telefon sanaydi")
+            Sensing.TAP -> tr("Kamerasiz: ekranga bosib sanaysiz")
+            else -> tr("Kamerasiz: telefon sensori")
         }
-        methods.addView(method(without, exercise.phone + " Kamera ishlamasa.", chosen = !camera, enabled = true) { pick(false) })
+        methods.addView(method(without, exercise.phone + tr(" Kamera ishlamasa."), chosen = !camera, enabled = true) { pick(false) })
     }
 
     private fun setTarget(value: Int) {
         target = value.coerceIn(if (exercise.timed) 10 else 1, if (exercise.timed) 600 else 200)
         val points = intent.getIntExtra(EXTRA_POINTS, 0)
-        targetView.text = "Maqsad: $target ${exercise.unit}" + if (points > 0) " · +$points ball" else ""
+        targetView.text = tr("Maqsad: {0} {1}", target, exercise.unit) + if (points > 0) tr(" · +{0} ball", points) else ""
     }
 
     private fun small(text: String, onTap: () -> Unit): View = Ui.label(this, text, 22f, R.color.brand, weight = 700).apply {
         gravity = Gravity.CENTER
         background = Ui.rounded(this@ExerciseActivity, R.color.brand_tint, 16)
-        contentDescription = if (text == "+") "Koʻpaytirish" else "Kamaytirish"
+        contentDescription = if (text == "+") tr("Koʻpaytirish") else tr("Kamaytirish")
         layoutParams = LinearLayout.LayoutParams(Ui.dp(this@ExerciseActivity, 52), Ui.dp(this@ExerciseActivity, 48))
         Ui.tap(this, 16) { onTap() }
     }
@@ -231,7 +233,7 @@ class ExerciseActivity : BaseActivity() {
             background = Ui.rounded(this@ExerciseActivity, if (chosen) R.color.brand_tint else R.color.bg, 16)
             setPadding(Ui.dp(this@ExerciseActivity, 14), Ui.dp(this@ExerciseActivity, 10), Ui.dp(this@ExerciseActivity, 12), Ui.dp(this@ExerciseActivity, 10))
             alpha = if (enabled) 1f else 0.55f
-            contentDescription = "$name. $line" + if (chosen) ". Tanlangan" else ""
+            contentDescription = "$name. $line" + if (chosen) tr(". Tanlangan") else ""
         }
         val words = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         words.addView(Ui.label(this, name, 15f, if (chosen) R.color.brand else R.color.text, weight = 700))

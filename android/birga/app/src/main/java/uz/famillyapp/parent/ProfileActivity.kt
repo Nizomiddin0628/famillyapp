@@ -1,5 +1,8 @@
 package uz.famillyapp.parent
 
+import uz.famillyapp.L
+import uz.famillyapp.tr
+
 import uz.famillyapp.Look
 import uz.famillyapp.R
 import uz.famillyapp.Ui
@@ -25,7 +28,7 @@ class ProfileActivity : Screen() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        loading("Profil", back = false)
+        loading(tr("Profil"), back = false)
         tabs(Tab.PROFILE) { passOn("family", "parent", "phones", "me", "plan") }
     }
 
@@ -50,22 +53,22 @@ class ProfileActivity : Screen() {
         if (data.problem != null || me == null) {
             // A failed refresh keeps what is on the screen; only an empty screen shows the reason.
             val problem = data.problem ?: return
-            if (drawn) notice(Texts.problem(problem), error = true) else trouble("Profil", problem, back = false) { load() }
+            if (drawn) notice(Texts.problem(problem), error = true) else trouble(tr("Profil"), problem, back = false) { load() }
             return
         }
         clear()
         drawn = true
-        title("Profil", back = false)
+        title(tr("Profil"), back = false)
 
         // --- Who ---
-        val name = me.optString("full_name").trim().ifEmpty { "Ismingizni yozing" }
+        val name = me.optString("full_name").trim().ifEmpty { tr("Ismingizni yozing") }
         val who = Ui.card(this, radiusDp = 28)
         val words = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         words.addView(Ui.label(this, name, 18f, heading = true))
         words.addView(text(phone(me.optString("phone")), 14f, R.color.text_second))
         val info = data.family
         if (info != null) {
-            val role = if (info.optString("role") == "parent") "Ota-ona" else "Kuzatuvchi"
+            val role = if (info.optString("role") == "parent") tr("Ota-ona") else tr("Kuzatuvchi")
             words.addView(text("$role · ${info.optString("name")}", 13f, R.color.text_second))
         }
         val edit = ImageView(this).apply {
@@ -73,7 +76,7 @@ class ProfileActivity : Screen() {
             imageTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.brand))
             scaleType = ImageView.ScaleType.CENTER
             background = Ui.rounded(this@ProfileActivity, R.color.brand_tint, 14)
-            contentDescription = "Tahrirlash"
+            contentDescription = tr("Tahrirlash")
         }
         Ui.tap(edit, 14) { open(AccountActivity::class.java) }
         val top = LinearLayout(this).apply {
@@ -99,44 +102,44 @@ class ProfileActivity : Screen() {
         }
 
         // --- The account ---
-        groupTitle("Hisob")
+        groupTitle(tr("Hisob"))
         val telegram = data.telegram
         val linked = telegram?.optBoolean("linked") == true
         val handle = telegram?.optString("username").orEmpty()
         val account = group()
-        account.addView(line(R.drawable.ic_person, R.color.brand_tint, "Shaxsiy maʼlumotlar", "Ism, belgi rangi, qadam maqsadi") {
+        account.addView(line(R.drawable.ic_person, R.color.brand_tint, tr("Shaxsiy maʼlumotlar"), tr("Ism, belgi rangi, qadam maqsadi")) {
             open(AccountActivity::class.java)
         })
-        account.addView(line(R.drawable.ic_bell, R.color.saffron_tint, "Bildirishnomalar", "SOS, vazifalar, ogohlantirishlar") {
+        account.addView(line(R.drawable.ic_bell, R.color.saffron_tint, tr("Bildirishnomalar"), tr("SOS, vazifalar, ogohlantirishlar")) {
             open(NotificationsActivity::class.java)
         })
         account.addView(
             line(
-                R.drawable.ic_send, R.color.teal_tint, "Telegram hisobot", "Har yakshanba kechqurun",
-                value = if (!linked) "Ulanmagan" else if (handle.isNotEmpty()) "@$handle" else "Ulangan",
+                R.drawable.ic_send, R.color.teal_tint, tr("Telegram hisobot"), tr("Har yakshanba kechqurun"),
+                value = if (!linked) tr("Ulanmagan") else if (handle.isNotEmpty()) "@$handle" else tr("Ulangan"),
                 last = true,
             ) { open(TelegramActivity::class.java) },
         )
         page.addView(account)
 
         // --- The app ---
-        groupTitle("Ilova")
+        groupTitle(tr("Ilova"))
         val app = group()
-        app.addView(line(R.drawable.ic_language, R.color.brand_tint, "Til", value = "Oʻzbekcha") { open(LookActivity::class.java) })
-        app.addView(line(R.drawable.ic_dark, R.color.brand_tint, "Koʻrinish", value = Look.name(Look.mode(this)), last = true) {
+        app.addView(line(R.drawable.ic_language, R.color.brand_tint, tr("Til"), value = uz.famillyapp.Lang.name(uz.famillyapp.Lang.chosen(this))) { open(LookActivity::class.java) })
+        app.addView(line(R.drawable.ic_dark, R.color.brand_tint, tr("Koʻrinish"), value = Look.name(Look.mode(this)), last = true) {
             open(LookActivity::class.java)
         })
         page.addView(app)
 
         // --- Help ---
-        groupTitle("Yordam")
+        groupTitle(tr("Yordam"))
         val help = group()
-        help.addView(line(R.drawable.ic_help, R.color.teal_tint, "Yordam va fikr", "Savol, muammo yoki gʻoya") {
+        help.addView(line(R.drawable.ic_help, R.color.teal_tint, tr("Yordam va fikr"), tr("Savol, muammo yoki gʻoya")) {
             open(SupportActivity::class.java, "family" to family)
         })
-        help.addView(line(R.drawable.ic_shield, R.color.teal_tint, "Maxfiylik siyosati") { browse(Config.HOST + "/privacy/") })
-        help.addView(line(R.drawable.ic_doc, R.color.teal_tint, "Foydalanish shartlari") { browse(Config.HOST + "/terms/") })
-        help.addView(line(R.drawable.ic_info, R.color.teal_tint, "Ilova haqida", value = Config.APP_VERSION, last = true) {
+        help.addView(line(R.drawable.ic_shield, R.color.teal_tint, tr("Maxfiylik siyosati")) { browse(Config.HOST + "/privacy/?lang=" + L.lang) })
+        help.addView(line(R.drawable.ic_doc, R.color.teal_tint, tr("Foydalanish shartlari")) { browse(Config.HOST + "/terms/?lang=" + L.lang) })
+        help.addView(line(R.drawable.ic_info, R.color.teal_tint, tr("Ilova haqida"), value = Config.APP_VERSION, last = true) {
             open(AppInfoActivity::class.java)
         })
         page.addView(help)
@@ -144,8 +147,8 @@ class ProfileActivity : Screen() {
 
         // --- Leaving ---
         val leave = group()
-        leave.addView(line(R.drawable.ic_logout, R.color.bg, "Chiqish", "Faqat shu telefondan", last = true, chevron = false) {
-            confirm("Bu telefondan chiqilsinmi?", "Chiqish") {
+        leave.addView(line(R.drawable.ic_logout, R.color.bg, tr("Chiqish"), tr("Faqat shu telefondan"), last = true, chevron = false) {
+            confirm(tr("Bu telefondan chiqilsinmi?"), tr("Chiqish")) {
                 work({ Api.call(this, "POST", "auth/logout/") }) { _ ->
                     Session.signOut(this)
                     toSignIn()
@@ -154,7 +157,7 @@ class ProfileActivity : Screen() {
         })
         page.addView(leave)
         gap(8)
-        page.addView(text("Hisobni oʻchirish", 14f, R.color.danger, 600).apply {
+        page.addView(text(tr("Hisobni oʻchirish"), 14f, R.color.danger, 600).apply {
             gravity = Gravity.CENTER
             minHeight = Ui.dp(this@ProfileActivity, 48)
             Ui.tap(this, 12) { deleteAccount() }
@@ -173,13 +176,13 @@ class ProfileActivity : Screen() {
             setPadding(Ui.dp(this@ProfileActivity, 18), Ui.dp(this@ProfileActivity, 16), Ui.dp(this@ProfileActivity, 14), Ui.dp(this@ProfileActivity, 16))
         }
         val words = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        words.addView(Ui.label(this, "Tarif: " + Texts.plan(code), 16f, R.color.on_brand, 700))
+        words.addView(Ui.label(this, tr("Tarif: {0}", Texts.plan(code)), 16f, R.color.on_brand, 700))
         if (limits != null) {
-            fun count(key: String) = if (limits.isNull(key)) "cheksiz" else limits.optInt(key).toString()
-            words.addView(Ui.label(this, "${count("children")} bola · ${count("adults")} katta · bolaga ${count("devices_per_child")} telefon", 13f, R.color.on_brand_soft))
+            fun count(key: String) = if (limits.isNull(key)) tr("cheksiz") else limits.optInt(key).toString()
+            words.addView(Ui.label(this, tr("{0} bola · {1} katta · bolaga {2} telefon", count("children"), count("adults"), count("devices_per_child")), 13f, R.color.on_brand_soft))
         }
         card.addView(words, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        val more = Ui.label(this, if (code == "premium") "Koʻrish" else "Premium", 14f, R.color.brand, 700).apply {
+        val more = Ui.label(this, if (code == "premium") tr("Koʻrish") else tr("Premium"), 14f, R.color.brand, 700).apply {
             gravity = Gravity.CENTER
             minHeight = Ui.dp(this@ProfileActivity, 44)
             setPadding(Ui.dp(this@ProfileActivity, 16), 0, Ui.dp(this@ProfileActivity, 16), 0)
@@ -194,8 +197,8 @@ class ProfileActivity : Screen() {
 
     private fun deleteAccount() {
         confirm(
-            "Hisobingiz, siz yaratgan oila (boshqa ota-ona boʻlmasa), vazifalar, rasmlar va joylashuvlar oʻchiriladi. Bu qaytarilmaydi.",
-            "Oʻchirish",
+            tr("Hisobingiz, siz yaratgan oila (boshqa ota-ona boʻlmasa), vazifalar, rasmlar va joylashuvlar oʻchiriladi. Bu qaytarilmaydi."),
+            tr("Oʻchirish"),
         ) {
             call("POST", "me/delete/", JSONObject().put("confirm", true)) { reply ->
                 if (failed(reply)) return@call

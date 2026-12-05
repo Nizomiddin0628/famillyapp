@@ -1,5 +1,7 @@
 package uz.famillyapp.parent
 
+import uz.famillyapp.tr
+
 import uz.famillyapp.R
 import uz.famillyapp.Ui
 
@@ -16,7 +18,7 @@ class AlertsActivity : Screen() {
 
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
         super.onCreate(savedInstanceState)
-        loading("Ogohlantirishlar")
+        loading(tr("Ogohlantirishlar"))
     }
 
     override fun onResume() {
@@ -26,11 +28,11 @@ class AlertsActivity : Screen() {
 
     private fun load() {
         call("GET", "families/$family/alerts/") { reply ->
-            if (!reply.ok) return@call trouble("Ogohlantirishlar", reply) { load() }
+            if (!reply.ok) return@call trouble(tr("Ogohlantirishlar"), reply) { load() }
             clear()
-            title("Ogohlantirishlar")
+            title(tr("Ogohlantirishlar"))
             val list = reply.obj?.optJSONArray("alerts") ?: JSONArray()
-            if (list.length() == 0) page.addView(text("Hech qanday ogohlantirish yoʻq.", 16f, R.color.text_second))
+            if (list.length() == 0) page.addView(text(tr("Hech qanday ogohlantirish yoʻq."), 16f, R.color.text_second))
             for (i in 0 until list.length()) {
                 val alert = list.getJSONObject(i)
                 val (title, color) = words(alert)
@@ -50,11 +52,11 @@ class AlertsActivity : Screen() {
     }
 
     private fun words(alert: JSONObject): Pair<String, Int> = when (alert.optString("kind")) {
-        "sos" -> "SOS tugmasi bosildi" to R.color.danger
-        "device_silent" -> "Telefon jim qoldi (aloqa yoʻq)" to R.color.danger
-        "device_back" -> "Telefon yana aloqada" to R.color.teal
-        "protection_off" -> "Himoya oʻchirildi: " + permission(alert.optJSONObject("data")?.optString("detail").orEmpty()) to R.color.danger
-        "uninstall_attempt" -> "Ilovani oʻchirishga urinildi" to R.color.danger
+        "sos" -> tr("SOS tugmasi bosildi") to R.color.danger
+        "device_silent" -> tr("Telefon jim qoldi (aloqa yoʻq)") to R.color.danger
+        "device_back" -> tr("Telefon yana aloqada") to R.color.teal
+        "protection_off" -> tr("Himoya oʻchirildi: ") + permission(alert.optJSONObject("data")?.optString("detail").orEmpty()) to R.color.danger
+        "uninstall_attempt" -> tr("Ilovani oʻchirishga urinildi") to R.color.danger
         else -> alert.optString("kind") to R.color.text
     }
 
@@ -62,11 +64,11 @@ class AlertsActivity : Screen() {
     private fun permission(detail: String): String {
         val names = detail.split(",").map { it.trim() }.filter { it.isNotEmpty() }.map { code ->
             when (code) {
-                "usage_access" -> "foydalanish maʼlumotlari"
-                "overlay" -> "ilovalar ustida koʻrsatish"
+                "usage_access" -> tr("foydalanish maʼlumotlari")
+                "overlay" -> tr("ilovalar ustida koʻrsatish")
                 else -> code
             }
         }
-        return if (names.isEmpty()) "ruxsat" else names.joinToString(", ")
+        return if (names.isEmpty()) tr("ruxsat") else names.joinToString(", ")
     }
 }

@@ -133,6 +133,11 @@ def _within_daily_budget() -> bool:
     return False
 
 
+def sms_allowed() -> bool:
+    """For other SMS than sign-in codes (Bog'cha va maktab): counts against the same daily limit."""
+    return _within_daily_budget()
+
+
 def verify_code(phone: str, code: str) -> None:
     """Consume the latest live code for this phone, or raise ApiError.
 

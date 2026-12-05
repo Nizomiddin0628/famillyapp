@@ -1,5 +1,7 @@
 package uz.famillyapp.health
 
+import uz.famillyapp.tr
+
 import uz.famillyapp.R
 
 import android.Manifest
@@ -150,7 +152,7 @@ class RunService : Service() {
 
         fun gpsOn(context: Context): Boolean = Gps.switchedOn(context)
 
-        fun title(kind: String): String = if (kind == WALK) "Yurish" else "Yugurish"
+        fun title(kind: String): String = if (kind == WALK) tr("Yurish") else tr("Yugurish")
     }
 
     private val handler = Handler(Looper.getMainLooper())
@@ -341,14 +343,14 @@ class RunService : Service() {
 
     private fun notification(): Notification {
         val manager = getSystemService(NotificationManager::class.java)
-        manager?.createNotificationChannel(NotificationChannel(CHANNEL, "Yurish va yugurish", NotificationManager.IMPORTANCE_LOW))
+        manager?.createNotificationChannel(NotificationChannel(CHANNEL, tr("Yurish va yugurish"), NotificationManager.IMPORTANCE_LOW))
         val open = PendingIntent.getActivity(
             this,
             3,
             Intent(this, RunActivity::class.java).putExtra(RunActivity.EXTRA_WHO, who).putExtra(RunActivity.EXTRA_KIND, kind).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        val line = "${Format.km(distanceM)} km · ${Format.clock(seconds())}" + if (paused) " · pauza" else ""
+        val line = tr("{0} km · {1}", Format.km(distanceM), Format.clock(seconds())) + if (paused) tr(" · pauza") else ""
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_notify)
             .setContentTitle(title(kind))
@@ -370,10 +372,11 @@ class RunService : Service() {
 
 /** Numbers the way Uzbek screens write them. */
 object Format {
-    /** 1240.0 → "1,24". */
+    /** 1240.0 → "1,24" ("1.24" in English). */
     fun km(metres: Double): String {
         val hundredths = (metres / 10).toInt()
-        return "${hundredths / 100},${"%02d".format(hundredths % 100)}"
+        val point = if (uz.famillyapp.L.lang == uz.famillyapp.L.EN) "." else ","
+        return "${hundredths / 100}$point${"%02d".format(hundredths % 100)}"
     }
 
     /** 511 → "08:31"; an hour or more → "1:02:05". */

@@ -1,5 +1,9 @@
 package uz.famillyapp.parent
 
+import uz.famillyapp.tr
+
+import uz.famillyapp.L
+import uz.famillyapp.Lang
 import uz.famillyapp.Look
 import uz.famillyapp.R
 import uz.famillyapp.Ui
@@ -14,20 +18,21 @@ import android.widget.LinearLayout
 
 /**
  * Koʻrinish va til: light or dark (or as the phone is set), kept on this phone, and the app's
- * language. Only Uzbek exists so far; Russian and English are named as coming.
+ * language (0.12: Oʻzbekcha, Русский, English). A new language opens the app again from its first
+ * screen, every screen in it; the account gets it too (pushes, Telegram, SMS).
  */
 class LookActivity : Screen() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        title("Koʻrinish va til")
+        title(tr("Koʻrinish va til"))
 
-        groupTitle("Koʻrinish")
+        groupTitle(tr("Koʻrinish"))
         val mode = Look.mode(this)
         val modes = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             isBaselineAligned = false
         }
-        val choices = listOf(Look.SYSTEM to "Tizim", Look.LIGHT to "Yorugʻ", Look.DARK to "Qorongʻi")
+        val choices = listOf(Look.SYSTEM to tr("Tizim"), Look.LIGHT to tr("Yorugʻ"), Look.DARK to tr("Qorongʻi"))
         for ((index, choice) in choices.withIndex()) {
             val params = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             if (index > 0) params.leftMargin = Ui.dp(this, 10)
@@ -35,14 +40,24 @@ class LookActivity : Screen() {
         }
         page.addView(modes)
         gap(8)
-        page.addView(text("«Tizim» tanlansa, ilova telefon sozlamasiga qarab oʻzi almashadi. Tanlov shu telefonda saqlanadi.", 13f, R.color.text_second))
+        page.addView(text(tr("«Tizim» tanlansa, ilova telefon sozlamasiga qarab oʻzi almashadi. Tanlov shu telefonda saqlanadi."), 13f, R.color.text_second))
 
-        groupTitle("Til")
+        groupTitle(tr("Til"))
         val languages = group()
-        languages.addView(line(R.drawable.ic_language, R.color.brand_tint, "Oʻzbekcha", "Lotin yozuvi", end = mark()))
-        languages.addView(line(R.drawable.ic_language, R.color.bg, "Русский", "Rus tili", end = soon()))
-        languages.addView(line(R.drawable.ic_language, R.color.bg, "English", "Ingliz tili", last = true, end = soon()))
+        val now = Lang.chosen(this)
+        val lines = listOf(L.UZ to tr("Lotin yozuvi"), L.RU to tr("Rus tili"), L.EN to tr("Ingliz tili"))
+        for ((index, item) in lines.withIndex()) {
+            val (code, note) = item
+            val picked = code == now
+            languages.addView(line(
+                R.drawable.ic_language, if (picked) R.color.brand_tint else R.color.bg, Lang.name(code), note,
+                last = index == lines.size - 1, end = if (picked) mark() else null, chevron = !picked,
+                onTap = if (picked) null else ({ Lang.change(this, code) }),
+            ))
+        }
         page.addView(languages)
+        gap(8)
+        page.addView(text(tr("Til shu telefonda saqlanadi; bildirishnomalar va Telegram xabarlari ham shu tilda keladi."), 13f, R.color.text_second))
     }
 
     /** One of the three looks: a small picture of a screen in that look, its name and a radio mark. */
@@ -56,7 +71,7 @@ class LookActivity : Screen() {
                 setStroke(Ui.dp(this@LookActivity, if (picked) 2 else 1), getColor(if (picked) R.color.brand else R.color.line))
             }
             setPadding(Ui.dp(this@LookActivity, 10), Ui.dp(this@LookActivity, 10), Ui.dp(this@LookActivity, 10), Ui.dp(this@LookActivity, 12))
-            contentDescription = name + if (picked) ", tanlangan" else ""
+            contentDescription = name + if (picked) tr(", tanlangan") else ""
         }
         card.addView(preview(code), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 84)))
         card.addView(text(name, 14f, weight = 600).apply {
@@ -141,13 +156,8 @@ class LookActivity : Screen() {
             shape = GradientDrawable.OVAL
             setColor(getColor(R.color.brand))
         }
-        contentDescription = "Tanlangan"
+        contentDescription = tr("Tanlangan")
         layoutParams = LinearLayout.LayoutParams(Ui.dp(this@LookActivity, 24), Ui.dp(this@LookActivity, 24))
-    }
-
-    private fun soon() = text("Tez orada", 12f, R.color.text_second, 700).apply {
-        background = Ui.rounded(this@LookActivity, R.color.bg, 10)
-        setPadding(Ui.dp(this@LookActivity, 10), Ui.dp(this@LookActivity, 5), Ui.dp(this@LookActivity, 10), Ui.dp(this@LookActivity, 5))
     }
 
     private companion object {

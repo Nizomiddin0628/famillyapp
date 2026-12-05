@@ -27,17 +27,17 @@ T = {
         "en": "Call your child.",
     },
     "bad_code": {
-        "uz": "Havola eskirgan. Ilovada «Telegram'ni ulash» tugmasini qayta bosing.",
+        "uz": "Havola eskirgan. Ilovada «Telegramga ulash» tugmasini qayta bosing.",
         "ru": "Ссылка устарела. Нажмите «Подключить Telegram» в приложении ещё раз.",
         "en": "The link has expired. Tap “Connect Telegram” in the app again.",
     },
     "hello": {
-        "uz": "Assalomu alaykum! Botni ulash uchun ilovada «Telegram'ni ulash» tugmasini bosing.",
+        "uz": "Assalomu alaykum! Botni ulash uchun ilovada «Telegramga ulash» tugmasini bosing.",
         "ru": "Здравствуйте! Чтобы подключить бота, нажмите «Подключить Telegram» в приложении.",
         "en": "Hello! To connect the bot, tap “Connect Telegram” in the app.",
     },
     "stopped": {
-        "uz": "Hisobotlar to'xtatildi. Qayta ulash uchun ilovadan foydalaning.",
+        "uz": "Hisobotlar toʻxtatildi. Qayta ulash uchun ilovadan foydalaning.",
         "ru": "Отчёты отключены. Подключить снова можно в приложении.",
         "en": "Reports are turned off. You can connect again from the app.",
     },
@@ -45,14 +45,14 @@ T = {
     "tasks": {"uz": "Vazifalar", "ru": "Задания", "en": "Tasks"},
     "points": {"uz": "Ball", "ru": "Баллы", "en": "Points"},
     "total": {"uz": "jami", "ru": "всего", "en": "total"},
-    "rewards": {"uz": "Sovg'aga yetdi", "ru": "Накопил(а) на подарок", "en": "Reached a reward"},
-    "screen": {"uz": "Ekran vaqti: kuniga o'rtacha", "ru": "Экранное время: в среднем в день", "en": "Screen time: on average a day"},
+    "rewards": {"uz": "Sovgʻaga yetdi", "ru": "Накопил(а) на подарок", "en": "Reached a reward"},
+    "screen": {"uz": "Ekran vaqti: kuniga oʻrtacha", "ru": "Экранное время: в среднем в день", "en": "Screen time: on average a day"},
     "sos": {"uz": "SOS bosilgan", "ru": "Нажата SOS", "en": "SOS pressed"},
     "times": {"uz": "marta", "ru": "раз", "en": "times"},
     "adults": {"uz": "Kattalar vazifalari", "ru": "Задания взрослых", "en": "Adults' tasks"},
     "hours": {"uz": "{h} soat {m} daqiqa", "ru": "{h} ч {m} мин", "en": "{h} h {m} min"},
     "minutes": {"uz": "{m} daqiqa", "ru": "{m} мин", "en": "{m} min"},
-    "no_tasks": {"uz": "bu hafta vazifa yo'q edi", "ru": "на этой неделе заданий не было", "en": "no tasks this week"},
+    "no_tasks": {"uz": "bu hafta vazifa yoʻq edi", "ru": "на этой неделе заданий не было", "en": "no tasks this week"},
 }
 
 

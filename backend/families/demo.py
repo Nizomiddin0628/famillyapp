@@ -1,7 +1,7 @@
 """The test family ("Sinov oilasi"): every part of the app on one phone, with data already in it.
 
 Two adults sign in with fixed codes (deploy/set-test-code.sh --demo): a parent and a grandmother
-(a guardian, view only). The two children have tasks, points, rewards, steps and workouts from
+(a guardian, view only); a third number is Laylo's kindergarten teacher (kinder/demo.py, 0.10.0). The two children have tasks, points, rewards, steps and workouts from
 the last week (runs with their route on the map, near the centre of Tashkent), and one task each
 waits for the parent's check. Everyone has a weight and height, so the calories are not "usual". The child part is opened on the
 same phone through the app's "Sinov rejimi" (it connects the phone as Ali).
@@ -21,9 +21,11 @@ from datetime import datetime, time, timedelta
 from django.db import transaction
 from django.utils import timezone
 
+from kinder.demo import TEACHER_PHONE
+
 PARENT_PHONE = "+998000000001"
 GUARDIAN_PHONE = "+998000000002"
-NUMBERS = (PARENT_PHONE, GUARDIAN_PHONE)
+NUMBERS = (PARENT_PHONE, GUARDIAN_PHONE, TEACHER_PHONE)
 FAMILY_NAME = "Sinov oilasi"
 NOTE = "Sinov oilasi (manage.py demo_family)"
 
@@ -212,4 +214,8 @@ def build(reset: bool = False):
     run(week[-2], 2000, 720, time(8, 0), user=guardian, turn=4.8, kind="walk")
     workout(laylo, None, Exercise.JUMP_ROPE, week[-1], 40, 45, "camera")
     workout(ali, None, Exercise.LUNGE, week[-2], 12, 50, "camera")
+    # Bog'cha va maktab: Laylo's group, its teacher and classmates.
+    from kinder import demo as kinder_demo
+
+    kinder_demo.build(parent, laylo, _user)
     return family, True

@@ -1,5 +1,7 @@
 package uz.famillyapp.parent
 
+import uz.famillyapp.tr
+
 import uz.famillyapp.R
 import uz.famillyapp.Ui
 
@@ -55,38 +57,38 @@ class TaskActivity : Screen() {
         super.onCreate(savedInstanceState)
         title(
             when {
-                editing -> "Vazifani oʻzgartirish"
-                own -> "Oʻzim uchun vazifa"
-                else -> "Vazifa berish"
+                editing -> tr("Vazifani oʻzgartirish")
+                own -> tr("Oʻzim uchun vazifa")
+                else -> tr("Vazifa berish")
             },
         )
-        page.addView(text(if (own) "Bajarganingizda belgilaysiz; haftalik maqsadga qoʻshiladi." else "$name uchun", 15f, R.color.text_second))
+        page.addView(text(if (own) tr("Bajarganingizda belgilaysiz; haftalik maqsadga qoʻshiladi.") else tr("{0} uchun", name), 15f, R.color.text_second))
         gap(12)
         templatesBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         exercisesBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         if (!editing && !own) {
-            section("Ertalabki mashq")
-            page.addView(text("Bola telefonining kamerasi mashqni koʻrib sanaydi va maqsadga yetganda topshiradi: rasm kerak emas.", 14f, R.color.text_second))
+            section(tr("Ertalabki mashq"))
+            page.addView(text(tr("Bola telefonining kamerasi mashqni koʻrib sanaydi va maqsadga yetganda topshiradi: rasm kerak emas."), 14f, R.color.text_second))
             gap(8)
             page.addView(exercisesBox)
             gap(12)
         }
         if (!editing) {
-            section("Tayyor vazifalar")
+            section(tr("Tayyor vazifalar"))
             page.addView(templatesBox)
             gap(12)
         }
 
         form = Ui.card(this, radiusDp = 28)
-        form.addView(text("Vazifa nomi", 13f, R.color.text_second, 600))
-        titleField = field(if (own) "Masalan, 20 daqiqa kitob oʻqish" else "Masalan, xonani yigʻish")
+        form.addView(text(tr("Vazifa nomi"), 13f, R.color.text_second, 600))
+        titleField = field(if (own) tr("Masalan, 20 daqiqa kitob oʻqish") else tr("Masalan, xonani yigʻish"))
         form.addView(titleField)
         form.addView(Ui.gap(this, 10))
         targetBox = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             visibility = View.GONE
         }
-        targetLabel = text("Necha marta", 13f, R.color.text_second, 600)
+        targetLabel = text(tr("Necha marta"), 13f, R.color.text_second, 600)
         targetBox.addView(targetLabel)
         targetField = field("10", "10", Kind.NUMBER, fill = R.color.brand_tint)
         targetBox.addView(targetField)
@@ -94,11 +96,11 @@ class TaskActivity : Screen() {
         form.addView(targetBox)
         val numbers = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         val left = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        left.addView(text("Ball", 13f, R.color.text_second, 600))
+        left.addView(text(tr("Ball"), 13f, R.color.text_second, 600))
         pointsField = field("10", "10", Kind.NUMBER, fill = R.color.saffron_tint)
         left.addView(pointsField)
         val right = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        right.addView(text("Bonus daqiqa", 13f, R.color.text_second, 600))
+        right.addView(text(tr("Bonus daqiqa"), 13f, R.color.text_second, 600))
         bonusField = field("15", "15", Kind.NUMBER, fill = R.color.teal_tint)
         right.addView(bonusField)
         numbers.addView(left, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
@@ -107,15 +109,15 @@ class TaskActivity : Screen() {
         if (!own) {
             form.addView(numbers)
             form.addView(Ui.gap(this, 6))
-            form.addView(text("Bonus daqiqa: tasdiqlaganingizda bugungi ekran vaqtiga qoʻshiladi.", 12f, R.color.text_second))
+            form.addView(text(tr("Bonus daqiqa: tasdiqlaganingizda bugungi ekran vaqtiga qoʻshiladi."), 12f, R.color.text_second))
             form.addView(Ui.gap(this, 12))
         }
-        form.addView(text("Takrorlanish", 13f, R.color.text_second, 600))
+        form.addView(text(tr("Takrorlanish"), 13f, R.color.text_second, 600))
         form.addView(Ui.gap(this, 6))
         repeatBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         form.addView(repeatBox)
         photo = Switch(this).apply {
-            text = "Rasm bilan tasdiqlash"
+            text = tr("Rasm bilan tasdiqlash")
             textSize = 16f
             typeface = Ui.typeface(this@TaskActivity, false, 500)
             setTextColor(getColor(R.color.text))
@@ -128,7 +130,7 @@ class TaskActivity : Screen() {
         }
         page.addView(form)
         gap(14)
-        save = Ui.button(this, if (editing) "Saqlash" else if (own) "Qoʻshish" else "Vazifa berish") { give() }
+        save = Ui.button(this, if (editing) tr("Saqlash") else if (own) tr("Qoʻshish") else tr("Vazifa berish")) { give() }
         page.addView(save)
 
         task?.let { fill(it) }
@@ -137,12 +139,12 @@ class TaskActivity : Screen() {
         drawRepeat()
         if (editing) {
             gap(16)
-            page.addView(text("Vazifani olib tashlash", 15f, R.color.danger, 600).apply {
+            page.addView(text(tr("Vazifani olib tashlash"), 15f, R.color.danger, 600).apply {
                 gravity = Gravity.CENTER
                 minHeight = Ui.dp(this@TaskActivity, 48)
                 Ui.tap(this, 12) { remove() }
             })
-            page.addView(text("Olib tashlangan vazifa boshqa chiqmaydi. Berilgan ballar tarixda qoladi.", 12f, R.color.text_second).apply {
+            page.addView(text(tr("Olib tashlangan vazifa boshqa chiqmaydi. Berilgan ballar tarixda qoladi."), 12f, R.color.text_second).apply {
                 gravity = Gravity.CENTER
             })
         } else {
@@ -173,7 +175,7 @@ class TaskActivity : Screen() {
         val chosen = uz.famillyapp.health.Exercises.byCode(exercise)
         targetBox.visibility = if (chosen != null) View.VISIBLE else View.GONE
         photo.visibility = if (chosen != null) View.GONE else View.VISIBLE
-        if (chosen != null) targetLabel.text = if (chosen.timed) "Necha soniya" else "Necha marta"
+        if (chosen != null) targetLabel.text = if (chosen.timed) tr("Necha soniya") else tr("Necha marta")
     }
 
     private fun drawExercises() {
@@ -233,7 +235,7 @@ class TaskActivity : Screen() {
 
     private fun drawRepeat() {
         repeatBox.removeAllViews()
-        repeatBox.addView(choices(listOf("once" to "Bir marta", "daily" to "Har kuni", "weekdays" to "Du–Ju", "weekly" to "Haftada"), repeat) {
+        repeatBox.addView(choices(listOf("once" to tr("Bir marta"), "daily" to tr("Har kuni"), "weekdays" to tr("Du–Ju"), "weekly" to tr("Haftada")), repeat) {
             repeat = it
             drawRepeat()
         })
@@ -275,7 +277,7 @@ class TaskActivity : Screen() {
     private fun give() {
         val title = titleField.text.toString().trim()
         if (title.isEmpty()) {
-            notice("Vazifa nomini yozing yoki tayyor vazifani tanlang", error = true)
+            notice(tr("Vazifa nomini yozing yoki tayyor vazifani tanlang"), error = true)
             return
         }
         val points = pointsField.text.toString().toIntOrNull()?.coerceIn(0, 1000) ?: 10
@@ -287,21 +289,21 @@ class TaskActivity : Screen() {
             val limit = if (chosen.timed) 600 else 200
             val target = targetField.text.toString().toIntOrNull()?.coerceIn(1, limit)
             if (target == null) {
-                notice(if (chosen.timed) "Necha soniya ekanini yozing" else "Necha marta ekanini yozing", error = true)
+                notice(if (chosen.timed) tr("Necha soniya ekanini yozing") else tr("Necha marta ekanini yozing"), error = true)
                 return
             }
             body.put("exercise", chosen.code).put("exercise_target", target).put("requires_photo", false)
         }
         if (template.isNotEmpty()) body.put("template", template)
-        Ui.busy(save, true, "Saqlanmoqda…")
+        Ui.busy(save, true, tr("Saqlanmoqda…"))
         val done: (Reply) -> Unit = { reply ->
-            Ui.busy(save, false, if (editing) "Saqlash" else if (own) "Qoʻshish" else "Vazifa berish")
+            Ui.busy(save, false, if (editing) tr("Saqlash") else if (own) tr("Qoʻshish") else tr("Vazifa berish"))
             if (!failed(reply)) {
                 finishWith(
                     when {
-                        editing -> "Saqlandi"
-                        own -> "Vazifa qoʻshildi. Bajarganingizda belgilang."
-                        else -> "Vazifa berildi. Bola telefonida 30 soniya ichida chiqadi."
+                        editing -> tr("Saqlandi")
+                        own -> tr("Vazifa qoʻshildi. Bajarganingizda belgilang.")
+                        else -> tr("Vazifa berildi. Bola telefonida 30 soniya ichida chiqadi.")
                     },
                 )
             }
@@ -315,8 +317,8 @@ class TaskActivity : Screen() {
 
     private fun remove() {
         val id = task?.optString("id") ?: return
-        confirm("«${task?.optString("title")}» olib tashlansinmi?", "Olib tashlash") {
-            call("DELETE", "tasks/$id/") { reply -> if (!failed(reply)) finishWith("Vazifa olib tashlandi") }
+        confirm(tr("«{0}» olib tashlansinmi?", task?.optString("title")), tr("Olib tashlash")) {
+            call("DELETE", "tasks/$id/") { reply -> if (!failed(reply)) finishWith(tr("Vazifa olib tashlandi")) }
         }
     }
 }

@@ -1,5 +1,7 @@
 package uz.famillyapp.health
 
+import uz.famillyapp.tr
+
 import uz.famillyapp.BaseActivity
 import uz.famillyapp.R
 import uz.famillyapp.Ui
@@ -100,7 +102,7 @@ open class CameraCountActivity : BaseActivity() {
             return
         }
         if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
-            Toast.makeText(this, "Kamera ruxsati kerak", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, tr("Kamera ruxsati kerak"), Toast.LENGTH_SHORT).show()
             finish()
             return
         }
@@ -119,7 +121,7 @@ open class CameraCountActivity : BaseActivity() {
         // Every repetition beeps: with the media sound off it would go unheard 2–3 metres away.
         val audio = getSystemService(AudioManager::class.java)
         if (audio != null && audio.getStreamVolume(AudioManager.STREAM_MUSIC) == 0) {
-            Toast.makeText(this, "Ovozni balandlating: har takrorlashda signal chalinadi", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, tr("Ovozni balandlating: har takrorlashda signal chalinadi"), Toast.LENGTH_LONG).show()
         }
         feed = CameraFeed(this, ::frame, ::problem)
         kit = try {
@@ -127,7 +129,7 @@ open class CameraCountActivity : BaseActivity() {
         } catch (e: Throwable) {
             null
         }
-        if (kit == null) problem("Kamera bilan sanash bu telefonda ishlamadi. Orqaga qaytib, «Kamerasiz» ni tanlang.")
+        if (kit == null) problem(tr("Kamera bilan sanash bu telefonda ishlamadi. Orqaga qaytib, «Kamerasiz» ni tanlang."))
         handler.post(ticker)
     }
 
@@ -222,12 +224,12 @@ open class CameraCountActivity : BaseActivity() {
         bottom.addView(tip)
         bottom.addView(Ui.gap(this, 14))
         buttons = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        pause = Ui.label(this, "Pauza", 16f, R.color.block_text, weight = 700).apply {
+        pause = Ui.label(this, tr("Pauza"), 16f, R.color.block_text, weight = 700).apply {
             gravity = Gravity.CENTER
             minHeight = Ui.dp(this@CameraCountActivity, 52)
             background = Ui.rounded(this@CameraCountActivity, R.color.block_button, 16)
         }
-        val stop = Ui.label(this, "Tugatish", 16f, R.color.on_saffron, weight = 700).apply {
+        val stop = Ui.label(this, tr("Tugatish"), 16f, R.color.on_saffron, weight = 700).apply {
             gravity = Gravity.CENTER
             minHeight = Ui.dp(this@CameraCountActivity, 52)
             background = Ui.rounded(this@CameraCountActivity, R.color.saffron, 16)
@@ -273,29 +275,29 @@ open class CameraCountActivity : BaseActivity() {
     private fun draw() {
         timer.text = Format.clock(activeSeconds())
         number.text = if (state == READY) countdown.toString() else done().toString()
-        of.text = if (state == READY) "soniyadan keyin" else "$target ${if (exercise.timed) "soniyadan" else "dan"}"
+        of.text = if (state == READY) tr("soniyadan keyin") else if (exercise.timed) tr("{0} soniyadan", target) else tr("{0} dan", target)
         when (state) {
             WAITING -> {
-                cue.text = "Kameraga koʻrining"
+                cue.text = tr("Kameraga koʻrining")
                 tip.text = exercise.camera.ifEmpty { PoseCounter.WHOLE_BODY }
                 pause.visibility = View.INVISIBLE
             }
             READY -> {
-                cue.text = "Tayyorlaning"
-                tip.text = "Koʻrinyapsiz. Joyingizdan qimirlamang."
+                cue.text = tr("Tayyorlaning")
+                tip.text = tr("Koʻrinyapsiz. Joyingizdan qimirlamang.")
                 pause.visibility = View.INVISIBLE
             }
             COUNTING -> {
                 cue.text = counter.cue
                 tip.text = counter.tip
                 pause.visibility = View.VISIBLE
-                pause.text = "Pauza"
+                pause.text = tr("Pauza")
             }
             PAUSED -> {
-                cue.text = "Pauza"
+                cue.text = tr("Pauza")
                 tip.text = ""
                 pause.visibility = View.VISIBLE
-                pause.text = "Davom etish"
+                pause.text = tr("Davom etish")
             }
         }
         tip.visibility = if (tip.text.isNullOrEmpty()) View.GONE else View.VISIBLE
@@ -410,14 +412,14 @@ open class CameraCountActivity : BaseActivity() {
         if (state == DONE) return
         stopped = true
         if (::feed.isInitialized) feed.stop()
-        cue.text = "Kamera ishlamadi"
+        cue.text = tr("Kamera ishlamadi")
         tip.text = text
         tip.visibility = View.VISIBLE
         buttons.visibility = View.GONE
         result.removeAllViews()
         result.visibility = View.VISIBLE
         result.addView(Ui.gap(this, 4))
-        result.addView(button("Orqaga", primary = true) { finish() })
+        result.addView(button(tr("Orqaga"), primary = true) { finish() })
     }
 
     // --- The end of the set ------------------------------------------------------------------------
@@ -445,19 +447,19 @@ open class CameraCountActivity : BaseActivity() {
         val body = Sets.body(exercise, "camera", startedAt, done, seconds, task)
         number.text = done.toString()
         of.text = exercise.unit + " · " + Format.clock(seconds)
-        cue.text = if (reached) "Barakalla!" else "Yaxshi urinish"
-        tip.text = "Yuborilmoqda…"
+        cue.text = if (reached) tr("Barakalla!") else tr("Yaxshi urinish")
+        tip.text = tr("Yuborilmoqda…")
         tip.visibility = View.VISIBLE
         picture.good = true
         buttons.visibility = View.GONE
         result.removeAllViews()
         result.visibility = View.VISIBLE
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        row.addView(button("Yana bir marta", primary = false) {
+        row.addView(button(tr("Yana bir marta"), primary = false) {
             startActivity(Intent(this, javaClass).putExtras(intent))
             finish()
         }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { rightMargin = Ui.dp(this@CameraCountActivity, 10) })
-        row.addView(button("Tayyor", primary = true) { finish() }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        row.addView(button(tr("Tayyor"), primary = true) { finish() }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         result.addView(row)
         HealthSync.saveWorkout(this, who, body) { problem ->
             runOnUiThread { if (!isFinishing) tip.text = Sets.said(problem, reached, task, points, target, exercise.unit) }

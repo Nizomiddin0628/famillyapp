@@ -1,4 +1,4 @@
-# Oilaviy ilova: backend (0.9.1)
+# Oilaviy ilova: backend (0.10.0)
 
 Ota-ona ilovasi va bola telefonidagi ilova uchun server. Django 5.2, Django REST Framework, PostgreSQL, Redis.
 
@@ -23,7 +23,7 @@ Ota-ona ilovasi va bola telefonidagi ilova uchun server. Django 5.2, Django REST
 | Ikkinchi ota-ona va buvi-boboni kod bilan taklif qilish, rollar, a'zoni chiqarish, oila sozlamalari | API tayyor (0.4) |
 | Ota-onaning o'z vazifalari (10 ta shablon) va oilaning haftalik maqsadi | API tayyor (0.4) |
 | Hisobni o'chirish (Google Play talabi) | API tayyor (0.4) |
-| Eski yozuvlarni tozalash (har soat), vazifa rasmlari 7 kunda o'chadi | Tayyor |
+| Eski yozuvlarni tozalash (har soat), vazifa rasmlari 7 kunda o'chadi; bog'cha xabarlari, davomat, menyu va e'lonlar 90 kunda; guruhdan chiqqan bola va yopilgan guruh 30 kundan keyin (0.10) | Tayyor |
 | Telegram bot: ota-ona hisobini ulash, har yakshanba 20:00 da haftalik hisobot | Tayyor (0.5). Bot tokeni qo'yilgach ishlaydi |
 | Eskiz SMS | Tayyor (0.5). Eskiz hisobi va tasdiqlangan shablon kerak |
 | Server xatolari va yangi murojaatlar jamoa Telegram guruhiga | Tayyor (0.5) |
@@ -33,6 +33,8 @@ Ota-ona ilovasi va bola telefonidagi ilova uchun server. Django 5.2, Django REST
 | Profil sozlamalari: harf-belgi rangi (`avatar`), qaysi bildirishnoma kelishi (`notifications`), tinch vaqt 22:00–07:00 (faqat SOS). SOS'ni o'chirib bo'lmaydi | API tayyor (0.8) |
 | Maxfiylik siyosati `/privacy/` va foydalanish shartlari `/terms/` (Google Play ham so'raydi) | Tayyor (0.8). Matn dastlabki; xizmat egasi va aloqa `.env` da (`OPERATOR_NAME`, `SUPPORT_CONTACT`) |
 | Yurish va yugurish (0.9): yugurish yo'li (GPS nuqtalari), kaloriya (vazn bo'yicha), yurilgan masofa (qadam va bo'y bo'yicha), kunlar tarixi (hafta, oy, yil) va bitta kun yo'llari bilan; bola va kattaning vazni va bo'yi | API tayyor (0.9) |
+| Bog'cha va maktab (`kinder`, 0.10): guruh va 6 belgili kod, ota-ona so'rovi va tarbiyachi tasdig'i, ikkinchi tarbiyachi; ota-ona xabarlari (ovqat, dori, kim olib ketadi, kelmaydi; bugun, bir necha kun yoki doim), doimiy eslatma (allergiya); tarbiyachi: bugungi kun, "Ko'rdim", "Berdim", javob va kun yakuni (ovqat, uyqu, kayfiyat), davomat (keldi, ketdi, kim olib ketdi), menyu va oshpaz ro'yxati, e'lon; ilovasi yo'q o'qituvchiga SMS va `/t/<token>/` sahifasi; 15 daqiqada ko'rilmasa SMS | API tayyor (0.10) |
+| Uch til (0.10): push, Telegram, bog'cha SMS'lari, `/privacy/` va `/terms/` o'zbek, rus va ingliz tilida; til `me/` dagi `language` da, ilova o'zi yuboradi | Tayyor |
 | Payme/Click, rasmlar uchun Cloudflare R2 | Keyin (qaror bo'yicha) |
 
 ## Bepul va Premium
@@ -95,7 +97,7 @@ python manage.py runserver
 python manage.py test
 ```
 
-293 ta test. Ular GitHub'da har push'da ikki marta yuradi: SQLite'da, hamda PostgreSQL va Redis bilan. Beshtasi bir vaqtda kelgan so'rovlarni sinaydi (`accounts/tests_races.py`); ularga haqiqiy qator qulfi kerak, shuning uchun faqat PostgreSQL'da yuradi, SQLite'da o'tkazib yuboriladi.
+315 ta test. Ular GitHub'da har push'da ikki marta yuradi: SQLite'da, hamda PostgreSQL va Redis bilan. Beshtasi bir vaqtda kelgan so'rovlarni sinaydi (`accounts/tests_races.py`); ularga haqiqiy qator qulfi kerak, shuning uchun faqat PostgreSQL'da yuradi, SQLite'da o'tkazib yuboriladi.
 
 ## API (hammasi `/api/v1/` ostida)
 
@@ -105,7 +107,7 @@ python manage.py test
 | `POST auth/verify/` | Ota-ona ilovasi | Kodni tokenga almashtiradi; birinchi kirishda hisob yaratadi |
 | `POST auth/refresh/` | Ota-ona ilovasi | Yangi access token beradi; chiqilgan bo'lsa `401 session_ended` |
 | `POST auth/logout/` | Ota-ona ilovasi | Shu telefondagi kirishni tugatadi |
-| `GET, PATCH me/` | Ota-ona ilovasi | O'z profili: ism, qadam maqsadi, `avatar` (harf-belgi rangi, 0–4), `notifications` (`protection`, `silent`, `tasks`, `rewards`, `pairing`, `members`, `quiet_hours`; PATCH'da istalgan birini yuborish mumkin, qolganlari o'zgarmaydi). `is_staff` (faqat o'qiladi): jamoa a'zosi, ilova unga sinov rejimini ko'rsatadi |
+| `GET, PATCH me/` | Ota-ona ilovasi | O'z profili: ism, qadam maqsadi, `avatar` (harf-belgi rangi, 0–4), `language` (`uz`, `ru`, `en`: push, Telegram va SMS shu tilda), `notifications` (`protection`, `silent`, `tasks`, `rewards`, `pairing`, `members`, `kinder` (0.10), `quiet_hours`; PATCH'da istalgan birini yuborish mumkin, qolganlari o'zgarmaydi). `is_staff` (faqat o'qiladi): jamoa a'zosi, ilova unga sinov rejimini ko'rsatadi |
 | `GET families/{id}/overview/` | Ota-ona ilovasi | Bosh ekran bitta so'rovda: har bola bugun (vazifalar, ekran vaqti va bugungi limit, ball, telefon, qulf), tekshirish kutayotganlar, ko'rilmagan ogohlantirishlar, birinchi qadamlar uchun `has_tasks` va `has_rewards` |
 | `GET, POST families/` | Ota-ona ilovasi | Oilalar ro'yxati (tarif, a'zolar va bolalar bilan); oila yaratish (bir kishi bitta oila yaratadi, ikkinchisiga `409 family_exists`) |
 | `GET, POST families/{id}/children/` | Ota-ona ilovasi | Bolalar ro'yxati; bola qo'shish (tarif chegarasi bilan) |
@@ -172,9 +174,32 @@ python manage.py test
 | `POST support/` | Ota-ona ilovasi | Jamoaga murojaat: savol, muammo yoki g'oya |
 | `POST device/support/` | Bola ilovasi | Bola telefonidan murojaat |
 
+**Bog'cha va maktab (0.10, `kinder`).** Tarbiyachi oddiy hisob bilan kiradi (ilovada "Tarbiyachi yoki o'qituvchiniki"), guruh ochadi va ota-onalarga 6 belgili kodni beradi. Ota-ona bolani guruhga qo'shadi, tarbiyachi tasdiqlaydi. Tarbiyachi faqat ota-ona yozgan xabarlarni, doimiy eslatmalarni, bola va ota-onaning ismini va ota-onaning raqamini ko'radi; joylashuv, ekran vaqti va boshqa narsa unga ochilmaydi (test tekshiradi).
+
+| So'rov | Kim | Nima qiladi |
+|---|---|---|
+| `GET children/{id}/kinder/` | Ota-ona | Bolaning guruhlari va SMS o'qituvchilari: holat, bugungi xabarlar, doimiy eslatmalar, menyu, e'lonlar, yangi javoblar soni |
+| `POST children/{id}/kinder/join/` | Ota-ona | Guruh kodi bilan so'rov (`pending`); tarbiyachiga push |
+| `POST children/{id}/kinder/contact/` | Ota-ona | Ilovasi yo'q o'qituvchi: ism va raqam; xabarlar unga SMS bo'lib boradi |
+| `DELETE kinder/enrollments/{id}/` | Ota-ona | Guruhdan chiqish yoki o'qituvchini olib tashlash (30 kundan keyin hammasi o'chadi) |
+| `POST kinder/enrollments/{id}/notes/` | Ota-ona | Xabar: `kind` (`food`, `medicine`, `pickup`, `absent`, `other`), `span` (`today`, `days` + `until`, `always` = doimiy eslatma), `items` (menyudan), `medicine`, `dose`, `at_time`, `person`, `sms_wanted` |
+| `GET kinder/enrollments/{id}/thread/`, `POST .../replies/` | Ikkalasi | Oxirgi 7 kunlik yozishma; javob (tarbiyachi: `kind` `text`, `meal`, `sleep`, `mood`) |
+| `POST kinder/enrollments/{id}/standing/`, `PATCH, DELETE .../standing/{sid}/` | Ota-ona | Doimiy eslatmalar (allergiya va boshqalar): qo'shish, o'zgartirish, olib tashlash |
+| `GET, POST kinder/groups/`, `POST kinder/groups/join/` | Tarbiyachi | O'z guruhlari, yangi guruh; ikkinchi tarbiyachi kod bilan qo'shiladi |
+| `PATCH, DELETE kinder/groups/{gid}/`, `POST .../code/` | Tarbiyachi | Nomini o'zgartirish, yopish, yangi kod |
+| `GET kinder/groups/{gid}/children/` | Tarbiyachi | Bolalar va ota-onalari, kutayotgan so'rovlar |
+| `GET kinder/groups/{gid}/today/` | Tarbiyachi | Bugun: davomat soni, e'tibor kerak xabarlar (dori vaqti bilan), doimiy eslatmalar, menyu |
+| `POST kinder/groups/{gid}/attendance/` | Tarbiyachi | `present`, `absent`, `left` (+ `picked_by`); ota-onaga push |
+| `GET kinder/groups/{gid}/inbox/` | Tarbiyachi | Har bola bo'yicha oxirgi xabar va o'qilmaganlar |
+| `PUT kinder/groups/{gid}/menu/`, `GET, POST .../announcements/` | Tarbiyachi | Kunlik menyu; e'lonlar va hamma ota-onaga yangi e'lon |
+| `POST kinder/enrollments/{id}/approve/`, `.../decline/` | Tarbiyachi | So'rovni tasdiqlash yoki rad etish |
+| `POST kinder/notes/{id}/seen/`, `.../done/` | Tarbiyachi | "Ko'rdim" (ota-ona ko'radi), "Berdim" (dori; ota-onaga push) |
+
+Ilovasi yo'q o'qituvchi SMS'dagi havola bilan `/t/<token>/` sahifasini ochadi (kirishsiz, faqat o'sha bola): xabarlarni ko'radi, "Ko'rdim" bosadi va javob yozadi. SMS va sahifa ota-onaning tilida. `sms_wanted` bilan yuborilgan xabarni tarbiyachi 15 daqiqada ko'rmasa, `kinder_remind` (har 5 daqiqada `family-watch` bilan) unga bir marta SMS yuboradi. SMS faqat Eskiz ulangan bo'lsa ketadi (`accounts.services.sms_allowed`).
+
 To'liq shartnoma `openapi.yaml` faylida. Ilovalar shu fayl bo'yicha yoziladi.
 
-**Maxfiylik siyosati va shartlar** (ochiq sahifalar, `/api/v1/` ostida emas): `GET /privacy/` va `GET /terms/`. Ilovaning Profil bo'limi ularni brauzerda ochadi; Google Play'ga ham `/privacy/` manzili beriladi. Matn `common/pages.py` da: server yoki ilova nima yig'ishi o'zgarsa, matn va `UPDATED` sanasi ham o'zgaradi. Xizmat egasi va aloqa `.env` da: `OPERATOR_NAME` (masalan, ro'yxatdan o'tgan nom), `SUPPORT_CONTACT` (e-pochta yoki Telegram). Bo'sh bo'lsa "Birga jamoasi" va ilovadagi "Yordam va fikr" yoziladi. Play'ga yuklashdan oldin ikkalasini to'ldiring va matnni yurist bilan ko'rib chiqing.
+**Maxfiylik siyosati va shartlar** (ochiq sahifalar, `/api/v1/` ostida emas): `GET /privacy/` va `GET /terms/`, uch tilda (0.10): `?lang=uz|ru|en`, bo'lmasa brauzer tili, bo'lmasa o'zbekcha. Saqlash muddatlari sozlamalardan olinadi, shuning uchun sahifa va tozalash bir xil gapiradi. Ilovaning Profil bo'limi ularni brauzerda o'z tilida ochadi; Google Play'ga ham `/privacy/` manzili beriladi. Matn `common/pages.py` da: server yoki ilova nima yig'ishi o'zgarsa, uchala tildagi matn va `UPDATED` sanasi ham o'zgaradi. Xizmat egasi va aloqa `.env` da: `OPERATOR_NAME` (masalan, ro'yxatdan o'tgan nom), `SUPPORT_CONTACT` (e-pochta yoki Telegram). Bo'sh bo'lsa "Birga jamoasi" va ilovadagi "Yordam va fikr" yoziladi. Play'ga yuklashdan oldin ikkalasini to'ldiring va matnni yurist bilan ko'rib chiqing.
 
 **QR bilan ulash** (bu ikki manzil `/api/v1/` ostida emas):
 
@@ -211,7 +236,8 @@ Bola telefoni `device/rules/` ni ishga tushganda va har bir necha daqiqada so'ra
 
 **Push xabarlar:**
 - Ota-ona ilovasi kirgandan keyin Firebase tokenini `PUT me/push-token/` ga yuboradi. Matn ota-onaning tilida keladi (o'zbek, rus, ingliz).
-- Ota-ona quyidagi hollarda xabar oladi: yangi telefon ulanmoqchi, vazifa topshirildi, sovg'aga yetildi, SOS, telefon jim qoldi yoki qaytdi, himoya o'chirildi, oilaga yangi a'zo qo'shildi.
+- Ota-ona quyidagi hollarda xabar oladi: yangi telefon ulanmoqchi, vazifa topshirildi, sovg'aga yetildi, SOS, telefon jim qoldi yoki qaytdi, himoya o'chirildi, oilaga yangi a'zo qo'shildi; bog'cha (0.10): tarbiyachi javobi, dori berildi, bola keldi yoki olib ketildi, so'rov tasdiqlandi, e'lon.
+- Tarbiyachi: qo'shilish so'rovi, ota-onaning xabari va javobi. Bular o'chirilmaydi (tarbiyachining ishi).
 - Har katta o'zi uchun tanlaydi (`me/` dagi `notifications`, ilovada Profil, Bildirishnomalar). O'chirilgan tur faqat push'ni to'xtatadi: hodisa ogohlantirishlar ro'yxatida va bosh ekranda qoladi. "Tinch vaqt" yoqilsa, oila vaqti bilan 22:00 dan 07:00 gacha faqat SOS keladi. SOS'ni o'chirib bo'lmaydi. Yangi turdagi xabar qo'shilsa, `push/services.py` dagi `SWITCHES` ga ham yoziladi (test buni tekshiradi).
 - Bola telefoni ko'rinmas `sync` signalini oladi (`what` = tasks, rules, rewards): tegishli ro'yxatni qayta so'raydi. `locate_now` kelsa, joylashuvni darhol yuboradi; `unpaired` kelsa, qayta ulanish ekranini ochadi.
 
@@ -349,7 +375,7 @@ Paket nomi o'zgarsa (Google Play'ga birinchi yuklashdan oldin), `.env` ga `ANDRO
    `ssh -t famserver "bash /opt/famillyapp/backend/deploy/set-telegram.sh"`
    Skript tokenni Telegram'da tekshiradi (bot nomini o'zi oladi), webhook sirini o'zi yasaydi, xizmatni qayta ishga tushiradi va `telegram_setup` ni bajaradi. O'chirish: `--off`.
 
-Ota-ona ilovada "Telegram'ni ulash" tugmasini bosadi, bot ochiladi, **Start** bosiladi va hisob ulanadi. Hisobot har yakshanba 20:00 da (Toshkent) keladi: har bola bo'yicha vazifalar, ball, sovg'a, o'rtacha ekran vaqti, SOS; kattalarning o'z vazifalari. Botda `/stop` yozilsa, hisobot to'xtaydi. 0.9.1 dan bola SOS bossa, Telegram'ni ulagan har bir katta (hisobot yoqilgan-yoqilmaganidan qat'i nazar) darhol xabar oladi: bola ismi, xaritadagi joyi havolasi. Bu push'ga qo'shimcha ikkinchi yo'l.
+Ota-ona ilovada "Telegramga ulash" tugmasini bosadi, bot ochiladi, **Start** bosiladi va hisob ulanadi. Hisobot har yakshanba 20:00 da (Toshkent) keladi: har bola bo'yicha vazifalar, ball, sovg'a, o'rtacha ekran vaqti, SOS; kattalarning o'z vazifalari. Botda `/stop` yozilsa, hisobot to'xtaydi. 0.9.1 dan bola SOS bossa, Telegram'ni ulagan har bir katta (hisobot yoqilgan-yoqilmaganidan qat'i nazar) darhol xabar oladi: bola ismi, xaritadagi joyi havolasi. Bu push'ga qo'shimcha ikkinchi yo'l.
 
 ## Sinov raqami: SMS'siz kirish
 
@@ -368,7 +394,7 @@ Skript raqamni va 6 raqamli kodni so'raydi (kod yozilayotganda ko'rinmaydi, ikki
 | hech narsa | Raqam qo'shadi yoki kodini almashtiradi |
 | `--list` | Doimiy kodi bor raqamlar (kodlar ko'rsatilmaydi) |
 | `--remove` | Raqamning doimiy kodini olib tashlaydi |
-| `--demo` | Sinov oilasi (`families/demo.py`): ikki raqamiga (+998 00 000 00 01 ota-ona, +998 00 000 00 02 buvi) bitta kod beradi va oilani yasaydi (bor bo'lsa, tegmaydi) |
+| `--demo` | Sinov oilasi (`families/demo.py`): uch raqamiga (+998 00 000 00 01 ota-ona, +998 00 000 00 02 buvi, +998 00 000 00 03 tarbiyachi, 0.10) bitta kod beradi va oilani yasaydi (bor bo'lsa, tegmaydi). Tarbiyachining «Quyoshcha» guruhi (kod `QUYOSH`) va unda Laylo bilan 17 bola |
 | `--demo-reset` | Shu, va oila bugungi sanalar bilan qaytadan yasaladi |
 
 Bu raqamga SMS yuborilmaydi va kunlik SMS chegarasiga kirmaydi. Bir raqamga cheklovlar (daqiqada 1, soatiga 5, sutkasiga 10 kod; har kodga 5 urinish) saqlanadi, shuning uchun doimiy kodni taxmin qilish oddiy SMS koddan oson emas. Kod faqat o'sha raqam uchun ishlaydi. Oson kod (123456) faqat serverda sinov ma'lumoti turgan paytda yaraydi: haqiqiy oilalar kelishidan oldin almashtiring.
