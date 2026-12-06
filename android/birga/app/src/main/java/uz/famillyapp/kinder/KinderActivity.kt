@@ -232,9 +232,6 @@ class KinderActivity : Screen() {
         val byCode = Ui.card(this, radiusDp = 28)
         byCode.addView(text(tr("Guruh kodi bilan"), 17f, weight = 700))
         byCode.addView(text(tr("Tarbiyachi ilovadan beradi: 6 belgi"), 14f, R.color.text_second))
-        // Or the teacher's QR code (their «Guruh» screen): the phone's camera opens LinkActivity with the code in it.
-        byCode.addView(Ui.gap(this, 6))
-        byCode.addView(text(tr("Yoki tarbiyachining «Guruh» ekranidagi QR kodni telefon kamerasi bilan oʻqing"), 14f, R.color.brand, 600))
         byCode.addView(Ui.gap(this, 10))
         val code = field(tr("Guruh kodi"), kind = Kind.INVITE).apply { filters = arrayOf(InputFilter.LengthFilter(6), InputFilter.AllCaps()) }
         byCode.addView(code)
@@ -256,6 +253,19 @@ class KinderActivity : Screen() {
             }
         }
         byCode.addView(go)
+        // Or the teacher's QR code (their «Guruh» screen), read here: the code is filled in and sent.
+        byCode.addView(Ui.gap(this, 8))
+        byCode.addView(Ui.button(this, tr("QR kodni skanerlash"), primary = false) {
+            uz.famillyapp.lib.Scan.qr(this, done = { text ->
+                val scanned = LinkActivity.codeOf(text)
+                if (scanned == null) {
+                    notice(tr("Bu QR kod guruh kodi emas"), error = true)
+                } else {
+                    code.setText(scanned)
+                    go.performClick()
+                }
+            }, failed = { notice(tr("Skaner ochilmadi. Kodni qoʻlda yozing."), error = true) })
+        })
         byCode.addView(Ui.gap(this, 6))
         byCode.addView(text(tr("Tarbiyachi tasdiqlagach, xabar yozish ochiladi."), 13f, R.color.text_second))
         page.addView(byCode)

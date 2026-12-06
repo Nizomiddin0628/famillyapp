@@ -22,15 +22,17 @@ import org.json.JSONObject
  * code makes them a second teacher of the group, again only after a tap.
  */
 class LinkActivity : Screen() {
-    private val code by lazy {
-        intent?.data?.lastPathSegment.orEmpty().trim().uppercase().takeIf { value ->
-            value.length == 6 && value.all { it in LETTERS }
-        }.orEmpty()
-    }
+    private val code by lazy { codeOf(intent?.data?.lastPathSegment.orEmpty()).orEmpty() }
 
     companion object {
         /** The letters of a group code (backend kinder.services.CODE_LETTERS). */
         private const val LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+
+        /** The group code in a QR code's text: the link https://<host>/k/ABC234, or the six letters alone. */
+        fun codeOf(text: String): String? {
+            val value = text.trim().trimEnd('/').substringAfterLast('/').uppercase()
+            return value.takeIf { it.length == 6 && it.all { letter -> letter in LETTERS } }
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

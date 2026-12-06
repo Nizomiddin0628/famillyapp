@@ -128,4 +128,8 @@ dependencies {
     // buildings took minutes and a phone with location off was only told to go to the settings.
     // 21.3.0 (May 2024): built with Kotlin 2.0, which this project's 2.1 compiler reads.
     implementation("com.google.android.gms:play-services-location:21.3.0")
+    // Reading the teacher's group QR code inside the app (lib/Scan.kt): Google's code scanner. Play
+    // services shows the camera and gives back only the text, so there is no camera permission to ask
+    // for and the model is not inside the app.
+    implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
 }
