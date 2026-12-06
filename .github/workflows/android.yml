@@ -39,10 +39,10 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - uses: android-actions/setup-android@v3
       - name: Build the debug APK
         run: |
           chmod +x gradlew
+          # The runner image already has the Android SDK (ANDROID_HOME); Gradle adds a missing platform.
           ./gradlew --no-daemon assembleDebug
       - uses: actions/upload-artifact@v4
         with:
