@@ -24,3 +24,27 @@ jobs:
           python-version: "3.12"
       - name: Every text is translated (ru, en)
         run: python tools/i18n/check.py . --check
+
+  # A test APK (debug) to try a change on a phone: download it from the run's «Artifacts».
+  # It is signed with the runner's own debug key, not the laptop's: a phone with the laptop's
+  # build installs it only after that build is removed.
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android/birga
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - name: Build the debug APK
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: birga-debug-apk
+          path: android/birga/app/build/outputs/apk/debug/*.apk
