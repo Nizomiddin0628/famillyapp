@@ -218,6 +218,33 @@
         <activity android:name=".kinder.GroupActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
         <activity android:name=".kinder.InboxActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
         <activity android:name=".kinder.TeacherProfileActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
+        <!--
+            A teacher's group QR code (kinder/GroupActivity) is https://<host>/k/<code>: a parent's phone
+            camera opens it here (or the server's page, whose button opens famillyapp://kinder/<code>).
+            The parent still picks the child and taps; the teacher approves.
+        -->
+        <activity
+            android:name=".kinder.LinkActivity"
+            android:exported="true"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="famillyapp.185-196-215-179.sslip.io"
+                    android:pathPrefix="/k/"
+                    android:scheme="https" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="kinder"
+                    android:scheme="famillyapp" />
+            </intent-filter>
+        </activity>
 
         <!-- ===== A parent's (or grandparent's) phone ===== -->
         <activity android:name=".parent.MainActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
