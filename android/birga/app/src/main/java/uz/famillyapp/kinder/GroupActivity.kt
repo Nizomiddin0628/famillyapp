@@ -3,6 +3,8 @@ package uz.famillyapp.kinder
 import uz.famillyapp.R
 import uz.famillyapp.Ui
 import uz.famillyapp.parent.Api
+import uz.famillyapp.parent.Config
+import uz.famillyapp.parent.QrPicture
 import uz.famillyapp.parent.Screen
 import uz.famillyapp.tr
 
@@ -10,6 +12,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.view.Gravity
+import android.widget.ImageView
 import android.widget.LinearLayout
 import org.json.JSONObject
 
@@ -66,6 +69,22 @@ class GroupActivity : Screen() {
         card.addView(Ui.label(this, tr("Ota-onalar uchun guruh kodi"), 14f, R.color.on_brand_soft, weight = 600))
         card.addView(Ui.label(this, code.chunked(3).joinToString(" "), 36f, R.color.on_brand, heading = true).apply { letterSpacing = 0.1f })
         card.addView(Ui.label(this, tr("Ota-ona: Birga → bola → «Bogʻcha va maktab» → «Guruh kodi bilan». Soʻrovni siz tasdiqlaysiz."), 13f, R.color.on_brand_soft))
+        // The same code as a link in a QR code: the parent's phone camera reads it and the app opens
+        // with the code already in it (LinkActivity). The parent still picks the child, and you approve.
+        QrPicture.make(this, Config.GROUP_LINK + code)?.let { picture ->
+            card.addView(Ui.gap(this, 14))
+            card.addView(ImageView(this).apply {
+                setImageBitmap(picture)
+                scaleType = ImageView.ScaleType.CENTER
+                background = Ui.rounded(this@GroupActivity, R.color.on_brand, 16)
+                clipToOutline = true
+                contentDescription = tr("Guruh kodining QR kodi")
+            }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { gravity = Gravity.CENTER_HORIZONTAL })
+            card.addView(Ui.label(this, tr("Yoki ota-ona telefon kamerasi bilan shu QR kodni oʻqisin"), 14f, R.color.on_brand_soft, weight = 600).apply {
+                gravity = Gravity.CENTER
+                setPadding(0, Ui.dp(this@GroupActivity, 10), 0, 0)
+            })
+        }
         card.addView(Ui.gap(this, 12))
         val buttons = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         buttons.addView(Ui.label(this, tr("Ulashish"), 15f, R.color.brand, weight = 700).apply {
@@ -192,7 +211,8 @@ class GroupActivity : Screen() {
         Kinder.list(child.optJSONArray("parents")).joinToString(", ") { listOf(it.optString("name"), it.optString("phone")).filter { p -> p.isNotBlank() }.joinToString(" · ") }
 
     private fun share(group: JSONObject) {
-        val text = tr("Assalomu alaykum! «{0}» guruhi Birga ilovasida. Bolangiz haqida (ovqat, dori, kim olib ketadi) shu yerga yozing: ilovada bolani tanlab «Bogʻcha va maktab» → «Guruh kodi bilan» ga {1} kodini kiriting.", group.optString("name"), group.optString("code"))
+        val text = tr("Assalomu alaykum! «{0}» guruhi Birga ilovasida. Bolangiz haqida (ovqat, dori, kim olib ketadi) shu yerga yozing: ilovada bolani tanlab «Bogʻcha va maktab» → «Guruh kodi bilan» ga {1} kodini kiriting.", group.optString("name"), group.optString("code")) +
+            "\n" + tr("Yoki shu havolani oching: {0}", Config.GROUP_LINK + group.optString("code"))
         startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), tr("Ulashish")))
     }
 

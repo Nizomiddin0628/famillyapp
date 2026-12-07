@@ -253,6 +253,19 @@ class KinderActivity : Screen() {
             }
         }
         byCode.addView(go)
+        // Or the teacher's QR code (their «Guruh» screen), read here: the code is filled in and sent.
+        byCode.addView(Ui.gap(this, 8))
+        byCode.addView(Ui.button(this, tr("QR kodni skanerlash"), primary = false) {
+            uz.famillyapp.lib.Scan.qr(this, done = { text ->
+                val scanned = LinkActivity.codeOf(text)
+                if (scanned == null) {
+                    notice(tr("Bu QR kod guruh kodi emas"), error = true)
+                } else {
+                    code.setText(scanned)
+                    go.performClick()
+                }
+            }, failed = { notice(tr("Skaner ochilmadi. Kodni qoʻlda yozing."), error = true) })
+        })
         byCode.addView(Ui.gap(this, 6))
         byCode.addView(text(tr("Tarbiyachi tasdiqlagach, xabar yozish ochiladi."), 13f, R.color.text_second))
         page.addView(byCode)

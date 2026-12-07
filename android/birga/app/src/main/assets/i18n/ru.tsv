@@ -1334,3 +1334,15 @@ Tarbiyachi javobi, dori berildi, keldi va olib ketildi, eʼlonlar	Ответ в�
 Xaritada: {0}	На карте: {0}
 Xarita ilovasida ochish	Открыть в приложении карт
 xaritada koʻrish	показать на карте
+Guruh kodining QR kodi	QR-код кода группы
+Yoki ota-ona telefon kamerasi bilan shu QR kodni oʻqisin	Или пусть родитель отсканирует этот QR-код камерой телефона
+Yoki shu havolani oching: {0}	Или откройте эту ссылку: {0}
+Bu QR kod guruh kodi emas	Этот QR-код не является кодом группы
+Bu bola telefoni. Guruhga ota-onaning telefonidan ulang.	Это телефон ребёнка. Подключитесь к группе с телефона родителя.
+Avval Birga ilovasiga kiring, keyin QR kodni qayta oʻqing	Сначала войдите в Birga, затем снова отсканируйте QR-код
+Guruhga ulash	Подключение к группе
+Bolani guruhga faqat ota-ona ulaydi. Avval oilangizga bola qoʻshing.	Добавить ребёнка в группу может только родитель. Сначала добавьте ребёнка в семью.
+Qaysi bolani shu guruhga ulaysiz?	Какого ребёнка подключить к этой группе?
+Shu guruhga ikkinchi tarbiyachi boʻlib qoʻshilasizmi?	Присоединиться к этой группе вторым воспитателем?
+QR kodni skanerlash	Сканировать QR-код
+Skaner ochilmadi. Kodni qoʻlda yozing.	Сканер не открылся. Введите код вручную.

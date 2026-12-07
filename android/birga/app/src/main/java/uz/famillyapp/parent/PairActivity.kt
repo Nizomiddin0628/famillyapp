@@ -5,7 +5,6 @@ import uz.famillyapp.tr
 import uz.famillyapp.R
 import uz.famillyapp.Ui
 
-import android.graphics.Bitmap
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -104,36 +103,11 @@ class PairActivity : Screen() {
         code = value
         codeView.text = value.take(3) + " " + value.drop(3)
         codeView.contentDescription = tr("Ulash kodi: ") + value.toList().joinToString(" ")
-        val picture = qrPicture(Config.PAIR_LINK + value)
+        val picture = QrPicture.make(this, Config.PAIR_LINK + value)
         qrView.setImageBitmap(picture)
         qrView.contentDescription = tr("Ulash kodining QR kodi")
         qrView.visibility = if (picture == null) View.GONE else View.VISIBLE
         qrHint.visibility = qrView.visibility
-    }
-
-    /**
-     * The QR code as a picture: every module a whole number of pixels (no blur for the camera to
-     * fight with) and the light border of 4 modules the standard asks for. About 230 dp wide.
-     */
-    private fun qrPicture(text: String): Bitmap? {
-        val code = Qr.encode(text) ?: return null
-        val border = 4
-        val modules = code.size + 2 * border
-        val scale = maxOf(2, Ui.dp(this, 230) / modules)
-        val side = modules * scale
-        val light = getColor(R.color.on_brand)
-        val dark = getColor(R.color.on_saffron)
-        val pixels = IntArray(side * side) { light }
-        for (row in 0 until code.size) {
-            for (column in 0 until code.size) {
-                if (!code.dark(row, column)) continue
-                val left = (column + border) * scale
-                for (y in (row + border) * scale until (row + border + 1) * scale) {
-                    java.util.Arrays.fill(pixels, y * side + left, y * side + left + scale, dark)
-                }
-            }
-        }
-        return Bitmap.createBitmap(pixels, side, side, Bitmap.Config.ARGB_8888)
     }
 
     override fun onResume() {
