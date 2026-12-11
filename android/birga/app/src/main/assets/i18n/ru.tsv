@@ -790,7 +790,6 @@ Versiya {0}	Версия {0}
 Doim ochiq	Всегда открыто
 Ilovalar	Приложения
 Oddiy	Обычное
-Oddiy: limitga kiradi	Обычное: входит в лимит
 Roʻyxat hali kelmagan. Bola telefoni ulangach, bir necha daqiqada chiqadi.	Списка ещё нет. Он появится через несколько минут после подключения телефона ребёнка.
 Saqlandi. Bola telefoniga 2 daqiqa ichida yetadi.	Сохранено. Дойдёт до телефона ребёнка в течение 2 минут.
 Yopiq	Закрыто
@@ -824,7 +823,6 @@ Cheklovsiz	Без ограничений
 Ertalabki mashqlar	Утренние упражнения
 Hozir qulflash	Заблокировать сейчас
 Hozir yangilash	Обновить сейчас
-Ilovalar: yopiq va doim ochiq	Приложения: закрытые и всегда открытые
 Ismini oʻzgartirish	Изменить имя
 Joylashuv hali kelmagan	Местоположение ещё не пришло
 Joylashuv yangilandi	Местоположение обновлено
@@ -1345,3 +1343,90 @@ Hamma yozuv va tugma kattaroq: koʻzga qulay	Весь текст и кнопки
 Telefon sozlamasidagi oʻlcham	Размер из настроек телефона
 Matn oʻlchami shu telefonda saqlanadi.	Размер текста сохраняется на этом телефоне.
 Bu QR kod ulash kodi emas	Этот QR-код не код подключения
+Limit: ilovaga kuniga alohida vaqt. Yopiq: umuman ochilmaydi. Doim ochiq: hisoblanmaydi.	Лимит: своё время в день для приложения. Закрыто: не открывается вовсе. Всегда открыто: не считается.
+Limit	Лимит
+Dars ilovasi deb belgilash	Отметить как учебное
+Dars: {0} · oʻzgartirish	Урок: {0} · изменить
+Bugun {0}	Сегодня {0}
+limit {0}	лимит {0}
+Dars: {0}	Урок: {0}
+{0}: kuniga necha daqiqa?	{0}: сколько минут в день?
+Masalan, 30	Например, 30
+1 dan 1440 gacha daqiqa yozing.	Укажите от 1 до 1440 минут.
+{0} qaysi dars uchun? Dars vaqtida faqat shu darsning ilovalari ochiladi. Boʻsh qoldirsangiz, belgi olinadi.	Для какого урока {0}? Во время урока открываются только приложения этого урока. Оставьте пустым, чтобы снять отметку.
+Masalan, Ingliz tili	Например, Английский
+Birga: saytlar va videolar	Birga: сайты и видео
+Dars vaqti: {0}, {1} gacha	Время урока: {0}, до {1}
+barcha darslar	все уроки
+Ilovalar: limit, yopiq, doim ochiq	Приложения: лимит, закрыто, всегда открыто
+Saytlar, YouTube va dars vaqti	Сайты, YouTube и время урока
+Saytlar, YouTube va dars	Сайты, YouTube и уроки
+{0} telefonida nima ochilishini shu yerda tanlaysiz.	Здесь вы выбираете, что открывается на телефоне {0}.
+Dars vaqti	Время урока
+Hozir dars: {0}	Сейчас урок: {0}
+{0} gacha faqat shu darsning ilovalari, saytlari va videolari ochiq.	До {0} открыты только приложения, сайты и видео этого урока.
+Dars vaqtini tugatish	Закончить время урока
+Dars vaqti oʻchiq	Время урока выключено
+Yoqsangiz, belgilangan vaqtgacha faqat bitta darsning ilovalari, saytlari va videolari ochiladi. Qoʻngʻiroqlar va doim ochiq ilovalar ishlaydi.	Если включить, до заданного времени откроются только приложения, сайты и видео одного урока. Звонки и всегда открытые приложения работают.
+Dars vaqtini boshlash	Начать время урока
+Hali hech bir ilova, sayt yoki video darsga belgilanmagan. Dars vaqtida faqat qoʻngʻiroq va doim ochiq ilovalar ishlaydi. Baribir boshlansinmi?	Ни одно приложение, сайт или видео ещё не отмечено для урока. Во время урока будут работать только звонки и всегда открытые приложения. Всё равно начать?
+Hamma darslar	Все уроки
+Qaysi dars?	Какой урок?
+Qancha vaqt?	На сколько?
+Brauzer va saytlar	Браузер и сайты
+Faqat ruxsat berilgan saytlar	Только разрешённые сайты
+Chrome va boshqa brauzerlar yopiladi. Quyidagi saytlar Birga ichida ochiladi.	Chrome и другие браузеры закрываются. Сайты ниже открываются внутри Birga.
+Sayt qoʻshish	Добавить сайт
+Sayt manzili. Uning barcha sahifalari ochiladi.	Адрес сайта. Откроются все его страницы.
+Masalan, kitob.uz	Например, kitob.uz
+Bu sayt manziliga oʻxshamaydi. Masalan: kitob.uz	Это не похоже на адрес сайта. Например: kitob.uz
+YouTube	YouTube
+YouTube faqat tanlangan videolar	YouTube только выбранные видео
+YouTube ilovasi yopiladi. Siz tanlagan video, pleylist va kanallar Birga ichida, boshqa videolarsiz ochiladi.	Приложение YouTube закрывается. Выбранные вами видео, плейлисты и каналы открываются внутри Birga, без других видео.
+Video, pleylist yoki kanal qoʻshish	Добавить видео, плейлист или канал
+Oila Premium tarifida	В тарифе Семья Premium
+YouTube brauzerda ham ochilmasligi uchun brauzer filtrini ham yoqing.	Чтобы YouTube не открывался и в браузере, включите и фильтр браузера.
+Pleylist	Плейлист
+Kanal	Канал
+Sayt	Сайт
+Video	Видео
+{0} · Dars: {1}	{0} · Урок: {1}
+YouTube havolasini qoʻying: video, pleylist yoki kanal. YouTube ilovasida Ulashish, keyin Nusxa olish.	Вставьте ссылку YouTube: видео, плейлист или канал. В приложении YouTube: Поделиться, затем Копировать.
+youtube.com/…	youtube.com/…
+Bu YouTube havolasiga oʻxshamaydi.	Это не похоже на ссылку YouTube.
+Nomini olyapman…	Получаю название…
+Kanal topilmadi. Internetni tekshirib, qayta urinib koʻring.	Канал не найден. Проверьте интернет и попробуйте снова.
+Darsga belgilash	Отметить для урока
+Qaysi dars uchun? Dars vaqtida faqat shu darsning narsalari ochiladi. Boʻsh qoldirsangiz, belgi olinadi.	Для какого урока? Во время урока открывается только то, что отмечено для него. Оставьте пустым, чтобы снять отметку.
+Masalan, Matematika	Например, Математика
+Bola koʻradigan nom	Название, которое видит ребёнок
+Nomi	Название
+Roʻyxatdan olib tashlansinmi?	Убрать из списка?
+Bu roʻyxatda bor.	Это уже есть в списке.
+Ilovaga alohida limit Oila Premium tarifida.	Отдельный лимит для приложения есть в тарифе Семья Premium.
+YouTube videolar roʻyxati Oila Premium tarifida.	Список видео YouTube есть в тарифе Семья Premium.
+Ruxsat berilgan sayt va videolar	Разрешённые сайты и видео
+Bu ilovaga bugungi vaqt tugadi	Время для этого приложения на сегодня закончилось
+Ota-onang bu ilovaga kuniga {0} daqiqa bergan. Ertaga yana ochiladi.	Родители дали этому приложению {0} мин в день. Завтра оно снова откроется.
+Brauzer yopiq	Браузер закрыт
+Ota-onang ruxsat bergan saytlar Birga ichida ochiladi.	Сайты, которые разрешили родители, открываются внутри Birga.
+YouTube yopiq	YouTube закрыт
+Ota-onang tanlagan videolar Birga ichida ochiladi.	Видео, которые выбрали родители, открываются внутри Birga.
+Hozir dars vaqti	Сейчас время урока
+{0} gacha faqat dars ilovalari va darslar ochiq.	До {0} открыты только учебные приложения и уроки.
+Saytlar va videolar	Сайты и видео
+Dars vaqti: {0} gacha	Время урока: до {0}
+Ota-onang hali qoʻshmagan	Родители пока ничего не добавили
+{0} ta ochiq	Открыто: {0}
+Yuklab olish yopiq	Скачивание закрыто
+Bu havola boshqa ilovani ochadi, u yopiq	Эта ссылка открывает другое приложение, это закрыто
+{0} ochiq emas. Ota-onangdan qoʻshib berishini soʻra.	{0} не открыт. Попроси родителей добавить его.
+YouTube saytiga oʻtish yopiq	Переход на YouTube закрыт
+Ota-onang ruxsat bergan saytlar va videolar shu yerda ochiladi.	Здесь открываются сайты и видео, которые разрешили родители.
+dars	урок
+Hozir dars vaqti: {0}	Сейчас время урока: {0}
+{0} gacha faqat shu darsning saytlari va videolari ochiq.	До {0} открыты только сайты и видео этого урока.
+Ota-onang hali sayt yoki video qoʻshmagan.	Родители пока не добавили ни сайтов, ни видео.
+Ota-onangdan Birga ilovasida qoʻshib berishini soʻra.	Попроси родителей добавить их в приложении Birga.
+Saytlar	Сайты
+Videolar	Видео

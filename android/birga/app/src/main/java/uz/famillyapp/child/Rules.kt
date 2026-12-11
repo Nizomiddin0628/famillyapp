@@ -20,12 +20,42 @@ data class Rules(
     val lockedUntil: Long?,
     val blocked: Set<String>,
     val alwaysAllowed: Set<String>,
+    /** Minutes a day of an app with a limit of its own (Premium); the time also counts toward the daily limit. */
+    val appLimits: Map<String, Int> = emptyMap(),
+    /** The browsers are closed: the child opens only the allowed sites, inside Birga. */
+    val webFilter: Boolean = false,
+    /** The YouTube app is closed: the child watches only the allowed videos, inside Birga. */
+    val youtubeFilter: Boolean = false,
+    /** Study time: until this moment (milliseconds) only [studyApps] and Birga's lessons open; null = off. */
+    val studyUntil: Long? = null,
+    val studyApps: Set<String> = emptySet(),
 )
 
-enum class Block { NONE, APP, LOCKED, TIME_UP }
+/**
+ * Why an app may not be on screen. APP_TIME_UP: the app's own daily limit is used up. WEB and
+ * YOUTUBE: a browser or YouTube while the parent allows only Birga's own list. STUDY: study time.
+ */
+enum class Block { NONE, APP, LOCKED, TIME_UP, APP_TIME_UP, WEB, YOUTUBE, STUDY }
 
 object Decider {
     private const val FALLBACK_ZONE = "Asia/Tashkent"
+
+    /**
+     * Birga's own safe browser and video player. The service sees them as this one name instead of
+     * Birga (which is always open), so a lock, study time and the daily limit reach them too.
+     */
+    const val WEB_APP = "birga.web"
+
+    /** YouTube itself and its look-alikes; closed when the parent allows only their own list. */
+    val YOUTUBE_APPS = setOf(
+        "com.google.android.youtube",
+        "com.google.android.apps.youtube.kids",
+        "app.revanced.android.youtube",
+        "com.vanced.android.youtube",
+        "org.schabi.newpipe",
+    )
+
+    fun studying(rules: Rules?, now: Long): Boolean = rules?.studyUntil != null && rules.studyUntil > now
 
     fun zoneOf(name: String): ZoneId = try {
         ZoneId.of(name)
@@ -64,16 +94,40 @@ object Decider {
     fun counts(rules: Rules?, app: String, alwaysOpen: Set<String>): Boolean =
         app !in alwaysOpen && (rules == null || (app !in rules.alwaysAllowed && app !in rules.blocked))
 
+    /** Whether the time on screen right now is added: study time in a study app or in Birga's lessons is not. */
+    fun adds(rules: Rules?, app: String, alwaysOpen: Set<String>, now: Long): Boolean =
+        counts(rules, app, alwaysOpen) && !(studying(rules, now) && (app == WEB_APP || app in rules!!.studyApps))
+
     /**
      * [alwaysOpen] are the apps no rule may close (home screen, phone, settings, this app).
-     * Order: a blocked app is blocked; a lock closes everything else; an always-allowed app is
-     * free of the daily limit; then the limit.
+     * [browsers] are the web browsers on this phone. [usedInApp]: seconds in [app] today.
+     *
+     * Order: a blocked app is blocked; a lock closes everything else; study time leaves only the
+     * study apps, Birga's lessons and the always-allowed apps; YouTube and the browsers when the parent allows only their
+     * own list; an always-allowed app is free of the limits; the app's own limit; the daily limit.
      */
-    fun decide(rules: Rules?, app: String, alwaysOpen: Set<String>, now: Long, usedSeconds: Int): Block {
+    fun decide(
+        rules: Rules?,
+        app: String,
+        alwaysOpen: Set<String>,
+        now: Long,
+        usedSeconds: Int,
+        browsers: Set<String> = emptySet(),
+        usedInApp: Int = 0,
+    ): Block {
         if (rules == null || app in alwaysOpen) return Block.NONE
         if (app in rules.blocked) return Block.APP
         if (rules.lockedUntil != null && rules.lockedUntil > now) return Block.LOCKED
+        if (studying(rules, now)) {
+            if (app == WEB_APP || app in rules.studyApps) return Block.NONE
+            // "Always allowed" keeps its word in study time too (a dictionary, the school's messenger).
+            if (app !in rules.alwaysAllowed) return Block.STUDY
+        }
+        if (rules.youtubeFilter && app in YOUTUBE_APPS) return Block.YOUTUBE
+        if (rules.webFilter && app in browsers) return Block.WEB
         if (app in rules.alwaysAllowed) return Block.NONE
+        val own = rules.appLimits[app]
+        if (own != null && usedInApp >= own * 60) return Block.APP_TIME_UP
         val limit = limitSeconds(rules, now)
         if (limit != null && usedSeconds >= limit) return Block.TIME_UP
         return Block.NONE

@@ -75,9 +75,46 @@ object Store {
                 lockedUntil = if (json.isNull("locked_until")) null else Decider.parseTime(json.getString("locked_until")),
                 blocked = strings(json.optJSONArray("blocked_apps")),
                 alwaysAllowed = strings(json.optJSONArray("always_allowed_apps")),
+                appLimits = minutes(json.optJSONObject("app_limits")),
+                webFilter = json.optBoolean("web_filter"),
+                youtubeFilter = json.optBoolean("youtube_filter"),
+                studyUntil = if (json.isNull("study_until")) null else Decider.parseTime(json.optString("study_until")),
+                studyApps = strings(json.optJSONArray("study_apps")),
             )
         } catch (e: JSONException) {
             null
+        }
+    }
+
+    private fun minutes(json: JSONObject?): Map<String, Int> {
+        val result = HashMap<String, Int>()
+        if (json != null) {
+            for (key in json.keys()) result[key] = json.optInt(key)
+        }
+        return result
+    }
+
+    /** The sites and videos the parent allows, with the subject of study time, as the server sent them. */
+    fun allowed(context: Context): Allowed {
+        val text = prefs(context).getString("rules", null) ?: return Allowed()
+        return try {
+            val json = JSONObject(text)
+            fun items(name: String): List<WebItem> {
+                val array = json.optJSONArray(name) ?: return emptyList()
+                return (0 until array.length()).mapNotNull { array.optJSONObject(it) }.map {
+                    WebItem(it.optString("kind"), it.optString("ref"), it.optString("title"), it.optString("subject"))
+                }
+            }
+            Allowed(
+                sites = items("allowed_sites"),
+                videos = items("allowed_videos"),
+                webFilter = json.optBoolean("web_filter"),
+                youtubeFilter = json.optBoolean("youtube_filter"),
+                studySubject = json.optString("study_subject"),
+                studyUntil = if (json.isNull("study_until")) null else Decider.parseTime(json.optString("study_until")),
+            )
+        } catch (e: JSONException) {
+            Allowed()
         }
     }
 

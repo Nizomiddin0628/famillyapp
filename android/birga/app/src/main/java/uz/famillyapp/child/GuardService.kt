@@ -119,6 +119,7 @@ class GuardService : Service() {
     private var rules: Rules? = null
     private var alwaysOpen: Set<String> = Config.ALWAYS_OPEN
     private var homeScreens: Set<String> = emptySet()
+    private var browsers: Set<String> = emptySet()
     private var lastQuery = 0L
     private var foreground: String? = null
     private var foregroundSince = 0L // by the phone's clock, as Android's record gives it
@@ -255,6 +256,7 @@ class GuardService : Service() {
     private fun prepare() {
         homeScreens = findHomeScreens()
         alwaysOpen = Config.ALWAYS_OPEN + homeScreens + setOfNotNull(packageName, defaultPhoneApp())
+        browsers = findBrowsers() - alwaysOpen
         val zone = Store.zone(this)
         val today = Decider.today(zone, trueNow())
         // The phone was off (or the service was not running) when the day changed: the parents still get that day.
@@ -305,8 +307,8 @@ class GuardService : Service() {
         val unlocked = !keyguard.isKeyguardLocked
         if (app != null && unlocked) {
             val used = counter.seconds { Decider.counts(current, it, alwaysOpen) }
-            why = Decider.decide(current, app, open, now, used)
-            if (why == Block.NONE && Decider.counts(current, app, alwaysOpen)) counter.add(app, elapsed)
+            why = Decider.decide(current, app, open, now, used, browsers, counter.secondsOf(app))
+            if (why == Block.NONE && Decider.adds(current, app, alwaysOpen, now)) counter.add(app, elapsed)
         }
         val used = counter.seconds { Decider.counts(current, it, alwaysOpen) }
         usedSeconds = used
@@ -337,8 +339,9 @@ class GuardService : Service() {
         while (events.hasNextEvent()) {
             events.getNextEvent(event)
             if (event.eventType == EVENT_TO_FOREGROUND && event.timeStamp >= foregroundSince) {
-                if (event.packageName != foreground) foregroundChangedAt = uptime
-                foreground = event.packageName
+                val app = UsageCounter.appOf(event.packageName, event.className, packageName)
+                if (app != foreground) foregroundChangedAt = uptime
+                foreground = app
                 foregroundSince = event.timeStamp
             }
         }
@@ -355,6 +358,8 @@ class GuardService : Service() {
         blockShownAt = uptime
         val title: String
         val body: String
+        val lessons = tr("Ruxsat berilgan sayt va videolar") to { openLessons() }
+        var extra: Pair<String, () -> Unit>? = null
         when (why) {
             Block.LOCKED -> {
                 title = tr("Telefon dam olyapti")
@@ -364,6 +369,25 @@ class GuardService : Service() {
                 title = tr("Bugungi vaqt tugadi")
                 body = tr("Ekran vaqti ertaga yana ochiladi.")
             }
+            Block.APP_TIME_UP -> {
+                title = tr("Bu ilovaga bugungi vaqt tugadi")
+                body = tr("Ota-onang bu ilovaga kuniga {0} daqiqa bergan. Ertaga yana ochiladi.", current?.appLimits?.get(app) ?: 0)
+            }
+            Block.WEB -> {
+                title = tr("Brauzer yopiq")
+                body = tr("Ota-onang ruxsat bergan saytlar Birga ichida ochiladi.")
+                extra = lessons
+            }
+            Block.YOUTUBE -> {
+                title = tr("YouTube yopiq")
+                body = tr("Ota-onang tanlagan videolar Birga ichida ochiladi.")
+                extra = lessons
+            }
+            Block.STUDY -> {
+                title = tr("Hozir dars vaqti")
+                body = tr("{0} gacha faqat dars ilovalari va darslar ochiq.", clock(current?.studyUntil ?: 0L, current?.zone ?: ""))
+                extra = lessons
+            }
             else -> {
                 title = tr("Bu ilova yopiq")
                 body = tr("Ota-onang bu ilovani yopib qoʻygan.")
@@ -371,7 +395,7 @@ class GuardService : Service() {
         }
         val delay = wall - foregroundSince
         mainHandler.post {
-            if (overlay.show(title, body)) {
+            if (overlay.show(title, body, extra)) {
                 Journal.add(this, "BLOCK", "pkg=$app ms=$delay why=${why.name.lowercase(Locale.ROOT)}")
             } else {
                 Journal.add(this, "ERROR", "no overlay permission, could not block $app")
@@ -465,6 +489,26 @@ class GuardService : Service() {
     }
 
     private fun trueNow(): Long = TrueTime.now(System.currentTimeMillis(), SystemClock.elapsedRealtime())
+
+    /** Birga's own list of allowed sites and videos, from the block window. */
+    private fun openLessons() {
+        try {
+            startActivity(Intent(this, WebActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (e: Exception) {
+            Journal.add(this, "ERROR", "could not open the lessons: ${e.javaClass.simpleName}")
+        }
+    }
+
+    /** Every app that opens web pages; they close when the parent allows only Birga's sites. */
+    private fun findBrowsers(): Set<String> = try {
+        val page = Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://example.com/"))
+            .addCategory(Intent.CATEGORY_BROWSABLE)
+        @Suppress("DEPRECATION")
+        packageManager.queryIntentActivities(page, android.content.pm.PackageManager.MATCH_ALL)
+            .map { it.activityInfo.packageName }.toSet() - packageName
+    } catch (e: Exception) {
+        emptySet()
+    }
 
     private fun findHomeScreens(): Set<String> = try {
         val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)

@@ -361,7 +361,8 @@ class ChildActivity : Screen() {
         val apps = usage?.optJSONArray("apps") ?: JSONArray()
         for (i in 0 until minOf(apps.length(), 4)) {
             val app = apps.getJSONObject(i)
-            time.addView(text("${Texts.minutes(app.optInt("seconds"))}  ${app.optString("label")}", 14f, R.color.text_second))
+            val label = if (app.optString("package_name") == "birga.web") tr("Birga: saytlar va videolar") else app.optString("label")
+            time.addView(text("${Texts.minutes(app.optInt("seconds"))}  $label", 14f, R.color.text_second))
         }
         time.addView(Ui.gap(this, 12))
         val limit = if (rule == null || rule.isNull("daily_limit_minutes")) null else rule.optInt("daily_limit_minutes")
@@ -371,6 +372,12 @@ class ChildActivity : Screen() {
         if (locked) {
             time.addView(Ui.gap(this, 6))
             time.addView(text(tr("Telefon {0} gacha qulflangan", Texts.time(lockedUntil)), 15f, R.color.danger, 700))
+        }
+        val studyUntil = rule?.optString("study_until").orEmpty()
+        if (studyUntil.isNotEmpty() && studyUntil != "null" && isFuture(studyUntil)) {
+            val subject = rule?.optString("study_subject").orEmpty().takeIf { it != "null" }.orEmpty()
+            time.addView(Ui.gap(this, 6))
+            time.addView(text(tr("Dars vaqti: {0}, {1} gacha", subject.ifEmpty { tr("barcha darslar") }, Texts.time(studyUntil)), 15f, R.color.brand, 700))
         }
         if (parent) {
             time.addView(Ui.gap(this, 8))
@@ -520,8 +527,12 @@ class ChildActivity : Screen() {
             open(RewardsActivity::class.java, "child" to child, "name" to name, role)
         })
         gap(10)
-        page.addView(Ui.button(this, tr("Ilovalar: yopiq va doim ochiq"), primary = false) {
+        page.addView(Ui.button(this, tr("Ilovalar: limit, yopiq, doim ochiq"), primary = false) {
             open(AppsActivity::class.java, "child" to child, "name" to name, role)
+        })
+        gap(10)
+        page.addView(Ui.button(this, tr("Saytlar, YouTube va dars vaqti"), primary = false) {
+            open(InternetActivity::class.java, "child" to child, "name" to name, role)
         })
         if (!parent) return
         gap(20)

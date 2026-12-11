@@ -790,7 +790,6 @@ Versiya {0}	Version {0}
 Doim ochiq	Always open
 Ilovalar	Apps
 Oddiy	Normal
-Oddiy: limitga kiradi	Normal: counts toward the limit
 Roʻyxat hali kelmagan. Bola telefoni ulangach, bir necha daqiqada chiqadi.	No list yet. It shows a few minutes after the child's phone is connected.
 Saqlandi. Bola telefoniga 2 daqiqa ichida yetadi.	Saved. It reaches the child's phone within 2 minutes.
 Yopiq	Blocked
@@ -824,7 +823,6 @@ Cheklovsiz	No limit
 Ertalabki mashqlar	Morning exercises
 Hozir qulflash	Lock now
 Hozir yangilash	Update now
-Ilovalar: yopiq va doim ochiq	Apps: blocked and always open
 Ismini oʻzgartirish	Change the name
 Joylashuv hali kelmagan	No location yet
 Joylashuv yangilandi	Location updated
@@ -1345,3 +1343,90 @@ Hamma yozuv va tugma kattaroq: koʻzga qulay	All text and buttons larger, easier
 Telefon sozlamasidagi oʻlcham	The size set on the phone
 Matn oʻlchami shu telefonda saqlanadi.	The text size is kept on this phone.
 Bu QR kod ulash kodi emas	This QR code is not a pairing code
+Limit: ilovaga kuniga alohida vaqt. Yopiq: umuman ochilmaydi. Doim ochiq: hisoblanmaydi.	Limit: its own time a day. Blocked: never opens. Always allowed: not counted.
+Limit	Limit
+Dars ilovasi deb belgilash	Mark as a study app
+Dars: {0} · oʻzgartirish	Study: {0} · change
+Bugun {0}	Today {0}
+limit {0}	limit {0}
+Dars: {0}	Study: {0}
+{0}: kuniga necha daqiqa?	{0}: how many minutes a day?
+Masalan, 30	For example, 30
+1 dan 1440 gacha daqiqa yozing.	Enter 1 to 1440 minutes.
+{0} qaysi dars uchun? Dars vaqtida faqat shu darsning ilovalari ochiladi. Boʻsh qoldirsangiz, belgi olinadi.	Which subject is {0} for? In study time only that subject's apps open. Leave it empty to remove the mark.
+Masalan, Ingliz tili	For example, English
+Birga: saytlar va videolar	Birga: sites and videos
+Dars vaqti: {0}, {1} gacha	Study time: {0}, until {1}
+barcha darslar	all subjects
+Ilovalar: limit, yopiq, doim ochiq	Apps: limit, blocked, always allowed
+Saytlar, YouTube va dars vaqti	Sites, YouTube and study time
+Saytlar, YouTube va dars	Sites, YouTube and study
+{0} telefonida nima ochilishini shu yerda tanlaysiz.	Choose here what opens on {0}'s phone.
+Dars vaqti	Study time
+Hozir dars: {0}	Studying now: {0}
+{0} gacha faqat shu darsning ilovalari, saytlari va videolari ochiq.	Until {0} only this subject's apps, sites and videos open.
+Dars vaqtini tugatish	End study time
+Dars vaqti oʻchiq	Study time is off
+Yoqsangiz, belgilangan vaqtgacha faqat bitta darsning ilovalari, saytlari va videolari ochiladi. Qoʻngʻiroqlar va doim ochiq ilovalar ishlaydi.	When on, only one subject's apps, sites and videos open until the time you set. Calls and always-allowed apps keep working.
+Dars vaqtini boshlash	Start study time
+Hali hech bir ilova, sayt yoki video darsga belgilanmagan. Dars vaqtida faqat qoʻngʻiroq va doim ochiq ilovalar ishlaydi. Baribir boshlansinmi?	No app, site or video is marked for a subject yet. In study time only calls and always-allowed apps will work. Start anyway?
+Hamma darslar	All subjects
+Qaysi dars?	Which subject?
+Qancha vaqt?	For how long?
+Brauzer va saytlar	Browser and sites
+Faqat ruxsat berilgan saytlar	Only allowed sites
+Chrome va boshqa brauzerlar yopiladi. Quyidagi saytlar Birga ichida ochiladi.	Chrome and other browsers are closed. The sites below open inside Birga.
+Sayt qoʻshish	Add a site
+Sayt manzili. Uning barcha sahifalari ochiladi.	The site's address. All its pages will open.
+Masalan, kitob.uz	For example, kitob.uz
+Bu sayt manziliga oʻxshamaydi. Masalan: kitob.uz	That doesn't look like a site address. For example: kitob.uz
+YouTube	YouTube
+YouTube faqat tanlangan videolar	YouTube: only chosen videos
+YouTube ilovasi yopiladi. Siz tanlagan video, pleylist va kanallar Birga ichida, boshqa videolarsiz ochiladi.	The YouTube app is closed. The videos, playlists and channels you choose play inside Birga, with no other videos.
+Video, pleylist yoki kanal qoʻshish	Add a video, playlist or channel
+Oila Premium tarifida	With Family Premium
+YouTube brauzerda ham ochilmasligi uchun brauzer filtrini ham yoqing.	Turn on the browser filter too, so YouTube doesn't open in a browser either.
+Pleylist	Playlist
+Kanal	Channel
+Sayt	Site
+Video	Video
+{0} · Dars: {1}	{0} · Study: {1}
+YouTube havolasini qoʻying: video, pleylist yoki kanal. YouTube ilovasida Ulashish, keyin Nusxa olish.	Paste a YouTube link: a video, playlist or channel. In the YouTube app: Share, then Copy link.
+youtube.com/…	youtube.com/…
+Bu YouTube havolasiga oʻxshamaydi.	That doesn't look like a YouTube link.
+Nomini olyapman…	Getting its name…
+Kanal topilmadi. Internetni tekshirib, qayta urinib koʻring.	Channel not found. Check the internet and try again.
+Darsga belgilash	Mark for a subject
+Qaysi dars uchun? Dars vaqtida faqat shu darsning narsalari ochiladi. Boʻsh qoldirsangiz, belgi olinadi.	Which subject? In study time only that subject's things open. Leave it empty to remove the mark.
+Masalan, Matematika	For example, Maths
+Bola koʻradigan nom	The name the child sees
+Nomi	Name
+Roʻyxatdan olib tashlansinmi?	Remove from the list?
+Bu roʻyxatda bor.	That's already on the list.
+Ilovaga alohida limit Oila Premium tarifida.	A limit for one app comes with Family Premium.
+YouTube videolar roʻyxati Oila Premium tarifida.	The YouTube video list comes with Family Premium.
+Ruxsat berilgan sayt va videolar	Allowed sites and videos
+Bu ilovaga bugungi vaqt tugadi	Today's time for this app is up
+Ota-onang bu ilovaga kuniga {0} daqiqa bergan. Ertaga yana ochiladi.	Your parents gave this app {0} minutes a day. It opens again tomorrow.
+Brauzer yopiq	The browser is closed
+Ota-onang ruxsat bergan saytlar Birga ichida ochiladi.	The sites your parents allow open inside Birga.
+YouTube yopiq	YouTube is closed
+Ota-onang tanlagan videolar Birga ichida ochiladi.	The videos your parents chose play inside Birga.
+Hozir dars vaqti	It's study time
+{0} gacha faqat dars ilovalari va darslar ochiq.	Until {0} only study apps and lessons are open.
+Saytlar va videolar	Sites and videos
+Dars vaqti: {0} gacha	Study time: until {0}
+Ota-onang hali qoʻshmagan	Your parents haven't added any yet
+{0} ta ochiq	{0} open
+Yuklab olish yopiq	Downloads are closed
+Bu havola boshqa ilovani ochadi, u yopiq	This link opens another app, which is closed
+{0} ochiq emas. Ota-onangdan qoʻshib berishini soʻra.	{0} isn't open. Ask your parents to add it.
+YouTube saytiga oʻtish yopiq	Going to YouTube is closed
+Ota-onang ruxsat bergan saytlar va videolar shu yerda ochiladi.	The sites and videos your parents allow open here.
+dars	study
+Hozir dars vaqti: {0}	Study time now: {0}
+{0} gacha faqat shu darsning saytlari va videolari ochiq.	Until {0} only this subject's sites and videos are open.
+Ota-onang hali sayt yoki video qoʻshmagan.	Your parents haven't added any sites or videos yet.
+Ota-onangdan Birga ilovasida qoʻshib berishini soʻra.	Ask your parents to add some in the Birga app.
+Saytlar	Sites
+Videolar	Videos

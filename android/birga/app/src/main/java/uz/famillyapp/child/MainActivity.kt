@@ -58,6 +58,9 @@ class MainActivity : BaseActivity() {
     private lateinit var sosButton: TextView
     private lateinit var stateView: TextView
     private lateinit var contactView: TextView
+    private lateinit var webCard: LinearLayout
+    private lateinit var webLine: TextView
+    private lateinit var webGap: View
     private var shownLists = ""
     private var listsAskedAt = 0L
     private var sosBusy = false
@@ -99,7 +102,35 @@ class MainActivity : BaseActivity() {
         bonusView = Ui.label(this, "", 14f, R.color.text_second)
         time.addView(bonusView)
         page.addView(time)
-        page.addView(Ui.gap(this, 20))
+        page.addView(Ui.gap(this, 12))
+
+        // --- The sites and videos the parents allow (Birga's safe internet) ---
+        webCard = Ui.card(this, radiusDp = 20)
+        val webRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        webRow.addView(ImageView(this).apply {
+            setImageResource(R.drawable.ic_globe)
+            imageTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.text))
+            val inset = Ui.dp(this@MainActivity, 9)
+            setPadding(inset, inset, inset, inset)
+            background = Ui.rounded(this@MainActivity, R.color.brand_tint, 12)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }, LinearLayout.LayoutParams(Ui.dp(this, 40), Ui.dp(this, 40)))
+        val webWords = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        webWords.addView(Ui.label(this, tr("Saytlar va videolar"), 17f, weight = 600))
+        webLine = Ui.label(this, "", 14f, R.color.text_second)
+        webWords.addView(webLine)
+        webRow.addView(webWords, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+            leftMargin = Ui.dp(this@MainActivity, 12)
+        })
+        webRow.addView(Ui.chevron(this))
+        webCard.addView(webRow)
+        Ui.tap(webCard, 20) { startActivity(Intent(this@MainActivity, WebActivity::class.java)) }
+        page.addView(webCard)
+        webGap = Ui.gap(this, 20)
+        page.addView(webGap)
 
         // --- Today's tasks ---
         page.addView(Ui.label(this, tr("Bugungi vazifalar"), 19f, heading = true))
@@ -230,6 +261,16 @@ class MainActivity : BaseActivity() {
             val left = limit - used
             leftView.text = if (left > 0) tr("{0} qoldi", duration(left)) else tr("Bugungi vaqt tugadi")
             leftView.setTextColor(getColor(if (left > 0) R.color.text else R.color.danger))
+        }
+        val allowed = Store.allowed(this)
+        val lessons = allowed.open(allowed.sites, now).size + allowed.open(allowed.videos, now).size
+        val showWeb = lessons > 0 || allowed.webFilter || allowed.youtubeFilter || allowed.studying(now)
+        webCard.visibility = if (showWeb) View.VISIBLE else View.GONE
+        webGap.visibility = webCard.visibility
+        webLine.text = when {
+            allowed.studying(now) -> tr("Dars vaqti: {0} gacha", clock(allowed.studyUntil ?: 0L, rules?.zone ?: ""))
+            lessons == 0 -> tr("Ota-onang hali qoʻshmagan")
+            else -> tr("{0} ta ochiq", lessons)
         }
         val bonus = if (rules != null && rules.date == Decider.today(rules.zone, now)) rules.bonusMinutes else 0
         bonusView.text = if (bonus > 0) tr("Vazifalar uchun qoʻshimcha: +{0} daqiqa", bonus) else ""

@@ -90,6 +90,8 @@ object Texts {
             "children" -> tr("Tarifingizda {0} ta bola. Koʻproq bola uchun Oila Premium kerak.", allowed)
             "adults" -> tr("Tarifingizda {0} ta katta. Koʻproq katta uchun Oila Premium kerak.", allowed)
             "devices_per_child" -> tr("Tarifingizda bir bolaga {0} ta telefon. Avval eski telefonni uzing yoki Oila Premium oling.", allowed)
+            "per_app_limits" -> tr("Ilovaga alohida limit Oila Premium tarifida.")
+            "youtube_whitelist" -> tr("YouTube videolar roʻyxati Oila Premium tarifida.")
             else -> tr("Tarif chegarasiga yetdingiz. Koʻproq bola, katta yoki telefon uchun Oila Premium kerak.")
         }
     }

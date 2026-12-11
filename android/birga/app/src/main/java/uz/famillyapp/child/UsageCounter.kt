@@ -37,7 +37,20 @@ class UsageCounter(private val context: Context) {
     /** Seconds per app for the parents, without the apps in [skip] (home screens, this app, system screens). */
     fun perAppSeconds(skip: Set<String>): Map<String, Int> = toSeconds(millis, skip)
 
+    /** Seconds in one app today. */
+    fun secondsOf(app: String): Int = ((millis[app] ?: 0L) / 1000).toInt()
+
     companion object {
+        /** Birga's safe browser and video player count as their own app, [Decider.WEB_APP]. */
+        private val WEB_SCREENS = setOf(
+            "uz.famillyapp.child.WebActivity",
+            "uz.famillyapp.child.PageActivity",
+            "uz.famillyapp.child.PlayerActivity",
+        )
+
+        fun appOf(app: String, screen: String?, own: String): String =
+            if (app == own && screen in WEB_SCREENS) Decider.WEB_APP else app
+
         fun toSeconds(millis: Map<String, Long>, skip: Set<String>): Map<String, Int> {
             val result = HashMap<String, Int>()
             for ((app, value) in millis) {
@@ -71,7 +84,7 @@ class UsageCounter(private val context: Context) {
             val event = UsageEvents.Event()
             while (events.hasNextEvent()) {
                 events.getNextEvent(event)
-                val app = event.packageName ?: continue
+                val app = appOf(event.packageName ?: continue, event.className, context.packageName)
                 record.add(AppEvent(event.eventType, app, event.className ?: "", event.timeStamp))
             }
         } catch (e: Exception) {

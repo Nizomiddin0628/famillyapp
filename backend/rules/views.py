@@ -6,6 +6,8 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from activity import locate
+from activity.models import DeviceDailyUsage
+from common.dates import family_today
 from families.access import get_child
 from families.authentication import DeviceAuthentication, IsApprovedDevice
 from families.models import Device
@@ -13,6 +15,8 @@ from families.models import Device
 from . import services
 from .models import AppRule
 from .serializers import (
+    AllowedItemListSerializer,
+    AllowedItemSerializer,
     AppRuleListSerializer,
     AppRuleSerializer,
     ChildAppsSerializer,
@@ -40,13 +44,15 @@ class ScreenRuleView(APIView):
 class AppRuleListView(APIView):
     @extend_schema(responses=AppRuleSerializer(many=True), tags=["rules"])
     def get(self, request, child_id):
-        """Apps with their own rule: blocked or always allowed."""
+        """Apps with their own rule: blocked, always allowed, a daily limit of their own, or a subject."""
         child = get_child(request.user, child_id)
         return Response(AppRuleSerializer(AppRule.objects.filter(child=child).order_by("label", "package_name"), many=True).data)
 
     @extend_schema(request=AppRuleSerializer(many=True), responses=AppRuleSerializer(many=True), tags=["rules"])
     def put(self, request, child_id):
-        """Replace the whole list. An app left out goes back to the normal daily limit. Parents only."""
+        """Replace the whole list. An app left out goes back to the normal daily limit. Parents only.
+
+        A new or changed limited app needs Premium (403 plan_limit, limit per_app_limits)."""
         child = get_child(request.user, child_id, write=True)
         serializer = AppRuleListSerializer(data=request.data, max_length=settings.MAX_APP_RULES_PER_CHILD)
         serializer.is_valid(raise_exception=True)
@@ -66,17 +72,47 @@ class ChildAppsView(APIView):
         for device in devices:
             for app in device.installed_apps or []:
                 labels.setdefault(app.get("package", ""), app.get("label", ""))
-        modes = {}
+        rules = {}
         for rule in AppRule.objects.filter(child=child):
-            modes[rule.package_name] = rule.mode
+            rules[rule.package_name] = rule
             labels.setdefault(rule.package_name, rule.label)
         labels.pop("", None)
-        apps = [
-            {"package_name": package, "label": label or package, "mode": modes.get(package)}
-            for package, label in labels.items()
-        ]
+        seconds: dict[str, int] = {}
+        today = family_today(child.family)
+        for row in DeviceDailyUsage.objects.filter(child=child, date=today).only("apps"):
+            for package, value in (row.apps or {}).items():
+                if isinstance(value, int):
+                    seconds[package] = seconds.get(package, 0) + value
+        apps = []
+        for package, label in labels.items():
+            rule = rules.get(package)
+            apps.append({
+                "package_name": package,
+                "label": label or package,
+                "mode": rule.mode if rule else None,
+                "daily_minutes": rule.daily_minutes if rule else None,
+                "subject": rule.subject if rule else "",
+                "seconds_today": seconds.get(package, 0),
+            })
         apps.sort(key=lambda a: (a["label"].lower(), a["package_name"]))
         return Response(ChildAppsSerializer({"updated_at": max(updated) if updated else None, "apps": apps}).data)
+
+
+class AllowedItemListView(APIView):
+    @extend_schema(responses=AllowedItemSerializer(many=True), tags=["rules"])
+    def get(self, request, child_id):
+        """Sites and YouTube videos, playlists and channels the child may open inside Birga."""
+        child = get_child(request.user, child_id)
+        return Response(AllowedItemSerializer(services.allowed_items(child), many=True).data)
+
+    @extend_schema(request=AllowedItemSerializer(many=True), responses=AllowedItemSerializer(many=True), tags=["rules"])
+    def put(self, request, child_id):
+        """Replace the whole list. Parents only. A new video, playlist or channel needs Premium
+        (403 plan_limit, limit youtube_whitelist); sites are free."""
+        child = get_child(request.user, child_id, write=True)
+        serializer = AllowedItemListSerializer(data=request.data, max_length=settings.MAX_ALLOWED_ITEMS_PER_CHILD)
+        serializer.is_valid(raise_exception=True)
+        return Response(AllowedItemSerializer(services.replace_allowed_items(child, serializer.validated_data), many=True).data)
 
 
 # --- Child app ------------------------------------------------------------------------------
