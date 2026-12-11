@@ -55,6 +55,8 @@ jobs:
         run: kotlinc app/src/main/java/uz/famillyapp/child/Web.kt app/src/main/java/uz/famillyapp/lib/Links.kt checks/WebTest.kt -d out/web && kotlin -cp out/web WebTestKt
       - name: Medicine and visit reminders (CareTest)
         run: kotlinc app/src/main/java/uz/famillyapp/child/Care.kt checks/CareTest.kt -d out/care && kotlin -cp out/care CareTestKt
+      - name: Brain games (BrainTest)
+        run: kotlinc app/src/main/java/uz/famillyapp/child/Brain.kt checks/BrainTest.kt -d out/brain && kotlin -cp out/brain BrainTestKt
       - name: QR codes (QrTest)
         run: kotlinc app/src/main/java/uz/famillyapp/parent/Qr.kt checks/QrTest.kt -d out/qr && kotlin -cp out/qr QrTestKt
       - name: Languages (LTest)

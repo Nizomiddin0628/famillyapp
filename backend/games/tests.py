@@ -1,0 +1,117 @@
+"""Aql oʻyinlari: rounds from the phone, levels, points with the daily limit, the parents' view."""
+import uuid
+from datetime import timedelta
+
+from django.test import override_settings
+from django.utils import timezone
+
+from families.models import Child
+from push.tests import PushTestCase
+from rewards.models import PointEntry
+
+from . import services
+from .models import GameRound
+
+
+@override_settings(PUSH_BACKEND="push.backends.MemoryBackend")
+class GamesTestCase(PushTestCase):
+    def play(self, game="count", level=3, correct=8, total=10, seconds=60, played_at=None, id=None, client=None):
+        body = {
+            "id": str(id or uuid.uuid4()), "game": game, "level": level, "correct": correct, "total": total,
+            "seconds": seconds, "played_at": (played_at or timezone.now()).isoformat(),
+        }
+        return (client or self.phone).post("/api/v1/device/games/rounds/", body, format="json")
+
+    def games(self, client=None):
+        answer = (client or self.client).get(f"/api/v1/children/{self.child_id}/games/")
+        self.assertEqual(answer.status_code, 200, answer.data)
+        return answer.data
+
+    def level(self, data, game):
+        return next(p["level"] for p in data["progress"] if p["game"] == game)
+
+    def balance(self):
+        return Child.objects.get(pk=self.child_id).points_balance
+
+
+class RuleTests(GamesTestCase):
+    def test_the_rules_match_the_phone(self):
+        self.assertEqual([services.start_level(a) for a in (None, 4, 6, 7, 9, 11, 15)], [3, 1, 2, 3, 5, 7, 8])
+        self.assertEqual(services.next_level(3, 8, 10), 4)
+        self.assertEqual(services.next_level(3, 7, 10), 3)
+        self.assertEqual(services.next_level(3, 4, 10), 2)
+        self.assertEqual(services.next_level(10, 10, 10), 10)
+        self.assertEqual(services.next_level(1, 0, 10), 1)
+        self.assertEqual([services.round_points(lv, c, 10) for lv, c in ((1, 6), (1, 7), (1, 10), (5, 8), (10, 10))], [0, 2, 3, 3, 5])
+
+
+class RoundTests(GamesTestCase):
+    def test_a_good_round_earns_points_and_a_level(self):
+        answer = self.play(level=3, correct=9)
+        self.assertEqual(answer.status_code, 200, answer.data)
+        self.assertEqual((answer.data["points"], answer.data["level"], answer.data["balance"]), (2, 4, 2))
+        entry = PointEntry.objects.get(child_id=self.child_id)
+        self.assertEqual((entry.reason, entry.note, entry.amount), ("game", "count", 2))
+        data = self.games()
+        self.assertEqual(self.level(data, "count"), 4)
+        self.assertEqual(self.level(data, "memory"), 3)  # never played: the level for the age
+        self.assertEqual((data["points_today"], data["days"][0]["rounds"], data["days"][0]["correct"]), (2, 1, 9))
+        self.assertEqual(len(data["days"]), 7)
+
+    def test_a_round_sent_twice_counts_once(self):
+        same = uuid.uuid4()
+        self.assertEqual(self.play(id=same).status_code, 200)
+        self.assertEqual(self.play(id=same).status_code, 200)
+        self.assertEqual((GameRound.objects.count(), self.balance()), (1, 2))
+
+    def test_a_weak_round_earns_nothing_and_goes_down(self):
+        answer = self.play(correct=4)
+        self.assertEqual((answer.data["points"], answer.data["level"]), (0, 2))
+
+    def test_the_phone_cannot_claim_a_higher_level(self):
+        self.play(level=10, correct=10)
+        played = GameRound.objects.get()
+        self.assertEqual((played.level, played.points), (3, 3))
+
+    def test_too_fast_earns_nothing_and_moves_nothing(self):
+        answer = self.play(correct=10, seconds=4)
+        self.assertEqual((answer.data["points"], answer.data["level"]), (0, 3))
+        self.assertTrue(GameRound.objects.get().too_fast)
+        self.assertEqual(self.games()["days"][0]["rounds"], 0)
+
+    def test_the_daily_limit_stops_the_points(self):
+        answer = self.client.patch(f"/api/v1/children/{self.child_id}/games/", {"daily_points": 5}, format="json")
+        self.assertEqual(answer.status_code, 200, answer.data)
+        self.assertEqual([self.play(correct=10).data["points"] for _ in range(3)], [3, 2, 0])
+        self.assertEqual(self.balance(), 5)
+
+    def test_games_turned_off_give_no_points(self):
+        self.client.patch(f"/api/v1/children/{self.child_id}/games/", {"enabled": False}, format="json")
+        self.assertFalse(self.phone.get("/api/v1/device/games/").data["enabled"])
+        self.assertEqual(self.play(correct=10).data["points"], 0)
+
+    def test_old_and_future_rounds_are_refused(self):
+        self.assertEqual(self.play(played_at=timezone.now() - timedelta(days=8)).data["code"], "too_old")
+        self.assertEqual(self.play(played_at=timezone.now() + timedelta(hours=1)).data["code"], "bad_time")
+        self.assertEqual(self.play(correct=11).status_code, 400)
+        self.assertEqual(self.play(game="chess").status_code, 400)
+
+
+class SettingsTests(GamesTestCase):
+    def test_the_age_sets_the_first_level(self):
+        Child.objects.filter(pk=self.child_id).update(birth_year=self.today.year - 11)
+        data = self.phone.get("/api/v1/device/games/").data
+        self.assertEqual((data["age"], self.level(data, "odd")), (11, 7))
+        self.assertEqual(self.play(game="odd", level=7, correct=8).data["level"], 8)
+
+    def test_only_parents_change_the_settings_and_the_phone_hears(self):
+        grandma = self.guardian()
+        self.assertEqual(self.games(grandma)["daily_points"], 20)
+        answer = grandma.patch(f"/api/v1/children/{self.child_id}/games/", {"enabled": False}, format="json")
+        self.assertEqual(answer.status_code, 403)
+        self.phone_token()
+        answer = self.client.patch(f"/api/v1/children/{self.child_id}/games/", {"daily_points": 101}, format="json")
+        self.assertEqual(answer.status_code, 400)
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.patch(f"/api/v1/children/{self.child_id}/games/", {"daily_points": 30}, format="json")
+        self.assertTrue(any(m.data.get("what") == "games" for m in self.pushes("sync")))
