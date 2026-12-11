@@ -144,10 +144,69 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/children/{child_id}/allowed/:
+    get:
+      operationId: v1_children_allowed_list
+      description: Sites and YouTube videos, playlists and channels the child may
+        open inside Birga.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - rules
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AllowedItem'
+          description: ''
+    put:
+      operationId: v1_children_allowed_update
+      description: |-
+        Replace the whole list. Parents only. A new video, playlist or channel needs Premium
+        (403 plan_limit, limit youtube_whitelist); sites are free.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - rules
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/AllowedItemRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AllowedItem'
+          description: ''
   /api/v1/children/{child_id}/app-rules/:
     get:
       operationId: v1_children_app_rules_list
-      description: 'Apps with their own rule: blocked or always allowed.'
+      description: 'Apps with their own rule: blocked, always allowed, a daily limit
+        of their own, or a subject.'
       parameters:
       - in: path
         name: child_id
@@ -170,8 +229,10 @@ paths:
           description: ''
     put:
       operationId: v1_children_app_rules_update
-      description: Replace the whole list. An app left out goes back to the normal
-        daily limit. Parents only.
+      description: |-
+        Replace the whole list. An app left out goes back to the normal daily limit. Parents only.
+
+        A new or changed limited app needs Premium (403 plan_limit, limit per_app_limits).
       parameters:
       - in: path
         name: child_id
@@ -2854,6 +2915,63 @@ components:
       - alerts
       - next_before
       - unseen_count
+    AllowedItem:
+      type: object
+      description: |-
+        kind site: ref is the site (kitob.uz; its pages and subdomains open too). kind video,
+        playlist or channel: ref is YouTube's id (Premium).
+      properties:
+        kind:
+          $ref: '#/components/schemas/AllowedItemKindEnum'
+        ref:
+          type: string
+          description: 'site: kitob.uz; video: the 11-letter id; playlist: PL...;
+            channel: UC...'
+          maxLength: 120
+        title:
+          type: string
+          maxLength: 120
+        subject:
+          type: string
+          maxLength: 40
+      required:
+      - kind
+      - ref
+    AllowedItemKindEnum:
+      enum:
+      - site
+      - video
+      - playlist
+      - channel
+      type: string
+      description: |-
+        * `site` - Website
+        * `video` - YouTube video
+        * `playlist` - YouTube playlist
+        * `channel` - YouTube channel
+    AllowedItemRequest:
+      type: object
+      description: |-
+        kind site: ref is the site (kitob.uz; its pages and subdomains open too). kind video,
+        playlist or channel: ref is YouTube's id (Premium).
+      properties:
+        kind:
+          $ref: '#/components/schemas/AllowedItemKindEnum'
+        ref:
+          type: string
+          minLength: 1
+          description: 'site: kitob.uz; video: the 11-letter id; playlist: PL...;
+            channel: UC...'
+          maxLength: 120
+        title:
+          type: string
+          maxLength: 120
+        subject:
+          type: string
+          maxLength: 40
+      required:
+      - kind
+      - ref
     Announcement:
       type: object
       properties:
@@ -2883,8 +3001,10 @@ components:
       - text
     AppRule:
       type: object
-      description: 'mode: blocked = never allowed, always = allowed and not counted
-        against the limit.'
+      description: |-
+        mode: normal = counts toward the daily limit (kept only for its subject), blocked = never
+        allowed, always = allowed and not counted, limited = daily_minutes a day (Premium), also counted.
+        subject: the app opens during study time of that subject.
       properties:
         package_name:
           type: string
@@ -2894,13 +3014,25 @@ components:
           maxLength: 80
         mode:
           $ref: '#/components/schemas/ModeEnum'
+        daily_minutes:
+          type: integer
+          maximum: 1440
+          minimum: 1
+          nullable: true
+          description: 'Limited apps: minutes a day.'
+        subject:
+          type: string
+          description: Opens during study time of this subject.
+          maxLength: 40
       required:
       - mode
       - package_name
     AppRuleRequest:
       type: object
-      description: 'mode: blocked = never allowed, always = allowed and not counted
-        against the limit.'
+      description: |-
+        mode: normal = counts toward the daily limit (kept only for its subject), blocked = never
+        allowed, always = allowed and not counted, limited = daily_minutes a day (Premium), also counted.
+        subject: the app opens during study time of that subject.
       properties:
         package_name:
           type: string
@@ -2911,6 +3043,16 @@ components:
           maxLength: 80
         mode:
           $ref: '#/components/schemas/ModeEnum'
+        daily_minutes:
+          type: integer
+          maximum: 1440
+          minimum: 1
+          nullable: true
+          description: 'Limited apps: minutes a day.'
+        subject:
+          type: string
+          description: Opens during study time of this subject.
+          maxLength: 40
       required:
       - mode
       - package_name
@@ -3072,10 +3214,21 @@ components:
           oneOf:
           - $ref: '#/components/schemas/ModeEnum'
           - $ref: '#/components/schemas/NullEnum'
+        daily_minutes:
+          type: integer
+          nullable: true
+        subject:
+          type: string
+        seconds_today:
+          type: integer
+          description: Time in the app today, on all the child's phones.
       required:
+      - daily_minutes
       - label
       - mode
       - package_name
+      - seconds_today
+      - subject
     ChildApps:
       type: object
       properties:
@@ -3660,11 +3813,47 @@ components:
           type: array
           items:
             type: string
+        app_limits:
+          type: object
+          additionalProperties:
+            type: integer
+          description: 'Minutes a day per app: {"com.roblox.client": 30}. Empty without
+            Premium.'
+        web_filter:
+          type: boolean
+          description: Close the browsers; open only allowed_sites inside Birga.
+        youtube_filter:
+          type: boolean
+          description: Close the YouTube app; play only allowed_videos inside Birga.
+        allowed_sites:
+          type: array
+          items:
+            $ref: '#/components/schemas/AllowedItem'
+        allowed_videos:
+          type: array
+          items:
+            $ref: '#/components/schemas/AllowedItem'
+          description: Videos, playlists and channels. Empty without Premium.
+        study_until:
+          type: string
+          format: date-time
+          nullable: true
+          description: Until then only study_apps, and the sites and videos of study_subject,
+            open.
+        study_subject:
+          type: string
+        study_apps:
+          type: array
+          items:
+            type: string
         server_time:
           type: string
           format: date-time
       required:
+      - allowed_sites
+      - allowed_videos
       - always_allowed_apps
+      - app_limits
       - blocked_apps
       - bonus_minutes_today
       - daily_limit_minutes
@@ -3672,8 +3861,13 @@ components:
       - limit_today_minutes
       - locked_until
       - server_time
+      - study_apps
+      - study_subject
+      - study_until
       - timezone
       - version
+      - web_filter
+      - youtube_filter
     DeviceStatusEnum:
       enum:
       - pending
@@ -4389,12 +4583,16 @@ components:
         * `manual` - Typed in
     ModeEnum:
       enum:
+      - normal
       - blocked
       - always
+      - limited
       type: string
       description: |-
+        * `normal` - Counts toward the daily limit
         * `blocked` - Never allowed
         * `always` - Always allowed, not counted
+        * `limited` - Its own daily limit, also counted
     Note:
       type: object
       properties:
@@ -4856,6 +5054,25 @@ components:
           nullable: true
           description: 'The "lock now" button: no apps until this moment. null = not
             locked.'
+        web_filter:
+          type: boolean
+          description: Browsers are closed; the child opens only the allowed sites,
+            inside Birga.
+        youtube_filter:
+          type: boolean
+          description: The YouTube app is closed; the child watches only the allowed
+            videos, inside Birga.
+        study_subject:
+          type: string
+          description: 'Study time: only the apps, sites and videos of this subject
+            open.'
+          maxLength: 40
+        study_until:
+          type: string
+          format: date-time
+          nullable: true
+          description: 'Study time: until this moment only the study_subject apps,
+            sites and videos open.'
     PatchedStandingInputRequest:
       type: object
       properties:
@@ -5415,6 +5632,25 @@ components:
           nullable: true
           description: 'The "lock now" button: no apps until this moment. null = not
             locked.'
+        web_filter:
+          type: boolean
+          description: Browsers are closed; the child opens only the allowed sites,
+            inside Birga.
+        youtube_filter:
+          type: boolean
+          description: The YouTube app is closed; the child watches only the allowed
+            videos, inside Birga.
+        study_subject:
+          type: string
+          description: 'Study time: only the apps, sites and videos of this subject
+            open.'
+          maxLength: 40
+        study_until:
+          type: string
+          format: date-time
+          nullable: true
+          description: 'Study time: until this moment only the study_subject apps,
+            sites and videos open.'
         version:
           type: integer
           readOnly: true
