@@ -56,6 +56,20 @@ class MainActivity : Screen() {
         tabs(Tab.HOME) {
             listOf("family" to familyId, "parent" to role, "phones" to phones, "me" to me, "plan" to plan)
         }
+        // The last home screen at once, while the new answers come.
+        remembered()?.let { show(it) }
+    }
+
+    /** The home screen as it was last time (Session.home), or null. */
+    private fun remembered(): Home? = try {
+        val saved = Session.home(this).takeIf { it.isNotEmpty() }?.let { JSONObject(it) }
+        saved?.let {
+            val overview = it.optString("overview").takeIf { text -> text.startsWith("{") }?.let { text -> JSONObject(text) }
+            val me = it.optString("me").takeIf { text -> text.startsWith("{") }?.let { text -> JSONObject(text) }
+            if (overview == null) null else Home(me, JSONArray(it.optString("families", "[]")), overview, null, "saved")
+        }
+    } catch (e: Exception) {
+        null
     }
 
     override fun onResume() {
@@ -106,6 +120,9 @@ class MainActivity : Screen() {
             val family = pick(list)
             val overview = family?.let { Api.call(this, "GET", "families/${it.optString("id")}/overview/") }
             if (overview != null && !overview.ok) return@work Home(null, JSONArray(), null, overview)
+            if (me.ok && overview != null) {
+                Session.setHome(this, JSONObject().put("me", me.text).put("families", list.toString()).put("overview", overview.text).toString())
+            }
             Home(me.obj, list, overview?.obj, null, me.text + list.toString() + overview?.text)
         }) { home ->
             busy = false

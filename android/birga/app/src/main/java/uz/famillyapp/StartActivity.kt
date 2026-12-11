@@ -18,6 +18,8 @@ import android.widget.LinearLayout
  */
 class StartActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        // The opening screen (StartTheme: the brand blue and the logo) gives way to the app's own look.
+        setTheme(R.style.AppTheme)
         super.onCreate(savedInstanceState)
         // The channels before any push can come; the token for whichever part this phone is.
         PushInbox.channels(this)

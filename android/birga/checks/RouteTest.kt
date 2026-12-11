@@ -4,6 +4,8 @@
 import uz.famillyapp.health.Burn
 import uz.famillyapp.health.Route
 import uz.famillyapp.health.RoutePoint
+import uz.famillyapp.health.Smoother
+import uz.famillyapp.health.Stride
 import kotlin.math.abs
 
 private var failures = 0
@@ -48,6 +50,30 @@ fun main() {
     check("2.5 km at 32 kg: 80 kcal", Burn.run(2500.0, 32) == 80)
     check("a 2 km walk at 40 kg: 40 kcal, half a run's", Burn.of("walk", 2000.0, 40) == 40 && Burn.of("run", 2000.0, 40) == 80)
     check("the usual weights: a child 32, an adult 70", Burn.usualWeight(true) == 32 && Burn.usualWeight(false) == 70)
+
+    // GPS in a city: a straight 1 km street, a fix every 5 m, each up to 12 m off to either side.
+    val random = java.util.Random(7)
+    val street = (0..200).map { i ->
+        val off = (random.nextDouble() - 0.5) * 24 / 111_195.0
+        RoutePoint(41.3 + i * 5.0 / 111_195.0, 69.28 + off / kotlin.math.cos(Math.toRadians(41.3)), (i * 3.6).toInt())
+    }
+    val rawLength = Route.length(street)
+    val calm = Smoother(2.0)
+    val calmed = street.map { p ->
+        val c = calm.add(p.lat, p.lng, 12.0, p.seconds * 1000L)
+        RoutePoint(c[0], c[1], p.seconds)
+    }
+    val calmLength = Route.length(calmed)
+    check("raw jumpy fixes overstate the street (${rawLength.toInt()} m)", rawLength > 1500)
+    check("calmed line is close to 1000 m (${calmLength.toInt()} m)", calmLength in 900.0..1250.0)
+    check("calmed line is at least a third shorter than the raw zigzag", calmLength < rawLength * 0.67)
+    // After the first few fixes (the first is taken as it is) the line keeps near the street.
+    val wobble = calmed.drop(10).maxOf { abs(it.lng - 69.28) } * 111_195.0 * kotlin.math.cos(Math.toRadians(41.3))
+    check("calmed line stays within 12 m of the street (${"%.1f".format(wobble)} m)", wobble < 12)
+    val first = Smoother(4.0).add(41.0, 69.0, 5.0, 0)
+    check("the first fix is taken as it is", first[0] == 41.0 && first[1] == 69.0)
+    check("100 walking steps are 72 m, a child's 55 m", abs(Stride.metres(100, walk = true, child = false) - 72) < 0.01 && abs(Stride.metres(100, walk = true, child = true) - 55) < 0.01)
+    check("negative steps count as none", Stride.metres(-5, walk = true, child = false) == 0.0)
 
     println(if (failures == 0) "ALL OK" else "$failures FAILED")
     if (failures > 0) kotlin.system.exitProcess(1)

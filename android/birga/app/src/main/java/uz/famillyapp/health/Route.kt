@@ -85,6 +85,63 @@ object Route {
 }
 
 /**
+ * GPS fixes made calm (a Kalman filter on latitude and longitude): each new fix moves the line
+ * only as far as its accuracy deserves. In a city the raw fixes jump 10 to 30 m between buildings,
+ * so a straight street came out as a zigzag drawn over the houses and every zigzag added metres.
+ * [speedMps] is how fast the person may plausibly change pace: a walk less than a run.
+ */
+class Smoother(private val speedMps: Double) {
+    private var lat = 0.0
+    private var lng = 0.0
+    private var timeMs = 0L
+
+    /** The filter's own uncertainty in square metres; below 0: no fix yet. */
+    private var variance = -1.0
+
+    fun reset() {
+        variance = -1.0
+    }
+
+    /** One fix (its accuracy in metres, its time in ms): the calmed position, [latitude, longitude]. */
+    fun add(newLat: Double, newLng: Double, accuracyM: Double, newTimeMs: Long): DoubleArray {
+        val accuracy = max(accuracyM, 1.0)
+        if (variance < 0) {
+            lat = newLat
+            lng = newLng
+            timeMs = newTimeMs
+            variance = accuracy * accuracy
+            return doubleArrayOf(lat, lng)
+        }
+        val passed = newTimeMs - timeMs
+        if (passed > 0) {
+            // The longer since the last fix, the less the old position is trusted.
+            variance += passed * speedMps * speedMps / 1000.0
+            timeMs = newTimeMs
+        }
+        val gain = variance / (variance + accuracy * accuracy)
+        lat += gain * (newLat - lat)
+        lng += gain * (newLng - lng)
+        variance *= 1 - gain
+        return doubleArrayOf(lat, lng)
+    }
+}
+
+/**
+ * Metres from steps, for the stretch where GPS was lost (a tunnel, between tall buildings,
+ * indoors): average step lengths, a child's shorter, a running step longer.
+ */
+object Stride {
+    fun metre(walk: Boolean, child: Boolean): Double = when {
+        walk && child -> 0.55
+        walk -> 0.72
+        child -> 0.9
+        else -> 1.15
+    }
+
+    fun metres(steps: Int, walk: Boolean, child: Boolean): Double = steps.coerceAtLeast(0) * metre(walk, child)
+}
+
+/**
  * The calories the phone shows at once, the same way the server works them out (health/calories.py):
  * a run is about 1 kcal per kg per km, a walk about half that. The server's number is the one kept.
  */

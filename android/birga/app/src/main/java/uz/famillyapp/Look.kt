@@ -31,6 +31,16 @@ object Look {
         else -> null
     }
 
+    /** Bigger text in the whole app (for grandparents and anyone who wants it), on this phone. */
+    fun big(context: Context): Boolean = prefs(context).getBoolean("big", false)
+
+    fun setBig(context: Context, on: Boolean) {
+        prefs(context).edit().putBoolean("big", on).apply()
+    }
+
+    /** How much bigger «Katta matn» makes every text. */
+    const val BIG_SCALE = 1.25f
+
     fun name(mode: String): String = when (mode) {
         LIGHT -> tr("Yorugʻ")
         DARK -> tr("Qorongʻi")
@@ -121,15 +131,18 @@ class BirgaApp : Application() {
 open class BaseActivity : Activity() {
     private var look = Look.SYSTEM
     private var lang = L.UZ
+    private var big = false
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(newBase)
         Lang.load(newBase)
         look = Look.mode(newBase)
         lang = Lang.chosen(newBase)
+        big = Look.big(newBase)
         val change = Configuration()
         // A new Configuration says "font scale 1": 0 means "leave the phone's own font size".
-        change.fontScale = 0f
+        // «Katta matn» makes the phone's own size bigger still (every text is in sp).
+        change.fontScale = if (big) (newBase.resources.configuration.fontScale * Look.BIG_SCALE).coerceAtMost(2f) else 0f
         // Android's own words (the buttons of a date picker, say) in the app's language too.
         change.setLocale(Lang.locale(newBase))
         Look.night(newBase)?.let { night ->
@@ -140,6 +153,6 @@ open class BaseActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        if (look != Look.mode(this) || lang != Lang.chosen(this)) recreate()
+        if (look != Look.mode(this) || lang != Lang.chosen(this) || big != Look.big(this)) recreate()
     }
 }

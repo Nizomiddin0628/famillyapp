@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        Android 12 and newer draw the opening screen themselves: the brand blue and the animated
+        logo (splash_logo: the parent, then the child moving in to the hug).
+    -->
+    <style name="StartTheme" parent="AppTheme">
+        <item name="android:windowSplashScreenBackground">@color/brand</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_logo</item>
+        <item name="android:windowSplashScreenAnimationDuration">800</item>
+    </style>
+</resources>

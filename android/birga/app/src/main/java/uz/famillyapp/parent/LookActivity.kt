@@ -42,6 +42,27 @@ class LookActivity : Screen() {
         gap(8)
         page.addView(text(tr("«Tizim» tanlansa, ilova telefon sozlamasiga qarab oʻzi almashadi. Tanlov shu telefonda saqlanadi."), 13f, R.color.text_second))
 
+        groupTitle(tr("Matn oʻlchami"))
+        val sizes = group()
+        val bigNow = Look.big(this)
+        val sizeLines = listOf(false to tr("Oddiy"), true to tr("Katta"))
+        for ((index, item) in sizeLines.withIndex()) {
+            val (bigOne, name) = item
+            val picked = bigOne == bigNow
+            sizes.addView(line(
+                R.drawable.ic_edit, if (picked) R.color.brand_tint else R.color.bg, name,
+                if (bigOne) tr("Hamma yozuv va tugma kattaroq: koʻzga qulay") else tr("Telefon sozlamasidagi oʻlcham"),
+                last = index == sizeLines.size - 1, end = if (picked) mark() else null, chevron = !picked,
+                onTap = if (picked) null else ({
+                    Look.setBig(this, bigOne)
+                    recreate()
+                }),
+            ))
+        }
+        page.addView(sizes)
+        gap(8)
+        page.addView(text(tr("Matn oʻlchami shu telefonda saqlanadi."), 13f, R.color.text_second))
+
         groupTitle(tr("Til"))
         val languages = group()
         val now = Lang.chosen(this)

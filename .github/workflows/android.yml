@@ -25,6 +25,39 @@ jobs:
       - name: Every text is translated (ru, en)
         run: python tools/i18n/check.py . --check
 
+  # The parts with no Android in them, on made-up data: camera counting (PoseRules), the exercise
+  # counters, a run's route (GPS smoothing, steps where GPS was lost), screen-time rules, QR, texts.
+  # Each check stops with an error when one of its answers is wrong.
+  checks:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android/birga
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Kotlin compiler of the runner image
+        run: |
+          command -v kotlinc || { echo "The runner image has no kotlinc"; exit 1; }
+          kotlinc -version
+      - name: Camera counting (PoseTest)
+        run: kotlinc app/src/main/java/uz/famillyapp/L.kt app/src/main/java/uz/famillyapp/health/PoseRules.kt checks/PoseTest.kt -d out/pose && kotlin -cp out/pose PoseTestKt
+      - name: Exercise counters (ExerciseTest)
+        run: kotlinc app/src/main/java/uz/famillyapp/L.kt app/src/main/java/uz/famillyapp/health/Exercises.kt checks/ExerciseTest.kt -d out/exercise && kotlin -cp out/exercise ExerciseTestKt
+      - name: Route, GPS smoothing, steps (RouteTest)
+        run: kotlinc app/src/main/java/uz/famillyapp/health/Route.kt checks/RouteTest.kt -d out/route && kotlin -cp out/route RouteTestKt
+      - name: Screen-time rules (RulesTest)
+        run: kotlinc app/src/main/java/uz/famillyapp/child/Rules.kt checks/RulesTest.kt -d out/rules && kotlin -cp out/rules RulesTestKt
+      - name: QR codes (QrTest)
+        run: kotlinc app/src/main/java/uz/famillyapp/parent/Qr.kt checks/QrTest.kt -d out/qr && kotlin -cp out/qr QrTestKt
+      - name: Languages (LTest)
+        run: kotlinc app/src/main/java/uz/famillyapp/L.kt checks/LTest.kt -d out/l && kotlin -cp out/l LTestKt
+      - name: Rows (RowsTest)
+        run: kotlinc app/src/main/java/uz/famillyapp/Rows.kt checks/RowsTest.kt -d out/rows && kotlin -cp out/rows RowsTestKt
+
   # A test APK (debug) to try a change on a phone: download it from the run's «Artifacts».
   # It is signed with the runner's own debug key, not the laptop's: a phone with the laptop's
   # build installs it only after that build is removed.
@@ -39,6 +72,18 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+      # Push needs the app's Firebase settings. The file stays out of git (the repository is public):
+      # put its text in the repository secret GOOGLE_SERVICES_JSON and the test APK gets push too.
+      - name: Firebase settings for push (from the repository secret, when there is one)
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+            echo "push: on"
+          else
+            echo "push: off (no GOOGLE_SERVICES_JSON secret)"
+          fi
       - name: Build the debug APK
         run: |
           chmod +x gradlew

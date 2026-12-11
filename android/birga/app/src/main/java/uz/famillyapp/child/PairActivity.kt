@@ -95,6 +95,22 @@ class PairActivity : BaseActivity() {
         codeBox.addView(Ui.gap(this, 12))
         connect = Ui.button(this, tr("Ulash")) { sendCode() }
         codeBox.addView(connect)
+        codeBox.addView(Ui.gap(this, 10))
+        // Or the parent's QR code read here, in the app: the code is written into the field, and
+        // sent only with «Ulash», as with a link.
+        codeBox.addView(Ui.button(this, tr("QR kodni skanerlash"), primary = false) {
+            uz.famillyapp.lib.Scan.qr(this, done = { text ->
+                val code = text.trim().trimEnd('/').substringAfterLast('/')
+                if (code.length == 6 && code.all { it in '0'..'9' }) {
+                    codeField.setText(code)
+                    codeField.setSelection(code.length)
+                    message.text = ""
+                    scanned.visibility = View.VISIBLE
+                } else {
+                    message.text = tr("Bu QR kod ulash kodi emas")
+                }
+            }, failed = { message.text = tr("Skaner ochilmadi. Kodni qoʻlda yozing.") })
+        })
         codeBox.addView(Ui.gap(this, 12))
         // Chosen "Bolaniki" by mistake on a parent's phone: back to the parent part. Only here,
         // before the phone is connected; a connected phone is let go by a parent only.
