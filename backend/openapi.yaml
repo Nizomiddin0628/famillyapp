@@ -261,6 +261,91 @@ paths:
                 items:
                   $ref: '#/components/schemas/AppRule'
           description: ''
+  /api/v1/children/{child_id}/appointments/:
+    post:
+      operationId: v1_children_appointments_create
+      description: A new doctor's visit or vaccine. Parents only.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - care
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AppointmentRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Appointment'
+          description: ''
+  /api/v1/children/{child_id}/appointments/{appointment_id}/:
+    patch:
+      operationId: v1_children_appointments_partial_update
+      description: 'Change a visit, or mark it done ("done": true). A new time sends
+        its reminders again. Parents only.'
+      parameters:
+      - in: path
+        name: appointment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - care
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAppointmentRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Appointment'
+          description: ''
+    delete:
+      operationId: v1_children_appointments_destroy
+      description: Delete a visit or a vaccine. Parents only.
+      parameters:
+      - in: path
+        name: appointment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - care
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/children/{child_id}/apps/:
     get:
       operationId: v1_children_apps_retrieve
@@ -283,6 +368,29 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ChildApps'
+          description: ''
+  /api/v1/children/{child_id}/care/:
+    get:
+      operationId: v1_children_care_retrieve
+      description: The child's medicines with today's doses, visits and vaccines,
+        and the last two weeks.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - care
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Care'
           description: ''
   /api/v1/children/{child_id}/day/:
     get:
@@ -340,6 +448,34 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/ParentDevice'
+          description: ''
+  /api/v1/children/{child_id}/doses/:
+    post:
+      operationId: v1_children_doses_create
+      description: An adult gave this dose (or saw it taken). Any adult of the family.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - care
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MarkDoseRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dose'
           description: ''
   /api/v1/children/{child_id}/health/day/:
     get:
@@ -554,6 +690,91 @@ paths:
               schema:
                 $ref: '#/components/schemas/LocationDay'
           description: ''
+  /api/v1/children/{child_id}/medicines/:
+    post:
+      operationId: v1_children_medicines_create
+      description: A new medicine. start_date defaults to today. Parents only.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - care
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MedicineRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Medicine'
+          description: ''
+  /api/v1/children/{child_id}/medicines/{medicine_id}/:
+    patch:
+      operationId: v1_children_medicines_partial_update
+      description: 'Change a medicine, or stop it ("stopped": true). Parents only.'
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: medicine_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - care
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedMedicineRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Medicine'
+          description: ''
+    delete:
+      operationId: v1_children_medicines_destroy
+      description: Delete a medicine and its history (to keep the history, stop it
+        instead). Parents only.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: medicine_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - care
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/children/{child_id}/pairing-code/:
     post:
       operationId: v1_children_pairing_code_create
@@ -794,6 +1015,40 @@ paths:
               type: array
               items:
                 $ref: '#/components/schemas/InstalledAppRequest'
+        required: true
+      security:
+      - deviceToken: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/device/care/:
+    get:
+      operationId: v1_device_care_retrieve
+      description: Medicines, taken doses and visits for the phone's own reminders.
+        Fetch after a "care" push and on start.
+      tags:
+      - device
+      security:
+      - deviceToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceCare'
+          description: ''
+  /api/v1/device/doses/:
+    post:
+      operationId: v1_device_doses_create
+      description: The child pressed "Ichdim" (I took it). Sent again later if the
+        phone was offline.
+      tags:
+      - device
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MarkDoseRequest'
         required: true
       security:
       - deviceToken: []
@@ -3069,6 +3324,69 @@ components:
       - label
       - package_name
       - seconds
+    Appointment:
+      type: object
+      description: A doctor's visit or a vaccine. `done` true marks it done (false
+        undoes it).
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/Kind62eEnum'
+        title:
+          type: string
+          description: Pediatr, Qizamiqqa qarshi emlash...
+          maxLength: 100
+        place:
+          type: string
+          maxLength: 120
+        at:
+          type: string
+          format: date-time
+        note:
+          type: string
+          maxLength: 300
+        done_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          description: 'It happened: a vaccine is now on the record.'
+      required:
+      - at
+      - done_at
+      - id
+      - title
+    AppointmentRequest:
+      type: object
+      description: A doctor's visit or a vaccine. `done` true marks it done (false
+        undoes it).
+      properties:
+        kind:
+          $ref: '#/components/schemas/Kind62eEnum'
+        title:
+          type: string
+          minLength: 1
+          description: Pediatr, Qizamiqqa qarshi emlash...
+          maxLength: 100
+        place:
+          type: string
+          maxLength: 120
+        at:
+          type: string
+          format: date-time
+        note:
+          type: string
+          maxLength: 300
+        done:
+          type: boolean
+          writeOnly: true
+          description: true = it happened, false = not yet.
+      required:
+      - at
+      - title
     Attendance:
       type: object
       properties:
@@ -3125,6 +3443,51 @@ components:
     BlankEnum:
       enum:
       - ''
+    ByEnum:
+      enum:
+      - child
+      - parent
+      type: string
+      description: "* `` - \n* `child` - child\n* `parent` - parent"
+    Care:
+      type: object
+      properties:
+        today:
+          type: string
+          format: date
+          description: Today in the family's time zone.
+        doses:
+          type: array
+          items:
+            $ref: '#/components/schemas/Dose'
+          description: Today's doses in time order.
+        medicines:
+          type: array
+          items:
+            $ref: '#/components/schemas/Medicine'
+          description: Every medicine, the stopped and finished ones last.
+        appointments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Appointment'
+          description: Visits and vaccines not done yet, the soonest first.
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/Dose'
+          description: Doses of the last 14 days before today, newest first.
+        done:
+          type: array
+          items:
+            $ref: '#/components/schemas/Appointment'
+          description: Visits and vaccines already done, newest first (up to 50).
+      required:
+      - appointments
+      - done
+      - doses
+      - history
+      - medicines
+      - today
     CategoryEnum:
       enum:
       - home
@@ -3696,6 +4059,60 @@ components:
           maxLength: 200
       required:
       - kind
+    DeviceAppointment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/Kind62eEnum'
+        title:
+          type: string
+          description: Pediatr, Qizamiqqa qarshi emlash...
+          maxLength: 100
+        place:
+          type: string
+          maxLength: 120
+        at:
+          type: string
+          format: date-time
+      required:
+      - at
+      - id
+      - title
+    DeviceCare:
+      type: object
+      description: What the child's phone needs to remind the child, even with no
+        internet.
+      properties:
+        server_time:
+          type: string
+          format: date-time
+        today:
+          type: string
+          format: date
+        medicines:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeviceMedicine'
+        taken:
+          type: array
+          items:
+            $ref: '#/components/schemas/Taken'
+          description: Doses already taken today and yesterday.
+        appointments:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeviceAppointment'
+          description: Visits and vaccines of the next 60 days.
+      required:
+      - appointments
+      - medicines
+      - server_time
+      - taken
+      - today
     DeviceChild:
       type: object
       properties:
@@ -3777,6 +4194,38 @@ components:
       - family
       - server_time
       - status
+    DeviceMedicine:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 80
+        dose:
+          type: string
+          description: 'How much at a time: 1 tabletka, 5 ml.'
+          maxLength: 60
+        times:
+          description: 'Times of the day, family time: ["08:00", "20:00"].'
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+          nullable: true
+          description: The last day. Empty = until stopped.
+        note:
+          type: string
+          description: After a meal, with water...
+          maxLength: 200
+      required:
+      - id
+      - name
+      - start_date
     DeviceRules:
       type: object
       description: |-
@@ -3947,6 +4396,50 @@ components:
           description: The day it was done (this week), in the family's time zone.
       required:
       - for_date
+    Dose:
+      type: object
+      properties:
+        medicine:
+          type: string
+          format: uuid
+        name:
+          type: string
+        dose:
+          type: string
+        date:
+          type: string
+          format: date
+        time:
+          type: string
+        state:
+          allOf:
+          - $ref: '#/components/schemas/StateEnum'
+          description: |-
+            taken; waiting = its time has not come; late = today, its time passed; missed = an earlier day, not taken.
+
+            * `taken` - taken
+            * `waiting` - waiting
+            * `late` - late
+            * `missed` - missed
+        taken_at:
+          type: string
+          format: date-time
+          nullable: true
+        by:
+          description: "Who marked it: the child on the phone or an adult.\n\n* ``
+            - \n* `child` - child\n* `parent` - parent"
+          oneOf:
+          - $ref: '#/components/schemas/ByEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+      required:
+      - by
+      - date
+      - dose
+      - medicine
+      - name
+      - state
+      - taken_at
+      - time
     Enrollment:
       type: object
       description: A child's group (or teacher by SMS), as the family sees it.
@@ -4366,6 +4859,14 @@ components:
           allOf:
           - $ref: '#/components/schemas/RoleEnum'
           default: parent
+    Kind62eEnum:
+      enum:
+      - doctor
+      - vaccine
+      type: string
+      description: |-
+        * `doctor` - Doctor's visit
+        * `vaccine` - Vaccine
     LanguageEnum:
       enum:
       - uz
@@ -4499,6 +5000,108 @@ components:
             $ref: '#/components/schemas/LocationInRequest'
       required:
       - points
+    MarkDoseRequest:
+      type: object
+      properties:
+        medicine:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+        time:
+          type: string
+          minLength: 1
+          maxLength: 5
+        taken_at:
+          type: string
+          format: date-time
+          description: 'When it was taken (the phone may send it later). Default:
+            now.'
+      required:
+      - date
+      - medicine
+      - time
+    Medicine:
+      type: object
+      description: |-
+        A medicine the child takes at the same times every day, from start_date to end_date (null =
+        with no end). `stopped` true takes it off the schedule; its history stays.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 80
+        dose:
+          type: string
+          description: 'How much at a time: 1 tabletka, 5 ml.'
+          maxLength: 60
+        times:
+          description: Times of the day, "HH:MM" in the family's time zone, 1 to 8.
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+          nullable: true
+          description: The last day. Empty = until stopped.
+        note:
+          type: string
+          description: After a meal, with water...
+          maxLength: 200
+        stopped_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          description: 'Stopped by a parent: no more reminders.'
+        active:
+          type: boolean
+          readOnly: true
+          description: Not stopped and not past its last day.
+      required:
+      - active
+      - id
+      - name
+      - stopped_at
+    MedicineRequest:
+      type: object
+      description: |-
+        A medicine the child takes at the same times every day, from start_date to end_date (null =
+        with no end). `stopped` true takes it off the schedule; its history stays.
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        dose:
+          type: string
+          description: 'How much at a time: 1 tabletka, 5 ml.'
+          maxLength: 60
+        times:
+          description: Times of the day, "HH:MM" in the family's time zone, 1 to 8.
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+          nullable: true
+          description: The last day. Empty = until stopped.
+        note:
+          type: string
+          description: After a meal, with water...
+          maxLength: 200
+        stopped:
+          type: boolean
+          writeOnly: true
+          description: true = no more doses (kept in the history).
+      required:
+      - name
     Member:
       type: object
       properties:
@@ -4758,6 +5361,9 @@ components:
         kinder:
           type: boolean
           description: 'Bog''cha va maktab: answers, arrived, picked up.'
+        health:
+          type: boolean
+          description: Medicine not taken, a doctor's visit or vaccine soon.
         quiet_hours:
           type: boolean
           description: '22:00 to 07:00 (family time): only SOS.'
@@ -4787,6 +5393,9 @@ components:
         kinder:
           type: boolean
           description: 'Bog''cha va maktab: answers, arrived, picked up.'
+        health:
+          type: boolean
+          description: Medicine not taken, a doctor's visit or vaccine soon.
         quiet_hours:
           type: boolean
           description: '22:00 to 07:00 (family time): only SOS.'
@@ -4942,6 +5551,31 @@ components:
       required:
       - created_at
       - id
+    PatchedAppointmentRequest:
+      type: object
+      description: A doctor's visit or a vaccine. `done` true marks it done (false
+        undoes it).
+      properties:
+        kind:
+          $ref: '#/components/schemas/Kind62eEnum'
+        title:
+          type: string
+          minLength: 1
+          description: Pediatr, Qizamiqqa qarshi emlash...
+          maxLength: 100
+        place:
+          type: string
+          maxLength: 120
+        at:
+          type: string
+          format: date-time
+        note:
+          type: string
+          maxLength: 300
+        done:
+          type: boolean
+          writeOnly: true
+          description: true = it happened, false = not yet.
     PatchedChildRequest:
       type: object
       properties:
@@ -5009,6 +5643,38 @@ components:
           allOf:
           - $ref: '#/components/schemas/GroupInputKindEnum'
           default: kindergarten
+    PatchedMedicineRequest:
+      type: object
+      description: |-
+        A medicine the child takes at the same times every day, from start_date to end_date (null =
+        with no end). `stopped` true takes it off the schedule; its history stays.
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        dose:
+          type: string
+          description: 'How much at a time: 1 tabletka, 5 ml.'
+          maxLength: 60
+        times:
+          description: Times of the day, "HH:MM" in the family's time zone, 1 to 8.
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+          nullable: true
+          description: The last day. Empty = until stopped.
+        note:
+          type: string
+          description: After a meal, with water...
+          maxLength: 200
+        stopped:
+          type: boolean
+          writeOnly: true
+          description: true = no more doses (kept in the history).
     PatchedMemberRoleRequest:
       type: object
       properties:
@@ -5752,6 +6418,18 @@ components:
         * `food` - Food
         * `medicine` - Medicine
         * `other` - Other
+    StateEnum:
+      enum:
+      - taken
+      - waiting
+      - late
+      - missed
+      type: string
+      description: |-
+        * `taken` - taken
+        * `waiting` - waiting
+        * `late` - late
+        * `missed` - missed
     StepsRequest:
       type: object
       properties:
@@ -5983,6 +6661,21 @@ components:
         * `new` - New
         * `answered` - Answered
         * `closed` - Closed
+    Taken:
+      type: object
+      properties:
+        medicine:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+        time:
+          type: string
+      required:
+      - date
+      - medicine
+      - time
     Task:
       type: object
       description: A task as the parent sees and edits it. Either child (a child's
