@@ -176,10 +176,11 @@ class AllowedItemTests(TaskTestCase):
         self.assertEqual(response.status_code, 200, response.data)
         self.assertEqual(
             [(i["ref"], i["title"], i["subject"]) for i in response.data],
-            [("kitob.uz", "kitob.uz", "Ona tili"), ("ziyonet.uz", "ziyonet.uz", "")],
+            # Listed by subject: the ones with none first, then each subject's.
+            [("ziyonet.uz", "ziyonet.uz", ""), ("kitob.uz", "kitob.uz", "Ona tili")],
         )
         rules = self.phone.get("/api/v1/device/rules/").data
-        self.assertEqual([s["ref"] for s in rules["allowed_sites"]], ["kitob.uz", "ziyonet.uz"])
+        self.assertEqual([s["ref"] for s in rules["allowed_sites"]], ["ziyonet.uz", "kitob.uz"])
         self.assertEqual(rules["allowed_videos"], [])
 
     def test_bad_addresses_and_twins_are_refused(self):
