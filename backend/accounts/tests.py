@@ -215,7 +215,7 @@ class SessionTests(ApiTestCase):
         self.sign_in()
         me = self.client.get("/api/v1/me/").data
         self.assertEqual(me["avatar"], 0)
-        everything = {"protection": True, "silent": True, "tasks": True, "rewards": True, "pairing": True, "members": True, "kinder": True, "quiet_hours": False}
+        everything = {"protection": True, "silent": True, "tasks": True, "rewards": True, "pairing": True, "members": True, "kinder": True, "health": True, "quiet_hours": False}
         self.assertEqual(dict(me["notifications"]), everything)
         changed = self.client.patch("/api/v1/me/", {"avatar": 3, "notifications": {"tasks": False}}, format="json")
         self.assertEqual(changed.status_code, 200, changed.data)

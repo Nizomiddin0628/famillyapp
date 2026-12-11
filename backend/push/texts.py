@@ -105,3 +105,23 @@ def render(kind: str, language: str, params: dict) -> tuple[str, str]:
     title, body = variants.get(language) or variants["uz"]
     safe = {k: str(v) for k, v in params.items()}
     return title.format(**safe), body.format(**safe)
+
+
+# Dori, shifokor va emlash (care). To the parents:
+TEXTS.update({
+    "dose_late": {
+        "uz": ("{child} dorini ichmadi", "{medicine}, soat {time}. Bola telefonida hali belgilanmagan."),
+        "ru": ("{child} не принял(а) лекарство", "{medicine}, в {time}. На телефоне ребёнка ещё не отмечено."),
+        "en": ("{child} has not taken a medicine", "{medicine} at {time}. Not marked on the child's phone yet."),
+    },
+    "visit_day": {
+        "uz": ("Eslatma: {title}", "{child}, {day} soat {time}."),
+        "ru": ("Напоминание: {title}", "{child}, {day} в {time}."),
+        "en": ("Reminder: {title}", "{child}, {day} at {time}."),
+    },
+    "visit_hour": {
+        "uz": ("Bir soatdan keyin: {title}", "{child}, soat {time}."),
+        "ru": ("Через час: {title}", "{child}, в {time}."),
+        "en": ("In an hour: {title}", "{child} at {time}."),
+    },
+})

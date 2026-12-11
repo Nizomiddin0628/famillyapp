@@ -32,6 +32,8 @@ CHANNELS = {"sos": "sos", "submission_new": "tasks", "reward_reached": "tasks"}
 for _kind in ("kinder_join", "kinder_note", "kinder_parent_message", "kinder_approved", "kinder_reply", "kinder_given",
               "kinder_arrived", "kinder_left", "kinder_announcement"):
     CHANNELS[_kind] = "kinder"
+for _kind in ("dose_late", "visit_day", "visit_hour"):
+    CHANNELS[_kind] = "health"
 
 # The adult's own switch for each kind (Profil, Bildirishnomalar). A kind that is not here, SOS
 # above all, has no switch and always comes.
@@ -50,6 +52,9 @@ SWITCHES = {
     "kinder_left": "notify_kinder",
     "kinder_announcement": "notify_kinder",
     "kinder_approved": "notify_kinder",
+    "dose_late": "notify_health",
+    "visit_day": "notify_health",
+    "visit_hour": "notify_health",
 }
 QUIET_FROM, QUIET_UNTIL = 22, 7
 

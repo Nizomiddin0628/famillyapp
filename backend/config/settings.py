@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     "tgbot",
     "support",
     "kinder",
+    "care",
 ]
 
 MIDDLEWARE = [
