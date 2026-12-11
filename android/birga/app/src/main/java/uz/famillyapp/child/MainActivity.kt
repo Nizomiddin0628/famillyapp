@@ -61,6 +61,9 @@ class MainActivity : BaseActivity() {
     private lateinit var webCard: LinearLayout
     private lateinit var webLine: TextView
     private lateinit var webGap: View
+    private lateinit var gamesCard: LinearLayout
+    private lateinit var gamesLine: TextView
+    private lateinit var gamesGap: View
     private lateinit var careCard: LinearLayout
     private lateinit var careBox: LinearLayout
     private lateinit var careGap: View
@@ -157,8 +160,36 @@ class MainActivity : BaseActivity() {
         webCard.addView(webRow)
         Ui.tap(webCard, 20) { startActivity(Intent(this@MainActivity, WebActivity::class.java)) }
         page.addView(webCard)
-        webGap = Ui.gap(this, 20)
+        webGap = Ui.gap(this, 12)
         page.addView(webGap)
+
+        // --- Birga's brain games (Aql oʻyinlari) ---
+        gamesCard = Ui.card(this, radiusDp = 20)
+        val gamesRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        gamesRow.addView(ImageView(this).apply {
+            setImageResource(R.drawable.ic_puzzle)
+            imageTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.text))
+            val inset = Ui.dp(this@MainActivity, 9)
+            setPadding(inset, inset, inset, inset)
+            background = Ui.rounded(this@MainActivity, R.color.violet_tint, 12)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }, LinearLayout.LayoutParams(Ui.dp(this, 40), Ui.dp(this, 40)))
+        val gamesWords = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        gamesWords.addView(Ui.label(this, tr("Aql oʻyinlari"), 17f, weight = 600))
+        gamesLine = Ui.label(this, "", 14f, R.color.text_second)
+        gamesWords.addView(gamesLine)
+        gamesRow.addView(gamesWords, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+            leftMargin = Ui.dp(this@MainActivity, 12)
+        })
+        gamesRow.addView(Ui.chevron(this))
+        gamesCard.addView(gamesRow)
+        Ui.tap(gamesCard, 20) { startActivity(Intent(this@MainActivity, GamesActivity::class.java)) }
+        page.addView(gamesCard)
+        gamesGap = Ui.gap(this, 20)
+        page.addView(gamesGap)
 
         // --- Today's tasks ---
         page.addView(Ui.label(this, tr("Bugungi vazifalar"), 19f, heading = true))
@@ -300,6 +331,14 @@ class MainActivity : BaseActivity() {
             lessons == 0 -> tr("Ota-onang hali qoʻshmagan")
             else -> tr("{0} ta ochiq", lessons)
         }
+        val games = Games.state(this)
+        gamesCard.visibility = if (games.enabled) View.VISIBLE else View.GONE
+        gamesGap.visibility = gamesCard.visibility
+        gamesLine.text = if (games.dailyPoints > 0) {
+            tr("Bugun: {0} / {1} ball", games.pointsToday, games.dailyPoints)
+        } else {
+            tr("Fikrlashni charxlaydigan oʻyinlar")
+        }
         val bonus = if (rules != null && rules.date == Decider.today(rules.zone, now)) rules.bonusMinutes else 0
         bonusView.text = if (bonus > 0) tr("Vazifalar uchun qoʻshimcha: +{0} daqiqa", bonus) else ""
 
@@ -321,6 +360,7 @@ class MainActivity : BaseActivity() {
             listsAskedAt = uptime
             Sync.lists(this) { runOnUiThread { showLists() } }
             Sync.care(this)
+            Sync.games(this)
         }
         showLists()
         showCare()

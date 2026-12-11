@@ -162,6 +162,14 @@
         <activity
             android:name=".child.RewardsActivity"
             android:exported="false" />
+        <!-- Aql oʻyinlari: the list of brain games and one round. A turned screen keeps the round. -->
+        <activity
+            android:name=".child.GamesActivity"
+            android:exported="false" />
+        <activity
+            android:name=".child.GameActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
         <!-- Birga's safe internet: the allowed sites and videos, inside the app (WebActivity). -->
         <activity
             android:name=".child.WebActivity"
@@ -273,6 +281,7 @@
         <activity android:name=".parent.RewardsActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".parent.AppsActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
         <activity android:name=".parent.InternetActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
+        <activity android:name=".parent.GamesReportActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
         <activity android:name=".parent.CareActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
         <activity android:name=".parent.AlertsActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
         <activity android:name=".parent.TasksActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />

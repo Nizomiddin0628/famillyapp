@@ -46,6 +46,9 @@ object Decider {
      */
     const val WEB_APP = "birga.web"
 
+    /** Birga's brain games, counted the same way: a lock, study time and the daily limit close them. */
+    const val GAMES_APP = "birga.games"
+
     /** YouTube itself and its look-alikes; closed when the parent allows only their own list. */
     val YOUTUBE_APPS = setOf(
         "com.google.android.youtube",

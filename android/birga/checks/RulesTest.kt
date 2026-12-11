@@ -96,6 +96,9 @@ fun main() {
     check("study time in a study app is not counted", !Decider.adds(study, "duolingo", open, noon))
     check("study time in Birga's lessons is not counted", !Decider.adds(study, Decider.WEB_APP, open, noon))
     check("Birga's lessons are counted outside study time", Decider.adds(web, Decider.WEB_APP, open, noon))
+    check("Birga's games close in study time", Decider.decide(study, Decider.GAMES_APP, open, noon, 0) == Block.STUDY)
+    check("lock closes Birga's games", Decider.decide(web.copy(lockedUntil = noon + 60_000), Decider.GAMES_APP, open, noon, 0) == Block.LOCKED)
+    check("Birga's games count toward the daily limit", Decider.adds(web, Decider.GAMES_APP, open, noon) && Decider.decide(web, Decider.GAMES_APP, open, noon, 150 * 60) == Block.TIME_UP)
 
     println(if (failed == 0) "ALL OK" else "FAILED: $failed")
     if (failed != 0) kotlin.system.exitProcess(1)

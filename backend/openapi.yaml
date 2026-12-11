@@ -477,6 +477,56 @@ paths:
               schema:
                 $ref: '#/components/schemas/Dose'
           description: ''
+  /api/v1/children/{child_id}/games/:
+    get:
+      operationId: v1_children_games_retrieve
+      description: 'The child''s brain games: the parents'' settings, each game''s
+        level and the last week.'
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - games
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Games'
+          description: ''
+    patch:
+      operationId: v1_children_games_partial_update
+      description: Turn the games on or off, or change the most points a day they
+        give. Parents only.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - games
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedGameSettingsRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Games'
+          description: ''
   /api/v1/children/{child_id}/health/day/:
     get:
       operationId: v1_children_health_day_retrieve
@@ -1055,6 +1105,44 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/device/games/:
+    get:
+      operationId: v1_device_games_retrieve
+      description: Whether the child may play, today's points from games and the level
+        in each game.
+      tags:
+      - device
+      security:
+      - deviceToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceGames'
+          description: ''
+  /api/v1/device/games/rounds/:
+    post:
+      operationId: v1_device_games_rounds_create
+      description: A finished round. Sent again later if the phone was offline; the
+        same id counts once.
+      tags:
+      - device
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewRoundRequest'
+        required: true
+      security:
+      - deviceToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoundResult'
+          description: ''
   /api/v1/device/health/:
     get:
       operationId: v1_device_health_retrieve
@@ -3835,56 +3923,23 @@ components:
         date:
           type: string
           format: date
-        steps:
+        rounds:
           type: integer
-        walk_m:
+        correct:
           type: integer
-          description: 'Walked: the steps less the runs'' steps, times the stride
-            (from the height); or the GPS walks if more.'
-        walk_gps_m:
+        total:
           type: integer
-          description: The day's walks with GPS (Yurish), on the map.
-        run_m:
+        points:
           type: integer
-        kcal:
+        minutes:
           type: integer
-          description: Walking, runs and exercises, estimated from the weight.
-        runs:
-          type: integer
-        walks:
-          type: integer
-        exercises:
-          type: integer
-        weight_kg:
-          type: integer
-          description: 'The weight the estimates used: typed in, else the usual for
-            the age.'
-        height_cm:
-          type: integer
-        body_known:
-          type: boolean
-          description: 'False: weight or height not typed in yet; the app asks for
-            them.'
-        workouts:
-          type: array
-          items:
-            $ref: '#/components/schemas/WorkoutRoute'
-          description: Walks and runs (with their route) and exercises, in the order
-            done.
       required:
-      - body_known
+      - correct
       - date
-      - exercises
-      - height_cm
-      - kcal
-      - run_m
-      - runs
-      - steps
-      - walk_gps_m
-      - walk_m
-      - walks
-      - weight_kg
-      - workouts
+      - minutes
+      - points
+      - rounds
+      - total
     DayList:
       type: object
       properties:
@@ -4146,6 +4201,30 @@ components:
       required:
       - id
       - name
+    DeviceGames:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+          description: false = the parents turned the games off.
+        daily_points:
+          type: integer
+          description: Most points a day from games.
+        points_today:
+          type: integer
+        age:
+          type: integer
+          nullable: true
+        progress:
+          type: array
+          items:
+            $ref: '#/components/schemas/Progress'
+      required:
+      - age
+      - daily_points
+      - enabled
+      - points_today
+      - progress
     DeviceHealth:
       type: object
       properties:
@@ -4648,6 +4727,58 @@ components:
       - geofences
       - per_app_limits
       - youtube_whitelist
+    GameEnum:
+      enum:
+      - count
+      - next
+      - odd
+      - memory
+      - colors
+      - compare
+      type: string
+      description: |-
+        * `count` - Tez hisob
+        * `next` - Davomini top
+        * `odd` - Ortiqchasini top
+        * `memory` - Yodda tut
+        * `colors` - Rang va soʻz
+        * `compare` - Qaysi biri katta
+    Games:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+          description: false = the parents turned the games off.
+        daily_points:
+          type: integer
+          description: Most points a day from games.
+        points_today:
+          type: integer
+        age:
+          type: integer
+          nullable: true
+        progress:
+          type: array
+          items:
+            $ref: '#/components/schemas/Progress'
+        days:
+          type: array
+          items:
+            $ref: '#/components/schemas/Day'
+          description: The last 7 days, today first.
+        recent:
+          type: array
+          items:
+            $ref: '#/components/schemas/Round'
+          description: The last 20 rounds.
+      required:
+      - age
+      - daily_points
+      - days
+      - enabled
+      - points_today
+      - progress
+      - recent
     Group:
       type: object
       properties:
@@ -5196,6 +5327,42 @@ components:
         * `blocked` - Never allowed
         * `always` - Always allowed, not counted
         * `limited` - Its own daily limit, also counted
+    NewRoundRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Made by the phone; the same round sent again counts once.
+        game:
+          $ref: '#/components/schemas/GameEnum'
+        level:
+          type: integer
+          maximum: 10
+          minimum: 1
+        correct:
+          type: integer
+          minimum: 0
+        total:
+          type: integer
+          maximum: 20
+          minimum: 1
+        seconds:
+          type: integer
+          maximum: 3600
+          minimum: 0
+        played_at:
+          type: string
+          format: date-time
+          description: When the round ended.
+      required:
+      - correct
+      - game
+      - id
+      - level
+      - played_at
+      - seconds
+      - total
     Note:
       type: object
       properties:
@@ -5628,6 +5795,16 @@ components:
           type: string
           minLength: 1
           maxLength: 64
+    PatchedGameSettingsRequest:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        daily_points:
+          type: integer
+          maximum: 100
+          minimum: 0
+          description: Most points a day from games. 0 = games give none.
     PatchedGroupInputRequest:
       type: object
       properties:
@@ -6012,6 +6189,7 @@ components:
           $ref: '#/components/schemas/ReasonEnum'
         note:
           type: string
+          description: 'For a game round: the game''s code (count, memory...).'
           maxLength: 120
         task_title:
           type: string
@@ -6050,6 +6228,35 @@ components:
       - entries
       - next_before
       - points_balance
+    Progress:
+      type: object
+      properties:
+        game:
+          $ref: '#/components/schemas/GameEnum'
+        level:
+          type: integer
+          description: 1 to 10.
+        rounds:
+          type: integer
+        passed:
+          type: integer
+          description: Rounds with 7 of 10 or more right.
+        correct:
+          type: integer
+        answered:
+          type: integer
+        last_played_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - answered
+      - correct
+      - game
+      - last_played_at
+      - level
+      - passed
+      - rounds
     PushTokenRequest:
       type: object
       properties:
@@ -6064,11 +6271,13 @@ components:
       - task
       - reward
       - adjustment
+      - game
       type: string
       description: |-
         * `task` - Task approved
         * `reward` - Spent on a reward
         * `adjustment` - Changed by a parent
+        * `game` - Brain game round
     RefreshRequest:
       type: object
       properties:
@@ -6271,6 +6480,78 @@ components:
       description: |-
         * `parent` - Parent
         * `guardian` - Guardian (view only)
+    Round:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        game:
+          $ref: '#/components/schemas/GameEnum'
+        level:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        correct:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        total:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        seconds:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        played_at:
+          type: string
+          format: date-time
+        for_date:
+          type: string
+          format: date
+          description: The family's day the round was played.
+        points:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        too_fast:
+          type: boolean
+          description: 'Finished faster than a person can: no points, no level change.'
+      required:
+      - correct
+      - for_date
+      - game
+      - id
+      - level
+      - played_at
+      - seconds
+      - total
+    RoundResult:
+      type: object
+      properties:
+        points:
+          type: integer
+          description: Points this round earned.
+        points_today:
+          type: integer
+        level:
+          type: integer
+          description: The child's level in this game now.
+        balance:
+          type: integer
+          description: The child's points now.
+      required:
+      - balance
+      - level
+      - points
+      - points_today
     ScreenRule:
       type: object
       description: Daily screen time. Every change raises `version`, which tells the
@@ -7232,82 +7513,6 @@ components:
       required:
       - task_problem
       - workout
-    WorkoutRoute:
-      type: object
-      description: 'With the walk''s or run''s route: one day''s screen (lists leave
-        it out).'
-      properties:
-        id:
-          type: string
-          format: uuid
-          readOnly: true
-        client_id:
-          type: string
-          format: uuid
-          description: Made by the phone, so a retry after a lost answer saves nothing
-            twice.
-        kind:
-          $ref: '#/components/schemas/WorkoutKindEnum'
-        method:
-          $ref: '#/components/schemas/MethodEnum'
-        date:
-          type: string
-          format: date
-          description: The day it was done, on the phone.
-        started_at:
-          type: string
-          format: date-time
-        count:
-          type: integer
-          maximum: 9223372036854775807
-          minimum: 0
-          format: int64
-          description: Times (exercises).
-        seconds:
-          type: integer
-          maximum: 9223372036854775807
-          minimum: 0
-          format: int64
-          description: How long; for the plank, the hold.
-        distance_m:
-          type: integer
-          maximum: 9223372036854775807
-          minimum: 0
-          format: int64
-          description: Walks and runs.
-        steps:
-          type: integer
-          maximum: 9223372036854775807
-          minimum: 0
-          format: int64
-          description: Steps taken during a walk or run.
-        kcal:
-          type: integer
-          maximum: 9223372036854775807
-          minimum: 0
-          format: int64
-          description: Estimated when saved, from the weight of that day.
-        task:
-          type: string
-          format: uuid
-          readOnly: true
-          nullable: true
-        submission:
-          type: string
-          format: uuid
-          readOnly: true
-          nullable: true
-        route:
-          description: 'Walks and runs: [[latitude, longitude, seconds from the start],
-            ...] as the phone''s GPS gave them.'
-      required:
-      - client_id
-      - date
-      - id
-      - kind
-      - started_at
-      - submission
-      - task
     WorkoutUploadRequest:
       type: object
       properties:

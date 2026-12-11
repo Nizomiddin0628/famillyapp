@@ -38,6 +38,17 @@ object Sync {
             flushNow(app)
             listsNow(app)
             careNow(app)
+            gamesNow(app)
+        }
+    }
+
+    /** The brain games: rounds waiting to be sent, then the levels and today's points. [then] runs afterwards. */
+    fun games(context: Context, then: (() -> Unit)? = null) {
+        val app = context.applicationContext
+        worker.execute {
+            roundsNow(app)
+            gamesNow(app)
+            then?.invoke()
         }
     }
 
@@ -302,6 +313,7 @@ object Sync {
         locationsNow(context)
         usageNow(context)
         dosesNow(context)
+        roundsNow(context)
         uz.famillyapp.health.HealthSync.flushNow(context, uz.famillyapp.health.HealthSync.CHILD)
     }
 
@@ -322,6 +334,28 @@ object Sync {
         if (reply.status == 200 && reply.json != null) {
             Store.setString(context, Store.CARE, reply.json.toString())
             CareReminders.check(context)
+        }
+    }
+
+    private fun gamesNow(context: Context) {
+        val token = activeToken(context) ?: return
+        val reply = Api.call("GET", "device/games/", token)
+        if (!seen(context, reply)) return
+        if (reply.status == 200 && reply.json != null) Games.server(context, reply.json)
+    }
+
+    /** Finished game rounds. Sent, or refused for good (too old): either way done. */
+    private fun roundsNow(context: Context) {
+        val token = activeToken(context) ?: return
+        for (item in Queues.items(context, Queues.GAMES)) {
+            val body = JSONObject()
+            for (key in listOf("id", "game", "level", "correct", "total", "seconds", "played_at")) body.put(key, item.opt(key))
+            val reply = Api.call("POST", "device/games/rounds/", token, body)
+            if (!seen(context, reply)) return
+            if (!reply.ok && reply.status !in 400..499) return
+            if (!reply.ok) Journal.add(context, "ERROR", "game round refused ${reply.status} ${reply.code}")
+            if (reply.ok && reply.json != null) Games.counted(context, item.optString("game"), reply.json)
+            Queues.remove(context, Queues.GAMES, setOf(item.optString("id")))
         }
     }
 

@@ -136,6 +136,10 @@ ICONS = {
         ("line", "M10.13,18.53 L18.53,10.13 A3.3,3.3 0 0,0 13.87,5.47 L5.47,13.87 A3.3,3.3 0 0,0 10.13,18.53 Z"),
         ("line", "M9.67,9.67 L14.33,14.33"),
     ]),
+    "ic_puzzle": ("Aql oʻyinlari: a puzzle piece.", [
+        ("soft", "M5,8 H9.5 A2,2 0 1,1 12.5,8 H17 V10.5 A2,2 0 1,1 17,13.5 V19 H5 Z"),
+        ("line", "M5,8 H9.5 A2,2 0 1,1 12.5,8 H17 V10.5 A2,2 0 1,1 17,13.5 V19 H5 Z"),
+    ]),
     "ic_heart": ("Sogʻlom hayot: a heart with a pulse.", [
         ("soft", HEART),
         ("line", HEART),

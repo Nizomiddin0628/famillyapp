@@ -361,7 +361,11 @@ class ChildActivity : Screen() {
         val apps = usage?.optJSONArray("apps") ?: JSONArray()
         for (i in 0 until minOf(apps.length(), 4)) {
             val app = apps.getJSONObject(i)
-            val label = if (app.optString("package_name") == "birga.web") tr("Birga: saytlar va videolar") else app.optString("label")
+            val label = when (app.optString("package_name")) {
+                "birga.web" -> tr("Birga: saytlar va videolar")
+                "birga.games" -> tr("Birga: aql oʻyinlari")
+                else -> app.optString("label")
+            }
             time.addView(text("${Texts.minutes(app.optInt("seconds"))}  $label", 14f, R.color.text_second))
         }
         time.addView(Ui.gap(this, 12))
@@ -537,6 +541,10 @@ class ChildActivity : Screen() {
         gap(10)
         page.addView(Ui.button(this, tr("Dori, shifokor va emlash"), primary = false) {
             open(CareActivity::class.java, "child" to child, "name" to name, role)
+        })
+        gap(10)
+        page.addView(Ui.button(this, tr("Aql oʻyinlari"), primary = false) {
+            open(GamesReportActivity::class.java, "child" to child, "name" to name, role)
         })
         if (!parent) return
         gap(20)

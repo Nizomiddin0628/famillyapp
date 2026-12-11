@@ -189,6 +189,8 @@ object Store {
     const val CARE_TAKEN = "care_taken" // doses marked here, "medicine|date|time" a line, until the server has them
     const val CARE_SHOWN = "care_shown" // reminders already shown, an id a line
     const val REWARDS = "rewards"
+    const val GAMES = "games" // GET device/games/: on or off, today's points from games, the levels
+    const val GAME_LEVELS = "game_levels" // this phone's own level in each game, JSON {"count": 4}
     const val USAGE_WAITING = "usage_waiting"
     const val LAST_PLACE_AT = "last_place_at"
     const val LAST_PLACE_TIME = "last_place_time"

@@ -48,8 +48,18 @@ class UsageCounter(private val context: Context) {
             "uz.famillyapp.child.PlayerActivity",
         )
 
-        fun appOf(app: String, screen: String?, own: String): String =
-            if (app == own && screen in WEB_SCREENS) Decider.WEB_APP else app
+        /** The brain games count as [Decider.GAMES_APP]. */
+        private val GAME_SCREENS = setOf(
+            "uz.famillyapp.child.GamesActivity",
+            "uz.famillyapp.child.GameActivity",
+        )
+
+        fun appOf(app: String, screen: String?, own: String): String = when {
+            app != own -> app
+            screen in WEB_SCREENS -> Decider.WEB_APP
+            screen in GAME_SCREENS -> Decider.GAMES_APP
+            else -> app
+        }
 
         fun toSeconds(millis: Map<String, Long>, skip: Set<String>): Map<String, Int> {
             val result = HashMap<String, Int>()

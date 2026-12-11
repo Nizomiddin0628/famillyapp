@@ -112,6 +112,7 @@ object PushInbox {
                 if ("rules" in what) Sync.rules(context)
                 if ("tasks" in what || "rewards" in what) Sync.lists(context)
                 if ("care" in what) Sync.care(context)
+                if ("games" in what) Sync.games(context)
             }
             "locate_now" -> Sync.locate(context)
             // The server's own answer decides: a phone it no longer knows goes back to pairing.

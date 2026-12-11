@@ -1500,3 +1500,76 @@ Dorilar va shifokor	Лекарства и врач
 Ichildi	Принято
 Vaqti oʻtdi, ichib, belgilang	Время прошло: выпей и отметь
 Hali vaqti kelmadi	Время ещё не пришло
+Barakalla! Hammasi toʻgʻri.	Молодец! Всё верно.
+Boshqa oʻyin	Другая игра
+Bu yerda emas edi	Здесь не было
+Bugungi oʻyin ballari allaqachon yigʻilgan.	Баллы за игры на сегодня уже собраны.
+Daraja: {0}	Уровень: {0}
+Endi oʻsha {0} ta katakni bos	Теперь нажми на эти {0} клеток
+Harflar qaysi rangda yozilgan?	Каким цветом написаны буквы?
+Javobni top	Найди ответ
+Juda tez boʻldi: bu safar hisobga olinmadi.	Слишком быстро: в этот раз не засчитано.
+Katak {0}	Клетка {0}
+Keyingi safar biroz osonroq boʻladi.	В следующий раз будет немного легче.
+Keyingi son qaysi?	Какое число следующее?
+Qaysi biri katta? Teng boʻlsa, “=” ni bos.	Что больше? Если равны, нажми «=».
+Qaysi biri ortiqcha?	Что здесь лишнее?
+Toʻgʻri!	Верно!
+Yana oʻynash	Играть ещё
+Yana urinib koʻr, har safar yaxshiroq chiqadi.	Попробуй ещё раз, каждый раз будет лучше.
+Yangi daraja: {0}	Новый уровень: {0}
+Yonayotgan kataklarni yodda tut	Запомни горящие клетки
+Zoʻr natija!	Отличный результат!
+toʻgʻri javob	правильных ответов
+{0} / {1}	{0} / {1}
+{0} soʻzi, {1} rangda	слово «{0}», цвет: {1}
+{0}-daraja	Уровень {0}
+{0}-daraja · {1} / {2}	Уровень {0} · {1} / {2}
+Binafsha	Фиолетовый
+Davomini top	Найди продолжение
+Ikki tomonni solishtir	Сравни две стороны
+Koʻk	Синий
+Ortiqchasini top	Найди лишнее
+Qaysi biri katta	Что больше
+Qizil	Красный
+Qoʻshish, ayirish va karra jadvali	Сложение, вычитание и таблица умножения
+Rang va soʻz	Цвет и слово
+Sariq	Жёлтый
+Sonlar qatorida keyingisi qaysi	Какое число следующее в ряду
+Soʻzga emas, harf rangiga qara	Смотри на цвет букв, а не на слово
+Tez hisob	Быстрый счёт
+Toʻrttadan qaysi biri boshqacha	Какой из четырёх отличается
+Yashil	Зелёный
+Yodda tut	Запомни
+Yongan kataklarni eslab qol	Запомни горящие клетки
+doira	круг
+kvadrat	квадрат
+romb	ромб
+uchburchak	треугольник
+7 ta va undan koʻp toʻgʻri javob ball beradi.	7 и больше правильных ответов приносят баллы.
+Bugun oʻyinlardan	Сегодня за игры
+Bugungi ballar yigʻildi. Oʻynayversang boʻladi, ertaga yana ball beriladi.	Баллы на сегодня собраны. Можно играть дальше, завтра баллы снова будут.
+Har kuni bir-ikki oʻyin oʻyna: fikrlash tezlashadi, ball yigʻiladi.	Играй в одну-две игры каждый день: думать станет легче, а баллы будут копиться.
+Ota-onang oʻyinlarni hozircha oʻchirib qoʻygan.	Родители пока выключили игры.
+Ota-onang shunday tanlagan. Oʻynash baribir foydali.	Так решили родители. Играть всё равно полезно.
+Oʻyinlar uchun ball berilmaydi	За игры баллы не начисляются
+Oʻynamoqchi boʻlsang, ota-onangdan soʻra.	Если хочешь поиграть, спроси родителей.
+{0} / {1} ball	{0} / {1} баллов
+Bugun: {0} / {1} ball	Сегодня: {0} / {1} баллов
+Fikrlashni charxlaydigan oʻyinlar	Игры, которые тренируют мышление
+Aql oʻyinlari	Игры для ума
+Birga: aql oʻyinlari	Birga: игры для ума
+10 tadan 7 tasi toʻgʻri boʻlsa 2–4 ball beriladi. Oʻyinlar ekran vaqtiga kiradi: qulf, dars vaqti va kunlik limit ularni ham yopadi.	За 7 правильных ответов из 10 дают 2–4 балла. Игры входят в экранное время: блокировка, время учёбы и дневной лимит закрывают и их.
+Ball yoʻq	Без баллов
+Bola oʻyinlarni oʻz telefonida ochadi	Ребёнок открывает игры на своём телефоне
+Kuniga oʻyinlardan koʻpi bilan	Максимум баллов за игры в день
+Oxirgi 7 kun	Последние 7 дней
+Oʻyinlar	Игры
+Oʻyinlar bolaning telefonida koʻrinmaydi	Игры не видны на телефоне ребёнка
+Oʻyinlar yoqilgan	Игры включены
+Oʻynamagan	Не играл(а)
+{0} ta oʻyin · {1}/{2} toʻgʻri · {3} daq	Игр: {0} · верно {1}/{2} · {3} мин
+{0} telefonida 6 ta aql oʻyini bor. Yaxshi oʻynasa ball oladi, ballar sovgʻalarga yigʻiladi.	На телефоне {0} есть 6 игр для ума. За хорошую игру начисляются баллы, а баллы копятся на награды.
+{0}-daraja · {1} ta oʻyin · {2}% toʻgʻri	Уровень {0} · игр: {1} · {2}% верно
+{0}-darajadan boshlaydi · hali oʻynamagan	Начнёт с уровня {0} · ещё не играл(а)
+Aql oʻyini: {0}	Игра для ума: {0}

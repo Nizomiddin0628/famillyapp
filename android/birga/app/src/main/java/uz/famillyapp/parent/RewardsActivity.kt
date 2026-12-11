@@ -73,6 +73,7 @@ class RewardsActivity : Screen() {
                 val what = when (entry.optString("reason")) {
                     "task" -> entry.optString("task_title").ifEmpty { tr("Vazifa") }
                     "reward" -> tr("Sovgʻa: ") + entry.optString("reward_title")
+                    "game" -> tr("Aql oʻyini: {0}", uz.famillyapp.child.GameArt.name(entry.optString("note")))
                     else -> entry.optString("note").ifEmpty { tr("Ota-ona oʻzgartirdi") }
                 }
                 val line = Ui.card(this)
