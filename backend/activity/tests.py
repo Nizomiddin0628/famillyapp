@@ -46,6 +46,7 @@ from django.core.management import call_command  # noqa: E402
 from django.utils import timezone  # noqa: E402
 
 from billing import services as billing  # noqa: E402
+from common.dates import family_today  # noqa: E402
 from families.models import Device  # noqa: E402
 from push.tests import PushTestCase  # noqa: E402
 
@@ -88,12 +89,15 @@ class LocationTests(PushTestCase):
         self.assertEqual(self.phone.post("/api/v1/device/locations/", {"points": bad}, format="json").status_code, 400)
 
     def test_route_of_the_day_needs_premium(self):
-        self.send_points(20, 10)
+        # Two points a minute apart, asked for by their own day: run just after midnight, "today"
+        # would be a new day with no points yet.
+        self.send_points(2, 1)
         url = f"/api/v1/children/{self.child_id}/locations/"
         refused = self.client.get(url)
         self.assertEqual((refused.status_code, refused.data["code"], refused.data["allowed"]), (403, "plan_limit", 0))
         billing.grant(self.family, "premium", 30)
-        day = self.client.get(url).data
+        on = family_today(self.family, timezone.now() - timedelta(minutes=2)).isoformat()
+        day = self.client.get(url, {"date": on}).data
         self.assertEqual(len(day["points"]), 2)
         too_old = self.client.get(url, {"date": (self.today - timedelta(days=30)).isoformat()})
         self.assertEqual(too_old.status_code, 403)
