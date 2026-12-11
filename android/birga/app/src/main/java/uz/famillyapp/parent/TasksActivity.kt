@@ -75,7 +75,7 @@ class TasksActivity : Screen() {
         val week = data.week
         if (week != null) {
             section(tr("Haftalik maqsad"))
-            val card = Ui.card(this, radiusDp = 28)
+            val card = Ui.card(this, radiusDp = 20)
             val everyone = mutableListOf<Triple<String, Int, Int>>()
             val adults = week.optJSONArray("adults") ?: JSONArray()
             for (i in 0 until adults.length()) {
@@ -183,7 +183,7 @@ class TasksActivity : Screen() {
         card.addView(row(mark, words))
         card.contentDescription = task.optString("title") + if (done) tr(", bajarildi") else tr(", bajarilmagan")
         val id = task.optString("id")
-        Ui.tap(card, 22) {
+        Ui.tap(card, 16) {
             if (done) {
                 call("DELETE", "tasks/$id/done/?date=$today") { reply -> if (!failed(reply)) load() }
             } else {
@@ -210,7 +210,7 @@ class TasksActivity : Screen() {
         card.addView(text(details.joinToString(" · "), 13f, R.color.text_second))
         if (parent) {
             card.addView(text(tr("Oʻzgartirish  ›"), 13f, R.color.brand, 600).apply { gravity = Gravity.END })
-            Ui.tap(card, 22) {
+            Ui.tap(card, 16) {
                 open(TaskActivity::class.java, "mode" to "edit", "task" to task.toString(), "family" to family, "name" to name)
             }
         }

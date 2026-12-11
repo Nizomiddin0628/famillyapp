@@ -106,10 +106,10 @@ class RunActivity : BaseActivity() {
         val back = ImageView(this).apply {
             setImageResource(R.drawable.ic_back)
             scaleType = ImageView.ScaleType.CENTER
-            background = Ui.rounded(this@RunActivity, R.color.card, 22)
+            background = Ui.rounded(this@RunActivity, R.color.card, 16)
             contentDescription = tr("Orqaga")
         }
-        Ui.tap(back, 22) { finish() }
+        Ui.tap(back, 16) { finish() }
         head.addView(back, LinearLayout.LayoutParams(Ui.dp(this, 44), Ui.dp(this, 44)))
         head.addView(View(this), LinearLayout.LayoutParams(Ui.dp(this, 12), 1))
         title = Ui.label(this, RunService.title(kind), 22f, heading = true)
@@ -149,7 +149,7 @@ class RunActivity : BaseActivity() {
     /** A card holding a map: [lite] a still one (the result), else one that follows the run. */
     private fun mapCard(heightDp: Int, lite: Boolean): Pair<View, RouteSurface> {
         val surface = maps.make(lite)
-        val card = Ui.card(this, radiusDp = 28)
+        val card = Ui.card(this, radiusDp = 20)
         card.setPadding(Ui.dp(this, 8), Ui.dp(this, 8), Ui.dp(this, 8), Ui.dp(this, 8))
         val frame = android.widget.FrameLayout(this).apply {
             background = Ui.rounded(this@RunActivity, R.color.map_ground, 20)
@@ -343,7 +343,7 @@ class RunActivity : BaseActivity() {
             body.addView(Ui.gap(this, 12))
         }
         val walking = kind == RunService.WALK
-        val card = Ui.card(this, R.color.teal_tint, 28)
+        val card = Ui.card(this, R.color.teal_tint, 20)
         card.addView(Ui.label(this, when {
             !walking && goal > 0 -> tr("Bugungi maqsad: {0} km", Format.km(goal.toDouble()))
             walking -> tr("Qancha yursangiz, shuncha")
@@ -384,7 +384,7 @@ class RunActivity : BaseActivity() {
         liveMap = surface
         body.addView(map)
         body.addView(Ui.gap(this, 10))
-        val card = Ui.card(this, R.color.teal_tint, 28)
+        val card = Ui.card(this, R.color.teal_tint, 20)
         card.gravity = Gravity.CENTER_HORIZONTAL
         card.addView(Ui.label(this, tr("Masofa"), 14f, R.color.text_second, weight = 600).apply { gravity = Gravity.CENTER })
         distance = Ui.label(this, "0,00", 64f, heading = true).apply { gravity = Gravity.CENTER }

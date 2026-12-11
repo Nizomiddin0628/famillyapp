@@ -11,6 +11,7 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
@@ -20,6 +21,7 @@ import android.os.SystemClock
 import android.provider.MediaStore
 import android.view.Gravity
 import android.view.View
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
@@ -78,7 +80,7 @@ class MainActivity : BaseActivity() {
         page.addView(Ui.gap(this, 16))
 
         // --- Screen time ---
-        val time = Ui.card(this, radiusDp = 28)
+        val time = Ui.card(this, radiusDp = 20)
         time.addView(Ui.label(this, tr("Bugungi ekran vaqti"), 14f, R.color.text_second, weight = 500))
         usedView = Ui.label(this, "", 34f, heading = true).apply { setPadding(0, Ui.dp(this@MainActivity, 6), 0, 0) }
         time.addView(usedView)
@@ -107,8 +109,8 @@ class MainActivity : BaseActivity() {
         page.addView(Ui.gap(this, 10))
 
         // --- Points ---
-        val points = Ui.card(this, R.color.saffron_tint, radiusDp = 28)
-        Ui.tap(points, 28) { startActivity(Intent(this@MainActivity, RewardsActivity::class.java)) }
+        val points = Ui.card(this, R.color.saffron_tint, radiusDp = 20)
+        Ui.tap(points, 20) { startActivity(Intent(this@MainActivity, RewardsActivity::class.java)) }
         points.addView(Ui.label(this, tr("Ballaring"), 14f, R.color.text_second, weight = 500))
         pointsView = Ui.label(this, "0", 34f, heading = true)
         points.addView(pointsView)
@@ -123,8 +125,8 @@ class MainActivity : BaseActivity() {
         sosButton = Ui.label(this, tr("SOS"), 30f, R.color.on_brand, heading = true, weight = 800).apply {
             gravity = Gravity.CENTER
             minHeight = Ui.dp(this@MainActivity, 72)
-            background = Ui.rounded(this@MainActivity, R.color.danger, 22)
-            Ui.tap(this, 22, onDark = true) { askSos() }
+            background = Ui.rounded(this@MainActivity, R.color.danger, 16)
+            Ui.tap(this, 16, onDark = true) { askSos() }
         }
         page.addView(sosButton)
         page.addView(
@@ -296,8 +298,15 @@ class MainActivity : BaseActivity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        val badge = Ui.label(this, symbol(task.category), 22f).apply {
-            gravity = Gravity.CENTER
+        // The task's kind as one of the app's own icons (emoji until design v3: they look
+        // different on every phone and made the list look like a template).
+        val badge = ImageView(this).apply {
+            setImageResource(icon(task.category))
+            imageTintList = ColorStateList.valueOf(getColor(R.color.text))
+            scaleType = ImageView.ScaleType.CENTER_INSIDE
+            val inset = Ui.dp(this@MainActivity, 12)
+            setPadding(inset, inset, inset, inset)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
                 setColor(getColor(tint(task.category)))
@@ -361,12 +370,12 @@ class MainActivity : BaseActivity() {
         return card
     }
 
-    private fun symbol(category: String): String = when (category) {
-        "study" -> "📚" // books
-        "sport" -> "⚽" // ball
-        "hygiene" -> "🚿" // shower
-        "family" -> "❤️" // heart
-        else -> "🏠" // house
+    private fun icon(category: String): Int = when (category) {
+        "study" -> R.drawable.ic_book
+        "sport" -> R.drawable.ic_run
+        "hygiene" -> R.drawable.ic_drop
+        "family" -> R.drawable.ic_heart
+        else -> R.drawable.ic_home
     }
 
     private fun tint(category: String): Int = when (category) {

@@ -149,7 +149,7 @@ object Kinder {
     fun bubble(activity: Activity, reply: JSONObject, mine: Boolean): View {
         val box = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
-            background = Ui.rounded(activity, if (mine) R.color.brand_tint else R.color.card, 18)
+            background = Ui.rounded(activity, if (mine) R.color.brand_tint else R.color.card, 14)
             setPadding(Ui.dp(activity, 14), Ui.dp(activity, 10), Ui.dp(activity, 14), Ui.dp(activity, 10))
         }
         val kind = reply.optString("kind")

@@ -105,7 +105,7 @@ class DayActivity : BaseActivity() {
         val routes = HealthSync.routes(day)
         if (routes.isNotEmpty()) {
             val surface = maps.make(lite = false)
-            val card = Ui.card(this, radiusDp = 28)
+            val card = Ui.card(this, radiusDp = 20)
             card.setPadding(Ui.dp(this, 8), Ui.dp(this, 8), Ui.dp(this, 8), Ui.dp(this, 8))
             val frame = FrameLayout(this).apply {
                 background = Ui.rounded(this@DayActivity, R.color.map_ground, 20)
@@ -136,7 +136,7 @@ class DayActivity : BaseActivity() {
         body.addView(Ui.gap(this, 12))
 
         val workouts = day.optJSONArray("workouts")?.let { list -> (0 until list.length()).map { list.getJSONObject(it) } }.orEmpty()
-        val list = Ui.card(this, radiusDp = 28)
+        val list = Ui.card(this, radiusDp = 20)
         list.addView(Ui.label(this, tr("Yurish, yugurish va mashqlar"), 16f, weight = 700))
         if (workouts.isEmpty()) list.addView(Ui.label(this, tr("Bu kuni yozilmagan."), 14f, R.color.text_second))
         for (workout in workouts) list.addView(row(workout))

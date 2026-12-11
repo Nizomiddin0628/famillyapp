@@ -59,7 +59,7 @@ class ReviewActivity : Screen() {
 
     private fun card(item: JSONObject): LinearLayout {
         val id = item.optString("id")
-        val card = Ui.card(this, radiusDp = 28)
+        val card = Ui.card(this, radiusDp = 20)
         card.addView(text(item.optString("task_title"), 18f, weight = 700))
         card.addView(text("${item.optString("child_name")} · ${Texts.time(item.optString("submitted_at"))}", 14f, R.color.text_second))
         val photo = item.optString("photo_url")
@@ -95,7 +95,7 @@ class ReviewActivity : Screen() {
                 "camera" -> tr("kamera bilan sanalgan")
                 else -> tr("telefon sensori sanagan")
             }
-            val box = Ui.card(this, R.color.teal_tint, 18)
+            val box = Ui.card(this, R.color.teal_tint, 14)
             box.addView(text("${exercise?.name ?: tr("Mashq")}: $amount ${exercise?.unit ?: tr("marta")}", 17f, weight = 700))
             box.addView(text(tr("{0} ichida · {1}", uz.famillyapp.health.Format.clock(workout.optInt("seconds")), how), 14f))
             card.addView(Ui.gap(this, 10))

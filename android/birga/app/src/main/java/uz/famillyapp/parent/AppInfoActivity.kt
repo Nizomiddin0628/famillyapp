@@ -18,7 +18,7 @@ class AppInfoActivity : Screen() {
         super.onCreate(savedInstanceState)
         title(tr("Ilova haqida"))
 
-        val top = Ui.card(this, radiusDp = 28)
+        val top = Ui.card(this, radiusDp = 20)
         top.gravity = Gravity.CENTER_HORIZONTAL
         top.addView(ImageView(this).apply { setImageResource(R.drawable.ic_logo) }, LinearLayout.LayoutParams(Ui.dp(this, 72), Ui.dp(this, 72)))
         top.addView(Ui.gap(this, 10))
@@ -39,7 +39,7 @@ class AppInfoActivity : Screen() {
 
         val details = group()
         details.addView(line(R.drawable.ic_info, R.color.bg, tr("Telefon"), tr("{0} {1} · Android {2}", Build.MANUFACTURER, Build.MODEL, Build.VERSION.RELEASE)))
-        details.addView(line(R.drawable.ic_doc, R.color.bg, tr("Shriftlar"), tr("Unbounded va Onest: SIL Open Font License 1.1"), last = true))
+        details.addView(line(R.drawable.ic_doc, R.color.bg, tr("Shriftlar"), tr("Onest: SIL Open Font License 1.1"), last = true))
         page.addView(details)
         gap(8)
         page.addView(text(tr("Muammo haqida yozganingizda versiya va telefon nomini aytsangiz, tezroq yordam beramiz."), 13f, R.color.text_second))

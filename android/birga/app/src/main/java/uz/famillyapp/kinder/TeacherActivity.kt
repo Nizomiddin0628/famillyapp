@@ -118,7 +118,7 @@ class TeacherActivity : Screen() {
             })
             gap(12)
         }
-        val head = Ui.card(this, R.color.brand, 28)
+        val head = Ui.card(this, R.color.brand, 20)
         head.addView(Ui.label(this, "«${group.optString("name")}»" + if (group.optString("kind") == "school") "" else tr(" guruhi"), 20f, R.color.on_brand, heading = true))
         head.addView(Ui.label(this, listOf(Texts.date(java.time.LocalDate.parse(today.optString("date"))), group.optString("place")).filter { it.isNotBlank() }.joinToString(" · "), 14f, R.color.on_brand_soft))
         head.addView(Ui.gap(this, 14))
@@ -196,7 +196,7 @@ class TeacherActivity : Screen() {
                     else -> tr("Yangi")
                 }
                 val card = Kinder.noteCard(this, note, status, child = note.optString("child"), actions = actions)
-                Ui.tap(card, 22) { openThread(note.optString("enrollment"), note.optString("child")) }
+                Ui.tap(card, 16) { openThread(note.optString("enrollment"), note.optString("child")) }
                 page.addView(card)
                 gap(8)
             }
@@ -204,7 +204,7 @@ class TeacherActivity : Screen() {
                 val card = Ui.card(this, R.color.saffron_tint)
                 card.addView(text(item.optString("child"), 16f, weight = 700))
                 card.addView(text(item.optString("text") + " · " + tr("doim"), 15f))
-                Ui.tap(card, 22) { openThread(item.optString("enrollment"), item.optString("child")) }
+                Ui.tap(card, 16) { openThread(item.optString("enrollment"), item.optString("child")) }
                 page.addView(card)
                 gap(8)
             }
@@ -314,7 +314,7 @@ class TeacherActivity : Screen() {
         title(tr("Guruh yarating"), back = false)
         page.addView(text(tr("Ota-onalar bolalari haqida shu yerga yozadi: ovqat, dori, kim olib ketadi, kelmasligi. Siz koʻrganingizni belgilaysiz va javob berasiz."), 15f, R.color.text_second))
         gap(14)
-        val card = Ui.card(this, radiusDp = 28)
+        val card = Ui.card(this, radiusDp = 20)
         var kind = "kindergarten"
         val kinds = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         fun drawKinds() {
@@ -347,7 +347,7 @@ class TeacherActivity : Screen() {
         })
         page.addView(card)
         gap(16)
-        val join = Ui.card(this, radiusDp = 28)
+        val join = Ui.card(this, radiusDp = 20)
         join.addView(text(tr("Ikkinchi tarbiyachimisiz?"), 17f, weight = 700))
         join.addView(text(tr("Guruhning kodini birinchi tarbiyachidan oling."), 14f, R.color.text_second))
         join.addView(Ui.gap(this, 10))

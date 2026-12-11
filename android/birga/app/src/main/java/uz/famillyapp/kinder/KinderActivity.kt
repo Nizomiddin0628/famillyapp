@@ -75,7 +75,7 @@ class KinderActivity : Screen() {
         val bySms = enrollment.optBoolean("by_sms")
         val group = enrollment.optJSONObject("group")
         val pending = enrollment.optString("status") == "pending"
-        val head = Ui.card(this, R.color.brand_tint, 28)
+        val head = Ui.card(this, R.color.brand_tint, 20)
         head.addView(text(if (group != null) "$name · ${Kinder.groupKind(group.optString("kind"))}" else name, 13f, R.color.brand, 700))
         head.addView(Ui.label(this, group?.let { listOf(it.optString("place"), "«${it.optString("name")}»").filter { p -> p.isNotBlank() && p != "«»" }.joinToString(", ") }
             ?: tr("Oʻqituvchi (SMS orqali)"), 18f, heading = true))
@@ -229,7 +229,7 @@ class KinderActivity : Screen() {
         section(tr("Ulash"))
         page.addView(text(tr("{0} uchun tarbiyachi yoki oʻqituvchi", name), 14f, R.color.text_second))
         gap(10)
-        val byCode = Ui.card(this, radiusDp = 28)
+        val byCode = Ui.card(this, radiusDp = 20)
         byCode.addView(text(tr("Guruh kodi bilan"), 17f, weight = 700))
         byCode.addView(text(tr("Tarbiyachi ilovadan beradi: 6 belgi"), 14f, R.color.text_second))
         byCode.addView(Ui.gap(this, 10))
@@ -272,7 +272,7 @@ class KinderActivity : Screen() {
         gap(10)
         page.addView(text(tr("yoki"), 14f, R.color.text_second).apply { gravity = Gravity.CENTER })
         gap(10)
-        val bySms = Ui.card(this, radiusDp = 28)
+        val bySms = Ui.card(this, radiusDp = 20)
         bySms.addView(text(tr("Tarbiyachida ilova yoʻq"), 17f, weight = 700))
         bySms.addView(text(tr("Raqamini yozing: xabarlaringiz unga SMS boʻlib boradi"), 14f, R.color.text_second))
         bySms.addView(Ui.gap(this, 10))

@@ -36,7 +36,7 @@ class RewardsActivity : Screen() {
             clear()
             title(tr("Ball va sovgʻalar"))
             val balance = rewards.obj?.optInt("points_balance") ?: 0
-            val top = Ui.card(this, R.color.saffron, 28)
+            val top = Ui.card(this, R.color.saffron, 20)
             top.addView(text(tr("{0} hisobida", name), 14f, R.color.on_saffron, 600))
             top.addView(Ui.label(this, tr("{0} ball", balance), 34f, R.color.on_saffron, heading = true))
             page.addView(top)

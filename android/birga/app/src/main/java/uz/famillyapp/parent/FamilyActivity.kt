@@ -93,7 +93,7 @@ class FamilyActivity : Screen() {
         }
         planCard.addView(Ui.gap(this, 8))
         planCard.addView(text(tr("Tariflarni koʻrish  ›"), 14f, R.color.brand, 600))
-        Ui.tap(planCard, 22) { open(PlanActivity::class.java, "family" to family, "plan" to plan?.optString("code").orEmpty()) }
+        Ui.tap(planCard, 16) { open(PlanActivity::class.java, "family" to family, "plan" to plan?.optString("code").orEmpty()) }
         page.addView(planCard)
         gap(14)
 

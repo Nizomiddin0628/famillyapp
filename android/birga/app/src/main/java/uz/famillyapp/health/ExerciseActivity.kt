@@ -65,10 +65,10 @@ class ExerciseActivity : BaseActivity() {
         val back = ImageView(this).apply {
             setImageResource(R.drawable.ic_back)
             scaleType = ImageView.ScaleType.CENTER
-            background = Ui.rounded(this@ExerciseActivity, R.color.card, 22)
+            background = Ui.rounded(this@ExerciseActivity, R.color.card, 16)
             contentDescription = tr("Orqaga")
         }
-        Ui.tap(back, 22) { finish() }
+        Ui.tap(back, 16) { finish() }
         head.addView(back, LinearLayout.LayoutParams(Ui.dp(this, 44), Ui.dp(this, 44)))
         head.addView(View(this), LinearLayout.LayoutParams(Ui.dp(this, 12), 1))
         val title = intent.getStringExtra(EXTRA_TITLE).orEmpty().ifEmpty { exercise.name }
@@ -77,13 +77,13 @@ class ExerciseActivity : BaseActivity() {
         page.addView(Ui.gap(this, 16))
 
         // --- The move in pictures ---
-        val pictures = Ui.card(this, radiusDp = 28)
+        val pictures = Ui.card(this, radiusDp = 20)
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         for ((index, picture) in Pictures.of(exercise.code).withIndex()) {
             val figure = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER_HORIZONTAL
-                background = Ui.rounded(this@ExerciseActivity, R.color.brand_tint, 18)
+                background = Ui.rounded(this@ExerciseActivity, R.color.brand_tint, 14)
                 setPadding(Ui.dp(this@ExerciseActivity, 8), Ui.dp(this@ExerciseActivity, 14), Ui.dp(this@ExerciseActivity, 8), Ui.dp(this@ExerciseActivity, 10))
             }
             figure.addView(ImageView(this).apply {
@@ -104,7 +104,7 @@ class ExerciseActivity : BaseActivity() {
         page.addView(Ui.gap(this, 12))
 
         // --- How it is done ---
-        val how = Ui.card(this, radiusDp = 28)
+        val how = Ui.card(this, radiusDp = 20)
         how.addView(Ui.label(this, tr("Qanday qilinadi"), 17f, heading = true))
         for ((index, step) in exercise.steps.withIndex()) {
             how.addView(Ui.gap(this, 12))
@@ -132,7 +132,7 @@ class ExerciseActivity : BaseActivity() {
         // --- How it is counted ---
         // A new key: the camera is the default for everyone, also where 0.9 kept "no camera".
         camera = hasCamera && prefs().getBoolean("count_camera_${exercise.code}", true)
-        val counted = Ui.card(this, radiusDp = 28)
+        val counted = Ui.card(this, radiusDp = 20)
         counted.addView(Ui.label(this, tr("Qanday sanaladi"), 15f, weight = 700))
         counted.addView(Ui.gap(this, 2))
         counted.addView(Ui.label(this, tr("Telefonni qoʻying, «Boshlash» ni bosing va kameradan 2–3 metr uzoqlashing."), 13f, R.color.text_second))

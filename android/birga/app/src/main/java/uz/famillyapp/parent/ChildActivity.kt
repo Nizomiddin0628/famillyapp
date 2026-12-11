@@ -142,12 +142,12 @@ class ChildActivity : Screen() {
      * map (0.10), and what the parent sets: goals, weight and height (for the calories).
      */
     private fun health(person: JSONObject?, tasks: JSONArray, name: String, info: JSONObject?): android.view.View {
-        val card = Ui.card(this, radiusDp = 28)
+        val card = Ui.card(this, radiusDp = 20)
         card.addView(Ui.label(this, tr("Sogʻlom hayot: bugun"), 18f, heading = true))
         card.addView(Ui.gap(this, 10))
         val tiles = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.HORIZONTAL }
         fun tile(label: String, value: String, under: String): android.view.View {
-            val box = Ui.card(this, R.color.teal_tint, 18)
+            val box = Ui.card(this, R.color.teal_tint, 14)
             box.setPadding(Ui.dp(this, 14), Ui.dp(this, 12), Ui.dp(this, 14), Ui.dp(this, 12))
             box.addView(text(label, 13f, R.color.text, 600))
             box.addView(Ui.label(this, value, 20f, heading = true))
@@ -166,7 +166,7 @@ class ChildActivity : Screen() {
         card.addView(tiles)
         if (person != null) {
             card.addView(Ui.gap(this, 10))
-            val burnt = Ui.card(this, R.color.saffron_tint, 18)
+            val burnt = Ui.card(this, R.color.saffron_tint, 14)
             burnt.setPadding(Ui.dp(this, 14), Ui.dp(this, 12), Ui.dp(this, 14), Ui.dp(this, 12))
             burnt.addView(text(tr("Bugun sarfladi: {0} kkal", uz.famillyapp.health.Format.number(person.optInt("kcal_today"))), 16f, R.color.saffron_text, 700))
             burnt.addView(text(
@@ -355,7 +355,7 @@ class ChildActivity : Screen() {
         // --- Screen time, limit and lock ---
         val rule = view.rule
         val usage = view.usage
-        val time = Ui.card(this, radiusDp = 28)
+        val time = Ui.card(this, radiusDp = 20)
         time.addView(text(tr("Bugungi ekran vaqti"), 14f, R.color.text_second, 600))
         time.addView(Ui.label(this, Texts.minutes(usage?.optInt("total_seconds") ?: 0), 30f, heading = true))
         val apps = usage?.optJSONArray("apps") ?: JSONArray()

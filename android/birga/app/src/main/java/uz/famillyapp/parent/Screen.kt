@@ -255,10 +255,10 @@ abstract class Screen : BaseActivity() {
             val button = ImageView(this).apply {
                 setImageResource(R.drawable.ic_back)
                 scaleType = ImageView.ScaleType.CENTER
-                background = Ui.rounded(this@Screen, R.color.card, 22)
+                background = Ui.rounded(this@Screen, R.color.card, 16)
                 contentDescription = tr("Orqaga")
             }
-            Ui.tap(button, 22) { finish() }
+            Ui.tap(button, 16) { finish() }
             row.addView(button, LinearLayout.LayoutParams(Ui.dp(this, 44), Ui.dp(this, 44)))
             row.addView(View(this), LinearLayout.LayoutParams(Ui.dp(this, 12), 1))
         }

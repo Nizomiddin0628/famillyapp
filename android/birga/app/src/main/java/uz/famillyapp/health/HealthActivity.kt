@@ -79,10 +79,10 @@ class HealthActivity : BaseActivity() {
             val back = ImageView(this).apply {
                 setImageResource(R.drawable.ic_back)
                 scaleType = ImageView.ScaleType.CENTER
-                background = Ui.rounded(this@HealthActivity, R.color.card, 22)
+                background = Ui.rounded(this@HealthActivity, R.color.card, 16)
                 contentDescription = tr("Orqaga")
             }
-            Ui.tap(back, 22) { finish() }
+            Ui.tap(back, 16) { finish() }
             head.addView(back, LinearLayout.LayoutParams(Ui.dp(this, 44), Ui.dp(this, 44)))
             head.addView(View(this), LinearLayout.LayoutParams(Ui.dp(this, 12), 1))
         }
@@ -190,7 +190,7 @@ class HealthActivity : BaseActivity() {
     }
 
     private fun stepsCard(mine: JSONObject?): View {
-        val card = Ui.card(this, radiusDp = 28)
+        val card = Ui.card(this, radiusDp = 20)
         val steps = maxOf(Steps.today(this), mine?.optInt("steps_today") ?: 0)
         val goal = mine?.optInt("steps_goal")?.takeIf { it > 0 } ?: if (child) 6000 else 8000
         val row = LinearLayout(this).apply {
@@ -233,7 +233,7 @@ class HealthActivity : BaseActivity() {
             card.addView(Ui.gap(this, 14))
             val tiles = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
             fun tile(label: String, value: String, tint: Int, color: Int): View {
-                val box = Ui.card(this, tint, 18)
+                val box = Ui.card(this, tint, 14)
                 box.setPadding(Ui.dp(this, 12), Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10))
                 box.addView(Ui.label(this, label, 12f, color, weight = 600))
                 box.addView(Ui.label(this, value, 17f, heading = true))
@@ -269,7 +269,7 @@ class HealthActivity : BaseActivity() {
 
     /** Today's run on the map (when there was one) and the way to the days' history. */
     private fun todayCard(mine: JSONObject?, today: JSONObject?): View {
-        val card = Ui.card(this, radiusDp = 28)
+        val card = Ui.card(this, radiusDp = 20)
         card.addView(Ui.label(this, tr("Bugungi yoʻlim"), 17f, heading = true))
         card.addView(Ui.gap(this, 10))
         val routes = HealthSync.routes(today)
@@ -346,7 +346,7 @@ class HealthActivity : BaseActivity() {
 
     /** The exercises a parent gave as tasks: the phone counts them and hands them in itself. */
     private fun morningCard(tasks: List<TaskItem>): View {
-        val card = Ui.card(this, radiusDp = 28)
+        val card = Ui.card(this, radiusDp = 20)
         val done = tasks.count { it.status == "approved" || it.status == "pending" }
         val head = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -382,7 +382,7 @@ class HealthActivity : BaseActivity() {
     }
 
     private fun exercisesCard(): View {
-        val card = Ui.card(this, radiusDp = 28)
+        val card = Ui.card(this, radiusDp = 20)
         card.addView(Ui.label(this, if (child) tr("Boshqa mashqlar") else tr("Mashqlar"), 17f, heading = true))
         card.addView(Ui.label(this, tr("Oʻzing uchun: mashqni tanla, kamera koʻrib sanaydi va qanday qilishni koʻrsatadi."), 14f, R.color.text_second))
         card.addView(Ui.gap(this, 6))
@@ -396,7 +396,7 @@ class HealthActivity : BaseActivity() {
 
     /** Walking and running with the map: two buttons, or "Ochish" while one is going on. */
     private fun moveCard(mine: JSONObject?): View {
-        val card = Ui.card(this, R.color.teal, 28)
+        val card = Ui.card(this, R.color.teal, 20)
         card.addView(Ui.label(this, tr("Yurish va yugurish"), 18f, R.color.on_saffron, heading = true))
         val today = mine?.optInt("run_m_today") ?: 0
         val walked = mine?.optInt("walk_gps_m_today") ?: 0
@@ -446,7 +446,7 @@ class HealthActivity : BaseActivity() {
     }
 
     private fun weekCard(week: JSONArray): View {
-        val card = Ui.card(this, radiusDp = 28)
+        val card = Ui.card(this, radiusDp = 20)
         val days = (0 until week.length()).map { week.getJSONObject(it) }
         val total = days.sumOf { it.optInt("steps") }
         val head = LinearLayout(this).apply {
@@ -462,7 +462,7 @@ class HealthActivity : BaseActivity() {
     }
 
     private fun tableCard(people: JSONArray, mineId: String): View {
-        val card = Ui.card(this, radiusDp = 28)
+        val card = Ui.card(this, radiusDp = 20)
         val head = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL

@@ -69,7 +69,7 @@ class InboxActivity : Screen() {
             line.addView(end)
             card.addView(line)
             card.contentDescription = row.optString("child") + ". " + last + if (count > 0) tr(". {0} ta yangi", count) else ""
-            Ui.tap(card, 22) {
+            Ui.tap(card, 16) {
                 open(ThreadActivity::class.java, "enrollment" to row.optString("enrollment"), "title" to row.optString("child"), "role" to "teacher")
             }
             page.addView(card)

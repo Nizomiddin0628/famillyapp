@@ -125,7 +125,7 @@ class HistoryActivity : BaseActivity() {
         val metres = days.sumOf { it.optInt("walk_m") + it.optInt("run_m") }
         val kcal = days.sumOf { it.optInt("kcal") }
 
-        val summary = Ui.card(this, radiusDp = 28)
+        val summary = Ui.card(this, radiusDp = 20)
         if (days.isNotEmpty()) {
             summary.addView(Ui.label(this, "${Days.short(days.first().optString("date"))} – ${Days.short(days.last().optString("date"))}", 14f, R.color.text_second, weight = 600))
             summary.addView(Ui.gap(this, 10))
@@ -157,7 +157,7 @@ class HistoryActivity : BaseActivity() {
         body.addView(summary)
         body.addView(Ui.gap(this, 12))
 
-        val list = Ui.card(this, radiusDp = 28)
+        val list = Ui.card(this, radiusDp = 20)
         if (span == 365) {
             list.addView(Ui.label(this, tr("Oylar"), 16f, weight = 700))
             for (month in Days.monthRows(days).reversed()) list.addView(row(month.first, month.second, "", null))
@@ -223,10 +223,10 @@ object Days {
         val back = ImageView(activity).apply {
             setImageResource(R.drawable.ic_back)
             scaleType = ImageView.ScaleType.CENTER
-            background = Ui.rounded(activity, R.color.card, 22)
+            background = Ui.rounded(activity, R.color.card, 16)
             contentDescription = tr("Orqaga")
         }
-        Ui.tap(back, 22) { activity.finish() }
+        Ui.tap(back, 16) { activity.finish() }
         head.addView(back, LinearLayout.LayoutParams(Ui.dp(activity, 44), Ui.dp(activity, 44)))
         head.addView(View(activity), LinearLayout.LayoutParams(Ui.dp(activity, 12), 1))
         head.addView(Ui.label(activity, title, 21f, heading = true), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))

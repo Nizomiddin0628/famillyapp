@@ -159,7 +159,7 @@ class DevActivity : Screen() {
                 val card = Ui.card(this)
                 card.addView(text(DevAccounts.shown(phone), 16f, R.color.text, 600))
                 card.addView(text(if (phone == myPhone) tr("Hozir shu hisobdasiz") else tr("Shu hisobga qaytish"), 14f, R.color.text_second))
-                Ui.tap(card, 22) { become(phone) }
+                Ui.tap(card, 16) { become(phone) }
                 page.addView(card)
                 gap(10)
             }
@@ -237,7 +237,7 @@ class DevActivity : Screen() {
 
     /** This phone is not a child's yet: a button for every child of the family. */
     private fun connectCard(family: JSONObject?) {
-        val card = Ui.card(this, R.color.saffron_tint, 28)
+        val card = Ui.card(this, R.color.saffron_tint, 20)
         card.addView(Ui.label(this, tr("Bola"), 20f, heading = true, weight = 600))
         card.addView(Ui.gap(this, 4))
         val children = family?.optJSONArray("children")
@@ -360,7 +360,7 @@ class DevActivity : Screen() {
 
     /** A big coloured card, as on the start screen. */
     private fun choice(title: String, line: String, surface: Int, ink: Int, onPick: () -> Unit): LinearLayout {
-        val card = Ui.card(this, surface, 28)
+        val card = Ui.card(this, surface, 20)
         card.setPadding(Ui.dp(this, 22), Ui.dp(this, 20), Ui.dp(this, 22), Ui.dp(this, 20))
         val head = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -372,7 +372,7 @@ class DevActivity : Screen() {
         card.addView(Ui.gap(this, 4))
         card.addView(Ui.label(this, line, 15f, ink))
         card.contentDescription = "$title. $line"
-        Ui.tap(card, 28, onDark = surface == R.color.brand) { onPick() }
+        Ui.tap(card, 20, onDark = surface == R.color.brand) { onPick() }
         return card
     }
 }

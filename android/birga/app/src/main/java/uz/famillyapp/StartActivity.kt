@@ -126,7 +126,7 @@ class StartActivity : BaseActivity() {
 
     /** A big coloured card: who, and in one line what they get. */
     private fun choice(title: String, line: String, surface: Int, ink: Int, onPick: () -> Unit): LinearLayout {
-        val card = Ui.card(this, surface, 28)
+        val card = Ui.card(this, surface, 20)
         card.setPadding(Ui.dp(this, 22), Ui.dp(this, 20), Ui.dp(this, 22), Ui.dp(this, 20))
         val head = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -138,7 +138,7 @@ class StartActivity : BaseActivity() {
         card.addView(Ui.gap(this, 4))
         card.addView(Ui.label(this, line, 15f, ink))
         card.contentDescription = "$title. $line"
-        Ui.tap(card, 28, onDark = surface == R.color.brand) { onPick() }
+        Ui.tap(card, 20, onDark = surface == R.color.brand) { onPick() }
         return card
     }
 

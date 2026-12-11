@@ -21,8 +21,10 @@ import android.widget.ScrollView
 import android.widget.TextView
 
 /**
- * The look of the app, from design v2: Unbounded for headings and big numbers, Onest for text,
- * the colours in res/values/colors.xml, cards with 22 dp corners and buttons with 16 dp corners.
+ * The look of the app, design v3 (dizayn tozalash): one font, Onest, for headings, numbers and
+ * text; the colours in res/values/colors.xml; cards with 16 dp corners (20 for the main card of a
+ * screen) and buttons with 12 dp corners. v2 had Unbounded for headings and rounder corners
+ * everywhere, which made the app look like every generated template.
  * Screens are built in code, without layouts or libraries.
  */
 object Ui {
@@ -30,10 +32,13 @@ object Ui {
 
     fun dp(context: Context, value: Int): Int = (value * context.resources.displayMetrics.density).toInt()
 
-    /** Both fonts are variable: one file holds every weight. [heading] = Unbounded, otherwise Onest. */
+    /**
+     * Onest is variable: one file holds every weight. [heading] no longer picks another font
+     * (Unbounded until v2); a heading is Onest at a heavier weight, so the screens read as one voice.
+     */
     @Synchronized
     fun typeface(context: Context, heading: Boolean, weight: Int): Typeface {
-        val file = if (heading) "unbounded.ttf" else "onest.ttf"
+        val file = "onest.ttf"
         val key = "$file:$weight"
         fonts[key]?.let { return it }
         val made = try {
@@ -45,7 +50,7 @@ object Ui {
         return made
     }
 
-    /** A piece of text. [heading] = Unbounded (weight 700 unless given), otherwise Onest. */
+    /** A piece of text. [heading] = weight 700 unless given, with slightly tighter letters. */
     fun label(
         context: Context,
         value: CharSequence,
@@ -58,6 +63,7 @@ object Ui {
         setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
         setTextColor(context.getColor(color))
         typeface = typeface(context, heading, if (weight != 0) weight else if (heading) 700 else 400)
+        if (heading) letterSpacing = -0.01f
         setLineSpacing(0f, 1.15f)
     }
 
@@ -92,8 +98,8 @@ object Ui {
         view.setOnClickListener { onClick() }
     }
 
-    /** A card: white (or its dark twin), 22 dp corners. [radiusDp] 28 for the main card of a screen. */
-    fun card(context: Context, color: Int = R.color.card, radiusDp: Int = 22): LinearLayout =
+    /** A card: white (or its dark twin), 16 dp corners. [radiusDp] 20 for the main card of a screen. */
+    fun card(context: Context, color: Int = R.color.card, radiusDp: Int = 16): LinearLayout =
         LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             background = rounded(context, color, radiusDp)
@@ -106,8 +112,8 @@ object Ui {
             gravity = Gravity.CENTER
             minHeight = dp(context, 52)
             setPadding(dp(context, 20), dp(context, 8), dp(context, 20), dp(context, 8))
-            background = rounded(context, if (primary) R.color.brand else R.color.brand_tint, 16)
-            tap(this, 16, onDark = primary, onClick = onClick)
+            background = rounded(context, if (primary) R.color.brand else R.color.brand_tint, 12)
+            tap(this, 12, onDark = primary, onClick = onClick)
         }
 
     /** A button that is waiting for the server: dimmed and not tappable, with [text] on it. */

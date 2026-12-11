@@ -59,7 +59,7 @@ class PlanActivity : Screen() {
         val code = plan.optString("code")
         val premium = code == "premium"
         val mine = code == current
-        val card = Ui.card(this, if (premium) R.color.brand else R.color.card, 28)
+        val card = Ui.card(this, if (premium) R.color.brand else R.color.card, 20)
         val ink = if (premium) R.color.on_brand else R.color.text
         val soft = if (premium) R.color.on_brand_soft else R.color.text_second
         card.addView(row(

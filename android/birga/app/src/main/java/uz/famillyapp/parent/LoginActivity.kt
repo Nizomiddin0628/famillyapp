@@ -98,7 +98,7 @@ class LoginActivity : Screen() {
         gap(24)
 
         // --- Step 1: the phone number ---
-        phoneCard = Ui.card(this, radiusDp = 28)
+        phoneCard = Ui.card(this, radiusDp = 20)
         phoneCard.addView(text(tr("Telefon raqami"), 14f, R.color.text_second, 600))
         phoneCard.addView(Ui.gap(this, 6))
         // +998 stands beside the field, not inside it: nothing to delete by mistake or to type in front of.
@@ -133,7 +133,7 @@ class LoginActivity : Screen() {
         gap(14)
 
         // --- Step 2: the code ---
-        codeCard = Ui.card(this, radiusDp = 28).apply { visibility = View.GONE }
+        codeCard = Ui.card(this, radiusDp = 20).apply { visibility = View.GONE }
         codeCard.addView(Ui.label(this, tr("Kodni yozing"), 20f, heading = true))
         codeCard.addView(Ui.gap(this, 4))
         sentLine = text("", 14f, R.color.text_second)
@@ -186,7 +186,7 @@ class LoginActivity : Screen() {
         page.addView(codeCard)
 
         // --- Step 3: the name, for a new account ---
-        nameCard = Ui.card(this, radiusDp = 28).apply { visibility = View.GONE }
+        nameCard = Ui.card(this, radiusDp = 20).apply { visibility = View.GONE }
         nameCard.addView(Ui.label(this, tr("Sizni qanday chaqiraylik?"), 20f, heading = true))
         nameCard.addView(Ui.gap(this, 4))
         nameCard.addView(text(tr("Ismingizni oilangizdagi boshqa kattalar va bolangiz koʻradi."), 14f, R.color.text_second))

@@ -784,7 +784,7 @@ Oila uchun ilova: vazifa, ragʻbat va ishonch orqali bolaning telefondagi vaqtin
 Qanday maʼlumot yigʻiladi va saqlanadi	What data is collected and kept
 Shriftlar	Fonts
 Telefon	Phone
-Unbounded va Onest: SIL Open Font License 1.1	Unbounded and Onest: SIL Open Font License 1.1
+Onest: SIL Open Font License 1.1	Onest: SIL Open Font License 1.1
 Versiya {0}	Version {0}
 {0} {1} · Android {2}	{0} {1} · Android {2}
 Doim ochiq	Always open
@@ -969,13 +969,10 @@ Boshlash	Start
 Bugun vazifa yoʻq	No tasks today
 Bugun {0} ekran vaqti	{0} of screen time today
 Ekran vaqti	Screen time
-Emlash, shifokor qabuli, dori jadvali	Vaccinations, doctor visits, medicine schedule
-Eslatmalar	Reminders
 Faqat ismi kerak	Only the name is needed
 Hali bola qoʻshilmagan	No child added yet
 Hozir qayerda, kun davomidagi yoʻl	Where now, the day's route
 Joylashuv	Location
-Keyingi bosqich	Next step
 Kod 8 ta belgidan iborat	The code has 8 characters
 Kunlik limit va qulf	Daily limit and lock
 Limitsiz	No limit
@@ -991,7 +988,6 @@ Ota-onalar uchun darslar	Lessons for parents
 QR kod yoki 6 raqamli kod bilan	With a QR code or a 6-digit code
 Qadam, mashq, yugurish: butun oila	Steps, exercises, running: the whole family
 Qaysi bola?	Which child?
-Qisqa darslar: tarbiya va ekran vaqti	Short lessons: upbringing and screen time
 Qoʻshilish	Join
 Qoʻshish	Add
 Qulflangan: {0} gacha	Locked: until {0}
@@ -1025,7 +1021,6 @@ tugadi	ended
 {0} qadamdan {1} tasi bajarildi	{1} of {0} {0|step|steps} done
 {0} qoʻshildi. Endi uning telefonini ulang.	{0} was added. Now connect their phone.
 {0}, bajarildi	{0}, done
-{0}. {1}. Tez orada	{0}. {1}. Coming soon
 22:00 dan 07:00 gacha faqat SOS keladi	From 22:00 to 07:00 only SOS comes through
 30 daqiqa aloqa boʻlmasa va qaytganda	If there is no contact for 30 minutes, and when it comes back
 Bildirishnomalar	Notifications

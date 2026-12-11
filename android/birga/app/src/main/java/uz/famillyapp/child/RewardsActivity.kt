@@ -24,7 +24,7 @@ class RewardsActivity : BaseActivity() {
         page.addView(Ui.label(this, tr("Ballar va sovgʻalar"), 24f, heading = true))
         page.addView(Ui.gap(this, 16))
 
-        val card = Ui.card(this, R.color.saffron_tint, radiusDp = 28)
+        val card = Ui.card(this, R.color.saffron_tint, radiusDp = 20)
         card.addView(Ui.label(this, tr("Ballaring"), 14f, R.color.text_second, weight = 500))
         balance = Ui.label(this, "0", 44f, heading = true)
         card.addView(balance)

@@ -63,7 +63,7 @@ class PairActivity : BaseActivity() {
         codeBox.addView(Ui.gap(this, 10))
         codeBox.addView(Ui.label(this, tr("Ota-onaning telefonida Birga ilovasini oching, bolani tanlab «Telefon ulash»ni bosing. Chiqqan QR kodni shu telefonning kamerasi bilan oʻqing yoki 6 raqamli kodni shu yerga yozing."), 16f, R.color.text_second))
         codeBox.addView(Ui.gap(this, 20))
-        val card = Ui.card(this, radiusDp = 28)
+        val card = Ui.card(this, radiusDp = 20)
         codeField = EditText(this).apply {
             inputType = InputType.TYPE_CLASS_NUMBER
             filters = arrayOf(InputFilter.LengthFilter(6))
@@ -109,7 +109,7 @@ class PairActivity : BaseActivity() {
         waitBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         waitBox.addView(Ui.label(this, tr("Tasdiq kutilmoqda"), 24f, heading = true))
         waitBox.addView(Ui.gap(this, 10))
-        val waitCard = Ui.card(this, R.color.brand_tint, radiusDp = 28)
+        val waitCard = Ui.card(this, R.color.brand_tint, radiusDp = 20)
         waitCard.addView(Ui.label(this, tr("Ota-onaning telefonida «{0} ulanmoqchi» degan xabar chiqadi. Uni tasdiqlang, shunda bu telefon ulanadi.", deviceName()), 16f))
         waitCard.addView(Ui.gap(this, 8))
         waitCard.addView(Ui.label(this, tr("Tasdiqlash uchun 15 daqiqa vaqt bor."), 14f, R.color.text_second))

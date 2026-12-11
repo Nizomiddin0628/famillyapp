@@ -79,7 +79,7 @@ class TaskActivity : Screen() {
             gap(12)
         }
 
-        form = Ui.card(this, radiusDp = 28)
+        form = Ui.card(this, radiusDp = 20)
         form.addView(text(tr("Vazifa nomi"), 13f, R.color.text_second, 600))
         titleField = field(if (own) tr("Masalan, 20 daqiqa kitob oʻqish") else tr("Masalan, xonani yigʻish"))
         form.addView(titleField)

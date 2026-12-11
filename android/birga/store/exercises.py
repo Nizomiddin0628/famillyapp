@@ -16,7 +16,7 @@ import sys
 BRAND = "@color/brand"
 SAFFRON = "@color/saffron"
 GREY = "@color/text_second"
-SVG = {BRAND: "#2B45D9", SAFFRON: "#FFB01F", GREY: "#5C6278"}
+SVG = {BRAND: "#22408A", SAFFRON: "#E8A317", GREY: "#5E636E"}
 
 LIMB = 6.5
 TORSO = 10
@@ -396,7 +396,7 @@ def preview(pics):
     w, h = 300, 230
     cols = 3
     rows = (len(names) + cols - 1) // cols
-    parts = [f'<rect width="{cols * w}" height="{rows * h}" fill="#EEF0FB"/>']
+    parts = [f'<rect width="{cols * w}" height="{rows * h}" fill="#F4F4F1"/>']
     for i, name in enumerate(names):
         x, y = (i % cols) * w, (i // cols) * h
         parts.append(f'<rect x="{x + 10}" y="{y + 10}" width="{w - 20}" height="{h - 20}" rx="18" fill="#DDE3FF"/>')

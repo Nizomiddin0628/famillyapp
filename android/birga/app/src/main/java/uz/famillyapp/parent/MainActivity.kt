@@ -28,7 +28,8 @@ import org.json.JSONObject
  *
  * A new family's home screen has little to show, so it also says what to do and what there is:
  * "Boshlash" (the first steps, until all are done), "Nima qila olasiz" (the app's parts, one tap
- * away instead of inside the child's card) and "Tez orada" (what comes after the pilot).
+ * away instead of inside the child's card). The "Tez orada" card (parts not built yet) is gone in
+ * design v3: a home screen shows what the family can do now, not promises.
  */
 class MainActivity : Screen() {
     private val handler = Handler(Looper.getMainLooper())
@@ -200,7 +201,7 @@ class MainActivity : Screen() {
         val pending = overview.optInt("pending_reviews")
         if (pending > 0) {
             val card = Ui.card(this, R.color.saffron_tint)
-            Ui.tap(card, 22) { open(ReviewActivity::class.java, "family" to id, "parent" to role) }
+            Ui.tap(card, 16) { open(ReviewActivity::class.java, "family" to id, "parent" to role) }
             card.addView(text(tr("Tekshirish kutmoqda: {0}", pending), 17f, R.color.text, 700))
             card.addView(text(if (parent) tr("Bolalar topshirgan vazifalar. Tasdiqlasangiz ball va bonus daqiqa beriladi  ›") else tr("Bolalar topshirgan vazifalar: ota-ona tekshiradi  ›"), 14f, R.color.text_second))
             page.addView(card)
@@ -209,7 +210,7 @@ class MainActivity : Screen() {
         val unseen = overview.optInt("unseen_alerts")
         if (unseen > 0) {
             val card = Ui.card(this, R.color.card)
-            Ui.tap(card, 22) { open(AlertsActivity::class.java, "family" to id, "parent" to role, "phones" to phones) }
+            Ui.tap(card, 16) { open(AlertsActivity::class.java, "family" to id, "parent" to role, "phones" to phones) }
             card.addView(text(tr("Yangi ogohlantirish: {0}", unseen), 17f, R.color.danger, 700))
             card.addView(text(tr("SOS, jim qolgan telefon yoki oʻchirilgan himoya  ›"), 14f, R.color.text_second))
             page.addView(card)
@@ -231,7 +232,7 @@ class MainActivity : Screen() {
             gap(12)
         }
         if (children.length() == 0) {
-            val empty = Ui.card(this, radiusDp = 28)
+            val empty = Ui.card(this, radiusDp = 20)
             empty.addView(text(tr("Hali bola qoʻshilmagan"), 17f, weight = 700))
             empty.addView(text(tr("Bolani qoʻshing va uning telefonini ulang: shunda vazifa, ekran vaqti va joylashuv shu yerda koʻrinadi."), 14f, R.color.text_second))
             page.addView(empty)
@@ -243,8 +244,6 @@ class MainActivity : Screen() {
             section(tr("Nima qila olasiz"))
             parts(children, id, parent)
         }
-        gap(12)
-        page.addView(soon())
         devEntry()
     }
 
@@ -278,7 +277,7 @@ class MainActivity : Screen() {
         val done = steps.count { it.isDone }
         if (done == steps.size) return null
 
-        val card = Ui.card(this, radiusDp = 28)
+        val card = Ui.card(this, radiusDp = 20)
         val head = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -408,7 +407,7 @@ class MainActivity : Screen() {
         }
     }
 
-    /** An icon in a tinted, rounded square: the same on the tiles and in "Tez orada". */
+    /** An icon in a tinted, rounded square, on the tiles of "Nima qila olasiz". */
     private fun iconBox(icon: Int, tint: Int, ink: Int, sizeDp: Int): ImageView = ImageView(this).apply {
         setImageResource(icon)
         imageTintList = ColorStateList.valueOf(getColor(ink))
@@ -427,44 +426,7 @@ class MainActivity : Screen() {
         card.addView(text(name, 15f, weight = 700))
         card.addView(text(hint, 13f, R.color.text_second))
         card.contentDescription = "$name. $hint"
-        Ui.tap(card, 22) { onTap() }
-        return card
-    }
-
-    // --- "Tez orada": what comes after the pilot -------------------------------------------------
-
-    /** The parts of the big idea that are not built yet: named, so a family sees where the app is going. */
-    private fun soon(): View {
-        val card = Ui.card(this)
-        val head = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        head.addView(text(tr("Tez orada"), 15f, weight = 700), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        head.addView(chip(tr("Keyingi bosqich"), getColor(R.color.bg), getColor(R.color.text_second)))
-        card.addView(head)
-        card.addView(Ui.gap(this, 4))
-        val coming = listOf(
-            Triple(tr("Ota-onalar uchun darslar"), tr("Qisqa darslar: tarbiya va ekran vaqti"), R.drawable.ic_book),
-            Triple(tr("Eslatmalar"), tr("Emlash, shifokor qabuli, dori jadvali"), R.drawable.ic_bell),
-        )
-        for ((name, hint, icon) in coming) {
-            val row = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                minimumHeight = Ui.dp(this@MainActivity, 52)
-                contentDescription = tr("{0}. {1}. Tez orada", name, hint)
-            }
-            row.addView(iconBox(icon, R.color.bg, R.color.text_second, 36), LinearLayout.LayoutParams(Ui.dp(this, 36), Ui.dp(this, 36)))
-            val words = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                setPadding(Ui.dp(this@MainActivity, 12), 0, 0, 0)
-            }
-            words.addView(text(name, 15f, weight = 600))
-            words.addView(text(hint, 13f, R.color.text_second))
-            row.addView(words, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-            card.addView(row)
-        }
+        Ui.tap(card, 16) { onTap() }
         return card
     }
 
@@ -479,7 +441,7 @@ class MainActivity : Screen() {
             "guardian" -> tr("buvi-bobo (faqat koʻradi)")
             else -> tr("oilasiz hisob")
         }
-        val bar = Ui.card(this, R.color.violet_tint, 18)
+        val bar = Ui.card(this, R.color.violet_tint, 14)
         bar.setPadding(Ui.dp(this, 16), Ui.dp(this, 12), Ui.dp(this, 16), Ui.dp(this, 12))
         val line = row(
             text(tr("Sinov rejimi: hozir {0}. Almashtirish", who), 14f, R.color.text, 600).also {
@@ -488,7 +450,7 @@ class MainActivity : Screen() {
             text("›", 22f, R.color.text, 600),
         )
         bar.addView(line)
-        Ui.tap(bar, 18) { open(uz.famillyapp.DevActivity::class.java) }
+        Ui.tap(bar, 14) { open(uz.famillyapp.DevActivity::class.java) }
         page.addView(bar)
         gap(12)
     }
@@ -520,8 +482,8 @@ class MainActivity : Screen() {
         // White on the blue card; the dark ink on teal and saffron, where white cannot be read.
         val ink = getColor(if (surface == R.color.brand) R.color.on_brand else R.color.on_saffron)
         val faint = (ink and 0x00FFFFFF) or 0x2E000000
-        val card = Ui.card(this, surface, 28)
-        Ui.tap(card, 28, onDark = surface == R.color.brand) {
+        val card = Ui.card(this, surface, 20)
+        Ui.tap(card, 20, onDark = surface == R.color.brand) {
             open(ChildActivity::class.java, "child" to child.optString("id"), "family" to family, "parent" to role, "phones" to phones, "plan" to plan)
         }
 
@@ -615,7 +577,7 @@ class MainActivity : Screen() {
 
     /** First start: make a family (with the first child), or join one with an invite code. */
     private fun noFamily() {
-        val card = Ui.card(this, radiusDp = 28)
+        val card = Ui.card(this, radiusDp = 20)
         card.addView(Ui.label(this, tr("Oila yarating"), 20f, heading = true))
         card.addView(Ui.gap(this, 4))
         card.addView(text(tr("Vazifa, sovgʻa va qoidalar oilaga tegishli. Ikkinchi ota-ona va buvi-bobo keyin taklif kodi bilan qoʻshiladi."), 14f, R.color.text_second))
@@ -650,7 +612,7 @@ class MainActivity : Screen() {
         })
         page.addView(card)
         gap(14)
-        val join = Ui.card(this, R.color.brand_tint, 28)
+        val join = Ui.card(this, R.color.brand_tint, 20)
         join.addView(text(tr("Taklif kodingiz bormi?"), 17f, weight = 700))
         join.addView(text(tr("Oilangizdagi ota-ona bergan 8 belgili kod."), 14f, R.color.text_second))
         join.addView(Ui.gap(this, 10))

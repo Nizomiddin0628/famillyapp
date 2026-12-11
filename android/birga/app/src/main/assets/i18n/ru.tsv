@@ -784,7 +784,7 @@ Oila uchun ilova: vazifa, ragʻbat va ishonch orqali bolaning telefondagi vaqtin
 Qanday maʼlumot yigʻiladi va saqlanadi	Какие данные собираются и хранятся
 Shriftlar	Шрифты
 Telefon	Телефон
-Unbounded va Onest: SIL Open Font License 1.1	Unbounded и Onest: SIL Open Font License 1.1
+Onest: SIL Open Font License 1.1	Onest: SIL Open Font License 1.1
 Versiya {0}	Версия {0}
 {0} {1} · Android {2}	{0} {1} · Android {2}
 Doim ochiq	Всегда открыто
@@ -969,13 +969,10 @@ Boshlash	Начать
 Bugun vazifa yoʻq	Сегодня заданий нет
 Bugun {0} ekran vaqti	Сегодня {0} экранного времени
 Ekran vaqti	Экранное время
-Emlash, shifokor qabuli, dori jadvali	Прививки, приём у врача, график лекарств
-Eslatmalar	Напоминания
 Faqat ismi kerak	Нужно только имя
 Hali bola qoʻshilmagan	Ребёнок ещё не добавлен
 Hozir qayerda, kun davomidagi yoʻl	Где сейчас, путь за день
 Joylashuv	Местоположение
-Keyingi bosqich	Следующий шаг
 Kod 8 ta belgidan iborat	Код состоит из 8 символов
 Kunlik limit va qulf	Дневной лимит и блокировка
 Limitsiz	Без лимита
@@ -991,7 +988,6 @@ Ota-onalar uchun darslar	Уроки для родителей
 QR kod yoki 6 raqamli kod bilan	По QR-коду или 6-значному коду
 Qadam, mashq, yugurish: butun oila	Шаги, упражнения, бег: вся семья
 Qaysi bola?	Какой ребёнок?
-Qisqa darslar: tarbiya va ekran vaqti	Короткие уроки: воспитание и экранное время
 Qoʻshilish	Присоединиться
 Qoʻshish	Добавить
 Qulflangan: {0} gacha	Заблокирован: до {0}
@@ -1025,7 +1021,6 @@ tugadi	закончилось
 {0} qadamdan {1} tasi bajarildi	Выполнено {1} из {0} шагов
 {0} qoʻshildi. Endi uning telefonini ulang.	{0} добавлен(а). Теперь подключите его (её) телефон.
 {0}, bajarildi	{0}, выполнено
-{0}. {1}. Tez orada	{0}. {1}. Скоро
 22:00 dan 07:00 gacha faqat SOS keladi	С 22:00 до 07:00 приходит только SOS
 30 daqiqa aloqa boʻlmasa va qaytganda	Если нет связи 30 минут и когда она вернулась
 Bildirishnomalar	Уведомления

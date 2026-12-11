@@ -53,7 +53,7 @@ class AccountActivity : Screen() {
         letter = me.optString("full_name").trim().ifEmpty { "?" }
 
         // --- The avatar and its colour ---
-        val look = Ui.card(this, radiusDp = 28)
+        val look = Ui.card(this, radiusDp = 20)
         look.gravity = Gravity.CENTER_HORIZONTAL
         picture = LinearLayout(this).apply { gravity = Gravity.CENTER }
         look.addView(picture)

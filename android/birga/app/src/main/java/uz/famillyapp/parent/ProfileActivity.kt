@@ -62,7 +62,7 @@ class ProfileActivity : Screen() {
 
         // --- Who ---
         val name = me.optString("full_name").trim().ifEmpty { tr("Ismingizni yozing") }
-        val who = Ui.card(this, radiusDp = 28)
+        val who = Ui.card(this, radiusDp = 20)
         val words = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         words.addView(Ui.label(this, name, 18f, heading = true))
         words.addView(text(phone(me.optString("phone")), 14f, R.color.text_second))
@@ -91,7 +91,7 @@ class ProfileActivity : Screen() {
         })
         top.addView(edit, LinearLayout.LayoutParams(Ui.dp(this, 44), Ui.dp(this, 44)))
         who.addView(top)
-        Ui.tap(who, 28) { open(AccountActivity::class.java) }
+        Ui.tap(who, 20) { open(AccountActivity::class.java) }
         page.addView(who)
         gap(12)
 
@@ -191,7 +191,7 @@ class ProfileActivity : Screen() {
         card.addView(more, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
             leftMargin = Ui.dp(this@ProfileActivity, 12)
         })
-        Ui.tap(card, 22, onDark = true) { open(PlanActivity::class.java, "family" to family, "plan" to code) }
+        Ui.tap(card, 16, onDark = true) { open(PlanActivity::class.java, "family" to family, "plan" to code) }
         return card
     }
 

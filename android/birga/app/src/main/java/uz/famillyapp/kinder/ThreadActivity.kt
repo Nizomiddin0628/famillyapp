@@ -82,7 +82,7 @@ class ThreadActivity : Screen() {
         }
         if (!canWrite) return
         gap(10)
-        val box = Ui.card(this, radiusDp = 28)
+        val box = Ui.card(this, radiusDp = 20)
         val message = longField(tr("Xabar"))
         box.addView(message)
         box.addView(Ui.gap(this, 10))

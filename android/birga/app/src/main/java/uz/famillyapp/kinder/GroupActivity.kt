@@ -65,7 +65,7 @@ class GroupActivity : Screen() {
 
         // The code.
         val code = group.optString("code")
-        val card = Ui.card(this, R.color.brand, 28)
+        val card = Ui.card(this, R.color.brand, 20)
         card.addView(Ui.label(this, tr("Ota-onalar uchun guruh kodi"), 14f, R.color.on_brand_soft, weight = 600))
         card.addView(Ui.label(this, code.chunked(3).joinToString(" "), 36f, R.color.on_brand, heading = true).apply { letterSpacing = 0.1f })
         card.addView(Ui.label(this, tr("Ota-ona: Birga → bola → «Bogʻcha va maktab» → «Guruh kodi bilan». Soʻrovni siz tasdiqlaysiz."), 13f, R.color.on_brand_soft))

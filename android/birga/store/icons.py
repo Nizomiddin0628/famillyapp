@@ -38,6 +38,7 @@ def rect(x1, y1, x2, y2, r):
 
 # name: (where it is used, [(kind, path data)]). kind: "soft" (the 22 % fill), "line" (stroke), "dot" (solid fill).
 HOUSE = "M4.5,10.2 L12,3.8 L19.5,10.2 V18.5 A2,2 0 0,1 17.5,20.5 H6.5 A2,2 0 0,1 4.5,18.5 Z"
+DROP = "M12,3.6 C9.6,7.2 6.2,10.6 6.2,14.4 A5.8,5.8 0 0,0 17.8,14.4 C17.8,10.6 14.4,7.2 12,3.6 Z"
 HEART = "M12,20 C7.5,17.2 3.5,13.6 3.5,9.2 A4.6,4.6 0 0,1 12,6.6 A4.6,4.6 0 0,1 20.5,9.2 C20.5,13.6 16.5,17.2 12,20 Z"
 PIN = "M12,21 C8.5,17.6 5,13.8 5,9.8 A7,7 0 0,1 19,9.8 C19,13.8 15.5,17.6 12,21 Z"
 BELL = "M6,16.2 V11 A6,6 0 0,1 18,11 V16.2 L19.6,18 H4.4 Z"
@@ -124,6 +125,11 @@ ICONS = {
         ("soft", "M12,6.6 C14,5.1 16.8,4.6 20.5,4.9 V17.9 C16.8,17.6 14,18.1 12,19.6 Z"),
         ("line", "M12,6.6 C10,5.1 7.2,4.6 3.5,4.9 V17.9 C7.2,17.6 10,18.1 12,19.6 C14,18.1 16.8,17.6 20.5,17.9 V4.9 C16.8,4.6 14,5.1 12,6.6 Z"),
         ("line", "M12,6.6 V19.6"),
+    ]),
+    "ic_drop": ("A task about washing and tidiness (gigiyena): a drop of water.", [
+        ("soft", DROP),
+        ("line", DROP),
+        ("line", "M9.4,14.2 A2.8,2.8 0 0,0 11.6,16.8"),
     ]),
     "ic_heart": ("Sogʻlom hayot: a heart with a pulse.", [
         ("soft", HEART),
@@ -245,7 +251,7 @@ def drawable(name):
             f'    android:viewportWidth="24"\n    android:viewportHeight="24">\n{body}\n</vector>\n')
 
 
-def svg(name, color="#121735"):
+def svg(name, color="#16181D"):
     """The same icon as SVG paths (for the preview and the design canvas)."""
     out = []
     for kind in ORDER:
@@ -266,16 +272,16 @@ def preview():
     names = list(ICONS)
     cols, cell = 7, 150
     rows = (len(names) + cols - 1) // cols
-    parts = [f'<rect width="{cols * cell}" height="{rows * cell}" fill="#EEF0FB"/>']
+    parts = [f'<rect width="{cols * cell}" height="{rows * cell}" fill="#F4F4F1"/>']
     for i, name in enumerate(names):
         x, y = (i % cols) * cell, (i // cols) * cell
         parts.append(f'<rect x="{x + 8}" y="{y + 8}" width="{cell - 16}" height="{cell - 16}" rx="18" fill="#FFFFFF"/>')
         parts.append(f'<g transform="translate({x + 35},{y + 16}) scale(3.4)">{svg(name)}</g>')
-        parts.append(f'<rect x="{x + 22}" y="{y + 102}" width="40" height="40" rx="12" fill="#DDE3FF"/>')
-        parts.append(f'<g transform="translate({x + 31},{y + 111}) scale(0.917)">{svg(name, "#2B45D9")}</g>')
-        parts.append(f'<rect x="{x + 72}" y="{y + 102}" width="40" height="40" rx="12" fill="#161A36"/>')
-        parts.append(f'<g transform="translate({x + 81},{y + 111}) scale(0.917)">{svg(name, "#F2F3FB")}</g>')
-        parts.append(f'<text x="{x + cell - 14}" y="{y + 30}" font-family="sans-serif" font-size="11" fill="#5C6278" text-anchor="end">{name[3:]}</text>')
+        parts.append(f'<rect x="{x + 22}" y="{y + 102}" width="40" height="40" rx="12" fill="#E3E8F4"/>')
+        parts.append(f'<g transform="translate({x + 31},{y + 111}) scale(0.917)">{svg(name, "#22408A")}</g>')
+        parts.append(f'<rect x="{x + 72}" y="{y + 102}" width="40" height="40" rx="12" fill="#1A1C21"/>')
+        parts.append(f'<g transform="translate({x + 81},{y + 111}) scale(0.917)">{svg(name, "#EDEDEA")}</g>')
+        parts.append(f'<text x="{x + cell - 14}" y="{y + 30}" font-family="sans-serif" font-size="11" fill="#5E636E" text-anchor="end">{name[3:]}</text>')
     return f'<svg xmlns="http://www.w3.org/2000/svg" width="{cols * cell}" height="{rows * cell}">{"".join(parts)}</svg>'
 
 
