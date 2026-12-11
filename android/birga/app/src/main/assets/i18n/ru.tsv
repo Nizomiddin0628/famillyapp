@@ -1430,3 +1430,73 @@ Ota-onang hali sayt yoki video qoʻshmagan.	Родители пока не до�
 Ota-onangdan Birga ilovasida qoʻshib berishini soʻra.	Попроси родителей добавить их в приложении Birga.
 Saytlar	Сайты
 Videolar	Видео
+Dori va shifokor	Лекарства и врач
+Bola dorini ichmadi, shifokor qabuli yoki emlash yaqinlashdi	Ребёнок не принял лекарство, скоро приём у врача или прививка
+Dori, shifokor va emlash	Лекарства, врач и прививки
+{0} telefoni har bir dori vaqtida eslatadi. Belgilanmasa, yarim soatdan keyin sizga xabar keladi.	Телефон {0} напоминает в каждое время приёма. Если не отмечено, через полчаса придёт уведомление вам.
+Bugun dori yoʻq.	Сегодня лекарств нет.
+Berildi, {0}	Дали, {0}
+Ichdi, {0} · telefonda belgiladi	Принял(а), {0} · отметил(а) на телефоне
+Hali ichilmagan. Bergan boʻlsangiz, bosib belgilang.	Ещё не принято. Если вы дали, нажмите, чтобы отметить.
+Vaqti kelmagan	Время ещё не пришло
+{0}, soat {1}: berildi deb belgilansinmi?	{0}, в {1}: отметить как данное?
+Berildi	Дали
+Belgilandi	Отмечено
+Dorilar	Лекарства
+Hali dori yoʻq	Лекарств пока нет
+Dori, uning miqdori va ichish vaqtlarini qoʻshing. Bola telefoni har vaqtda eslatadi.	Добавьте лекарство, дозу и время приёма. Телефон ребёнка напомнит в каждое время.
+toʻxtatilgan	остановлено
+tugagan	закончилось
+muddatsiz	без срока
+Dori qoʻshish	Добавить лекарство
+Yana boshlash	Возобновить
+Toʻxtatish	Остановить
+{0} va uning tarixi oʻchirilsinmi? Tarixni saqlash uchun «Toʻxtatish»ni tanlang.	Удалить {0} и его историю? Чтобы сохранить историю, выберите «Остановить».
+Dori nomi	Название лекарства
+Miqdori, masalan 1 tabletka yoki 5 ml	Доза, например 1 таблетка или 5 мл
+Necha kun? Boʻsh qolsa, toʻxtatguningizcha	Сколько дней? Пусто — пока не остановите
+Izoh, masalan ovqatdan keyin	Заметка, например после еды
+{0} ni olib tashlash	Убрать {0}
++ vaqt	+ время
+Ichish vaqtlari	Время приёма
+Yangi dori	Новое лекарство
+Dorini oʻzgartirish	Изменить лекарство
+Dori nomini yozing	Напишите название лекарства
+Dori qoʻshildi. {0} telefoniga bir necha daqiqada yetadi.	Лекарство добавлено. На телефон {0} оно придёт через несколько минут.
+Shifokor qabuli va emlash	Приём у врача и прививки
+Rejada qabul yoʻq	Приёмов не запланировано
+Qoʻshsangiz, bir kun va bir soat oldin sizga, kechqurun va bir soat oldin bolaga eslatiladi.	Если добавите, вам напомним за день и за час, ребёнку — накануне вечером и за час.
+Boʻldimi? Bosib belgilang.	Состоялось? Нажмите, чтобы отметить.
+Emlash: {0}	Прививка: {0}
+Shifokor qabulini qoʻshish	Добавить приём у врача
+Emlash qoʻshish	Добавить прививку
+{0}, soat {1}	{0}, в {1}
+Boʻldi deb belgilash	Отметить как состоявшееся
+Vaqtini oʻzgartirish	Изменить время
+Qanday emlash, masalan qizamiq	Какая прививка, например корь
+Qaysi shifokor, masalan tish shifokori	Какой врач, например стоматолог
+Qayerda, masalan 3-poliklinika	Где, например поликлиника №3
+Emlash	Прививка
+Shifokor qabuli	Приём у врача
+Kuni va vaqti	День и время
+Nomini yozing	Напишите название
+Qoʻshildi. Eslatmalar oʻz vaqtida keladi.	Добавлено. Напоминания придут вовремя.
+Tarix	История
+{0} tadan {1} tasi ichildi	Принято {1} из {0}
+Ichilmagan: {0}	Не принято: {0}
+Dori vaqtida ichilmadi, qabul yoki emlash yaqinlashdi	Лекарство не принято вовремя, скоро приём или прививка
+Dorilar juda koʻp. Tugaganlarini toʻxtating.	Слишком много лекарств. Остановите законченные.
+Qabullar juda koʻp. Boʻlganlarini belgilang.	Слишком много приёмов. Отметьте состоявшиеся.
+Bu dori shu vaqtda ichilmaydi.	Это лекарство не принимают в это время.
+Faqat bugungi va oxirgi ikki kungi dorilarni belgilash mumkin.	Отметить можно только сегодняшние и за последние два дня.
+Dori ichish vaqti, shifokor qabuli va emlash	Время лекарства, приём у врача и прививки
+Dorini ichishni unutmang	Не забудь выпить лекарство
+Dori ichish vaqti	Время лекарства
+Ichdim	Выпил(а)
+Shifokor: {0}	Врач: {0}
+Bir soatdan keyin, soat {0}	Через час, в {0}
+Ertaga soat {0}	Завтра в {0}
+Dorilar va shifokor	Лекарства и врач
+Ichildi	Принято
+Vaqti oʻtdi, ichib, belgilang	Время прошло: выпей и отметь
+Hali vaqti kelmadi	Время ещё не пришло

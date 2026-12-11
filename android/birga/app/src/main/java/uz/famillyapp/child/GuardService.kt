@@ -178,6 +178,18 @@ class GuardService : Service() {
         }
     }
 
+    /** Medicine and visit reminders: every half minute, screen on or off (the alarm covers deep sleep). */
+    private val care = object : Runnable {
+        override fun run() {
+            try {
+                CareReminders.check(this@GuardService)
+            } catch (e: Exception) {
+                Journal.add(this@GuardService, "ERROR", "care check failed: ${e.javaClass.simpleName}")
+            }
+            workHandler.postDelayed(this, Config.CARE_EVERY_MS)
+        }
+    }
+
     private val alive = object : Runnable {
         override fun run() {
             Journal.add(this@GuardService, "ALIVE", "session=$session")
@@ -221,6 +233,7 @@ class GuardService : Service() {
             reloadRules = true
             workHandler.post { prepare() }
             workHandler.post(alive)
+            workHandler.post(care)
             workHandler.post(look)
             HeartbeatReceiver.schedule(this)
             Sync.all(this)

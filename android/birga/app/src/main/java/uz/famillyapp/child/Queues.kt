@@ -8,13 +8,14 @@ import java.io.File
 
 /**
  * What the phone still has to send, kept in files so nothing is lost when there is no internet,
- * the app is closed or the phone restarts: task hand-ins, locations, SOS presses and screen time.
+ * the app is closed or the phone restarts: task hand-ins, locations, SOS presses, doses taken and screen time.
  * Each queue is a JSON array in the app's private folder.
  */
 object Queues {
     const val SUBMISSIONS = "queue-submissions.json"
     const val LOCATIONS = "queue-locations.json"
     const val SOS = "queue-sos.json"
+    const val DOSES = "queue-doses.json" // "Ichdim" presses (CareReminders)
 
     /** At most this many locations wait (about a week of points every 10 minutes); the oldest go first. */
     private const val MAX_LOCATIONS = 1000
@@ -71,7 +72,7 @@ object Queues {
     fun size(context: Context, name: String): Int = items(context, name).size
 
     fun clearAll(context: Context) = synchronized(lock) {
-        for (name in listOf(SUBMISSIONS, LOCATIONS, SOS, uz.famillyapp.health.HealthSync.CHILD_QUEUE)) file(context, name).delete()
+        for (name in listOf(SUBMISSIONS, LOCATIONS, SOS, DOSES, uz.famillyapp.health.HealthSync.CHILD_QUEUE)) file(context, name).delete()
         Photos.deleteAll(context)
     }
 

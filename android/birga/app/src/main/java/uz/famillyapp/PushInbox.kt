@@ -30,6 +30,7 @@ object PushInbox {
     const val CHANNEL_TASKS = "tasks"
     const val CHANNEL_ALERTS = "alerts"
     const val CHANNEL_KINDER = "kinder"
+    const val CHANNEL_HEALTH = "health"
 
     private val worker = Executors.newSingleThreadExecutor()
     private fun prefs(context: Context) = context.applicationContext.getSharedPreferences("push", Context.MODE_PRIVATE)
@@ -51,6 +52,9 @@ object PushInbox {
         })
         manager.createNotificationChannel(NotificationChannel(CHANNEL_KINDER, tr("Bogʻcha va maktab"), NotificationManager.IMPORTANCE_DEFAULT).apply {
             description = tr("Tarbiyachining javobi, keldi va olib ketildi, eʼlonlar")
+        })
+        manager.createNotificationChannel(NotificationChannel(CHANNEL_HEALTH, tr("Dori va shifokor"), NotificationManager.IMPORTANCE_HIGH).apply {
+            description = tr("Bola dorini ichmadi, shifokor qabuli yoki emlash yaqinlashdi")
         })
     }
 
@@ -107,6 +111,7 @@ object PushInbox {
                 val what = data["what"].orEmpty().split(',')
                 if ("rules" in what) Sync.rules(context)
                 if ("tasks" in what || "rewards" in what) Sync.lists(context)
+                if ("care" in what) Sync.care(context)
             }
             "locate_now" -> Sync.locate(context)
             // The server's own answer decides: a phone it no longer knows goes back to pairing.

@@ -37,6 +37,16 @@ object Sync {
             appsNow(app)
             flushNow(app)
             listsNow(app)
+            careNow(app)
+        }
+    }
+
+    /** Medicines and doctor's visits (a push said they changed, or the home screen opened). */
+    fun care(context: Context) {
+        val app = context.applicationContext
+        worker.execute {
+            dosesNow(app)
+            careNow(app)
         }
     }
 
@@ -291,6 +301,7 @@ object Sync {
         submissionsNow(context)
         locationsNow(context)
         usageNow(context)
+        dosesNow(context)
         uz.famillyapp.health.HealthSync.flushNow(context, uz.famillyapp.health.HealthSync.CHILD)
     }
 
@@ -302,6 +313,33 @@ object Sync {
         val rewards = Api.call("GET", "device/rewards/", token)
         if (!seen(context, rewards)) return
         if (rewards.status == 200 && rewards.json != null) Store.setString(context, Store.REWARDS, rewards.json.toString())
+    }
+
+    private fun careNow(context: Context) {
+        val token = activeToken(context) ?: return
+        val reply = Api.call("GET", "device/care/", token)
+        if (!seen(context, reply)) return
+        if (reply.status == 200 && reply.json != null) {
+            Store.setString(context, Store.CARE, reply.json.toString())
+            CareReminders.check(context)
+        }
+    }
+
+    /** "Ichdim" presses. Sent, or refused for good (the dose was removed, or it is too old): either way done. */
+    private fun dosesNow(context: Context) {
+        val token = activeToken(context) ?: return
+        for (item in Queues.items(context, Queues.DOSES)) {
+            val body = JSONObject()
+                .put("medicine", item.optString("medicine"))
+                .put("date", item.optString("date"))
+                .put("time", item.optString("time"))
+                .put("taken_at", item.optString("taken_at"))
+            val reply = Api.call("POST", "device/doses/", token, body)
+            if (!seen(context, reply)) return
+            if (!reply.ok && reply.status !in 400..499) return
+            if (!reply.ok) Journal.add(context, "ERROR", "dose refused ${reply.status} ${reply.code}")
+            Queues.remove(context, Queues.DOSES, setOf(item.optString("id")))
+        }
     }
 
     /** Hand-ins: first the photo (POST device/photos/), then the task itself with the photo's key. */
@@ -456,6 +494,7 @@ object Sync {
         Store.clearPairing(context)
         Queues.clearAll(context)
         HeartbeatReceiver.cancel(context)
+        CareReceiver.cancel(context)
         GuardService.stop(context)
     }
 

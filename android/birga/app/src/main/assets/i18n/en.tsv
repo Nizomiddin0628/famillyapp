@@ -1430,3 +1430,73 @@ Ota-onang hali sayt yoki video qoʻshmagan.	Your parents haven't added any sites
 Ota-onangdan Birga ilovasida qoʻshib berishini soʻra.	Ask your parents to add some in the Birga app.
 Saytlar	Sites
 Videolar	Videos
+Dori va shifokor	Medicines and doctor
+Bola dorini ichmadi, shifokor qabuli yoki emlash yaqinlashdi	A medicine was not taken, a doctor’s visit or vaccine is coming up
+Dori, shifokor va emlash	Medicines, doctor and vaccines
+{0} telefoni har bir dori vaqtida eslatadi. Belgilanmasa, yarim soatdan keyin sizga xabar keladi.	{0}’s phone reminds at every dose time. If it is not marked, you are told half an hour later.
+Bugun dori yoʻq.	No medicines today.
+Berildi, {0}	Given, {0}
+Ichdi, {0} · telefonda belgiladi	Taken, {0} · marked on the phone
+Hali ichilmagan. Bergan boʻlsangiz, bosib belgilang.	Not taken yet. If you gave it, tap to mark it.
+Vaqti kelmagan	Not time yet
+{0}, soat {1}: berildi deb belgilansinmi?	{0} at {1}: mark it as given?
+Berildi	Given
+Belgilandi	Marked
+Dorilar	Medicines
+Hali dori yoʻq	No medicines yet
+Dori, uning miqdori va ichish vaqtlarini qoʻshing. Bola telefoni har vaqtda eslatadi.	Add a medicine, its dose and times. The child’s phone reminds at each time.
+toʻxtatilgan	stopped
+tugagan	finished
+muddatsiz	no end date
+Dori qoʻshish	Add a medicine
+Yana boshlash	Start again
+Toʻxtatish	Stop
+{0} va uning tarixi oʻchirilsinmi? Tarixni saqlash uchun «Toʻxtatish»ni tanlang.	Delete {0} and its history? To keep the history, choose «Stop».
+Dori nomi	Medicine name
+Miqdori, masalan 1 tabletka yoki 5 ml	Dose, e.g. 1 tablet or 5 ml
+Necha kun? Boʻsh qolsa, toʻxtatguningizcha	How many days? Empty = until you stop it
+Izoh, masalan ovqatdan keyin	Note, e.g. after a meal
+{0} ni olib tashlash	Remove {0}
++ vaqt	+ time
+Ichish vaqtlari	Times to take it
+Yangi dori	New medicine
+Dorini oʻzgartirish	Change the medicine
+Dori nomini yozing	Write the medicine’s name
+Dori qoʻshildi. {0} telefoniga bir necha daqiqada yetadi.	Medicine added. It reaches {0}’s phone in a few minutes.
+Shifokor qabuli va emlash	Doctor’s visits and vaccines
+Rejada qabul yoʻq	No visits planned
+Qoʻshsangiz, bir kun va bir soat oldin sizga, kechqurun va bir soat oldin bolaga eslatiladi.	Add one and you are reminded a day and an hour before; the child the evening before and an hour before.
+Boʻldimi? Bosib belgilang.	Did it happen? Tap to mark it.
+Emlash: {0}	Vaccine: {0}
+Shifokor qabulini qoʻshish	Add a doctor’s visit
+Emlash qoʻshish	Add a vaccine
+{0}, soat {1}	{0} at {1}
+Boʻldi deb belgilash	Mark as done
+Vaqtini oʻzgartirish	Change the time
+Qanday emlash, masalan qizamiq	Which vaccine, e.g. measles
+Qaysi shifokor, masalan tish shifokori	Which doctor, e.g. dentist
+Qayerda, masalan 3-poliklinika	Where, e.g. Clinic 3
+Emlash	Vaccine
+Shifokor qabuli	Doctor’s visit
+Kuni va vaqti	Day and time
+Nomini yozing	Write its name
+Qoʻshildi. Eslatmalar oʻz vaqtida keladi.	Added. The reminders will come on time.
+Tarix	History
+{0} tadan {1} tasi ichildi	{1} of {0} taken
+Ichilmagan: {0}	Not taken: {0}
+Dori vaqtida ichilmadi, qabul yoki emlash yaqinlashdi	A medicine was not taken on time, a visit or vaccine is coming up
+Dorilar juda koʻp. Tugaganlarini toʻxtating.	Too many medicines. Stop the finished ones.
+Qabullar juda koʻp. Boʻlganlarini belgilang.	Too many visits. Mark the ones that happened.
+Bu dori shu vaqtda ichilmaydi.	This medicine is not taken at that time.
+Faqat bugungi va oxirgi ikki kungi dorilarni belgilash mumkin.	Only today’s and the last two days’ doses can be marked.
+Dori ichish vaqti, shifokor qabuli va emlash	Medicine time, doctor’s visits and vaccines
+Dorini ichishni unutmang	Don’t forget your medicine
+Dori ichish vaqti	Time for your medicine
+Ichdim	I took it
+Shifokor: {0}	Doctor: {0}
+Bir soatdan keyin, soat {0}	In an hour, at {0}
+Ertaga soat {0}	Tomorrow at {0}
+Dorilar va shifokor	Medicines and doctor
+Ichildi	Taken
+Vaqti oʻtdi, ichib, belgilang	Time has passed: take it and mark it
+Hali vaqti kelmadi	Not time yet

@@ -61,6 +61,10 @@ class MainActivity : BaseActivity() {
     private lateinit var webCard: LinearLayout
     private lateinit var webLine: TextView
     private lateinit var webGap: View
+    private lateinit var careCard: LinearLayout
+    private lateinit var careBox: LinearLayout
+    private lateinit var careGap: View
+    private var shownCare = ""
     private var shownLists = ""
     private var listsAskedAt = 0L
     private var sosBusy = false
@@ -103,6 +107,30 @@ class MainActivity : BaseActivity() {
         time.addView(bonusView)
         page.addView(time)
         page.addView(Ui.gap(this, 12))
+
+        // --- Today's medicines and the next doctor's visits (Dori, shifokor va emlash) ---
+        careCard = Ui.card(this, radiusDp = 20)
+        val careHead = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        careHead.addView(ImageView(this).apply {
+            setImageResource(R.drawable.ic_pill)
+            imageTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.text))
+            val inset = Ui.dp(this@MainActivity, 9)
+            setPadding(inset, inset, inset, inset)
+            background = Ui.rounded(this@MainActivity, R.color.rose_tint, 12)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }, LinearLayout.LayoutParams(Ui.dp(this, 40), Ui.dp(this, 40)))
+        careHead.addView(Ui.label(this, tr("Dorilar va shifokor"), 17f, weight = 600), LinearLayout.LayoutParams(
+            0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f,
+        ).apply { leftMargin = Ui.dp(this@MainActivity, 12) })
+        careCard.addView(careHead)
+        careBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        careCard.addView(careBox)
+        page.addView(careCard)
+        careGap = Ui.gap(this, 12)
+        page.addView(careGap)
 
         // --- The sites and videos the parents allow (Birga's safe internet) ---
         webCard = Ui.card(this, radiusDp = 20)
@@ -292,8 +320,59 @@ class MainActivity : BaseActivity() {
         if (listsAskedAt == 0L || uptime - listsAskedAt >= Config.LISTS_EVERY_MS) {
             listsAskedAt = uptime
             Sync.lists(this) { runOnUiThread { showLists() } }
+            Sync.care(this)
         }
         showLists()
+        showCare()
+    }
+
+    /** Today's doses with an "Ichdim" button, and the visits of the coming week. Drawn again only when something changed. */
+    private fun showCare() {
+        val now = CareReminders.now()
+        val zone = CareReminders.zone(this)
+        val doses = CareReminders.today(this)
+        val visits = Care.soon(CareReminders.visits(this), now)
+        // A dose can be marked from an hour before its time; the minute decides when that starts.
+        val key = doses.joinToString { "${it.key}${it.taken}${it.late}" } + visits.joinToString { "${it.id}${it.at}" } + (now / 60_000L)
+        if (key == shownCare) return
+        shownCare = key
+        val show = doses.isNotEmpty() || visits.isNotEmpty()
+        careCard.visibility = if (show) View.VISIBLE else View.GONE
+        careGap.visibility = careCard.visibility
+        careBox.removeAllViews()
+        for (dose in doses) {
+            careBox.addView(Ui.gap(this, 12))
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
+            val words = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+            val what = listOf(dose.medicine.name, dose.medicine.dose).filter { it.isNotBlank() }.joinToString(", ")
+            words.addView(Ui.label(this, "${dose.time}  $what", 16f, weight = 600))
+            val state = when {
+                dose.taken -> tr("Ichildi") to R.color.teal
+                dose.late -> tr("Vaqti oʻtdi, ichib, belgilang") to R.color.danger
+                else -> (dose.medicine.note.ifBlank { tr("Hali vaqti kelmadi") }) to R.color.text_second
+            }
+            words.addView(Ui.label(this, state.first, 14f, state.second))
+            row.addView(words, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            val time = java.time.ZonedDateTime.of(java.time.LocalDate.parse(dose.date), java.time.LocalTime.parse(dose.time), zone).toInstant().toEpochMilli()
+            if (!dose.taken && time - now <= Care.HOUR_MS) {
+                row.addView(Ui.button(this, tr("Ichdim")) {
+                    CareReminders.take(this, dose.medicine.id, dose.date, dose.time)
+                    shownCare = ""
+                    showCare()
+                })
+            }
+            careBox.addView(row)
+        }
+        val day = SimpleDateFormat("dd.MM HH:mm", Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone(zone) }
+        for (visit in visits) {
+            careBox.addView(Ui.gap(this, 12))
+            val title = if (visit.kind == "vaccine") tr("Emlash: {0}", visit.title) else tr("Shifokor: {0}", visit.title)
+            careBox.addView(Ui.label(this, title, 16f, weight = 600))
+            careBox.addView(Ui.label(this, listOf(day.format(Date(visit.at)), visit.place).filter { it.isNotBlank() }.joinToString(" · "), 14f, R.color.text_second))
+        }
     }
 
     // --- Tasks and points ------------------------------------------------------------------------

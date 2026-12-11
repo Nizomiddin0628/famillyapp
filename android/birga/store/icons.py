@@ -131,6 +131,11 @@ ICONS = {
         ("line", DROP),
         ("line", "M9.4,14.2 A2.8,2.8 0 0,0 11.6,16.8"),
     ]),
+    "ic_pill": ("Dori, shifokor va emlash: a capsule.", [
+        ("soft", "M10.13,18.53 L14.33,14.33 L9.67,9.67 L5.47,13.87 A3.3,3.3 0 0,0 10.13,18.53 Z"),
+        ("line", "M10.13,18.53 L18.53,10.13 A3.3,3.3 0 0,0 13.87,5.47 L5.47,13.87 A3.3,3.3 0 0,0 10.13,18.53 Z"),
+        ("line", "M9.67,9.67 L14.33,14.33"),
+    ]),
     "ic_heart": ("Sogʻlom hayot: a heart with a pulse.", [
         ("soft", HEART),
         ("line", HEART),

@@ -48,6 +48,10 @@ object Texts {
             "not_approved" -> tr("Tarbiyachi hali tasdiqlamagan.")
             "note_empty" -> tr("Xabarni toʻliq yozing.")
             "invalid_until" -> tr("Oxirgi kun bugun yoki keyinroq boʻlsin.")
+            "too_many_medicines" -> tr("Dorilar juda koʻp. Tugaganlarini toʻxtating.")
+            "too_many_appointments" -> tr("Qabullar juda koʻp. Boʻlganlarini belgilang.")
+            "no_such_dose" -> tr("Bu dori shu vaqtda ichilmaydi.")
+            "too_late" -> tr("Faqat bugungi va oxirgi ikki kungi dorilarni belgilash mumkin.")
             else -> if (reply.status >= 500) {
                 tr("Serverda nosozlik ({0}). Birozdan keyin urinib koʻring.", reply.status)
             } else {

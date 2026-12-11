@@ -185,6 +185,9 @@ object Store {
     const val PROTECTION_LOST = "protection_lost"
     const val SETUP_VERSION = "setup_version"
     const val TASKS = "tasks"
+    const val CARE = "care" // GET device/care/: medicines, taken doses, visits
+    const val CARE_TAKEN = "care_taken" // doses marked here, "medicine|date|time" a line, until the server has them
+    const val CARE_SHOWN = "care_shown" // reminders already shown, an id a line
     const val REWARDS = "rewards"
     const val USAGE_WAITING = "usage_waiting"
     const val LAST_PLACE_AT = "last_place_at"

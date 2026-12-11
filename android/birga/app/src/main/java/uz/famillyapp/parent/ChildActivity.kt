@@ -534,6 +534,10 @@ class ChildActivity : Screen() {
         page.addView(Ui.button(this, tr("Saytlar, YouTube va dars vaqti"), primary = false) {
             open(InternetActivity::class.java, "child" to child, "name" to name, role)
         })
+        gap(10)
+        page.addView(Ui.button(this, tr("Dori, shifokor va emlash"), primary = false) {
+            open(CareActivity::class.java, "child" to child, "name" to name, role)
+        })
         if (!parent) return
         gap(20)
         page.addView(text(tr("Bolani oʻchirish"), 15f, R.color.danger, 600).apply {
