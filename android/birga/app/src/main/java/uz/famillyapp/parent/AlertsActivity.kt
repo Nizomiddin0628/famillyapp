@@ -38,7 +38,7 @@ class AlertsActivity : Screen() {
                 val (title, color) = words(alert)
                 val card = Ui.card(this, if (alert.isNull("seen_at")) R.color.brand_tint else R.color.card)
                 card.addView(text(title, 16f, color, 700))
-                card.addView(text("${alert.optString("child_name")} · ${Texts.time(alert.optString("created_at"))}  ›", 14f, R.color.text_second))
+                card.addView(text("${alert.optString("child_name")} · ${Texts.time(alert.optString("created_at"))}", 14f, R.color.text_second))
                 // To the child's screen: the place of an SOS, the phone's last contact, the lock.
                 val child = alert.optString("child")
                 if (child.isNotEmpty() && child != "null") {

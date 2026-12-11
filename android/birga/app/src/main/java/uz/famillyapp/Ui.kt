@@ -67,6 +67,14 @@ object Ui {
         setLineSpacing(0f, 1.15f)
     }
 
+    /** The arrow at the end of a row or card that opens something: the icon, never a "›" in text. */
+    fun chevron(context: Context, color: Int = R.color.text_second, sizeDp: Int = 20): ImageView = ImageView(context).apply {
+        setImageResource(R.drawable.ic_chevron)
+        imageTintList = ColorStateList.valueOf(context.getColor(color))
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        layoutParams = LinearLayout.LayoutParams(dp(context, sizeDp), dp(context, sizeDp))
+    }
+
     fun rounded(context: Context, color: Int, radiusDp: Int): GradientDrawable = GradientDrawable().apply {
         cornerRadius = dp(context, radiusDp).toFloat()
         setColor(context.getColor(color))

@@ -133,7 +133,7 @@ class StartActivity : BaseActivity() {
             gravity = Gravity.CENTER_VERTICAL
         }
         head.addView(Ui.label(this, title, 20f, ink, heading = true, weight = 600), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        head.addView(Ui.label(this, "›", 28f, ink, weight = 600))
+        head.addView(Ui.chevron(this, ink, 24))
         card.addView(head)
         card.addView(Ui.gap(this, 4))
         card.addView(Ui.label(this, line, 15f, ink))

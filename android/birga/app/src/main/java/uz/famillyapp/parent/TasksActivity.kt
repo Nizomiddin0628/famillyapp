@@ -209,7 +209,7 @@ class TasksActivity : Screen() {
         }
         card.addView(text(details.joinToString(" · "), 13f, R.color.text_second))
         if (parent) {
-            card.addView(text(tr("Oʻzgartirish  ›"), 13f, R.color.brand, 600).apply { gravity = Gravity.END })
+            card.addView(text(tr("Oʻzgartirish"), 13f, R.color.brand, 600).apply { gravity = Gravity.END })
             Ui.tap(card, 16) {
                 open(TaskActivity::class.java, "mode" to "edit", "task" to task.toString(), "family" to family, "name" to name)
             }

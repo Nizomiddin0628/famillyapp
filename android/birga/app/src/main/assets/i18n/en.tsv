@@ -908,7 +908,6 @@ Oilaning yangi nomi	The family's new name
 Ota-ona qilish	Make a parent
 Taklif kodini yuborish	Send the invite code
 Taklif qilish	Invite
-Tariflarni koʻrish  ›	See the plans  ›
 Telegram hisobot, chiqish va hisob sozlamalari «Profil» boʻlimida.	The Telegram report, signing out and account settings are in «Profile».
 Yuborish	Send
 cheksiz	unlimited
@@ -962,8 +961,8 @@ Bola telefoni ulandi	The child's phone is connected
 Bola telefonini ulang	Connect the child's phone
 Bola yigʻgan ballini shunga almashtiradi	The child trades saved points for this
 Bolalar	Children
-Bolalar topshirgan vazifalar. Tasdiqlasangiz ball va bonus daqiqa beriladi  ›	Tasks handed in by the children. Approve them to give points and bonus minutes  ›
-Bolalar topshirgan vazifalar: ota-ona tekshiradi  ›	Tasks handed in by the children: parents review  ›
+Bolalar topshirgan vazifalar. Tasdiqlasangiz ball va bonus daqiqa beriladi	Tasks handed in by the children. Approve them to give points and bonus minutes
+Bolalar topshirgan vazifalar: ota-ona tekshiradi	Tasks handed in by the children: parents review
 Bolani qoʻshing va uning telefonini ulang: shunda vazifa, ekran vaqti va joylashuv shu yerda koʻrinadi.	Add a child and connect their phone: then tasks, screen time and location show here.
 Boshlash	Start
 Bugun vazifa yoʻq	No tasks today
@@ -991,7 +990,7 @@ Qaysi bola?	Which child?
 Qoʻshilish	Join
 Qoʻshish	Add
 Qulflangan: {0} gacha	Locked: until {0}
-SOS, jim qolgan telefon yoki oʻchirilgan himoya  ›	SOS, a silent phone or protection switched off  ›
+SOS, jim qolgan telefon yoki oʻchirilgan himoya	SOS, a silent phone or protection switched off
 Salom!	Hello!
 Salom, {0}!	Hello, {0}!
 Sinov rejimi: hozir {0}. Almashtirish	Test mode: now {0}. Switch
@@ -1208,7 +1207,6 @@ Dushanbadan yakshanbagacha: nechta vazifa bajarildi.	Monday to Sunday: how many 
 Haftalik maqsad	Weekly goal
 Hali vazifa berilmagan.	No tasks given yet.
 Mening vazifalarim	My tasks
-Oʻzgartirish  ›	Change  ›
 rasm bilan	with a photo
 vazifa yoʻq	no tasks
 {0} (siz)	{0} (you)

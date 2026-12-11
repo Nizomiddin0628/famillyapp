@@ -117,7 +117,7 @@ class MainActivity : BaseActivity() {
         nextRewardView = Ui.label(this, "", 15f)
         points.addView(nextRewardView)
         points.addView(Ui.gap(this, 6))
-        points.addView(Ui.label(this, tr("Sovgʻalarni koʻrish") + "  ›", 14f, R.color.brand, weight = 600))
+        points.addView(Ui.label(this, tr("Sovgʻalarni koʻrish"), 14f, R.color.brand, weight = 600))
         page.addView(points)
         page.addView(Ui.gap(this, 12))
 

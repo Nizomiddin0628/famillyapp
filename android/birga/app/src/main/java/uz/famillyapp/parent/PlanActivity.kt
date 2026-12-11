@@ -83,7 +83,20 @@ class PlanActivity : Screen() {
             if (history > 0) tr("Kun davomidagi yoʻl: {0} kun saqlanadi", history) else tr("Faqat oxirgi joylashuv"),
             tr("Vazifa, ball va sovgʻalar, ekran vaqti, ilovalarni yopish, SOS"),
         )) {
-            card.addView(Ui.label(this, "✓  $line", 14f, ink))
+            val item = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = android.view.Gravity.CENTER_VERTICAL
+                setPadding(0, Ui.dp(this@PlanActivity, 3), 0, Ui.dp(this@PlanActivity, 3))
+            }
+            item.addView(android.widget.ImageView(this).apply {
+                setImageResource(R.drawable.ic_check)
+                imageTintList = android.content.res.ColorStateList.valueOf(getColor(if (premium) R.color.on_brand else R.color.teal))
+                importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }, LinearLayout.LayoutParams(Ui.dp(this, 18), Ui.dp(this, 18)))
+            item.addView(Ui.label(this, line, 14f, ink), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                leftMargin = Ui.dp(this@PlanActivity, 10)
+            })
+            card.addView(item)
         }
         if (premium && !mine) {
             card.addView(Ui.gap(this, 14))

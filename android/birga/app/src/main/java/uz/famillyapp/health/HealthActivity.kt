@@ -325,8 +325,9 @@ class HealthActivity : BaseActivity() {
         words.addView(Ui.label(this, name, 16f, weight = 700))
         words.addView(Ui.label(this, line, 13f, R.color.text_second))
         row.addView(words, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        row.addView(Ui.label(this, state, if (state == "›") 22f else 14f, stateColor, weight = 700))
-        row.contentDescription = "$name. $line. ${if (state == "›") "" else state}"
+        // No state yet: the arrow that says the row opens the exercise.
+        row.addView(if (state.isEmpty()) Ui.chevron(this, stateColor) else Ui.label(this, state, 14f, stateColor, weight = 700))
+        row.contentDescription = if (state.isEmpty()) "$name. $line" else "$name. $line. $state"
         if (onTap != null) Ui.tap(row, 16) { onTap() }
         return row
     }
@@ -368,7 +369,7 @@ class HealthActivity : BaseActivity() {
                 "approved" -> tr("+{0} ball", task.pointsAwarded) to R.color.teal
                 "pending" -> tr("Tekshirilmoqda") to R.color.brand
                 "rejected" -> tr("Qaytarildi") to R.color.danger
-                else -> "›" to R.color.brand
+                else -> "" to R.color.brand
             }
             val canDo = task.status == null || task.status == "rejected"
             val line = tr("{0} {1} · +{2} ball", task.exerciseTarget, exercise.unit, task.points)
@@ -387,7 +388,7 @@ class HealthActivity : BaseActivity() {
         card.addView(Ui.label(this, tr("Oʻzing uchun: mashqni tanla, kamera koʻrib sanaydi va qanday qilishni koʻrsatadi."), 14f, R.color.text_second))
         card.addView(Ui.gap(this, 6))
         for (exercise in Exercises.all) {
-            card.addView(exerciseRow(exercise.code, exercise.name, "${exercise.defaultTarget} ${exercise.unit}", "›", R.color.brand, R.color.bg) {
+            card.addView(exerciseRow(exercise.code, exercise.name, "${exercise.defaultTarget} ${exercise.unit}", "", R.color.brand, R.color.bg) {
                 openExercise(exercise.code, exercise.defaultTarget, null)
             })
         }

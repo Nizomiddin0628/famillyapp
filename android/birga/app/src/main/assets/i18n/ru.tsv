@@ -908,7 +908,6 @@ Oilaning yangi nomi	Новое название семьи
 Ota-ona qilish	Сделать родителем
 Taklif kodini yuborish	Отправить код приглашения
 Taklif qilish	Пригласить
-Tariflarni koʻrish  ›	Посмотреть тарифы  ›
 Telegram hisobot, chiqish va hisob sozlamalari «Profil» boʻlimida.	Отчёт в Telegram, выход и настройки аккаунта — в разделе «Профиль».
 Yuborish	Отправить
 cheksiz	без ограничений
@@ -962,8 +961,8 @@ Bola telefoni ulandi	Телефон ребёнка подключён
 Bola telefonini ulang	Подключите телефон ребёнка
 Bola yigʻgan ballini shunga almashtiradi	Ребёнок меняет на это накопленные баллы
 Bolalar	Дети
-Bolalar topshirgan vazifalar. Tasdiqlasangiz ball va bonus daqiqa beriladi  ›	Задания, сданные детьми. Если подтвердите, начисляются баллы и бонусные минуты  ›
-Bolalar topshirgan vazifalar: ota-ona tekshiradi  ›	Задания, сданные детьми: проверяют родители  ›
+Bolalar topshirgan vazifalar. Tasdiqlasangiz ball va bonus daqiqa beriladi	Задания, сданные детьми. Если подтвердите, начисляются баллы и бонусные минуты
+Bolalar topshirgan vazifalar: ota-ona tekshiradi	Задания, сданные детьми: проверяют родители
 Bolani qoʻshing va uning telefonini ulang: shunda vazifa, ekran vaqti va joylashuv shu yerda koʻrinadi.	Добавьте ребёнка и подключите его телефон: тогда задания, экранное время и местоположение будут видны здесь.
 Boshlash	Начать
 Bugun vazifa yoʻq	Сегодня заданий нет
@@ -991,7 +990,7 @@ Qaysi bola?	Какой ребёнок?
 Qoʻshilish	Присоединиться
 Qoʻshish	Добавить
 Qulflangan: {0} gacha	Заблокирован: до {0}
-SOS, jim qolgan telefon yoki oʻchirilgan himoya  ›	SOS, замолчавший телефон или выключенная защита  ›
+SOS, jim qolgan telefon yoki oʻchirilgan himoya	SOS, замолчавший телефон или выключенная защита
 Salom!	Здравствуйте!
 Salom, {0}!	Здравствуйте, {0}!
 Sinov rejimi: hozir {0}. Almashtirish	Тестовый режим: сейчас {0}. Сменить
@@ -1208,7 +1207,6 @@ Dushanbadan yakshanbagacha: nechta vazifa bajarildi.	С понедельника
 Haftalik maqsad	Цель на неделю
 Hali vazifa berilmagan.	Заданий ещё не дано.
 Mening vazifalarim	Мои задания
-Oʻzgartirish  ›	Изменить  ›
 rasm bilan	с фото
 vazifa yoʻq	нет заданий
 {0} (siz)	{0} (вы)

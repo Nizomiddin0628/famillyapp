@@ -92,7 +92,7 @@ class FamilyActivity : Screen() {
             planCard.addView(text(tr("{0} bola · {1} katta · bolaga {2} telefon", count("children"), count("adults"), count("devices_per_child")), 14f, R.color.text_second))
         }
         planCard.addView(Ui.gap(this, 8))
-        planCard.addView(text(tr("Tariflarni koʻrish  ›"), 14f, R.color.brand, 600))
+        planCard.addView(text(tr("Tariflarni koʻrish"), 14f, R.color.brand, 600))
         Ui.tap(planCard, 16) { open(PlanActivity::class.java, "family" to family, "plan" to plan?.optString("code").orEmpty()) }
         page.addView(planCard)
         gap(14)
