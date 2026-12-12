@@ -194,6 +194,7 @@ object Store {
     const val WORDS = "words" // GET device/words/: on or off, today's points and today's words
     const val WORDS_DONE = "words_done" // words answered here today, until the server has the answers: {"day": "...", "ids": [...]}
     const val LANGUAGES = "languages" // GET device/languages/: on or off, the languages, today's points, the lessons done
+    const val DIARY = "diary" // GET device/diary/: subjects, the week, homework and marks
     const val USAGE_WAITING = "usage_waiting"
     const val LAST_PLACE_AT = "last_place_at"
     const val LAST_PLACE_TIME = "last_place_time"

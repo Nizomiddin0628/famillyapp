@@ -41,6 +41,17 @@ object Sync {
             gamesNow(app)
             wordsNow(app)
             languagesNow(app)
+            diaryNow(app)
+        }
+    }
+
+    /** Kundalik: what was written down or ticked off here, then the diary. [then] runs afterwards. */
+    fun diary(context: Context, then: (() -> Unit)? = null) {
+        val app = context.applicationContext
+        worker.execute {
+            diaryNotesNow(app)
+            diaryNow(app)
+            then?.invoke()
         }
     }
 
@@ -338,6 +349,7 @@ object Sync {
         roundsNow(context)
         reviewsNow(context)
         lessonsNow(context)
+        diaryNotesNow(context)
         uz.famillyapp.health.HealthSync.flushNow(context, uz.famillyapp.health.HealthSync.CHILD)
     }
 
@@ -424,6 +436,33 @@ object Sync {
             if (!reply.ok) Journal.add(context, "ERROR", "lesson refused ${reply.status} ${reply.code}")
             if (reply.ok && reply.json != null) LangBook.counted(context, reply.json)
             Queues.remove(context, Queues.LANGUAGES, setOf(item.optString("id")))
+        }
+    }
+
+    private fun diaryNow(context: Context) {
+        val token = activeToken(context) ?: return
+        val reply = Api.call("GET", "device/diary/", token)
+        if (!seen(context, reply)) return
+        if (reply.status == 200 && reply.json != null) DiaryBook.server(context, reply.json)
+    }
+
+    /** Homework and marks written down here, homework ticked off. Sent, or refused for good: either way done. */
+    private fun diaryNotesNow(context: Context) {
+        val token = activeToken(context) ?: return
+        for (item in Queues.items(context, Queues.DIARY)) {
+            val (path, keys) = when (item.optString("kind")) {
+                DiaryBook.HOMEWORK -> "device/diary/homework/" to listOf("id", "subject", "due_date", "text")
+                DiaryBook.DONE -> "device/diary/homework/done/" to listOf("homework", "done")
+                else -> "device/diary/grades/" to listOf("id", "subject", "date", "value", "note")
+            }
+            val body = JSONObject()
+            for (key in keys) body.put(key, item.opt(key))
+            val reply = Api.call("POST", path, token, body)
+            if (!seen(context, reply)) return
+            if (!reply.ok && reply.status !in 400..499) return
+            if (!reply.ok) Journal.add(context, "ERROR", "diary note refused ${reply.status} ${reply.code}")
+            if (reply.ok && reply.json != null) DiaryBook.sent(context, item, reply.json)
+            Queues.remove(context, Queues.DIARY, setOf(item.optString("id")))
         }
     }
 

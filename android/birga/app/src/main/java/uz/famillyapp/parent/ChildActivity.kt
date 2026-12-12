@@ -556,6 +556,10 @@ class ChildActivity : Screen() {
         page.addView(Ui.button(this, tr("Tillar"), primary = false) {
             open(LanguagesReportActivity::class.java, "child" to child, "name" to name, role)
         })
+        gap(10)
+        page.addView(Ui.button(this, tr("Kundalik"), primary = false) {
+            open(DiaryReportActivity::class.java, "child" to child, "name" to name, role)
+        })
         if (!parent) return
         gap(20)
         page.addView(text(tr("Bolani oʻchirish"), 15f, R.color.danger, 600).apply {

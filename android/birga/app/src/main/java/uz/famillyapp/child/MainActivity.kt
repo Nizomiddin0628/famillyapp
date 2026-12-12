@@ -70,6 +70,9 @@ class MainActivity : BaseActivity() {
     private lateinit var langCard: LinearLayout
     private lateinit var langLine: TextView
     private lateinit var langGap: View
+    private lateinit var diaryCard: LinearLayout
+    private lateinit var diaryLine: TextView
+    private lateinit var diaryGap: View
     private lateinit var careCard: LinearLayout
     private lateinit var careBox: LinearLayout
     private lateinit var careGap: View
@@ -253,6 +256,34 @@ class MainActivity : BaseActivity() {
         langGap = Ui.gap(this, 20)
         page.addView(langGap)
 
+        // --- Kundalik ---
+        diaryCard = Ui.card(this, radiusDp = 20)
+        val diaryRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        diaryRow.addView(ImageView(this).apply {
+            setImageResource(R.drawable.ic_school)
+            imageTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.text))
+            val inset = Ui.dp(this@MainActivity, 9)
+            setPadding(inset, inset, inset, inset)
+            background = Ui.rounded(this@MainActivity, R.color.teal_tint, 12)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }, LinearLayout.LayoutParams(Ui.dp(this, 40), Ui.dp(this, 40)))
+        val diaryWords = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        diaryWords.addView(Ui.label(this, tr("Kundalik"), 17f, weight = 600))
+        diaryLine = Ui.label(this, "", 14f, R.color.text_second)
+        diaryWords.addView(diaryLine)
+        diaryRow.addView(diaryWords, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+            leftMargin = Ui.dp(this@MainActivity, 12)
+        })
+        diaryRow.addView(Ui.chevron(this))
+        diaryCard.addView(diaryRow)
+        Ui.tap(diaryCard, 20) { startActivity(Intent(this@MainActivity, DiaryActivity::class.java)) }
+        page.addView(diaryCard)
+        diaryGap = Ui.gap(this, 20)
+        page.addView(diaryGap)
+
         // --- Today's tasks ---
         page.addView(Ui.label(this, tr("Bugungi vazifalar"), 19f, heading = true))
         page.addView(Ui.gap(this, 10))
@@ -419,6 +450,19 @@ class MainActivity : BaseActivity() {
         } else {
             tr("{0} / {1} dars oʻtildi", lessonsDone, lessonsAll)
         }
+        val diary = DiaryBook.state(this)
+        // Shown once the parents have put in the school's subjects: an empty diary is theirs to fill.
+        diaryCard.visibility = if (diary.subjects.isNotEmpty()) View.VISIBLE else View.GONE
+        diaryGap.visibility = diaryCard.visibility
+        val school = Diary.schoolDay(diary.today)
+        val lessonsThen = Diary.lessons(diary.timetable, Diary.weekday(school)).size
+        val homeworkLeft = Diary.open(diary.homework, diary.today).size
+        diaryLine.text = when {
+            homeworkLeft > 0 -> tr("{0} ta uy vazifasi bajarilmagan", homeworkLeft)
+            lessonsThen > 0 && school == diary.today -> tr("Bugun {0} ta dars", lessonsThen)
+            lessonsThen > 0 -> tr("Dushanba {0} ta dars", lessonsThen)
+            else -> tr("Dars jadvali, uy vazifasi va baholar")
+        }
         val bonus = if (rules != null && rules.date == Decider.today(rules.zone, now)) rules.bonusMinutes else 0
         bonusView.text = if (bonus > 0) tr("Vazifalar uchun qoʻshimcha: +{0} daqiqa", bonus) else ""
 
@@ -443,6 +487,7 @@ class MainActivity : BaseActivity() {
             Sync.games(this)
             Sync.words(this)
             Sync.languages(this)
+            Sync.diary(this)
         }
         showLists()
         showCare()
