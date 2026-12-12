@@ -89,12 +89,13 @@ class ResultTests(LanguagesTestCase):
 
 class ParentTests(LanguagesTestCase):
     def test_parents_pick_languages_and_points(self):
+        self.phone_token()
         with self.captureOnCommitCallbacks(execute=True):
             answer = self.client.patch(f"/api/v1/children/{self.child_id}/languages/",
                                        {"languages": ["ru", "en"], "daily_points": 20}, format="json")
         self.assertEqual(answer.status_code, 200, answer.data)
         self.assertEqual((answer.data["languages"], answer.data["daily_points"]), (["en", "ru"], 20))
-        self.assertTrue(self.pushes("sync"))
+        self.assertTrue(any(m.data.get("what") == "languages" for m in self.pushes("sync")))
         self.assertEqual(self.phone.get("/api/v1/device/languages/").data["languages"], ["en", "ru"])
 
     def test_a_bad_choice_is_refused(self):
