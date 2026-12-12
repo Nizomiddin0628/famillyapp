@@ -2822,6 +2822,35 @@ paths:
               schema:
                 $ref: '#/components/schemas/InviteAcceptResponse'
           description: ''
+  /api/v1/kinder/announcements/{announcement_id}/answer/:
+    post:
+      operationId: v1_kinder_announcements_answer_create
+      description: A parent saw the announcement ("seen") or answered its question
+        ("yes" / "no") for one child.
+      parameters:
+      - in: path
+        name: announcement_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - kinder
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnnouncementAnswerInputRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Announcement'
+          description: ''
   /api/v1/kinder/enrollments/{enrollment_id}/:
     delete:
       operationId: v1_kinder_enrollments_destroy
@@ -3130,6 +3159,8 @@ paths:
   /api/v1/kinder/groups/{group_id}/announcements/:
     get:
       operationId: v1_kinder_groups_announcements_list
+      description: The group's announcements, with who has seen each and how the families
+        answered.
       parameters:
       - in: path
         name: group_id
@@ -3153,7 +3184,7 @@ paths:
     post:
       operationId: v1_kinder_groups_announcements_create
       description: 'To every family of the group: a push and the parents'' Bog''cha
-        card.'
+        card. With ask, the parents answer yes or no.'
       parameters:
       - in: path
         name: group_id
@@ -3251,6 +3282,83 @@ paths:
               schema:
                 $ref: '#/components/schemas/Group'
           description: ''
+  /api/v1/kinder/groups/{group_id}/homework/:
+    get:
+      operationId: v1_kinder_groups_homework_list
+      description: The class homework the group's teachers gave, newest first, with
+        how many children have done it.
+      parameters:
+      - in: path
+        name: group_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - kinder
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GroupHomework'
+          description: ''
+    post:
+      operationId: v1_kinder_groups_homework_create
+      description: 'Homework for the whole class: it lands in every child''s Kundalik
+        and the families hear of it.'
+      parameters:
+      - in: path
+        name: group_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - kinder
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GroupHomeworkInputRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GroupHomework'
+          description: ''
+  /api/v1/kinder/groups/{group_id}/homework/{homework_id}/:
+    delete:
+      operationId: v1_kinder_groups_homework_destroy
+      description: Takes the homework back, from every child's Kundalik too.
+      parameters:
+      - in: path
+        name: group_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: homework_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - kinder
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/kinder/groups/{group_id}/inbox/:
     get:
       operationId: v1_kinder_groups_inbox_list
@@ -4148,11 +4256,48 @@ components:
         created_at:
           type: string
           format: date-time
+        ask:
+          type: boolean
+          description: The teacher asks the parents to answer yes or no.
+        seen:
+          type: boolean
+          description: 'For a family: they have seen it.'
+        answer:
+          type: string
+          description: 'For a family: yes, no or empty.'
+        counts:
+          allOf:
+          - $ref: '#/components/schemas/AnswerCounts'
+          nullable: true
+          description: 'For the teacher: how the class answered.'
+        waiting:
+          type: array
+          items:
+            type: string
+          nullable: true
+          description: 'For the teacher: the children whose family has not answered
+            (or not seen it, with no question).'
       required:
+      - answer
+      - ask
       - author
+      - counts
       - created_at
       - id
+      - seen
       - text
+      - waiting
+    AnnouncementAnswerInputRequest:
+      type: object
+      properties:
+        enrollment:
+          type: string
+          format: uuid
+        answer:
+          $ref: '#/components/schemas/AnswerEnum'
+      required:
+      - answer
+      - enrollment
     AnnouncementInputRequest:
       type: object
       properties:
@@ -4160,8 +4305,38 @@ components:
           type: string
           minLength: 1
           maxLength: 1000
+        ask:
+          type: boolean
+          default: false
       required:
       - text
+    AnswerCounts:
+      type: object
+      properties:
+        total:
+          type: integer
+          description: Children in the group now.
+        seen:
+          type: integer
+        'yes':
+          type: integer
+        'no':
+          type: integer
+      required:
+      - 'no'
+      - seen
+      - total
+      - 'yes'
+    AnswerEnum:
+      enum:
+      - seen
+      - 'yes'
+      - 'no'
+      type: string
+      description: |-
+        * `seen` - seen
+        * `yes` - yes
+        * `no` - no
     AppRule:
       type: object
       description: |-
@@ -6009,6 +6184,57 @@ components:
       - parents
       - standing
       - status
+    GroupHomework:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        subject:
+          type: string
+        text:
+          type: string
+        due_date:
+          type: string
+          format: date
+        author:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        total:
+          type: integer
+          description: Children who got it.
+        done:
+          type: integer
+          description: Of them, how many marked it done.
+      required:
+      - author
+      - created_at
+      - done
+      - due_date
+      - id
+      - subject
+      - text
+      - total
+    GroupHomeworkInputRequest:
+      type: object
+      properties:
+        subject:
+          type: string
+          minLength: 1
+          maxLength: 60
+        text:
+          type: string
+          minLength: 1
+          maxLength: 500
+        due_date:
+          type: string
+          format: date
+      required:
+      - due_date
+      - subject
+      - text
     GroupInputKindEnum:
       enum:
       - kindergarten
@@ -6110,8 +6336,13 @@ components:
         by_child:
           type: boolean
           description: The child wrote it down.
+        from_class:
+          type: string
+          readOnly: true
+          description: The group's name when the teacher gave it to the class.
       required:
       - due_date
+      - from_class
       - id
       - subject
       - text
