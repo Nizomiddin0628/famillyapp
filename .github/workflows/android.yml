@@ -100,6 +100,21 @@ jobs:
           else
             echo "push: off (no GOOGLE_SERVICES_JSON secret)"
           fi
+      # Android installs an APK over an older one only when both are signed with the same key, and
+      # a runner has no key of its own: without this secret every run signs with a new one and the
+      # phone answers "App not installed as package conflicts with an existing package". Put the
+      # laptop's ~/.android/debug.keystore, as base64 text, in the repository secret
+      # DEBUG_KEYSTORE_B64: then the test APKs of every run and of the laptop install over each other.
+      - name: One signing key for every test APK (from the repository secret, when there is one)
+        env:
+          DEBUG_KEYSTORE_B64: ${{ secrets.DEBUG_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$DEBUG_KEYSTORE_B64" ]; then
+            printf '%s' "$DEBUG_KEYSTORE_B64" | tr -d '[:space:]' | base64 -d > app/debug.keystore
+            echo "signing: the shared debug key"
+          else
+            echo "::warning::No DEBUG_KEYSTORE_B64 secret: this APK is signed with a key of this run only and will not install over an older Birga."
+          fi
       - name: Build the debug APK
         run: |
           chmod +x gradlew

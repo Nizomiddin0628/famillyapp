@@ -76,6 +76,25 @@ android {
         }
     }
 
+    // The test APKs must all be signed with one key: Android installs a new build over the old one
+    // only when the key is the same. A build machine without a key of its own (GitHub's runner)
+    // makes a new one at every run, and then each APK ends with "App not installed as package
+    // conflicts with an existing package". So: app/debug.keystore when it is there (the workflow
+    // writes it from the repository secret DEBUG_KEYSTORE_B64; *.keystore stays out of git), else
+    // the machine's own ~/.android/debug.keystore as before. The password and the alias are the
+    // ones every Android debug key has; this key signs test builds only, never a release.
+    signingConfigs {
+        getByName("debug") {
+            val shared = file("debug.keystore")
+            if (shared.exists()) {
+                storeFile = shared
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+            }
+        }
+    }
+
     buildTypes {
         release {
             // R8: unused code of the libraries and unused resources are left out, names shortened.
