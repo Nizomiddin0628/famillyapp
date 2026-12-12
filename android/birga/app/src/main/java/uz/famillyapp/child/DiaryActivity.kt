@@ -220,7 +220,8 @@ class DiaryActivity : BaseActivity() {
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }, LinearLayout.LayoutParams(Ui.dp(this, 32), Ui.dp(this, 32)))
         val words = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        words.addView(Ui.label(this, state.name(homework.subject), 14f, R.color.text_second, weight = 600))
+        val subject = state.name(homework.subject)
+        words.addView(Ui.label(this, if (homework.fromClass.isNotEmpty()) tr("{0} · oʻqituvchidan", subject) else subject, 14f, R.color.text_second, weight = 600))
         words.addView(Ui.label(this, homework.text, 16f).apply {
             if (homework.done) paintFlags = paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
         })

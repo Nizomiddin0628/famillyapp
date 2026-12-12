@@ -563,15 +563,12 @@ Natija saqlandi.	The result is saved.
 Ota-onangga yuborildi: tasdiqlasa	Sent to your parents: once they approve,
 Assalomu alaykum! «{0}» guruhi Birga ilovasida. Bolangiz haqida (ovqat, dori, kim olib ketadi) shu yerga yozing: ilovada bolani tanlab «Bogʻcha va maktab» → «Guruh kodi bilan» ga {1} kodini kiriting.	Hello! Group «{0}» is on the Birga app. Write here about your child (food, medicine, who picks up): in the app choose your child → «Kindergarten & school» → «With the group code» and enter the code {1}.
 Bir nechta guruhingiz boʻlsa	If you have several groups
-Eʼlon yozish	Write an announcement
 Eʼlon yuborildi	Announcement sent
 Guruh	Group
 Guruh nomi	Group name
 Guruhni yopish	Close the group
 Hali hech kim qoʻshilmagan. Kodni ota-onalarga yuboring.	Nobody has joined yet. Send the code to the parents.
-Hamma ota-onalarga eʼlon	An announcement to all parents
 Ikkinchi tarbiyachi	A second teacher
-Masalan: Dushanba kuni tibbiy koʻrik	For example: medical check on Monday
 Masalan: Quyoshcha	For example: Sunshine
 Ota-ona: Birga → bola → «Bogʻcha va maktab» → «Guruh kodi bilan». Soʻrovni siz tasdiqlaysiz.	Parent: Birga → the child → «Kindergarten & school» → «With the group code». You approve the request.
 Ota-onalar endi yoza olmaydi	Parents can no longer write
@@ -1916,3 +1913,44 @@ Oila reytingiga +{0} ball	+{0} points on the family board
 Bolalaringiz bilan bir xil oʻyinni oʻynang: ular reytingda sizni koʻradi. Natijangiz bolalarning ballariga taʼsir qilmaydi.	Play the same game as your children: they will see you on the board. Your result does not change their points.
 Oila musobaqasi	Family competition
 Oʻzim ham oʻynayman	Play it myself
+{0} · oʻqituvchidan	{0} · from the teacher
+Bajardi: {0} / {1}	Done: {0} / {1}
+Berilgan vazifalar	Homework given
+Boshqa kun	Another day
+Fanni yozing.	Enter the subject.
+Hali vazifa bermagansiz.	No homework given yet.
+Indinga	The day after tomorrow
+Masalan: 45-bet, 3-mashq	For example: page 45, exercise 3
+Qachonga	Due
+Qaytarib olish	Take back
+Sinf vazifasi	Class homework
+Sinfga berish	Give to the class
+Vazifa har bir bolaning «Kundalik»iga tushadi, ota-onasiga xabar boradi. Bajarganlar sonini shu yerda koʻrasiz.	The homework goes into every child's Kundalik and their parents are notified. Here you see how many have done it.
+Vazifa qaytarib olinsinmi? U bolalarning Kundaligidan ham oʻchadi.	Take the homework back? It will be removed from the children's Kundalik too.
+Vazifani yozing.	Write the homework.
+{0} ga	due {0}
+Hamma ota-onaga, «Ha / Yoʻq» javobi bilan	To every parent, with a Yes / No answer
+Har bir bolaning Kundaligiga tushadi	Goes into every child's Kundalik
+Ota-onalar bilan	With parents
+Ha	Yes
+Javobingiz tarbiyachiga bordi	Your answer was sent to the teacher
+Javobingiz: Ha	Your answer: Yes
+Javobingiz: Yoʻq	Your answer: No
+Tarbiyachi javob kutyapti: buni ota-ona belgilaydi.	The teacher is waiting for an answer: a parent gives it.
+Yoʻq	No
+Eʼlon guruhdagi hamma ota-onaga boradi. Kim koʻrganini va nima javob berganini shu yerda koʻrasiz.	The announcement goes to every parent in the group. Here you see who read it and what they answered.
+Eʼlon matnini yozing.	Write the announcement.
+Ha: {0}	Yes: {0}
+Hali eʼlon yubormagansiz.	No announcements yet.
+Hali koʻrmagan: {0}	Not read yet: {0}
+Hamma javob berdi	Everyone answered
+Hamma koʻrdi	Everyone has read it
+Javob bermagan: {0}	No answer: {0}
+Javob kutilmoqda: {0}	Waiting for: {0}
+Koʻrdi: {0} / {1}	Read: {0} / {1}
+Masalan: Juma kuni muzeyga sayohat. Bolangiz boradimi?	For example: A museum trip on Friday. Will your child come?
+Ota-onalardan «Ha» yoki «Yoʻq» javobini soʻrash	Ask parents to answer Yes or No
+Yangi eʼlon	New announcement
+Yoʻq: {0}	No: {0}
+Yuborilganlar	Sent
+oʻqituvchidan: {0}	from the teacher: {0}

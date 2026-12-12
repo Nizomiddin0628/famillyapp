@@ -212,6 +212,7 @@ class DiaryReportActivity : Screen() {
                     else -> null
                 },
                 if (item.optBoolean("by_child")) tr("bola yozgan") else null,
+                item.optString("from_class").takeIf { it.isNotEmpty() }?.let { tr("oʻqituvchidan: {0}", it) },
             ).joinToString(" · ")
             homeworkBox.addView(line(if (done) R.drawable.ic_check else R.drawable.ic_tasks,
                 when {

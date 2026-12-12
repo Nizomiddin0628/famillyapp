@@ -46,6 +46,7 @@ object DiaryBook {
         done = item.optBoolean("done"),
         byChild = item.optBoolean("by_child", waiting),
         waiting = waiting,
+        fromClass = item.optString("from_class"),
     )
 
     private fun grade(item: JSONObject, waiting: Boolean = false) = DiaryGrade(

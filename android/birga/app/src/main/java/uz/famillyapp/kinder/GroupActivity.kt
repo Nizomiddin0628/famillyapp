@@ -19,7 +19,8 @@ import org.json.JSONObject
 /**
  * The teacher's «Guruh»: the code for the parents (to share, or to change if it got to someone it
  * should not), the requests to join (approve or decline), the children with their parents' names
- * and numbers (a tap calls) and standing notes, an announcement to every family, and the group
+ * and numbers (a tap calls) and standing notes, announcements (with yes/no answers) and homework
+ * for the whole class, and the group
  * itself: its name, a new group, closing it.
  */
 class GroupActivity : Screen() {
@@ -128,15 +129,16 @@ class GroupActivity : Screen() {
             }
         }
 
-        // An announcement to every family.
-        gap(12)
-        page.addView(Ui.button(this, tr("Eʼlon yozish")) {
-            ask(tr("Hamma ota-onalarga eʼlon"), tr("Masalan: Dushanba kuni tibbiy koʻrik"), tr("Yuborish")) { value ->
-                call("POST", "kinder/groups/$id/announcements/", JSONObject().put("text", value.take(1000))) { reply ->
-                    if (!failed(reply)) notice(tr("Eʼlon yuborildi"))
-                }
-            }
+        // Announcements (with yes/no answers) and homework for the whole class.
+        section(tr("Ota-onalar bilan"))
+        val reach = group()
+        reach.addView(line(R.drawable.ic_bell, R.color.saffron_tint, tr("Eʼlonlar"), tr("Hamma ota-onaga, «Ha / Yoʻq» javobi bilan")) {
+            open(NewsActivity::class.java, "group" to id)
         })
+        reach.addView(line(R.drawable.ic_book, R.color.teal_tint, tr("Sinf vazifasi"), tr("Har bir bolaning Kundaligiga tushadi"), last = true) {
+            open(ClassHomeworkActivity::class.java, "group" to id)
+        })
+        page.addView(reach)
 
         // The children.
         section(tr("Bolalar"))

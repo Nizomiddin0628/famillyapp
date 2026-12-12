@@ -9,7 +9,7 @@ data class DiarySubject(val id: String, val name: String, val average: Double?, 
 /** A place of the week: the subject at lesson [position] on [weekday] (1 Monday ... 6 Saturday). */
 data class DiaryLesson(val weekday: Int, val position: Int, val subject: String)
 
-/** Homework. [waiting] = written down on this phone and not yet sent. */
+/** Homework. [waiting] = written down on this phone and not yet sent. [fromClass] = the group's name when the teacher gave it to the whole class. */
 data class DiaryHomework(
     val id: String,
     val subject: String,
@@ -18,6 +18,7 @@ data class DiaryHomework(
     val done: Boolean,
     val byChild: Boolean,
     val waiting: Boolean = false,
+    val fromClass: String = "",
 )
 
 /** A mark of the 5-point scale. [waiting] = added on this phone and not yet sent. */

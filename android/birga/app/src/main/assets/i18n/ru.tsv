@@ -563,15 +563,12 @@ Natija saqlandi.	Результат сохранён.
 Ota-onangga yuborildi: tasdiqlasa	Отправлено родителям: если подтвердят,
 Assalomu alaykum! «{0}» guruhi Birga ilovasida. Bolangiz haqida (ovqat, dori, kim olib ketadi) shu yerga yozing: ilovada bolani tanlab «Bogʻcha va maktab» → «Guruh kodi bilan» ga {1} kodini kiriting.	Здравствуйте! Группа «{0}» в приложении Birga. Пишите сюда о своём ребёнке (питание, лекарства, кто заберёт): в приложении выберите ребёнка → «Детсад и школа» → «По коду группы» и введите код {1}.
 Bir nechta guruhingiz boʻlsa	Если у вас несколько групп
-Eʼlon yozish	Написать объявление
 Eʼlon yuborildi	Объявление отправлено
 Guruh	Группа
 Guruh nomi	Название группы
 Guruhni yopish	Закрыть группу
 Hali hech kim qoʻshilmagan. Kodni ota-onalarga yuboring.	Пока никто не присоединился. Отправьте код родителям.
-Hamma ota-onalarga eʼlon	Объявление всем родителям
 Ikkinchi tarbiyachi	Второй воспитатель
-Masalan: Dushanba kuni tibbiy koʻrik	Например: в понедельник медосмотр
 Masalan: Quyoshcha	Например: Солнышко
 Ota-ona: Birga → bola → «Bogʻcha va maktab» → «Guruh kodi bilan». Soʻrovni siz tasdiqlaysiz.	Родитель: Birga → ребёнок → «Детсад и школа» → «По коду группы». Заявку подтверждаете вы.
 Ota-onalar endi yoza olmaydi	Родители больше не смогут писать
@@ -1916,3 +1913,44 @@ Oila reytingiga +{0} ball	+{0} балл. в семейный рейтинг
 Bolalaringiz bilan bir xil oʻyinni oʻynang: ular reytingda sizni koʻradi. Natijangiz bolalarning ballariga taʼsir qilmaydi.	Играйте в ту же игру, что и дети: они увидят вас в рейтинге. Ваш результат не влияет на баллы детей.
 Oila musobaqasi	Семейное соревнование
 Oʻzim ham oʻynayman	Тоже сыграть
+{0} · oʻqituvchidan	{0} · от учителя
+Bajardi: {0} / {1}	Выполнено: {0} / {1}
+Berilgan vazifalar	Заданные задания
+Boshqa kun	Другой день
+Fanni yozing.	Укажите предмет.
+Hali vazifa bermagansiz.	Заданий пока нет.
+Indinga	Послезавтра
+Masalan: 45-bet, 3-mashq	Например: стр. 45, упр. 3
+Qachonga	К какому дню
+Qaytarib olish	Отменить задание
+Sinf vazifasi	Задание классу
+Sinfga berish	Задать классу
+Vazifa har bir bolaning «Kundalik»iga tushadi, ota-onasiga xabar boradi. Bajarganlar sonini shu yerda koʻrasiz.	Задание попадёт в «Дневник» каждого ребёнка, родители получат уведомление. Здесь видно, сколько детей его выполнили.
+Vazifa qaytarib olinsinmi? U bolalarning Kundaligidan ham oʻchadi.	Отменить задание? Оно исчезнет и из дневников детей.
+Vazifani yozing.	Напишите задание.
+{0} ga	к {0}
+Hamma ota-onaga, «Ha / Yoʻq» javobi bilan	Всем родителям, с ответом «Да / Нет»
+Har bir bolaning Kundaligiga tushadi	Попадает в дневник каждого ребёнка
+Ota-onalar bilan	С родителями
+Ha	Да
+Javobingiz tarbiyachiga bordi	Ответ отправлен учителю
+Javobingiz: Ha	Ваш ответ: Да
+Javobingiz: Yoʻq	Ваш ответ: Нет
+Tarbiyachi javob kutyapti: buni ota-ona belgilaydi.	Учитель ждёт ответа: его даёт родитель.
+Yoʻq	Нет
+Eʼlon guruhdagi hamma ota-onaga boradi. Kim koʻrganini va nima javob berganini shu yerda koʻrasiz.	Объявление получат все родители группы. Здесь видно, кто его прочитал и что ответил.
+Eʼlon matnini yozing.	Напишите текст объявления.
+Ha: {0}	Да: {0}
+Hali eʼlon yubormagansiz.	Объявлений пока нет.
+Hali koʻrmagan: {0}	Ещё не прочитали: {0}
+Hamma javob berdi	Ответили все
+Hamma koʻrdi	Прочитали все
+Javob bermagan: {0}	Без ответа: {0}
+Javob kutilmoqda: {0}	Ждём ответа: {0}
+Koʻrdi: {0} / {1}	Прочитали: {0} / {1}
+Masalan: Juma kuni muzeyga sayohat. Bolangiz boradimi?	Например: В пятницу экскурсия в музей. Ребёнок поедет?
+Ota-onalardan «Ha» yoki «Yoʻq» javobini soʻrash	Попросить родителей ответить «Да» или «Нет»
+Yangi eʼlon	Новое объявление
+Yoʻq: {0}	Нет: {0}
+Yuborilganlar	Отправленные
+oʻqituvchidan: {0}	от учителя: {0}
