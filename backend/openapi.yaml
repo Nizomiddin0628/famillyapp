@@ -4307,6 +4307,47 @@ components:
         * `sport` - Sport
         * `hygiene` - Hygiene
         * `family` - Family time
+    Challenge:
+      type: object
+      properties:
+        game:
+          allOf:
+          - $ref: '#/components/schemas/GameEnum'
+          description: |-
+            Kunning oʻyini: the same game for the whole family today.
+
+            * `count` - Tez hisob
+            * `next` - Davomini top
+            * `odd` - Ortiqchasini top
+            * `memory` - Yodda tut
+            * `colors` - Rang va soʻz
+            * `compare` - Qaysi biri katta
+            * `hands` - Qoʻl bilan javob
+            * `simon` - Aytganimni qil
+            * `voice` - Ogʻzaki hisob
+            * `clock` - Soatni oʻqi
+            * `money` - Pul sanash
+            * `arrows` - Strelkalar
+            * `sudoku` - Kichik sudoku
+            * `binary` - Ikki rang
+            * `path` - Raqamli yoʻl
+            * `pairs` - Juftini top
+            * `runner` - Yoʻlak poygasi
+            * `freeze` - Toʻxta-yur
+        date:
+          type: string
+          format: date
+        bonus:
+          type: integer
+          description: Extra points for the first good round of it today.
+        done:
+          type: boolean
+          description: This child already had a good round of it today.
+      required:
+      - bonus
+      - date
+      - done
+      - game
     Child:
       type: object
       properties:
@@ -4947,10 +4988,19 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Progress'
+        challenge:
+          $ref: '#/components/schemas/Challenge'
+        family:
+          type: array
+          items:
+            $ref: '#/components/schemas/FamilyPlace'
+          description: 'Oila reytingi: the family''s children, best first.'
       required:
       - age
+      - challenge
       - daily_points
       - enabled
+      - family
       - points_today
       - progress
     DeviceGradeRequest:
@@ -5559,6 +5609,49 @@ components:
       required:
       - date
       - people
+    FamilyPlace:
+      type: object
+      properties:
+        child_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        avatar:
+          type: string
+        me:
+          type: boolean
+          description: The child this answer is for.
+        rank:
+          type: integer
+          description: 1 is first; equal results share a place.
+        week_points:
+          type: integer
+          description: Points from games since Monday.
+        week_rounds:
+          type: integer
+          description: Good rounds since Monday.
+        streak:
+          type: integer
+          description: Days in a row with a good round.
+        challenge_percent:
+          type: integer
+          nullable: true
+          description: Best share right in today's family game.
+        challenge_seconds:
+          type: integer
+          nullable: true
+      required:
+      - avatar
+      - challenge_percent
+      - challenge_seconds
+      - child_id
+      - me
+      - name
+      - rank
+      - streak
+      - week_points
+      - week_rounds
     FamilyPlan:
       type: object
       description: The plan the family has now. The app shows or hides features by
@@ -5675,6 +5768,13 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Progress'
+        challenge:
+          $ref: '#/components/schemas/Challenge'
+        family:
+          type: array
+          items:
+            $ref: '#/components/schemas/FamilyPlace'
+          description: 'Oila reytingi: the family''s children, best first.'
         days:
           type: array
           items:
@@ -5687,9 +5787,11 @@ components:
           description: The last 20 rounds.
       required:
       - age
+      - challenge
       - daily_points
       - days
       - enabled
+      - family
       - points_today
       - progress
       - recent
@@ -8070,7 +8172,10 @@ components:
       properties:
         points:
           type: integer
-          description: Points this round earned.
+          description: Points this round earned, the bonus included.
+        bonus:
+          type: integer
+          description: Of those, the bonus for today's family game.
         points_today:
           type: integer
         level:
@@ -8081,6 +8186,7 @@ components:
           description: The child's points now.
       required:
       - balance
+      - bonus
       - level
       - points
       - points_today
