@@ -59,6 +59,9 @@ class PuzzleActivity : BaseActivity() {
 
     private var view: BoardView? = null
 
+    /** A parent playing the family game in the parents' app ([AdultPlay]); null for the child. */
+    private val adultFamily by lazy { intent.getStringExtra(AdultPlay.EXTRA) }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         game = intent.getStringExtra(GAME)?.takeIf { it in Brain.PUZZLES } ?: Brain.SUDOKU
@@ -89,7 +92,7 @@ class PuzzleActivity : BaseActivity() {
 
     private fun start() {
         handler.removeCallbacksAndMessages(null)
-        level = Games.state(this).level(game)
+        level = adultFamily?.let { AdultPlay.level(this, game) } ?: Games.state(this).level(game)
         board = 0
         mistakes = 0
         done = false
@@ -141,6 +144,7 @@ class PuzzleActivity : BaseActivity() {
             this, stage, game, level, correct, Brain.QUESTIONS, seconds,
             score = tr("{0} / {1}", correct, Brain.QUESTIONS),
             scoreLine = if (mistakes == 0) tr("bitta ham xato yoʻq") else tr("{0} ta xato", mistakes),
+            adultFamily = adultFamily,
         ) { start() }
     }
 

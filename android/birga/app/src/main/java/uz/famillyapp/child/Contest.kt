@@ -19,7 +19,7 @@ import android.widget.LinearLayout
 object Contest {
 
     /** Today's family game: what it is, the bonus, and a button to play it. */
-    fun challengeCard(context: Context, challenge: Games.Challenge, me: Games.Place?, onPlay: () -> Unit): View {
+    fun challengeCard(context: Context, challenge: Games.Challenge, me: Games.Place?, adult: Boolean = false, onPlay: () -> Unit): View {
         val card = Ui.card(context, R.color.brand_tint, radiusDp = 20)
         card.addView(Ui.label(context, tr("Kunning oʻyini"), 14f, R.color.brand, weight = 700))
         card.addView(Ui.gap(context, 8))
@@ -33,7 +33,9 @@ object Contest {
         }, LinearLayout.LayoutParams(Ui.dp(context, 52), Ui.dp(context, 52)))
         val words = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
         words.addView(Ui.label(context, GameArt.name(challenge.game), 18f, heading = true))
-        val line = if (challenge.done) {
+        val line = if (adult) {
+            tr("Bugun butun oila shu oʻyinni oʻynaydi. Natijangiz oila reytingiga qoʻshiladi, bolalarning ballariga taʼsir qilmaydi.")
+        } else if (challenge.done) {
             tr("Bonus olindi. Yana oʻynab, natijangni oshirishing mumkin.")
         } else {
             tr("Bugun butun oila shu oʻyinni oʻynaydi. Birinchi yaxshi natija uchun +{0} ball.", challenge.bonus)
@@ -47,7 +49,7 @@ object Contest {
         if (best != null || (me?.streak ?: 0) > 0) {
             card.addView(Ui.gap(context, 8))
             val parts = ArrayList<String>()
-            if (best != null) parts.add(tr("Bugungi eng yaxshi natijang: {0}%", best))
+            if (best != null) parts.add(if (adult) tr("Bugungi eng yaxshi natijangiz: {0}%", best) else tr("Bugungi eng yaxshi natijang: {0}%", best))
             if ((me?.streak ?: 0) > 1) parts.add(tr("{0} kun ketma-ket", me!!.streak))
             if (parts.isNotEmpty()) card.addView(Ui.label(context, parts.joinToString(" · "), 13f, R.color.brand, weight = 600))
         }
@@ -56,8 +58,11 @@ object Contest {
         return card
     }
 
-    /** The family board, best first; the child it is about is marked ("sen" on the child's own phone). */
-    fun board(context: Context, places: List<Games.Place>, challengeName: String?, toChild: Boolean = true): View {
+    /** Who reads the board: the child ("sen"), an adult who plays ("siz"), or a parent looking at a child. */
+    enum class Reader { CHILD, ADULT, PARENT }
+
+    /** The family board, best first; the one it is about is marked. */
+    fun board(context: Context, places: List<Games.Place>, challengeName: String?, reader: Reader = Reader.CHILD): View {
         val card = Ui.card(context, radiusDp = 20)
         places.forEachIndexed { index, place ->
             if (index > 0) {
@@ -67,12 +72,12 @@ object Contest {
                         bottomMargin = Ui.dp(context, 10)
                     })
             }
-            card.addView(placeRow(context, place, challengeName, toChild))
+            card.addView(placeRow(context, place, challengeName, reader))
         }
         return card
     }
 
-    private fun placeRow(context: Context, place: Games.Place, challengeName: String?, toChild: Boolean): View {
+    private fun placeRow(context: Context, place: Games.Place, challengeName: String?, reader: Reader): View {
         val row = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -91,7 +96,11 @@ object Contest {
             }
         }, LinearLayout.LayoutParams(Ui.dp(context, 36), Ui.dp(context, 36)))
         val words = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-        val name = if (place.me && toChild) tr("{0} (sen)", place.name) else place.name
+        val name = when {
+            place.me && reader == Reader.CHILD -> tr("{0} (sen)", place.name)
+            place.me && reader == Reader.ADULT -> tr("{0} (siz)", place.name)
+            else -> place.name
+        }
         words.addView(Ui.label(context, name, 16f, if (place.me) R.color.brand else R.color.text, weight = 600))
         val parts = ArrayList<String>()
         parts.add(tr("{0} ta yaxshi oʻyin", place.weekRounds))

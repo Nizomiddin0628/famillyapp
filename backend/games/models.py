@@ -4,6 +4,7 @@ A round is ten questions (five boards in the memory game). The phone sends each 
 the server keeps the child's level in each game, gives points for a round that went well (up to the
 parents' daily limit) and keeps the rounds so the parents can see how the child is doing.
 """
+from django.conf import settings
 from django.db import models
 
 from common.models import BaseModel
@@ -92,3 +93,29 @@ class GameRound(BaseModel):
 
     def __str__(self):
         return f"{self.game} {self.correct}/{self.total}"
+
+
+class AdultRound(BaseModel):
+    """A round a parent or grandparent played in the parents' app, so the adults are on the family
+    board too. It earns nothing to spend: score is what the round would earn a child, for the board."""
+
+    family = models.ForeignKey("families.Family", on_delete=models.CASCADE, related_name="adult_game_rounds")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="adult_game_rounds")
+    client_id = models.UUIDField(help_text="Made by the phone, so a round sent twice counts once.")
+    game = models.CharField(max_length=8, choices=Game.choices)
+    level = models.PositiveSmallIntegerField()
+    correct = models.PositiveSmallIntegerField()
+    total = models.PositiveSmallIntegerField()
+    seconds = models.PositiveIntegerField()
+    played_at = models.DateTimeField()
+    for_date = models.DateField(help_text="The family's day the round was played.")
+    score = models.PositiveSmallIntegerField(default=0, help_text="Points by the children's rules, for the board only.")
+    too_fast = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["-played_at"]
+        constraints = [models.UniqueConstraint(fields=["user", "client_id"], name="one_adult_round_per_client_id")]
+        indexes = [models.Index(fields=["family", "for_date"], name="games_adult_family_date")]
+
+    def __str__(self):
+        return f"{self.user} {self.game} {self.correct}/{self.total}"

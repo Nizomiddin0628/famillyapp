@@ -38,6 +38,7 @@ object Games {
     /** One child in the family board. */
     data class Place(
         val name: String,
+        val adult: Boolean,
         val me: Boolean,
         val rank: Int,
         val weekPoints: Int,
@@ -52,6 +53,7 @@ object Games {
             val item = array.optJSONObject(i) ?: return@mapNotNull null
             Place(
                 name = item.optString("name"),
+                adult = item.optBoolean("adult"),
                 me = item.optBoolean("me"),
                 rank = item.optInt("rank", i + 1),
                 weekPoints = item.optInt("week_points"),

@@ -22,10 +22,12 @@ class ChallengeSerializer(serializers.Serializer):
 
 
 class FamilyPlaceSerializer(serializers.Serializer):
-    child_id = serializers.UUIDField()
+    child_id = serializers.UUIDField(allow_null=True, help_text="Empty for an adult.")
+    user_id = serializers.UUIDField(allow_null=True, help_text="The adult, for a parent or grandparent who played.")
+    adult = serializers.BooleanField()
     name = serializers.CharField()
     avatar = serializers.CharField()
-    me = serializers.BooleanField(help_text="The child this answer is for.")
+    me = serializers.BooleanField(help_text="The child (or adult) this answer is for.")
     rank = serializers.IntegerField(help_text="1 is first; equal results share a place.")
     week_points = serializers.IntegerField(help_text="Points from games since Monday.")
     week_rounds = serializers.IntegerField(help_text="Good rounds since Monday.")
@@ -92,3 +94,22 @@ class RoundResultSerializer(serializers.Serializer):
     points_today = serializers.IntegerField()
     level = serializers.IntegerField(help_text="The child's level in this game now.")
     balance = serializers.IntegerField(help_text="The child's points now.")
+
+
+class AdultLevelSerializer(serializers.Serializer):
+    game = serializers.ChoiceField(choices=Game.choices)
+    level = serializers.IntegerField()
+
+
+class AdultGamesSerializer(serializers.Serializer):
+    challenge = ChallengeSerializer()
+    family = FamilyPlaceSerializer(many=True, help_text="Oila reytingi: children and adults, best first.")
+    levels = AdultLevelSerializer(many=True, help_text="The adult's level in each game of the family game.")
+    points_today = serializers.IntegerField(help_text="The adult's board points today (at most 20).")
+
+
+class AdultRoundResultSerializer(serializers.Serializer):
+    points = serializers.IntegerField(help_text="Board points this round earned, the bonus included.")
+    bonus = serializers.IntegerField()
+    points_today = serializers.IntegerField()
+    level = serializers.IntegerField(help_text="The adult's level in this game now.")

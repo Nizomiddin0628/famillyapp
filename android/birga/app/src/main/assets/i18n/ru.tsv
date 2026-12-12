@@ -1910,3 +1910,9 @@ Kunning oʻyini bonusi ham qoʻshildi.	Бонус за игру дня тоже 
 Kunning oʻyini: {0}. Bugun hamma bolalar shu oʻyinni oʻynaydi, birinchi yaxshi natija uchun +{1} ball.	Игра дня: {0}. Сегодня все дети играют в неё, за первый хороший результат +{1} балл.
 Musobaqa	Соревнование
 Shu hafta oʻyinlardan yigʻilgan ballar. Har dushanba yangidan boshlanadi.	Баллы за игры на этой неделе. Каждый понедельник счёт начинается заново.
+Bugun butun oila shu oʻyinni oʻynaydi. Natijangiz oila reytingiga qoʻshiladi, bolalarning ballariga taʼsir qilmaydi.	Сегодня вся семья играет в эту игру. Ваш результат попадёт в семейный рейтинг и не влияет на баллы детей.
+Bugungi eng yaxshi natijangiz: {0}%	Ваш лучший результат сегодня: {0}%
+Oila reytingiga +{0} ball	+{0} балл. в семейный рейтинг
+Bolalaringiz bilan bir xil oʻyinni oʻynang: ular reytingda sizni koʻradi. Natijangiz bolalarning ballariga taʼsir qilmaydi.	Играйте в ту же игру, что и дети: они увидят вас в рейтинге. Ваш результат не влияет на баллы детей.
+Oila musobaqasi	Семейное соревнование
+Oʻzim ham oʻynayman	Тоже сыграть

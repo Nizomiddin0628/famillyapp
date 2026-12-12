@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import GameProgress, GameRound, GameSettings
+from .models import AdultRound, GameProgress, GameRound, GameSettings
 
 
 @admin.register(GameSettings)
@@ -20,3 +20,9 @@ class GameRoundAdmin(admin.ModelAdmin):
     list_display = ["child", "game", "level", "correct", "total", "points", "played_at"]
     list_filter = ["game"]
     raw_id_fields = ["child"]
+
+
+@admin.register(AdultRound)
+class AdultRoundAdmin(admin.ModelAdmin):
+    list_display = ["user", "family", "game", "level", "correct", "total", "score", "played_at"]
+    raw_id_fields = ["user", "family"]

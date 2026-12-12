@@ -29,7 +29,7 @@ from push import services as push
 from rewards import services as points
 from rewards.models import PointEntry
 
-from .models import SLOW, Game, GameProgress, GameRound, GameSettings
+from .models import SLOW, AdultRound, Game, GameProgress, GameRound, GameSettings
 
 MAX_LEVEL = 10
 ROUND = 10  # questions in a round; the memory game has 5 boards
@@ -152,26 +152,43 @@ def challenge(child, today) -> dict:
     }
 
 
-def family_board(family, today, me=None) -> list[dict]:
-    """The family's children side by side, best first: this week's points from games, good rounds,
-    days in a row and today's best score in the family game. Only children whose games are on."""
+def family_board(family, today, me=None, me_user=None) -> list[dict]:
+    """The family side by side, best first: this week's points from games, good rounds, days in a row
+    and today's best score in the family game. The children whose games are on, and the adults who
+    played the family game lately (their points are what a child would earn, for the board only).
+    [me] is the child the answer is for, [me_user] the adult."""
     children = [
         c for c in family.children.select_related("game_settings").order_by("created_at")
         if settings_of(c).enabled
     ]
-    if not children:
-        return []
     monday = today - timedelta(days=today.weekday())
+    since = today - timedelta(days=STREAK_DAYS)
     game = challenge_game(family, today)
-    rows = GameRound.objects.filter(
-        child__in=children, for_date__gte=today - timedelta(days=STREAK_DAYS), too_fast=False
-    ).values_list("child_id", "for_date", "game", "correct", "total", "seconds", "points")
-    board = {
-        c.pk: {"child": c, "week_points": 0, "week_rounds": 0, "days": set(), "best": None}
-        for c in children
-    }
-    for child_id, day, played, correct, total, seconds, worth in rows:
-        row = board[child_id]
+    board = {}
+    for c in children:
+        board[("child", c.pk)] = {"key": c.pk, "adult": False, "name": c.name, "avatar": c.avatar,
+                                  "me": me is not None and c.pk == me.pk}
+    rows = [
+        (("child", child_id), day, played, correct, total, seconds, worth)
+        for child_id, day, played, correct, total, seconds, worth in GameRound.objects.filter(
+            child__in=children, for_date__gte=since, too_fast=False
+        ).values_list("child_id", "for_date", "game", "correct", "total", "seconds", "points")
+    ]
+    members = {m.user_id: m.user for m in family.memberships.select_related("user")}
+    adult_rows = AdultRound.objects.filter(
+        family=family, user_id__in=members.keys(), for_date__gte=since, too_fast=False
+    ).values_list("user_id", "for_date", "game", "correct", "total", "seconds", "score")
+    for user_id, day, played, correct, total, seconds, worth in adult_rows:
+        key = ("adult", user_id)
+        if key not in board:
+            user = members[user_id]
+            board[key] = {"key": user_id, "adult": True, "name": user.full_name or "",
+                          "avatar": str(user.avatar), "me": me_user is not None and user_id == me_user.pk}
+        rows.append((key, day, played, correct, total, seconds, worth))
+    for row in board.values():
+        row.update(week_points=0, week_rounds=0, days=set(), best=None)
+    for key, day, played, correct, total, seconds, worth in rows:
+        row = board[key]
         well = passed(correct, total)
         if well:
             row["days"].add(day)
@@ -184,17 +201,18 @@ def family_board(family, today, me=None) -> list[dict]:
                 row["best"] = score
     ordered = sorted(
         board.values(),
-        key=lambda r: (-r["week_points"], -r["week_rounds"], r["child"].name.lower()),
+        key=lambda r: (-r["week_points"], -r["week_rounds"], r["adult"], r["name"].lower()),
     )
     result = []
     for index, row in enumerate(ordered):
         same = result and (result[-1]["week_points"], result[-1]["week_rounds"]) == (row["week_points"], row["week_rounds"])
-        child = row["child"]
         result.append({
-            "child_id": child.pk,
-            "name": child.name,
-            "avatar": child.avatar,
-            "me": me is not None and child.pk == me.pk,
+            "child_id": None if row["adult"] else row["key"],
+            "user_id": row["key"] if row["adult"] else None,
+            "adult": row["adult"],
+            "name": row["name"],
+            "avatar": row["avatar"],
+            "me": row["me"],
             "rank": result[-1]["rank"] if same else index + 1,
             "week_points": row["week_points"],
             "week_rounds": row["week_rounds"],
@@ -203,6 +221,74 @@ def family_board(family, today, me=None) -> list[dict]:
             "challenge_seconds": -row["best"][1] if row["best"] else None,
         })
     return result
+
+
+# --- Adults: the family game in the parents' app ----------------------------------------------
+
+ADULT_START = 8  # the level an adult starts at, as for a child of 13 and over
+ADULT_DAILY = 20  # an adult's board points a day, as the children's default limit
+
+
+def adult_level(user, family, game) -> int:
+    last = AdultRound.objects.filter(user=user, family=family, game=game, too_fast=False).first()
+    return next_level(last.level, last.correct, last.total) if last else ADULT_START
+
+
+def adult_challenge(user, family, today) -> dict:
+    game = challenge_game(family, today)
+    rounds = AdultRound.objects.filter(user=user, family=family, for_date=today, game=game)
+    return {"game": game, "date": today, "bonus": CHALLENGE_BONUS, "done": any(good(r) for r in rounds)}
+
+
+def adult_score_on(user, family, day) -> int:
+    return AdultRound.objects.filter(user=user, family=family, for_date=day).aggregate(total=Sum("score"))["total"] or 0
+
+
+def adult_snapshot(user, family, now=None) -> dict:
+    """What the parents' app needs to play: the family game, the board, the adult's level in each game."""
+    now = now or timezone.now()
+    today = family_today(family, now)
+    return {
+        "challenge": adult_challenge(user, family, today),
+        "family": family_board(family, today, me_user=user),
+        "levels": [{"game": g.value, "level": adult_level(user, family, g)} for g in CHALLENGES],
+        "points_today": adult_score_on(user, family, today),
+    }
+
+
+@transaction.atomic
+def record_adult(user, family, data: dict, now=None):
+    """One round an adult played. Only the games every child can play anywhere (CHALLENGES)."""
+    now = now or timezone.now()
+    existing = AdultRound.objects.filter(user=user, client_id=data["id"]).first()
+    if existing:
+        return existing, False
+    game, correct, total = data["game"], data["correct"], data["total"]
+    if game not in {g.value for g in CHALLENGES}:
+        raise ApiError("not_for_adults", "This game is not in the family game.", status.HTTP_400_BAD_REQUEST)
+    played_at = data["played_at"]
+    if played_at > now + FUTURE_SLACK:
+        raise ApiError("bad_time", "The round is from the future.", status.HTTP_400_BAD_REQUEST)
+    if played_at < now - OLDEST:
+        raise ApiError("too_old", "The round is too old to count.", status.HTTP_400_BAD_REQUEST)
+    day = played_at.astimezone(family_zone(family)).date()
+    level = data["level"]
+    fast = data["seconds"] < shortest(game, total)
+    worth = 0 if fast else round_points(level, correct, total)
+    bonus = 0
+    if worth and game == challenge_game(family, day):
+        earlier = AdultRound.objects.filter(user=user, family=family, for_date=day, game=game)
+        if not any(good(r) for r in earlier):
+            bonus = CHALLENGE_BONUS
+    left = max(0, ADULT_DAILY - adult_score_on(user, family, day))
+    bonus = min(bonus, max(0, left - min(worth, left)))
+    worth = min(worth + bonus, left)
+    played = AdultRound.objects.create(
+        family=family, user=user, client_id=data["id"], game=game, level=level, correct=correct, total=total,
+        seconds=data["seconds"], played_at=played_at, for_date=day, score=worth, too_fast=fast,
+    )
+    played.bonus = bonus
+    return played, True
 
 
 def changed(child_id) -> None:

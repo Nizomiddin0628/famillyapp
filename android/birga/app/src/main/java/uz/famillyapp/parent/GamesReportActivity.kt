@@ -3,6 +3,7 @@ package uz.famillyapp.parent
 import uz.famillyapp.tr
 
 import uz.famillyapp.R
+import uz.famillyapp.Ui
 import uz.famillyapp.child.Brain
 import uz.famillyapp.child.Contest
 import uz.famillyapp.child.Games
@@ -99,9 +100,11 @@ class GamesReportActivity : Screen() {
                 page.addView(text(tr("Kunning oʻyini: {0}. Bugun hamma bolalar shu oʻyinni oʻynaydi, birinchi yaxshi natija uchun +{1} ball.",
                     GameArt.name(todayGame), today?.optInt("bonus") ?: 3), 14f, R.color.text_second))
                 gap(10)
+                page.addView(Ui.button(this, tr("Oʻzim ham oʻynayman"), primary = false) { open(FamilyGamesActivity::class.java) })
+                gap(12)
             }
             if (places.size > 1) {
-                page.addView(Contest.board(this, places, todayGame?.let { GameArt.name(it) }, toChild = false))
+                page.addView(Contest.board(this, places, todayGame?.let { GameArt.name(it) }, Contest.Reader.PARENT))
                 gap(6)
                 page.addView(text(tr("Shu hafta oʻyinlardan yigʻilgan ballar. Har dushanba yangidan boshlanadi."), 13f, R.color.text_second))
             }

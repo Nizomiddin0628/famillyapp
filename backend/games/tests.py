@@ -229,3 +229,40 @@ class FamilyBoardTests(GamesTestCase):
             self.round(me, day=back)
         self.round(me, correct=3, day=3)  # a weak round does not count toward the run
         self.assertEqual(self.games()["family"][0]["streak"], 3)
+
+
+class AdultTests(GamesTestCase):
+    def adult_play(self, game="compare", level=8, correct=8, seconds=60, client=None, family=None):
+        body = {
+            "id": str(uuid.uuid4()), "game": game, "level": level, "correct": correct, "total": 10,
+            "seconds": seconds, "played_at": timezone.now().isoformat(),
+        }
+        family = family or Child.objects.get(pk=self.child_id).family_id
+        return (client or self.client).post(f"/api/v1/families/{family}/games/rounds/", body, format="json")
+
+    def test_a_parent_plays_the_family_game_and_is_on_the_board(self):
+        family = Child.objects.get(pk=self.child_id).family_id
+        answer = self.adult_play()
+        self.assertEqual(answer.status_code, 200, answer.data)
+        self.assertEqual((answer.data["points"], answer.data["bonus"], answer.data["level"]), (3 + services.CHALLENGE_BONUS, services.CHALLENGE_BONUS, 9))
+        self.assertEqual(self.adult_play(level=9).data["bonus"], 0)
+        data = self.client.get(f"/api/v1/families/{family}/games/").data
+        self.assertEqual((data["challenge"]["game"], data["challenge"]["done"]), ("compare", True))
+        self.assertEqual(next(item["level"] for item in data["levels"] if item["game"] == "compare"), 9)
+        adult = next(p for p in data["family"] if p["adult"])
+        self.assertTrue(adult["me"])
+        self.assertIsNone(adult["child_id"])
+        self.assertEqual((adult["week_rounds"], adult["challenge_percent"]), (2, 80))
+        board = self.phone.get("/api/v1/device/games/").data["family"]
+        self.assertEqual([(p["adult"], p["me"]) for p in board], [(True, False), (False, True)])
+        self.assertEqual(Child.objects.get(pk=self.child_id).points_balance, 0)
+
+    def test_grandparents_play_too_and_only_the_family_games(self):
+        grandma = self.guardian()
+        self.assertEqual(self.adult_play(client=grandma).status_code, 200)
+        self.assertEqual(self.adult_play(game="hands").data["code"], "not_for_adults")
+        self.assertEqual(self.adult_play(family=uuid.uuid4()).status_code, 404)
+
+    def test_an_adult_has_a_daily_limit_on_the_board(self):
+        played = [self.adult_play(level=10, correct=10).data["points"] for _ in range(5)]
+        self.assertEqual(sum(played), services.ADULT_DAILY)

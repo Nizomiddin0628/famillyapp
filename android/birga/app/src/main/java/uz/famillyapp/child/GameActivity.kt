@@ -41,6 +41,9 @@ class GameActivity : BaseActivity() {
     /** An answer was given and the next question is on its way: further taps do nothing. */
     private var waiting = false
 
+    /** A parent playing the family game in the parents' app ([AdultPlay]); null for the child. */
+    private val adultFamily by lazy { intent.getStringExtra(AdultPlay.EXTRA) }
+
     private lateinit var head: TextView
     private lateinit var bar: ProgressBar
     private lateinit var stage: LinearLayout
@@ -72,7 +75,7 @@ class GameActivity : BaseActivity() {
 
     private fun start() {
         handler.removeCallbacksAndMessages(null)
-        level = Games.state(this).level(game)
+        level = adultFamily?.let { AdultPlay.level(this, game) } ?: Games.state(this).level(game)
         val random = Random(System.nanoTime())
         if (game == Brain.MEMORY) boards = Brain.boards(level, random) else questions = Brain.round(game, level, random)
         index = 0
@@ -347,6 +350,6 @@ class GameActivity : BaseActivity() {
         val seconds = ((SystemClock.elapsedRealtime() - startedAt) / 1000).toInt()
         bar.progress = total
         head.text = tr("{0}-daraja", level)
-        RoundEnd.show(this, stage, game, level, correct, total, seconds) { start() }
+        RoundEnd.show(this, stage, game, level, correct, total, seconds, adultFamily = adultFamily) { start() }
     }
 }

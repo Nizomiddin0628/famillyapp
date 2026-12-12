@@ -6,12 +6,14 @@ from rest_framework.views import APIView
 
 from activity import locate
 from common.dates import family_today
-from families.access import get_child
+from families.access import get_child, get_membership
 from families.authentication import DeviceAuthentication, IsApprovedDevice
 
 from . import services
 from .models import GameProgress, GameSettings
 from .serializers import (
+    AdultGamesSerializer,
+    AdultRoundResultSerializer,
     DeviceGamesSerializer,
     GameSettingsSerializer,
     GamesSerializer,
@@ -37,6 +39,32 @@ class GamesView(APIView):
         serializer.save()
         services.changed(child.id)
         return Response(GamesSerializer(services.report(child)).data)
+
+
+class FamilyGamesView(APIView):
+    @extend_schema(responses=AdultGamesSerializer, tags=["games"])
+    def get(self, request, family_id):
+        """Kunning oʻyini for the adults: today's family game, the family board and the adult's levels."""
+        family = get_membership(request.user, family_id).family
+        return Response(AdultGamesSerializer(services.adult_snapshot(request.user, family)).data)
+
+
+class FamilyRoundView(APIView):
+    @extend_schema(request=NewRoundSerializer, responses=AdultRoundResultSerializer, tags=["games"])
+    def post(self, request, family_id):
+        """A round a parent or grandparent played. It counts on the family board only; the same id counts once."""
+        family = get_membership(request.user, family_id).family
+        serializer = NewRoundSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        now = timezone.now()
+        played, _ = services.record_adult(request.user, family, serializer.validated_data, now)
+        result = {
+            "points": played.score,
+            "bonus": getattr(played, "bonus", 0),
+            "points_today": services.adult_score_on(request.user, family, family_today(family, now)),
+            "level": services.adult_level(request.user, family, played.game),
+        }
+        return Response(AdultRoundResultSerializer(result).data)
 
 
 # --- Child app ------------------------------------------------------------------------------
