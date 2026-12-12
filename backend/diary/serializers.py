@@ -18,10 +18,11 @@ class TimetableLessonSerializer(serializers.Serializer):
 
 class HomeworkSerializer(serializers.ModelSerializer):
     subject = serializers.UUIDField(source="subject_id")
+    from_class = serializers.CharField(read_only=True, help_text="The group's name when the teacher gave it to the class.")
 
     class Meta:
         model = Homework
-        fields = ["id", "subject", "due_date", "text", "done", "done_at", "by_child"]
+        fields = ["id", "subject", "due_date", "text", "done", "done_at", "by_child", "from_class"]
 
 
 class GradeSerializer(serializers.ModelSerializer):

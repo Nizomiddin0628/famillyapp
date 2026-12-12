@@ -124,6 +124,6 @@ def snapshot(child, now=None) -> dict:
         {"weekday": lesson.weekday, "position": lesson.position, "subject": lesson.subject_id}
         for lesson in TimetableLesson.objects.filter(child=child)
     ]
-    homework = list(Homework.objects.filter(child=child, due_date__gte=today - timedelta(days=HOMEWORK_BACK)))
+    homework = list(Homework.objects.filter(child=child, due_date__gte=today - timedelta(days=HOMEWORK_BACK)).select_related("assigned__group"))
     grades = list(Grade.objects.filter(child=child, date__gte=today - timedelta(days=GRADES_BACK)))
     return {"today": today, "subjects": subjects, "timetable": timetable, "homework": homework, "grades": grades}

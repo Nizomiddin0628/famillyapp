@@ -97,6 +97,11 @@ TEXTS.update({
         "ru": ("{group}: объявление", "{text}"),
         "en": ("{group}: announcement", "{text}"),
     },
+    "kinder_homework": {
+        "uz": ("{group}: {subject} boʻyicha vazifa", "{text}"),
+        "ru": ("{group}: задание по предмету {subject}", "{text}"),
+        "en": ("{group}: {subject} homework", "{text}"),
+    },
 })
 
 

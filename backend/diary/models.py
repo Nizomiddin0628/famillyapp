@@ -46,11 +46,19 @@ class Homework(BaseModel):
     done_at = models.DateTimeField(null=True, blank=True)
     by_child = models.BooleanField(default=False, help_text="The child wrote it down.")
     client_id = models.UUIDField(null=True, blank=True, help_text="Made by the phone, so it is saved once.")
+    assigned = models.ForeignKey(
+        "kinder.GroupHomework", on_delete=models.CASCADE, null=True, blank=True, related_name="copies",
+        help_text="The class homework the teacher gave; empty when the family or the child wrote it.",
+    )
 
     class Meta:
         ordering = ["due_date", "created_at"]
         constraints = [models.UniqueConstraint(fields=["child", "client_id"], name="one_homework_per_client_id")]
         indexes = [models.Index(fields=["child", "due_date"], name="homework_child_due")]
+
+    @property
+    def from_class(self) -> str:
+        return self.assigned.group.name if self.assigned_id else ""
 
 
 class Grade(BaseModel):

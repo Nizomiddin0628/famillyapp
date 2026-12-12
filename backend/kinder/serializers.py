@@ -108,11 +108,26 @@ class AttendanceSerializer(serializers.Serializer):
     picked_by = serializers.CharField()
 
 
+class AnswerCountsSerializer(serializers.Serializer):
+    total = serializers.IntegerField(help_text="Children in the group now.")
+    seen = serializers.IntegerField()
+    yes = serializers.IntegerField()
+    no = serializers.IntegerField()
+
+
 class AnnouncementSerializer(serializers.Serializer):
     id = serializers.UUIDField()
     text = serializers.CharField()
-    author = serializers.CharField(source="author_name")
+    author = serializers.CharField()
     created_at = serializers.DateTimeField()
+    ask = serializers.BooleanField(help_text="The teacher asks the parents to answer yes or no.")
+    seen = serializers.BooleanField(help_text="For a family: they have seen it.")
+    answer = serializers.CharField(help_text="For a family: yes, no or empty.")
+    counts = AnswerCountsSerializer(allow_null=True, help_text="For the teacher: how the class answered.")
+    waiting = serializers.ListField(
+        child=serializers.CharField(), allow_null=True,
+        help_text="For the teacher: the children whose family has not answered (or not seen it, with no question).",
+    )
 
 
 class EnrollmentSerializer(serializers.Serializer):
@@ -144,6 +159,29 @@ class MenuSerializer(serializers.Serializer):
 
 class AnnouncementInputSerializer(serializers.Serializer):
     text = serializers.CharField(max_length=1000)
+    ask = serializers.BooleanField(required=False, default=False)
+
+
+class AnnouncementAnswerInputSerializer(serializers.Serializer):
+    enrollment = serializers.UUIDField()
+    answer = serializers.ChoiceField(choices=["seen", "yes", "no"])
+
+
+class GroupHomeworkSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    subject = serializers.CharField()
+    text = serializers.CharField()
+    due_date = serializers.DateField()
+    author = serializers.CharField()
+    created_at = serializers.DateTimeField()
+    total = serializers.IntegerField(help_text="Children who got it.")
+    done = serializers.IntegerField(help_text="Of them, how many marked it done.")
+
+
+class GroupHomeworkInputSerializer(serializers.Serializer):
+    subject = serializers.CharField(max_length=60)
+    text = serializers.CharField(max_length=500)
+    due_date = serializers.DateField()
 
 
 class ParentSerializer(serializers.Serializer):

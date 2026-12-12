@@ -197,6 +197,43 @@ class Announcement(BaseModel):
     group = models.ForeignKey(Group, on_delete=models.CASCADE, related_name="announcements")
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+")
     text = models.CharField(max_length=1000)
+    ask = models.BooleanField(default=False, help_text="Asks each child's family yes or no: a trip, a meeting, a payment for the class.")
+
+    @property
+    def author_name(self) -> str:
+        return (self.author.full_name or self.author.phone) if self.author else ""
+
+
+class AnnouncementAnswer(BaseModel):
+    """What one child's family did with an announcement: saw it, and (when it asks) yes or no."""
+
+    class Answer(models.TextChoices):
+        YES = "yes", "Yes"
+        NO = "no", "No"
+
+    announcement = models.ForeignKey(Announcement, on_delete=models.CASCADE, related_name="answers")
+    enrollment = models.ForeignKey(Enrollment, on_delete=models.CASCADE, related_name="announcement_answers")
+    seen_at = models.DateTimeField(null=True, blank=True)
+    answer = models.CharField(max_length=3, choices=Answer.choices, blank=True)
+    answered_at = models.DateTimeField(null=True, blank=True)
+    answered_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["announcement", "enrollment"], name="one_answer_per_child")]
+
+
+class GroupHomework(BaseModel):
+    """Sinf vazifasi: homework the teacher gives the whole class. Each child gets a copy in their
+    Kundalik (diary.Homework.assigned), so it is ticked off there like any other homework."""
+
+    group = models.ForeignKey(Group, on_delete=models.CASCADE, related_name="homework")
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+")
+    subject = models.CharField(max_length=60)
+    text = models.CharField(max_length=500)
+    due_date = models.DateField()
+
+    class Meta:
+        ordering = ["-due_date", "-created_at"]
 
     @property
     def author_name(self) -> str:
