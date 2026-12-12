@@ -79,6 +79,21 @@ class RoundTests(GamesTestCase):
         self.assertTrue(GameRound.objects.get().too_fast)
         self.assertEqual(self.games()["days"][0]["rounds"], 0)
 
+    def test_the_moving_games_count_like_the_others(self):
+        for game in ("hands", "simon", "voice"):
+            answer = self.play(game=game, level=3, correct=8, seconds=25)
+            self.assertEqual(answer.status_code, 200, answer.data)
+            self.assertEqual((answer.data["points"], answer.data["level"]), (2, 4))
+        data = self.games()
+        self.assertEqual([self.level(data, g) for g in ("hands", "simon", "voice")], [4, 4, 4])
+        self.assertEqual(data["days"][0]["rounds"], 3)
+
+    def test_a_move_takes_two_seconds_at_the_least(self):
+        self.assertEqual([services.shortest(g, 10) for g in ("count", "memory", "hands", "simon", "voice")], [10, 20, 20, 20, 20])
+        answer = self.play(game="simon", correct=10, seconds=15)
+        self.assertEqual((answer.data["points"], answer.data["level"]), (0, 3))
+        self.assertTrue(GameRound.objects.get().too_fast)
+
     def test_the_daily_limit_stops_the_points(self):
         answer = self.client.patch(f"/api/v1/children/{self.child_id}/games/", {"daily_points": 5}, format="json")
         self.assertEqual(answer.status_code, 200, answer.data)

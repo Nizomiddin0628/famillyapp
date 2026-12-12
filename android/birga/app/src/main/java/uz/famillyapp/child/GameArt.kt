@@ -38,6 +38,9 @@ object GameArt {
         Brain.ODD -> tr("Ortiqchasini top")
         Brain.MEMORY -> tr("Yodda tut")
         Brain.COLORS -> tr("Rang va soʻz")
+        Brain.HANDS -> tr("Qoʻl bilan javob")
+        Brain.SIMON -> tr("Aytganimni qil")
+        Brain.VOICE -> tr("Ogʻzaki hisob")
         else -> tr("Qaysi biri katta")
     }
 
@@ -47,6 +50,9 @@ object GameArt {
         Brain.ODD -> tr("Toʻrttadan qaysi biri boshqacha")
         Brain.MEMORY -> tr("Yongan kataklarni eslab qol")
         Brain.COLORS -> tr("Soʻzga emas, harf rangiga qara")
+        Brain.HANDS -> tr("Toʻgʻri javob tomonidagi qoʻlingni koʻtar")
+        Brain.SIMON -> tr("Aytilgan harakatni bajar, aldanib qolma")
+        Brain.VOICE -> tr("Misolni eshit va javobni ovoz chiqarib ayt")
         else -> tr("Ikki tomonni solishtir")
     }
 
@@ -56,6 +62,9 @@ object GameArt {
         Brain.ODD -> R.color.saffron_tint
         Brain.MEMORY -> R.color.violet_tint
         Brain.COLORS -> R.color.rose_tint
+        Brain.HANDS -> R.color.teal_tint
+        Brain.SIMON -> R.color.saffron_tint
+        Brain.VOICE -> R.color.violet_tint
         else -> R.color.brand_tint
     }
 
@@ -130,8 +139,32 @@ class GameIcon(context: Context, private val game: String) : View(context) {
             Brain.COLORS -> text(canvas, "Aa", GameArt.COLORS[0], unit * 4.6f, w, h)
             Brain.COUNT -> text(canvas, "+×", ink, unit * 4.4f, w, h)
             Brain.NEXT -> text(canvas, "1 2 ?", ink, unit * 3f, w, h)
+            Brain.HANDS, Brain.SIMON -> figure(canvas, game == Brain.SIMON, w, h, unit)
+            Brain.VOICE -> text(canvas, "5?", GameArt.COLORS[4], unit * 4.6f, w, h)
             else -> text(canvas, "<>", ink, unit * 4.6f, w, h)
         }
+    }
+
+    /** A little person with a hand up (Qoʻl bilan javob), or with both arms out (Aytganimni qil). */
+    private fun figure(canvas: Canvas, armsOut: Boolean, w: Float, h: Float, unit: Float) {
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = unit * 0.9f
+        paint.strokeCap = Paint.Cap.ROUND
+        paint.color = if (armsOut) GameArt.COLORS[3] else GameArt.COLORS[1]
+        val cx = w / 2f
+        val neck = h * 0.38f
+        val hip = h * 0.64f
+        canvas.drawLine(cx, neck, cx, hip, paint)
+        canvas.drawLine(cx, hip, cx - unit * 1.6f, h * 0.86f, paint)
+        canvas.drawLine(cx, hip, cx + unit * 1.6f, h * 0.86f, paint)
+        if (armsOut) {
+            canvas.drawLine(cx - unit * 3f, neck + unit * 0.6f, cx + unit * 3f, neck + unit * 0.6f, paint)
+        } else {
+            canvas.drawLine(cx, neck + unit * 0.6f, cx - unit * 2.2f, h * 0.12f, paint)
+            canvas.drawLine(cx, neck + unit * 0.6f, cx + unit * 1.8f, h * 0.56f, paint)
+        }
+        paint.style = Paint.Style.FILL
+        canvas.drawCircle(cx, neck - unit * 1.3f, unit * 1.1f, paint)
     }
 
     private fun text(canvas: Canvas, value: String, color: Int, size: Float, w: Float, h: Float) {

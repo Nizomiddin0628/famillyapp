@@ -24,7 +24,7 @@ from push import services as push
 from rewards import services as points
 from rewards.models import PointEntry
 
-from .models import Game, GameProgress, GameRound, GameSettings
+from .models import SLOW, Game, GameProgress, GameRound, GameSettings
 
 MAX_LEVEL = 10
 ROUND = 10  # questions in a round; the memory game has 5 boards
@@ -64,8 +64,8 @@ def round_points(level: int, correct: int, total: int) -> int:
 
 
 def shortest(game: str, total: int) -> int:
-    """Seconds a person needs at the least: the memory boards are shown for a while before the taps."""
-    return total * (2 if game == Game.MEMORY else 1)
+    """Seconds a person needs at the least: memory boards are shown first, moves and spoken answers take time."""
+    return total * (2 if game in SLOW else 1)
 
 
 def age_of(child, today) -> int | None:

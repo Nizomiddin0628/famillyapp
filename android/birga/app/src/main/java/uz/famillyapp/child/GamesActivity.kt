@@ -6,17 +6,28 @@ import uz.famillyapp.BaseActivity
 import uz.famillyapp.R
 import uz.famillyapp.Ui
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
+import android.widget.Toast
 
 /**
  * Aql oʻyinlari: the list of Birga's brain games with the child's level in each and today's points
- * from games. A game opens in [GameActivity].
+ * from games. A game opens in [GameActivity]. Below them, Harakatli oʻyinlar: played with the body
+ * in front of the camera ([MoveGameActivity]) or with the voice ([VoiceGameActivity]).
  */
 class GamesActivity : BaseActivity() {
+
+    private companion object {
+        const val ASK_CAMERA = 61
+    }
+
+    /** The camera game to open once the camera is allowed. */
+    private var afterCamera: String? = null
 
     private lateinit var list: LinearLayout
     private var shown = ""
@@ -73,6 +84,47 @@ class GamesActivity : BaseActivity() {
             list.addView(gameCard(game, state.level(game)))
             list.addView(Ui.gap(this, 10))
         }
+
+        list.addView(Ui.gap(this, 14))
+        list.addView(Ui.label(this, tr("Harakatli oʻyinlar"), 20f, heading = true))
+        list.addView(Ui.gap(this, 4))
+        list.addView(Ui.label(this, tr("Telefonni tik qoʻyib, bir-ikki qadam orqaga tur: kamera seni koʻradi. Rasmlar hech qayerga yuborilmaydi."), 14f, R.color.text_second))
+        list.addView(Ui.gap(this, 12))
+        for (game in Brain.MOVING) {
+            list.addView(gameCard(game, state.level(game)))
+            list.addView(Ui.gap(this, 10))
+        }
+    }
+
+    private fun startGame(game: String) {
+        when (game) {
+            in Brain.GAMES -> startActivity(Intent(this, GameActivity::class.java).putExtra(GameActivity.GAME, game))
+            Brain.VOICE -> startActivity(Intent(this, VoiceGameActivity::class.java))
+            else -> {
+                if (!packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)) {
+                    Toast.makeText(this, tr("Bu telefonda kamera yoʻq"), Toast.LENGTH_SHORT).show()
+                    return
+                }
+                if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                    startActivity(Intent(this, MoveGameActivity::class.java).putExtra(MoveGameActivity.GAME, game))
+                } else {
+                    afterCamera = game
+                    requestPermissions(arrayOf(Manifest.permission.CAMERA), ASK_CAMERA)
+                }
+            }
+        }
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != ASK_CAMERA) return
+        val game = afterCamera ?: return
+        afterCamera = null
+        if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
+            startActivity(Intent(this, MoveGameActivity::class.java).putExtra(MoveGameActivity.GAME, game))
+        } else {
+            Toast.makeText(this, tr("Bu oʻyin uchun kamera ruxsati kerak"), Toast.LENGTH_LONG).show()
+        }
     }
 
     private fun gameCard(game: String, level: Int): View {
@@ -94,9 +146,7 @@ class GamesActivity : BaseActivity() {
         })
         row.addView(Ui.chevron(this))
         card.addView(row)
-        Ui.tap(card, 20) {
-            startActivity(Intent(this, GameActivity::class.java).putExtra(GameActivity.GAME, game))
-        }
+        Ui.tap(card, 20) { startGame(game) }
         return card
     }
 }

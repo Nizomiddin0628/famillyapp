@@ -1777,3 +1777,45 @@ bola yozgan	записал(а) ребёнок
 {0}, {1}-dars	{0}, {1}-й урок
 {0}-dars	{0}-й урок
 {0}ning maktab kundaligi: fanlar, dars jadvali, uy vazifasi va baholar. Bola uy vazifasi va bahoni oʻz telefonidan ham yozadi, yangi baho sizga bildirishnoma boʻlib keladi.	Школьный дневник ребёнка {0}: предметы, расписание, домашка и оценки. Ребёнок тоже записывает домашку и оценки со своего телефона, о новой оценке вам придёт уведомление.
+Aytganimni qil	Делай, как я скажу
+Aytilgan harakatni bajar, aldanib qolma	Выполняй движения и не попадись на уловку
+Misolni eshit va javobni ovoz chiqarib ayt	Послушай пример и скажи ответ вслух
+Ogʻzaki hisob	Счёт вслух
+Qoʻl bilan javob	Ответ рукой
+Toʻgʻri javob tomonidagi qoʻlingni koʻtar	Подними руку со стороны правильного ответа
+Bu oʻyin uchun kamera ruxsati kerak	Для этой игры нужно разрешение на камеру
+Bu telefonda kamera yoʻq	На этом телефоне нет камеры
+Harakatli oʻyinlar	Игры с движением
+Telefonni tik qoʻyib, bir-ikki qadam orqaga tur: kamera seni koʻradi. Rasmlar hech qayerga yuborilmaydi.	Поставь телефон вертикально и отойди на пару шагов: камера тебя увидит. Снимки никуда не отправляются.
+Aytilgan harakatni bajar va biroz ushlab tur.	Сделай названное движение и немного задержись.
+Bajar!	Делай!
+Barakalla, aldanmading!	Отлично, уловка не сработала!
+Birga aytadi:	Birga говорит:
+Birga aytadi: {0}	Birga говорит: {0}
+Chap qoʻlingni koʻtar	Подними левую руку
+Choʻqqayib oʻtir	Присядь
+Ikkala qoʻlingni koʻtar	Подними обе руки
+Kamera bilan oʻyin bu telefonda ishlamadi.	Игра с камерой не работает на этом телефоне.
+Keyingi misol tayyorlanmoqda	Готовим следующий пример
+Men «Birga aytadi» demagandim!	Не было слов «Birga говорит»!
+Notoʻgʻri	Неверно
+Oʻng qoʻlingni koʻtar	Подними правую руку
+Qoʻllaringni tushir	Опусти руки
+Qoʻllaringni yonga yoy	Разведи руки в стороны
+Seni koʻrmayapman. Telefon oldiga qayt.	Я тебя не вижу. Вернись к телефону.
+Tayyor tur…	Приготовься…
+Telefondan 1,5–2 metr uzoqlikda tur: boshing, yelkalaring va qoʻllaring koʻrinsin.	Встань в 1,5–2 метрах от телефона: чтобы были видны голова, плечи и руки.
+Telefondan 2–3 metr uzoqlikda tur: butun gavdang koʻrinsin.	Встань в 2–3 метрах от телефона: чтобы было видно всё тело.
+Tik tur va keyingi buyruqni kut	Стой прямо и жди следующую команду
+Toʻgʻri javob qaysi tomonda boʻlsa, oʻsha tomondagi qoʻlingni koʻtarib tur.	Подними и держи руку с той стороны, где правильный ответ.
+Ushlab tur…	Держи…
+Vaqt tugadi	Время вышло
+{0} / {1} toʻgʻri	{0} / {1} верно
+{0} soniyadan keyin boshlaymiz	Начинаем через {0} {0|секунду|секунды|секунд}
+«Birga aytadi» deyilsa, bajar. Deyilmasa, qimirlama!	Если сказано «Birga говорит», выполняй. Если нет, не двигайся!
+Eshityapman… Javobni ayt	Слушаю… Скажи ответ
+Javobni yoz	Напиши ответ
+Ovozingni tushunmadim. Javobni yozib qoʻy.	Не получилось разобрать. Напиши ответ.
+Sen aytding: {0}. Toʻgʻri javob: {1}	Твой ответ: {0}. Правильный ответ: {1}
+Tushunmadim. Yana bir bor, aniqroq ayt.	Не разобрать. Скажи ещё раз, почётче.
+Yozib javob berish	Ответить письменно

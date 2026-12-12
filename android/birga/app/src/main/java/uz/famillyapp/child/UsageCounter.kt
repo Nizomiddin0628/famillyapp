@@ -52,6 +52,8 @@ class UsageCounter(private val context: Context) {
         private val GAME_SCREENS = setOf(
             "uz.famillyapp.child.GamesActivity",
             "uz.famillyapp.child.GameActivity",
+            "uz.famillyapp.child.MoveGameActivity",
+            "uz.famillyapp.child.VoiceGameActivity",
         )
 
         /** Learning words counts as [Decider.WORDS_APP]. */

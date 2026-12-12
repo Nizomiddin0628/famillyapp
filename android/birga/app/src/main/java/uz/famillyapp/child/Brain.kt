@@ -50,6 +50,15 @@ object Brain {
     const val COMPARE = "compare"
     val GAMES = listOf(COUNT, NEXT, ODD, MEMORY, COLORS, COMPARE)
 
+    /** Harakatli oʻyinlar (Moves.kt): the camera sees the child move, or the phone hears the answer. */
+    const val HANDS = "hands"
+    const val SIMON = "simon"
+    const val VOICE = "voice"
+    val MOVING = listOf(HANDS, SIMON, VOICE)
+
+    /** Every game the server knows, for levels and the parents' report. */
+    val ALL = GAMES + MOVING
+
     const val MAX_LEVEL = 10
     const val QUESTIONS = 10
     const val BOARDS = 5
@@ -81,8 +90,8 @@ object Brain {
     fun points(level: Int, correct: Int, total: Int): Int =
         if (!passed(correct, total)) 0 else 2 + (level - 1) / 4 + (if (correct == total) 1 else 0)
 
-    /** A round faster than this many seconds earns nothing (no one reads that fast). */
-    fun shortest(game: String, total: Int): Int = total * (if (game == MEMORY) 2 else 1)
+    /** A round faster than this many seconds earns nothing (no one reads, moves or speaks that fast). */
+    fun shortest(game: String, total: Int): Int = total * (if (game == MEMORY || game in MOVING) 2 else 1)
 
     /** Ten questions of one game; two questions in a row are never the same. */
     fun round(game: String, level: Int, random: Random): List<Question> {

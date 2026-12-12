@@ -91,7 +91,7 @@ class GamesReportActivity : Screen() {
         groupTitle(tr("Oʻyinlar"))
         val progress = objects("progress").associateBy { it.optString("game") }
         val list = group()
-        Brain.GAMES.forEachIndexed { index, game ->
+        Brain.ALL.forEachIndexed { index, game ->
             val item = progress[game] ?: JSONObject()
             val rounds = item.optInt("rounds")
             val answered = item.optInt("answered")
@@ -102,7 +102,7 @@ class GamesReportActivity : Screen() {
                 tr("{0}-daraja · {1} ta oʻyin · {2}% toʻgʻri", item.optInt("level", 1), rounds, share)
             }
             list.addView(line(R.drawable.ic_puzzle, GameArt.tint(game), GameArt.name(game), hint = hint,
-                chevron = false, last = index == Brain.GAMES.lastIndex))
+                chevron = false, last = index == Brain.ALL.lastIndex))
         }
         page.addView(list)
         gap(18)

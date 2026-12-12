@@ -44,7 +44,7 @@ object Games {
                 rounds[item.optString("game")] = item.optInt("rounds")
             }
         }
-        for (game in Brain.GAMES) {
+        for (game in Brain.ALL) {
             if (local.has(game)) levels[game] = local.optInt(game).coerceIn(1, Brain.MAX_LEVEL)
         }
         val sameDay = json.optString("day") == today(context)

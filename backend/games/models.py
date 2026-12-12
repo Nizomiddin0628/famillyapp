@@ -16,6 +16,14 @@ class Game(models.TextChoices):
     MEMORY = "memory", "Yodda tut"
     COLORS = "colors", "Rang va soʻz"
     COMPARE = "compare", "Qaysi biri katta"
+    # Harakatli oʻyinlar: the phone's camera sees the child move, or hears the answer.
+    HANDS = "hands", "Qoʻl bilan javob"
+    SIMON = "simon", "Aytganimni qil"
+    VOICE = "voice", "Ogʻzaki hisob"
+
+
+# Games where each question takes longer than a tap: a move held in front of the camera, a spoken answer.
+SLOW = {Game.MEMORY, Game.HANDS, Game.SIMON, Game.VOICE}
 
 
 class GameSettings(BaseModel):

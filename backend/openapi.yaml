@@ -5521,6 +5521,9 @@ components:
       - memory
       - colors
       - compare
+      - hands
+      - simon
+      - voice
       type: string
       description: |-
         * `count` - Tez hisob
@@ -5529,6 +5532,9 @@ components:
         * `memory` - Yodda tut
         * `colors` - Rang va soʻz
         * `compare` - Qaysi biri katta
+        * `hands` - Qoʻl bilan javob
+        * `simon` - Aytganimni qil
+        * `voice` - Ogʻzaki hisob
     Games:
       type: object
       properties:
