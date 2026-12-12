@@ -40,6 +40,7 @@ object Sync {
             careNow(app)
             gamesNow(app)
             wordsNow(app)
+            languagesNow(app)
         }
     }
 
@@ -59,6 +60,16 @@ object Sync {
         worker.execute {
             reviewsNow(app)
             wordsNow(app)
+            then?.invoke()
+        }
+    }
+
+    /** Language lessons: finished lessons waiting to be sent, then the parents' choices and the lessons done. [then] runs afterwards. */
+    fun languages(context: Context, then: (() -> Unit)? = null) {
+        val app = context.applicationContext
+        worker.execute {
+            lessonsNow(app)
+            languagesNow(app)
             then?.invoke()
         }
     }
@@ -326,6 +337,7 @@ object Sync {
         dosesNow(context)
         roundsNow(context)
         reviewsNow(context)
+        lessonsNow(context)
         uz.famillyapp.health.HealthSync.flushNow(context, uz.famillyapp.health.HealthSync.CHILD)
     }
 
@@ -390,6 +402,28 @@ object Sync {
             if (!reply.ok) Journal.add(context, "ERROR", "word answer refused ${reply.status} ${reply.code}")
             if (reply.ok && reply.json != null) WordBook.counted(context, reply.json)
             Queues.remove(context, Queues.WORDS, setOf(item.optString("id")))
+        }
+    }
+
+    private fun languagesNow(context: Context) {
+        val token = activeToken(context) ?: return
+        val reply = Api.call("GET", "device/languages/", token)
+        if (!seen(context, reply)) return
+        if (reply.status == 200 && reply.json != null) LangBook.server(context, reply.json)
+    }
+
+    /** Finished lessons. Sent, or refused for good (too old): either way done. */
+    private fun lessonsNow(context: Context) {
+        val token = activeToken(context) ?: return
+        for (item in Queues.items(context, Queues.LANGUAGES)) {
+            val body = JSONObject()
+            for (key in listOf("id", "lang", "lesson", "correct", "total", "seconds", "done_at")) body.put(key, item.opt(key))
+            val reply = Api.call("POST", "device/languages/results/", token, body)
+            if (!seen(context, reply)) return
+            if (!reply.ok && reply.status !in 400..499) return
+            if (!reply.ok) Journal.add(context, "ERROR", "lesson refused ${reply.status} ${reply.code}")
+            if (reply.ok && reply.json != null) LangBook.counted(context, reply.json)
+            Queues.remove(context, Queues.LANGUAGES, setOf(item.optString("id")))
         }
     }
 

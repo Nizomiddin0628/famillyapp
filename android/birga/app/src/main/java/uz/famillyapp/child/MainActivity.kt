@@ -67,6 +67,9 @@ class MainActivity : BaseActivity() {
     private lateinit var wordsCard: LinearLayout
     private lateinit var wordsLine: TextView
     private lateinit var wordsGap: View
+    private lateinit var langCard: LinearLayout
+    private lateinit var langLine: TextView
+    private lateinit var langGap: View
     private lateinit var careCard: LinearLayout
     private lateinit var careBox: LinearLayout
     private lateinit var careGap: View
@@ -221,6 +224,34 @@ class MainActivity : BaseActivity() {
         page.addView(wordsCard)
         wordsGap = Ui.gap(this, 20)
         page.addView(wordsGap)
+
+        // --- Tillar ---
+        langCard = Ui.card(this, radiusDp = 20)
+        val langRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        langRow.addView(ImageView(this).apply {
+            setImageResource(R.drawable.ic_language)
+            imageTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.text))
+            val inset = Ui.dp(this@MainActivity, 9)
+            setPadding(inset, inset, inset, inset)
+            background = Ui.rounded(this@MainActivity, R.color.violet_tint, 12)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }, LinearLayout.LayoutParams(Ui.dp(this, 40), Ui.dp(this, 40)))
+        val langWords = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        langWords.addView(Ui.label(this, tr("Tillar"), 17f, weight = 600))
+        langLine = Ui.label(this, "", 14f, R.color.text_second)
+        langWords.addView(langLine)
+        langRow.addView(langWords, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+            leftMargin = Ui.dp(this@MainActivity, 12)
+        })
+        langRow.addView(Ui.chevron(this))
+        langCard.addView(langRow)
+        Ui.tap(langCard, 20) { startActivity(Intent(this@MainActivity, LanguagesActivity::class.java)) }
+        page.addView(langCard)
+        langGap = Ui.gap(this, 20)
+        page.addView(langGap)
 
         // --- Today's tasks ---
         page.addView(Ui.label(this, tr("Bugungi vazifalar"), 19f, heading = true))
@@ -378,6 +409,16 @@ class MainActivity : BaseActivity() {
             words.dailyPoints > 0 -> tr("Bugun {0} ta soʻz · {1} / {2} ball", words.words.size, words.pointsToday, words.dailyPoints)
             else -> tr("Bugun {0} ta soʻz", words.words.size)
         }
+        val lang = LangBook.state(this)
+        langCard.visibility = if (lang.enabled) View.VISIBLE else View.GONE
+        langGap.visibility = langCard.visibility
+        val lessonsDone = lang.passed.count { Course.lesson(it)?.lang in lang.languages }
+        val lessonsAll = lang.languages.sumOf { Course.lessons(it).size }
+        langLine.text = if (lang.dailyPoints > 0) {
+            tr("{0} / {1} dars · bugun {2} / {3} ball", lessonsDone, lessonsAll, lang.pointsToday, lang.dailyPoints)
+        } else {
+            tr("{0} / {1} dars oʻtildi", lessonsDone, lessonsAll)
+        }
         val bonus = if (rules != null && rules.date == Decider.today(rules.zone, now)) rules.bonusMinutes else 0
         bonusView.text = if (bonus > 0) tr("Vazifalar uchun qoʻshimcha: +{0} daqiqa", bonus) else ""
 
@@ -401,6 +442,7 @@ class MainActivity : BaseActivity() {
             Sync.care(this)
             Sync.games(this)
             Sync.words(this)
+            Sync.languages(this)
         }
         showLists()
         showCare()

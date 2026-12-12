@@ -210,5 +210,5 @@ def notify_device(device, kind: str, data=None) -> None:
 
 
 def sync_child(child_id, *what: str) -> None:
-    """Tell the child's phones to fetch fresh data: "tasks", "rules", "rewards", "care", "games" and/or "words"."""
+    """Tell the child's phones to fetch fresh data: "tasks", "rules", "rewards", "care", "games", "words" and/or "languages"."""
     notify_child(child_id, "sync", {"what": ",".join(what)})

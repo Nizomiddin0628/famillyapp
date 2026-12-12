@@ -59,6 +59,8 @@ jobs:
         run: kotlinc app/src/main/java/uz/famillyapp/child/Brain.kt checks/BrainTest.kt -d out/brain && kotlin -cp out/brain BrainTestKt
       - name: Words (WordsTest)
         run: kotlinc app/src/main/java/uz/famillyapp/child/Words.kt checks/WordsTest.kt -d out/words && kotlin -cp out/words WordsTestKt
+      - name: Course (CourseTest)
+        run: kotlinc app/src/main/java/uz/famillyapp/child/Course.kt checks/CourseTest.kt -d out/course && kotlin -cp out/course CourseTestKt
       - name: QR codes (QrTest)
         run: kotlinc app/src/main/java/uz/famillyapp/parent/Qr.kt checks/QrTest.kt -d out/qr && kotlin -cp out/qr QrTestKt
       - name: Languages (LTest)

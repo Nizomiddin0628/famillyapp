@@ -365,6 +365,7 @@ class ChildActivity : Screen() {
                 "birga.web" -> tr("Birga: saytlar va videolar")
                 "birga.games" -> tr("Birga: aql oʻyinlari")
                 "birga.words" -> tr("Birga: soʻz yodlash")
+                "birga.languages" -> tr("Birga: til darslari")
                 else -> app.optString("label")
             }
             time.addView(text("${Texts.minutes(app.optInt("seconds"))}  $label", 14f, R.color.text_second))
@@ -550,6 +551,10 @@ class ChildActivity : Screen() {
         gap(10)
         page.addView(Ui.button(this, tr("Soʻz yodlash"), primary = false) {
             open(WordsReportActivity::class.java, "child" to child, "name" to name, role)
+        })
+        gap(10)
+        page.addView(Ui.button(this, tr("Tillar"), primary = false) {
+            open(LanguagesReportActivity::class.java, "child" to child, "name" to name, role)
         })
         if (!parent) return
         gap(20)

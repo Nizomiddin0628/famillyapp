@@ -114,6 +114,7 @@ object PushInbox {
                 if ("care" in what) Sync.care(context)
                 if ("games" in what) Sync.games(context)
                 if ("words" in what) Sync.words(context)
+                if ("languages" in what) Sync.languages(context)
             }
             "locate_now" -> Sync.locate(context)
             // The server's own answer decides: a phone it no longer knows goes back to pairing.

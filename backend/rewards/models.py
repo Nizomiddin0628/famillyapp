@@ -33,6 +33,7 @@ class PointEntry(BaseModel):
         ADJUSTMENT = "adjustment", "Changed by a parent"
         GAME = "game", "Brain game round"
         WORDS = "words", "Word practice"
+        LESSON = "lesson", "Language lesson"
 
     child = models.ForeignKey("families.Child", on_delete=models.CASCADE, related_name="point_entries")
     amount = models.IntegerField(help_text="Positive when earned, negative when spent.")
@@ -41,7 +42,7 @@ class PointEntry(BaseModel):
         "tasks.TaskSubmission", on_delete=models.SET_NULL, null=True, blank=True, related_name="point_entry"
     )
     reward = models.ForeignKey(Reward, on_delete=models.SET_NULL, null=True, blank=True, related_name="point_entries")
-    note = models.CharField(max_length=120, blank=True, help_text="For a game round: the game's code (count, memory...). For word practice: the word.")
+    note = models.CharField(max_length=120, blank=True, help_text="For a game round: the game's code (count, memory...). For word practice: the word. For a lesson: its key.")
 
     class Meta:
         verbose_name_plural = "point entries"

@@ -60,11 +60,18 @@ class UsageCounter(private val context: Context) {
             "uz.famillyapp.child.WordActivity",
         )
 
+        /** Language lessons count as [Decider.LANGUAGES_APP]. */
+        private val LANGUAGE_SCREENS = setOf(
+            "uz.famillyapp.child.LanguagesActivity",
+            "uz.famillyapp.child.LessonActivity",
+        )
+
         fun appOf(app: String, screen: String?, own: String): String = when {
             app != own -> app
             screen in WEB_SCREENS -> Decider.WEB_APP
             screen in GAME_SCREENS -> Decider.GAMES_APP
             screen in WORD_SCREENS -> Decider.WORDS_APP
+            screen in LANGUAGE_SCREENS -> Decider.LANGUAGES_APP
             else -> app
         }
 
