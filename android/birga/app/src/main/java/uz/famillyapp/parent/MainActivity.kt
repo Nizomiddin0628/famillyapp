@@ -412,6 +412,9 @@ class MainActivity : Screen() {
         tiles.add(tile(tr("Bogʻcha va maktab"), tr("Tarbiyachiga yozish: ovqat, dori, kim olib ketadi"), R.drawable.ic_school) {
             pickChild(children) { open(uz.famillyapp.kinder.KinderActivity::class.java, "child" to it.optString("id"), "name" to it.optString("name"), role) }
         })
+        tiles.add(tile(tr("Ota-onaga darslar"), tr("3–5 daqiqalik maslahatlar: ekran, uyqu, maqtov"), R.drawable.ic_book) {
+            open(ParentLessonsActivity::class.java, "family" to family, "plan" to plan, role)
+        })
         if (parent) {
             tiles.add(tile(tr("Tekshirish"), tr("Topshirilgan vazifalarni tasdiqlash"), R.drawable.ic_review) {
                 open(ReviewActivity::class.java, "family" to family)
