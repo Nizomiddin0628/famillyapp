@@ -1569,7 +1569,6 @@ Oʻyinlar bolaning telefonida koʻrinmaydi	Игры не видны на тел�
 Oʻyinlar yoqilgan	Игры включены
 Oʻynamagan	Не играл(а)
 {0} ta oʻyin · {1}/{2} toʻgʻri · {3} daq	Игр: {0} · верно {1}/{2} · {3} мин
-{0} telefonida 6 ta aql oʻyini bor. Yaxshi oʻynasa ball oladi, ballar sovgʻalarga yigʻiladi.	На телефоне {0} есть 6 игр для ума. За хорошую игру начисляются баллы, а баллы копятся на награды.
 {0}-daraja · {1} ta oʻyin · {2}% toʻgʻri	Уровень {0} · игр: {1} · {2}% верно
 {0}-darajadan boshlaydi · hali oʻynamagan	Начнёт с уровня {0} · ещё не играл(а)
 Aql oʻyini: {0}	Игра для ума: {0}
@@ -1834,3 +1833,67 @@ Oʻqildi	Прочитано
 Premium bilan ochiladi	Открывается с Premium
 Qolgan darslar Premium obunada ochiladi.	Остальные уроки открываются с подпиской Premium.
 {0} / {1} oʻqildi	Прочитано {0} из {1}
+Hammasi qancha soʻm?	Сколько всего сумов?
+Narxi {0} soʻm. Qancha qaytim beriladi?	Цена {0} сумов. Сколько сдачи?
+Oʻrtadagi strelka qayerga qarab turibdi?	Куда смотрит средняя стрелка?
+Soat	Часы
+Soat necha?	Который час?
+Strelkalar qatori	Ряд стрелок
+soʻm	сум
+{0} daqiqadan keyin soat necha boʻladi?	Который час будет через {0} мин.?
+{0} soʻm	{0} сум
+Chapga, oʻngga qadam qoʻy, sakra va engash	Шаг влево, шаг вправо, прыжок и наклон
+Faqat oʻrtadagi strelkaga qara	Смотри только на среднюю стрелку
+Har qator, ustun va qutida raqamlar takrorlanmasin	В каждой строке, столбце и блоке цифры не повторяются
+Ikki rang	Два цвета
+Ikki rang teng boʻlsin, bir xil uchtasi yonma-yon tushmasin	Цветов поровну, и три одинаковых подряд нельзя
+Juftini top	Найди пару
+Kartalarni ochib, bir xil juftlarni top	Открывай карточки и находи одинаковые пары
+Kichik sudoku	Мини-судоку
+Pul sanash	Считаем деньги
+Pullarni qoʻsh va qaytimni hisobla	Сложи деньги и посчитай сдачу
+Raqamlarni tartib bilan ulab, hamma katakdan oʻt	Соедини числа по порядку и пройди все клетки
+Raqamli yoʻl	Дорожка чисел
+Soatni oʻqi	Узнай время
+Strelkalar	Стрелки
+Strelkali soatdan vaqtni ayt	Скажи время по часам со стрелками
+Toʻxta-yur	Стоп-вперёд
+Yoʻlak poygasi	Бег по дорожкам
+«Yur» deganda harakat qil, «Toʻxta» deganda qotib qol	На «Вперёд!» двигайся, на «Стоп!» замри
+Jumboqlar	Головоломки
+Shoshilmasdan oʻylab yechiladigan mantiqiy jumboqlar. Har bir xato natijadan 1 ball kamaytiradi.	Логические головоломки, которые решаются не спеша. Каждая ошибка отнимает 1 балл от результата.
+Barakalla, qotib turding!	Молодец, получилось замереть!
+Harakat qil!	Двигайся!
+Harakat qilmading	Движения не было
+Qimirlab qolding!	Было движение!
+Qimirlama!	Не двигайся!
+Toʻxta!	Стоп!
+Yur!	Вперёд!
+«Yur» deganda joyingda yugur yoki raqs qil. «Toʻxta» deganda qotib qol.	На «Вперёд!» беги на месте или танцуй. На «Стоп!» замри.
+1 dan boshlab barmogʻingni yurgiz: raqamlarni tartib bilan ulab, hamma katakdan bir martadan oʻt. Eng katta raqam oxirida.	Веди пальцем от 1: соединяй числа по порядку и пройди каждую клетку по одному разу. Самое большое число в конце.
+1 raqamidan boshla.	Начни с числа 1.
+Avval boʻsh katakni tanla.	Сначала выбери пустую клетку.
+Boshidan boshlash	Начать заново
+Bu yerga boshqa rang kerak. Qatorlarni sanab koʻr.	Здесь нужен другой цвет. Посчитай цвета в строках.
+Bu yerga boshqa raqam kerak. Qator, ustun va qutini tekshir.	Здесь нужна другая цифра. Проверь строку, столбец и блок.
+Eng katta raqam oxirida: avval qolgan kataklardan oʻt.	Самое большое число в конце: сначала пройди остальные клетки.
+Har qator va ustunda ikki rang teng boʻlsin, bir xil rang uchtasi yonma-yon tushmasin. Katakni tanla, keyin rangni bos.	В каждой строке и столбце цветов поровну, и три одинаковых подряд нельзя. Выбери клетку, потом нажми цвет.
+Har qator, ustun va qalin chiziqli qutida har raqam bir marta boʻlsin. Katakni tanla, keyin raqamni bos.	В каждой строке, столбце и блоке с жирной рамкой каждая цифра встречается один раз. Выбери клетку, потом нажми цифру.
+Ikkita kartani och. Rasmi bir xil boʻlsa, ochiq qoladi.	Открой две карточки. Если картинки одинаковые, они останутся открытыми.
+Ortiqcha urinishlar: {0}	Лишние попытки: {0}
+Raqamlarni tartib bilan ula: avval {0}.	Соединяй числа по порядку: сначала {0}.
+Toʻgʻri! Barakalla.	Верно! Молодец.
+Xatolar: {0}	Ошибки: {0}
+Yopiq karta {0}	Закрытая карточка {0}
+bitta ham xato yoʻq	ни одной ошибки
+{0} ta xato	ошибок: {0}
+Joyingda yugur. Yashikni chetlab oʻtish uchun yonga qadam qoʻy, toʻsiqdan sakra, ustun tagidan engashib oʻt.	Беги на месте. Чтобы обойти ящик, шагни в сторону, через забор прыгай, под перекладиной пригнись.
+Seni koʻrmayapman. Telefon oldiga qayt: yoʻl kutib turadi.	Тебя не видно. Вернись к телефону: дорожка подождёт.
+Telefonni tik qoʻyib, 2–3 metr orqaga tur: butun gavdang koʻrinsin.	Поставь телефон вертикально и отойди на 2–3 метра, чтобы было видно всё тело.
+Toʻsiq: sakra!	Забор: прыгай!
+Urilib qolding	Столкновение
+Ustun: engash!	Перекладина: пригнись!
+Yashik: boʻsh yoʻlakka oʻt!	Ящик: переходи на свободную дорожку!
+Yugur!	Беги!
+{0} / {1} toʻsiqdan oʻtding	Пройдено препятствий: {0} из {1}
+{0} telefonida {1} ta oʻyin bor: aql oʻyinlari, jumboqlar va harakatli oʻyinlar. Yaxshi oʻynasa ball oladi, ballar sovgʻalarga yigʻiladi.	Игр на телефоне {0}: {1}. Это игры для ума, головоломки и игры с движением. За хорошую игру начисляются баллы, а баллы копятся на награды.

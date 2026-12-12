@@ -20,10 +20,25 @@ class Game(models.TextChoices):
     HANDS = "hands", "Qoʻl bilan javob"
     SIMON = "simon", "Aytganimni qil"
     VOICE = "voice", "Ogʻzaki hisob"
+    # More of the same kind: reading a clock, counting money, where the middle arrow points.
+    CLOCK = "clock", "Soatni oʻqi"
+    MONEY = "money", "Pul sanash"
+    ARROWS = "arrows", "Strelkalar"
+    # Jumboqlar: two boards a round; 10 less one for each mistake counts as right.
+    SUDOKU = "sudoku", "Kichik sudoku"
+    BINARY = "binary", "Ikki rang"
+    PATH = "path", "Raqamli yoʻl"
+    PAIRS = "pairs", "Juftini top"
+    # Two more moving games: run the lanes with the body, and stop when told.
+    RUNNER = "runner", "Yoʻlak poygasi"
+    FREEZE = "freeze", "Toʻxta-yur"
 
 
-# Games where each question takes longer than a tap: a move held in front of the camera, a spoken answer.
-SLOW = {Game.MEMORY, Game.HANDS, Game.SIMON, Game.VOICE}
+# Games where each step takes longer than a tap: a move in front of the camera, a spoken answer, a board.
+SLOW = {
+    Game.MEMORY, Game.HANDS, Game.SIMON, Game.VOICE,
+    Game.SUDOKU, Game.BINARY, Game.PATH, Game.PAIRS, Game.RUNNER, Game.FREEZE,
+}
 
 
 class GameSettings(BaseModel):

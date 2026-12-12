@@ -1,6 +1,6 @@
 // Checks of Harakatli oʻyinlar (Moves.kt has no Android in it):
 //   kotlinc app/src/main/java/uz/famillyapp/L.kt app/src/main/java/uz/famillyapp/health/PoseRules.kt \
-//     app/src/main/java/uz/famillyapp/child/Brain.kt app/src/main/java/uz/famillyapp/child/Moves.kt checks/MovesTest.kt -d out
+//     app/src/main/java/uz/famillyapp/child/Brain.kt app/src/main/java/uz/famillyapp/child/Moves.kt app/src/main/java/uz/famillyapp/child/Runner.kt checks/MovesTest.kt -d out
 //   kotlin -cp out MovesTestKt
 import uz.famillyapp.child.*
 import uz.famillyapp.health.Joint
@@ -108,6 +108,57 @@ fun main() {
     check("said in Uzbek", Moves.spoken("7 + 5", "uz") == "7 plyus 5 necha boʻladi?")
     check("said in Russian", Moves.spoken("6 × 4 − 3", "ru") == "Сколько будет 6 умножить на 4 минус 3?")
     check("said in English", Moves.spoken("42 : 6", "en") == "What is 42 divided by 6?")
+
+    // --- Yoʻlak poygasi ---
+    fun moved(frame: PoseFrame, dx: Float, dy: Float): PoseFrame =
+        PoseFrame(frame.width, frame.height, Joints.ALL.mapNotNull { t -> frame.seen(t)?.let { t to Joint(it.x + dx, it.y + dy, 0.95f) } }.toMap())
+    val stand = body()
+    val start = Runner.stance(stand)!!
+    check("runner: stands in the middle", Runner.lane(stand, start, true) == 1)
+    check("runner: a step to the child's left is the left lane on the mirrored screen", Runner.lane(moved(stand, 70f, 0f), start, true) == 0)
+    check("runner: a step to the right is the right lane", Runner.lane(moved(stand, -70f, 0f), start, true) == 2)
+    check("runner: unmirrored, the lanes swap", Runner.lane(moved(stand, 70f, 0f), start, false) == 2)
+    check("runner: a small sway stays in the lane", Runner.lane(moved(stand, 30f, 0f), start, true) == 1)
+    check("runner: up in the air is a jump", Runner.jumping(moved(stand, 0f, -30f), start) && !Runner.jumping(stand, start))
+    check("runner: a crouch", Runner.ducking(moved(stand, 0f, 50f), start) && Runner.ducking(body(hipY = 430f), start) && !Runner.ducking(stand, start))
+    check("runner: a crouch is not a jump", !Runner.jumping(moved(stand, 0f, 50f), start))
+    check("runner: following a drift", Runner.follow(start, moved(stand, 0f, 6f)).shoulderY > start.shoulderY && Runner.follow(start, moved(stand, 0f, -30f)) == start)
+    for (level in 1..10) {
+        val course = Runner.course(level, Random(level.toLong()))
+        check("runner $level: ${Brain.OBSTACLES} obstacles", course.size == Brain.OBSTACLES)
+        check("runner $level: at least 2.2 s apart", course.zipWithNext().all { (a, b) -> b.at - a.at >= 2_200L })
+        check("runner $level: a crate leaves a free lane", course.all { it.kind != Runner.CRATE || it.lanes.size in 1..2 })
+        check("runner $level: fences from level 3, bars from 5", course.all { (it.kind != Runner.FENCE || level >= 3) && (it.kind != Runner.BAR || level >= 5) })
+        check("runner $level: long enough to count", Runner.endMs(course) / 1000 >= Brain.shortest(Brain.RUNNER, Brain.OBSTACLES))
+    }
+    val crate = Obstacle(10_000L, Runner.CRATE, setOf(1))
+    val fence = Obstacle(10_000L, Runner.FENCE, setOf(0, 1, 2))
+    val bar = Obstacle(10_000L, Runner.BAR, setOf(0, 1, 2))
+    check("runner: a crate is passed in another lane", Runner.cleared(crate, 0, -1, -1) && !Runner.cleared(crate, 1, -1, -1))
+    check("runner: a fence needs a jump near it", Runner.cleared(fence, 1, 9_700L, -1) && !Runner.cleared(fence, 1, 8_000L, -1) && !Runner.cleared(fence, 1, -1, 9_900L))
+    check("runner: a bar needs a crouch near it", Runner.cleared(bar, 1, -1, 10_200L) && !Runner.cleared(bar, 1, 10_000L, -1))
+    check("runner: judged after the chance is over", Runner.judgeAt(fence) > fence.at && Runner.judgeAt(crate) == crate.at)
+
+    // --- Toʻxta-yur ---
+    for (level in 1..10) {
+        val calls = Moves.freezeRound(level, Random(level.toLong()))
+        check("freeze $level: ten calls, the first one to move", calls.size == 10 && calls[0].go)
+        check("freeze $level: both kinds", calls.any { it.go } && calls.any { !it.go })
+        check("freeze $level: no repeats before level 4", level >= 4 || calls.zipWithNext().all { (a, b) -> a.go != b.go })
+        check("freeze $level: time to answer", calls.all { it.seconds * 1000L > (if (it.go) Moves.MOVE_MS else it.graceMs + it.holdMs) })
+    }
+    val go = FreezeJudge(FreezeCall(true, 1_000L, 2_000L))
+    var said = 0
+    repeat(10) { said = go.feed(1.2f, 100L) }
+    check("freeze: moving for a while answers Yur", said == 0 && go.feed(1.2f, 600L) == 1)
+    val stop = FreezeJudge(FreezeCall(false, 1_000L, 2_000L))
+    check("freeze: moving while stopping is allowed", stop.feed(1.5f, 900L) == 0)
+    check("freeze: still after that", stop.feed(0.1f, 1_000L) == 0 && stop.feed(0.2f, 1_200L) == 1)
+    val caught = FreezeJudge(FreezeCall(false, 800L, 2_000L))
+    check("freeze: moving after the stop is wrong", caught.feed(0.1f, 900L) == 0 && caught.feed(0.9f, 300L) == -1)
+    check("freeze: speed of a still body is 0", Moves.speed(stand, stand, 100L) == 0f)
+    check("freeze: speed of a body moving", (Moves.speed(stand, moved(stand, 8f, 0f), 100L) ?: 0f) >= Moves.MOVING)
+    check("freeze: no shoulders, no speed", Moves.speed(stand, PoseFrame(480, 640, emptyMap()), 100L) == null)
 
     if (failed > 0) {
         println("$failed check(s) failed")

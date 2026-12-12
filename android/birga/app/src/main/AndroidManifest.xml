@@ -188,9 +188,19 @@
             android:name=".child.GameActivity"
             android:exported="false"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
+        <!-- Jumboqlar: sudoku, two colours, the numbered path and pairs. A turned screen keeps the board. -->
+        <activity
+            android:name=".child.PuzzleActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
         <!-- Harakatli oʻyinlar: with the camera (a phone standing up, so portrait) and with the voice. -->
         <activity
             android:name=".child.MoveGameActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
+        <activity
+            android:name=".child.RunnerActivity"
             android:exported="false"
             android:screenOrientation="portrait"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />

@@ -5628,6 +5628,15 @@ components:
       - hands
       - simon
       - voice
+      - clock
+      - money
+      - arrows
+      - sudoku
+      - binary
+      - path
+      - pairs
+      - runner
+      - freeze
       type: string
       description: |-
         * `count` - Tez hisob
@@ -5639,6 +5648,15 @@ components:
         * `hands` - Qoʻl bilan javob
         * `simon` - Aytganimni qil
         * `voice` - Ogʻzaki hisob
+        * `clock` - Soatni oʻqi
+        * `money` - Pul sanash
+        * `arrows` - Strelkalar
+        * `sudoku` - Kichik sudoku
+        * `binary` - Ikki rang
+        * `path` - Raqamli yoʻl
+        * `pairs` - Juftini top
+        * `runner` - Yoʻlak poygasi
+        * `freeze` - Toʻxta-yur
     Games:
       type: object
       properties:

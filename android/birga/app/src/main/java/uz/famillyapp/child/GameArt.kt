@@ -41,6 +41,15 @@ object GameArt {
         Brain.HANDS -> tr("Qoʻl bilan javob")
         Brain.SIMON -> tr("Aytganimni qil")
         Brain.VOICE -> tr("Ogʻzaki hisob")
+        Brain.CLOCK -> tr("Soatni oʻqi")
+        Brain.MONEY -> tr("Pul sanash")
+        Brain.ARROWS -> tr("Strelkalar")
+        Brain.SUDOKU -> tr("Kichik sudoku")
+        Brain.BINARY -> tr("Ikki rang")
+        Brain.PATH -> tr("Raqamli yoʻl")
+        Brain.PAIRS -> tr("Juftini top")
+        Brain.RUNNER -> tr("Yoʻlak poygasi")
+        Brain.FREEZE -> tr("Toʻxta-yur")
         else -> tr("Qaysi biri katta")
     }
 
@@ -53,6 +62,15 @@ object GameArt {
         Brain.HANDS -> tr("Toʻgʻri javob tomonidagi qoʻlingni koʻtar")
         Brain.SIMON -> tr("Aytilgan harakatni bajar, aldanib qolma")
         Brain.VOICE -> tr("Misolni eshit va javobni ovoz chiqarib ayt")
+        Brain.CLOCK -> tr("Strelkali soatdan vaqtni ayt")
+        Brain.MONEY -> tr("Pullarni qoʻsh va qaytimni hisobla")
+        Brain.ARROWS -> tr("Faqat oʻrtadagi strelkaga qara")
+        Brain.SUDOKU -> tr("Har qator, ustun va qutida raqamlar takrorlanmasin")
+        Brain.BINARY -> tr("Ikki rang teng boʻlsin, bir xil uchtasi yonma-yon tushmasin")
+        Brain.PATH -> tr("Raqamlarni tartib bilan ulab, hamma katakdan oʻt")
+        Brain.PAIRS -> tr("Kartalarni ochib, bir xil juftlarni top")
+        Brain.RUNNER -> tr("Chapga, oʻngga qadam qoʻy, sakra va engash")
+        Brain.FREEZE -> tr("«Yur» deganda harakat qil, «Toʻxta» deganda qotib qol")
         else -> tr("Ikki tomonni solishtir")
     }
 
@@ -65,7 +83,80 @@ object GameArt {
         Brain.HANDS -> R.color.teal_tint
         Brain.SIMON -> R.color.saffron_tint
         Brain.VOICE -> R.color.violet_tint
+        Brain.CLOCK -> R.color.teal_tint
+        Brain.MONEY -> R.color.saffron_tint
+        Brain.ARROWS -> R.color.rose_tint
+        Brain.SUDOKU -> R.color.brand_tint
+        Brain.BINARY -> R.color.violet_tint
+        Brain.PATH -> R.color.teal_tint
+        Brain.PAIRS -> R.color.rose_tint
+        Brain.RUNNER -> R.color.saffron_tint
+        Brain.FREEZE -> R.color.brand_tint
         else -> R.color.brand_tint
+    }
+
+    /** Pul sanash: one colour for each note and coin, so the eye can group them. Birga's own palette. */
+    fun noteColor(value: Int): Int = when {
+        value < 1_000 -> 0xFF8C7A5B.toInt()
+        value < 2_000 -> 0xFF3E8E7E.toInt()
+        value < 5_000 -> 0xFF5B7BC4.toInt()
+        value < 10_000 -> 0xFFB5651D.toInt()
+        value < 20_000 -> 0xFF7A4FB0.toInt()
+        value < 50_000 -> 0xFF2E7D4F.toInt()
+        value < 100_000 -> 0xFFC0473F.toInt()
+        value < 200_000 -> 0xFF2F5FA8.toInt()
+        else -> 0xFF6B4A2B.toInt()
+    }
+
+    /** A wall clock showing [minutes] after 12:00, drawn to fill the square [size] at ([left], [top]). */
+    fun drawClock(canvas: Canvas, minutes: Int, left: Float, top: Float, size: Float, face: Int, ink: Int, accent: Int) {
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        val cx = left + size / 2f
+        val cy = top + size / 2f
+        val r = size * 0.46f
+        paint.style = Paint.Style.FILL
+        paint.color = face
+        canvas.drawCircle(cx, cy, r, paint)
+        paint.style = Paint.Style.STROKE
+        paint.color = ink
+        paint.strokeWidth = r * 0.06f
+        canvas.drawCircle(cx, cy, r, paint)
+        paint.strokeCap = Paint.Cap.ROUND
+        for (i in 0 until 60) {
+            val big = i % 5 == 0
+            if (!big && size < 120f) continue
+            val a = Math.toRadians(i * 6.0 - 90.0)
+            val outer = r * 0.9f
+            val inner = if (big) r * 0.78f else r * 0.85f
+            paint.strokeWidth = if (big) r * 0.04f else r * 0.015f
+            canvas.drawLine(cx + (inner * Math.cos(a)).toFloat(), cy + (inner * Math.sin(a)).toFloat(),
+                cx + (outer * Math.cos(a)).toFloat(), cy + (outer * Math.sin(a)).toFloat(), paint)
+        }
+        if (size >= 120f) {
+            paint.style = Paint.Style.FILL
+            paint.textSize = r * 0.18f
+            paint.typeface = Typeface.DEFAULT_BOLD
+            paint.textAlign = Paint.Align.CENTER
+            for (h in 1..12) {
+                val a = Math.toRadians(h * 30.0 - 90.0)
+                val x = cx + (r * 0.64f * Math.cos(a)).toFloat()
+                val y = cy + (r * 0.64f * Math.sin(a)).toFloat() - (paint.descent() + paint.ascent()) / 2f
+                canvas.drawText(h.toString(), x, y, paint)
+            }
+        }
+        val m = ((minutes % 720) + 720) % 720
+        val hourAngle = Math.toRadians(m * 0.5 - 90.0)
+        val minuteAngle = Math.toRadians((m % 60) * 6.0 - 90.0)
+        paint.style = Paint.Style.STROKE
+        paint.color = ink
+        paint.strokeWidth = r * 0.09f
+        canvas.drawLine(cx, cy, cx + (r * 0.45f * Math.cos(hourAngle)).toFloat(), cy + (r * 0.45f * Math.sin(hourAngle)).toFloat(), paint)
+        paint.color = accent
+        paint.strokeWidth = r * 0.055f
+        canvas.drawLine(cx, cy, cx + (r * 0.72f * Math.cos(minuteAngle)).toFloat(), cy + (r * 0.72f * Math.sin(minuteAngle)).toFloat(), paint)
+        paint.style = Paint.Style.FILL
+        paint.color = ink
+        canvas.drawCircle(cx, cy, r * 0.07f, paint)
     }
 
     /** One shape for Ortiqchasini top, filling most of its square. */
@@ -95,6 +186,18 @@ object GameArt {
 class Square(context: Context) : FrameLayout(context) {
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         super.onMeasure(widthMeasureSpec, widthMeasureSpec)
+    }
+}
+
+/** Soatni oʻqi: the clock of one question. */
+class ClockView(context: Context, private val minutes: Int) : View(context) {
+    private val face = context.getColor(R.color.card)
+    private val ink = context.getColor(R.color.text)
+    private val accent = context.getColor(R.color.brand)
+
+    override fun onDraw(canvas: Canvas) {
+        val size = minOf(width, height).toFloat()
+        GameArt.drawClock(canvas, minutes, (width - size) / 2f, (height - size) / 2f, size, face, ink, accent)
     }
 }
 
@@ -141,6 +244,55 @@ class GameIcon(context: Context, private val game: String) : View(context) {
             Brain.NEXT -> text(canvas, "1 2 ?", ink, unit * 3f, w, h)
             Brain.HANDS, Brain.SIMON -> figure(canvas, game == Brain.SIMON, w, h, unit)
             Brain.VOICE -> text(canvas, "5?", GameArt.COLORS[4], unit * 4.6f, w, h)
+            Brain.CLOCK -> GameArt.drawClock(canvas, 130, (w - unit * 8f) / 2f, (h - unit * 8f) / 2f, unit * 8f, 0x00000000, ink, GameArt.COLORS[1])
+            Brain.MONEY -> {
+                paint.style = Paint.Style.FILL
+                paint.color = GameArt.noteColor(5_000)
+                canvas.drawRoundRect(RectF(w * 0.16f, h * 0.24f, w * 0.74f, h * 0.6f), unit * 0.6f, unit * 0.6f, paint)
+                paint.color = GameArt.noteColor(10_000)
+                canvas.drawRoundRect(RectF(w * 0.28f, h * 0.42f, w * 0.86f, h * 0.78f), unit * 0.6f, unit * 0.6f, paint)
+            }
+            Brain.ARROWS -> text(canvas, "←→←", GameArt.COLORS[0], unit * 3.2f, w, h)
+            Brain.SUDOKU -> grid(canvas, 2, listOf("1", "2", "", "1"), w, h, unit)
+            Brain.BINARY -> {
+                val colors = listOf(GameArt.COLORS[1], GameArt.COLORS[3], GameArt.COLORS[3], GameArt.COLORS[1])
+                grid(canvas, 2, listOf("", "", "", ""), w, h, unit, colors)
+            }
+            Brain.PATH -> {
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = unit * 0.9f
+                paint.strokeCap = Paint.Cap.ROUND
+                paint.strokeJoin = Paint.Join.ROUND
+                paint.color = GameArt.COLORS[2]
+                canvas.drawPath(Path().apply {
+                    moveTo(w * 0.26f, h * 0.26f)
+                    lineTo(w * 0.74f, h * 0.26f)
+                    lineTo(w * 0.74f, h * 0.5f)
+                    lineTo(w * 0.26f, h * 0.5f)
+                    lineTo(w * 0.26f, h * 0.74f)
+                    lineTo(w * 0.74f, h * 0.74f)
+                }, paint)
+                paint.style = Paint.Style.FILL
+                canvas.drawCircle(w * 0.26f, h * 0.26f, unit * 1.1f, paint)
+                canvas.drawCircle(w * 0.74f, h * 0.74f, unit * 1.1f, paint)
+            }
+            Brain.PAIRS -> {
+                paint.style = Paint.Style.FILL
+                paint.color = GameArt.COLORS[4]
+                canvas.drawRoundRect(RectF(w * 0.14f, h * 0.22f, w * 0.46f, h * 0.78f), unit * 0.7f, unit * 0.7f, paint)
+                paint.color = GameArt.COLORS[0]
+                canvas.drawRoundRect(RectF(w * 0.54f, h * 0.22f, w * 0.86f, h * 0.78f), unit * 0.7f, unit * 0.7f, paint)
+                GameArt.drawShape(canvas, 0, 0xFFFFFFFF.toInt(), w * 0.3f, h * 0.5f, unit * 1f)
+                GameArt.drawShape(canvas, 0, 0xFFFFFFFF.toInt(), w * 0.7f, h * 0.5f, unit * 1f)
+            }
+            Brain.RUNNER -> runner(canvas, w, h, unit)
+            Brain.FREEZE -> {
+                paint.style = Paint.Style.FILL
+                paint.color = GameArt.COLORS[2]
+                canvas.drawCircle(w * 0.34f, h * 0.5f, unit * 2f, paint)
+                paint.color = GameArt.COLORS[0]
+                canvas.drawCircle(w * 0.66f, h * 0.5f, unit * 2f, paint)
+            }
             else -> text(canvas, "<>", ink, unit * 4.6f, w, h)
         }
     }
@@ -165,6 +317,42 @@ class GameIcon(context: Context, private val game: String) : View(context) {
         }
         paint.style = Paint.Style.FILL
         canvas.drawCircle(cx, neck - unit * 1.3f, unit * 1.1f, paint)
+    }
+
+    /** A small board: [size] × [size] cells, with a digit or a colour in each. */
+    private fun grid(canvas: Canvas, size: Int, digits: List<String>, w: Float, h: Float, unit: Float, colors: List<Int>? = null) {
+        val cell = unit * 3.4f
+        val gap = unit * 0.5f
+        val start = (w - cell * size - gap * (size - 1)) / 2f
+        val top = (h - cell * size - gap * (size - 1)) / 2f
+        for (i in 0 until size * size) {
+            val x = start + (i % size) * (cell + gap)
+            val y = top + (i / size) * (cell + gap)
+            paint.style = Paint.Style.FILL
+            paint.color = colors?.get(i) ?: ((ink and 0x00FFFFFF) or 0x26000000)
+            canvas.drawRoundRect(RectF(x, y, x + cell, y + cell), unit * 0.5f, unit * 0.5f, paint)
+            if (digits[i].isNotEmpty()) {
+                paint.color = ink
+                paint.textSize = cell * 0.62f
+                paint.typeface = Typeface.DEFAULT_BOLD
+                paint.textAlign = Paint.Align.CENTER
+                canvas.drawText(digits[i], x + cell / 2f, y + cell / 2f - (paint.descent() + paint.ascent()) / 2f, paint)
+            }
+        }
+    }
+
+    /** Three lanes going away, and a little runner in the middle one. */
+    private fun runner(canvas: Canvas, w: Float, h: Float, unit: Float) {
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = unit * 0.35f
+        paint.color = (ink and 0x00FFFFFF) or 0x66000000
+        for (x in listOf(0.2f, 0.4f, 0.6f, 0.8f)) canvas.drawLine(w * (0.5f + (x - 0.5f) * 0.4f), h * 0.12f, w * x, h * 0.92f, paint)
+        paint.style = Paint.Style.FILL
+        paint.color = GameArt.COLORS[3]
+        canvas.drawRoundRect(RectF(w * 0.2f, h * 0.3f, w * 0.38f, h * 0.42f), unit * 0.3f, unit * 0.3f, paint)
+        paint.color = GameArt.COLORS[1]
+        canvas.drawCircle(w * 0.5f, h * 0.5f, unit * 0.9f, paint)
+        canvas.drawRoundRect(RectF(w * 0.45f, h * 0.58f, w * 0.55f, h * 0.84f), unit * 0.4f, unit * 0.4f, paint)
     }
 
     private fun text(canvas: Canvas, value: String, color: Int, size: Float, w: Float, h: Float) {

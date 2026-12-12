@@ -96,6 +96,26 @@ fun main() {
                         if (q.options.none { it.color == q.word }) bad.add("$where: word not among the colours")
                         if (q.options.any { it.color !in 0 until Brain.COLOR_COUNT }) bad.add("$where: unknown colour")
                     }
+                    Brain.CLOCK -> {
+                        fun minutes(t: String): Int { val (h, m) = t.split(":").map { it.toInt() }; return (h % 12) * 60 + m }
+                        if (q.clock !in 0 until 720) bad.add("$where: clock ${q.clock}")
+                        if (minutes(q.options[q.answer].text) != (q.clock + q.plus) % 720) bad.add("$where: ${q.clock}+${q.plus} is not ${q.options[q.answer].text}")
+                        if (q.options.size != 4) bad.add("$where: not four options")
+                        if (q.options.any { minutes(it.text) !in 0 until 720 || !Regex("([1-9]|1[0-2]):[0-5][0-9]").matches(it.text) }) bad.add("$where: odd time")
+                        if (level <= 6 && q.plus != 0 || level >= 7 && q.plus <= 0) bad.add("$where: plus ${q.plus}")
+                    }
+                    Brain.MONEY -> {
+                        val right = q.notes.sum() - q.price
+                        if (q.options[q.answer].text.replace(" ", "").toInt() != right) bad.add("$where: ${q.notes} - ${q.price}")
+                        if (right <= 0 || q.notes.isEmpty()) bad.add("$where: nothing to count")
+                        if (q.options.size != 4 || q.options.any { it.text.replace(" ", "").toInt() <= 0 }) bad.add("$where: options")
+                        if (level >= 6 && q.price <= 0) bad.add("$where: no price")
+                    }
+                    Brain.ARROWS -> {
+                        val row = q.prompt.split(" ")
+                        if (row.size % 2 != 1 || row[row.size / 2] != Brain.ARROW[q.answer]) bad.add("$where: ${q.prompt}")
+                        if (q.options.size != (if (level <= 3) 2 else 4)) bad.add("$where: options")
+                    }
                     Brain.COMPARE -> {
                         val l = value(q.options[0].text)
                         val rr = value(q.options[2].text)
@@ -121,6 +141,11 @@ fun main() {
     check("levels harder: bigger boards", Brain.boards(10, Random(1))[0].size > Brain.boards(1, Random(1))[0].size)
     check("equal comes up in compare", (0 until 200).any { Brain.question(Brain.COMPARE, 4, Random(it)).answer == 1 })
     check("not too fast", Brain.shortest(Brain.MEMORY, 5) == 10 && Brain.shortest(Brain.COUNT, 10) == 10)
+    check("times read as on a wall clock", Brain.time(0) == "12:00" && Brain.time(65) == "1:05" && Brain.time(719) == "11:59" && Brain.time(725) == "12:05")
+    check("soʻm with spaces", Brain.sum(500) == "500" && Brain.sum(12500) == "12 500" && Brain.sum(200000) == "200 000" && Brain.sum(1250000) == "1 250 000")
+    check("arrows sometimes disagree", (0 until 200).any { val q = Brain.question(Brain.ARROWS, 5, Random(it)); q.prompt.split(" ").distinct().size > 1 })
+    check("boards and moves count two seconds a step", Brain.shortest(Brain.SUDOKU, 10) == 20 && Brain.shortest(Brain.RUNNER, 20) == 40)
+    check("every game listed once", Brain.ALL.size == Brain.ALL.distinct().size && Brain.ALL.size == 18)
 
     if (failed > 0) { println("$failed failed"); kotlin.system.exitProcess(1) }
     println("all ok")

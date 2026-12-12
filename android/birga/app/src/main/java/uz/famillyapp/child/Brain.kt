@@ -6,13 +6,16 @@ import kotlin.random.Random
  * Aql oʻyinlari: Birga's own short brain games. This file makes the questions and holds the rules
  * for levels and points; it has no Android in it, so checks/BrainTest.kt runs it on CI.
  *
- * Six games, each with levels 1 to 10:
+ * Nine games, each with levels 1 to 10:
  * - count (Tez hisob): sums, then times tables, then two steps.
  * - next (Davomini top): what comes next in a row of numbers.
  * - odd (Ortiqchasini top): which of four does not belong, first shapes and colours, then numbers.
  * - memory (Yodda tut): some squares of a board light up for a moment; tap the same squares.
  * - colors (Rang va soʻz): a colour's name printed in another colour; tap the colour of the letters.
  * - compare (Qaysi biri katta): which side is bigger, or are they equal.
+ * - clock (Soatni oʻqi): what time the clock shows; later, what time it will be after a while.
+ * - money (Pul sanash): how much the notes come to; later, the change from a price.
+ * - arrows (Strelkalar): where the middle arrow points, whatever its neighbours do.
  *
  * A round is 10 questions (5 boards in the memory game). 8 right goes one level up, under half goes
  * one down. The server keeps the same rules (games/services.py) and decides the points.
@@ -36,6 +39,14 @@ data class Question(
     val ink: Int = -1,
     /** Seconds to answer; 0 = no hurry. */
     val seconds: Int = 0,
+    /** Soatni oʻqi: the time the clock shows, in minutes after 12:00 (0 to 719); -1 = no clock. */
+    val clock: Int = -1,
+    /** Soatni oʻqi: what time it will be this many minutes later (0 = the time shown). */
+    val plus: Int = 0,
+    /** Pul sanash: the notes and coins shown, in soʻm. */
+    val notes: List<Int> = emptyList(),
+    /** Pul sanash: the price paid with [notes]; the answer is the change. 0 = count the notes. */
+    val price: Int = 0,
 )
 
 /** Yodda tut: a [size] × [size] board; the [lit] squares show for [showMs], then the child taps them. */
@@ -48,16 +59,29 @@ object Brain {
     const val MEMORY = "memory"
     const val COLORS = "colors"
     const val COMPARE = "compare"
-    val GAMES = listOf(COUNT, NEXT, ODD, MEMORY, COLORS, COMPARE)
+    const val CLOCK = "clock"
+    const val MONEY = "money"
+    const val ARROWS = "arrows"
+    val GAMES = listOf(COUNT, NEXT, ODD, MEMORY, COLORS, COMPARE, CLOCK, MONEY, ARROWS)
 
     /** Harakatli oʻyinlar (Moves.kt): the camera sees the child move, or the phone hears the answer. */
     const val HANDS = "hands"
     const val SIMON = "simon"
     const val VOICE = "voice"
-    val MOVING = listOf(HANDS, SIMON, VOICE)
+    /** Yoʻlak poygasi (Runner.kt) and Toʻxta-yur (Moves.kt): the whole body moves. */
+    const val RUNNER = "runner"
+    const val FREEZE = "freeze"
+    val MOVING = listOf(HANDS, SIMON, VOICE, RUNNER, FREEZE)
+
+    /** Jumboqlar (Puzzles.kt): two boards a round; 10 less one for each mistake is the score. */
+    const val SUDOKU = "sudoku"
+    const val BINARY = "binary"
+    const val PATH = "path"
+    const val PAIRS = "pairs"
+    val PUZZLES = listOf(SUDOKU, BINARY, PATH, PAIRS)
 
     /** Every game the server knows, for levels and the parents' report. */
-    val ALL = GAMES + MOVING
+    val ALL = GAMES + PUZZLES + MOVING
 
     const val MAX_LEVEL = 10
     const val QUESTIONS = 10
@@ -66,7 +90,14 @@ object Brain {
     const val COLOR_COUNT = 5
     const val SHAPES = 4
 
-    fun total(game: String): Int = if (game == MEMORY) BOARDS else QUESTIONS
+    /** Yoʻlak poygasi: obstacles in one run. */
+    const val OBSTACLES = 20
+
+    fun total(game: String): Int = when (game) {
+        MEMORY -> BOARDS
+        RUNNER -> OBSTACLES
+        else -> QUESTIONS
+    }
 
     /** Where a child starts in every game. The same table is on the server. */
     fun startLevel(age: Int?): Int {
@@ -91,7 +122,7 @@ object Brain {
         if (!passed(correct, total)) 0 else 2 + (level - 1) / 4 + (if (correct == total) 1 else 0)
 
     /** A round faster than this many seconds earns nothing (no one reads, moves or speaks that fast). */
-    fun shortest(game: String, total: Int): Int = total * (if (game == MEMORY || game in MOVING) 2 else 1)
+    fun shortest(game: String, total: Int): Int = total * (if (game == MEMORY || game in MOVING || game in PUZZLES) 2 else 1)
 
     /** Ten questions of one game; two questions in a row are never the same. */
     fun round(game: String, level: Int, random: Random): List<Question> {
@@ -108,7 +139,8 @@ object Brain {
         return result
     }
 
-    private fun same(a: Question, b: Question) = a.prompt == b.prompt && a.options.toSet() == b.options.toSet() && a.word == b.word && a.ink == b.ink
+    private fun same(a: Question, b: Question) = a.prompt == b.prompt && a.options.toSet() == b.options.toSet() &&
+        a.word == b.word && a.ink == b.ink && a.clock == b.clock && a.notes == b.notes
 
     fun question(game: String, level: Int, random: Random): Question {
         val l = level.coerceIn(1, MAX_LEVEL)
@@ -117,6 +149,9 @@ object Brain {
             NEXT -> next(l, random)
             ODD -> odd(l, random)
             COLORS -> colors(l, random)
+            CLOCK -> clock(l, random)
+            MONEY -> money(l, random)
+            ARROWS -> arrows(l, random)
             else -> compare(l, random)
         }
     }
@@ -340,5 +375,123 @@ object Brain {
             val c = r.nextInt(2, 10)
             "${b * c} : $b" to c
         }
+    }
+
+    // --- Soatni oʻqi ----------------------------------------------------------------------
+
+    /** "3:05": the hour 1 to 12 and the minutes, as a clock on the wall is read. */
+    fun time(minutes: Int): String {
+        val m = ((minutes % 720) + 720) % 720
+        val hour = if (m / 60 == 0) 12 else m / 60
+        return "$hour:${(m % 60).toString().padStart(2, '0')}"
+    }
+
+    private fun clock(level: Int, r: Random): Question {
+        val step = when (level) {
+            1 -> 60
+            2 -> 30
+            3 -> 15
+            4, 5 -> 5
+            6 -> 1
+            else -> 5
+        }
+        val shown = r.nextInt(720 / step) * step
+        val plus = when (level) {
+            in 1..6 -> 0
+            7 -> listOf(15, 30, 60).random(r)
+            8 -> listOf(45, 90, 120).random(r)
+            9 -> r.nextInt(1, 12) * 5
+            else -> r.nextInt(13, 36) * 5
+        }
+        val answer = shown + plus
+        val hour = (answer / 60) % 12
+        val minute = answer % 60
+        // The mistakes children make: the hands swapped, an hour off, the minutes a little off.
+        val tries = arrayListOf(answer + 60, answer - 60, answer + if (level <= 3) 30 else 5, answer - if (level <= 3) 15 else 5)
+        if (minute % 5 == 0) {
+            val swapped = (minute / 5 % 12) * 60 + hour * 5
+            if (level >= 3) tries.add(0, swapped)
+        }
+        if (level >= 7) tries.add(0, shown)
+        val wrong = tries.map { ((it % 720) + 720) % 720 }.filter { it != answer % 720 }.distinct().take(3)
+        val all = (wrong + answer % 720).shuffled(r)
+        return Question("", all.map { Choice(text = time(it)) }, all.indexOf(answer % 720), clock = shown, plus = plus)
+    }
+
+    // --- Pul sanash -----------------------------------------------------------------------
+
+    /** 12500 -> "12 500": soʻm are written with a space between the thousands. */
+    fun sum(value: Int): String {
+        val digits = value.toString()
+        val groups = ArrayList<String>()
+        var end = digits.length
+        while (end > 0) {
+            groups.add(0, digits.substring(maxOf(0, end - 3), end))
+            end -= 3
+        }
+        return groups.joinToString(" ")
+    }
+
+    private fun money(level: Int, r: Random): Question {
+        val kinds = when (level) {
+            1 -> listOf(1_000, 2_000)
+            2 -> listOf(1_000, 2_000, 5_000)
+            3 -> listOf(1_000, 2_000, 5_000, 10_000)
+            4 -> listOf(500, 1_000, 5_000, 10_000, 20_000)
+            5 -> listOf(500, 1_000, 2_000, 5_000, 10_000, 20_000, 50_000)
+            6 -> listOf(1_000, 2_000, 5_000, 10_000)
+            7 -> listOf(5_000, 10_000, 20_000)
+            8 -> listOf(10_000, 20_000, 50_000)
+            9 -> listOf(10_000, 50_000, 100_000)
+            else -> listOf(50_000, 100_000, 200_000)
+        }
+        if (level <= 5) {
+            val count = when (level) {
+                1 -> r.nextInt(2, 4)
+                2 -> r.nextInt(2, 5)
+                3 -> r.nextInt(3, 5)
+                else -> r.nextInt(3, 6)
+            }
+            val notes = List(count) { kinds.random(r) }.sortedDescending()
+            val total = notes.sum()
+            return money(total, kinds.minOrNull() ?: 1_000, r, notes, 0)
+        }
+        // A price and the notes it was paid with: how much change comes back.
+        val unit = if (level <= 7) 1_000 else 500
+        var notes = List(r.nextInt(1, 3)) { kinds.random(r) }
+        while (notes.sum() <= unit) notes = notes + kinds.random(r)
+        notes = notes.sortedDescending()
+        val paid = notes.sum()
+        val price = (paid - unit * r.nextInt(1, (paid / unit).coerceAtMost(40).coerceAtLeast(2))).coerceAtLeast(unit)
+        return money(paid - price, unit, r, notes, price)
+    }
+
+    private fun money(answer: Int, unit: Int, r: Random, notes: List<Int>, price: Int): Question {
+        val near = listOf(unit, -unit, 2 * unit, -2 * unit, 5 * unit, -5 * unit, 10 * unit, -10 * unit)
+            .map { answer + it }.filter { it > 0 && it != answer }.distinct().shuffled(r).take(3)
+        val all = (near + answer).shuffled(r)
+        return Question("", all.map { Choice(text = sum(it)) }, all.indexOf(answer), notes = notes, price = price)
+    }
+
+    // --- Strelkalar -----------------------------------------------------------------------
+
+    /** Left, right, up, down. */
+    val ARROW = listOf("←", "→", "↑", "↓")
+
+    private fun arrows(level: Int, r: Random): Question {
+        val directions = if (level <= 3) 2 else 4
+        val length = if (level <= 1) 3 else if (level <= 6) 5 else 7
+        val middle = r.nextInt(directions)
+        // At first the neighbours mostly agree with the middle; later they mostly do not.
+        val agree = r.nextInt(10) < (if (level <= 2) 5 else 3)
+        val others = if (agree) middle else (0 until directions).filter { it != middle }.random(r)
+        val row = List(length) { if (it == length / 2) ARROW[middle] else ARROW[others] }.joinToString(" ")
+        val seconds = when (level) {
+            in 1..4 -> 0
+            5, 6 -> 4
+            7, 8 -> 3
+            else -> 2
+        }
+        return Question(row, (0 until directions).map { Choice(text = ARROW[it]) }, middle, seconds = seconds)
     }
 }

@@ -109,15 +109,34 @@ class GameActivity : BaseActivity() {
             Brain.COLORS -> tr("Harflar qaysi rangda yozilgan?")
             Brain.COMPARE -> tr("Qaysi biri katta? Teng boʻlsa, “=” ni bos.")
             Brain.NEXT -> tr("Keyingi son qaysi?")
+            Brain.CLOCK -> if (q.plus > 0) tr("{0} daqiqadan keyin soat necha boʻladi?", q.plus) else tr("Soat necha?")
+            Brain.MONEY -> if (q.price > 0) tr("Narxi {0} soʻm. Qancha qaytim beriladi?", Brain.sum(q.price)) else tr("Hammasi qancha soʻm?")
+            Brain.ARROWS -> tr("Oʻrtadagi strelka qayerga qarab turibdi?")
             else -> tr("Javobni top")
         }
         stage.addView(Ui.label(this, ask, 16f, R.color.text_second).apply { gravity = Gravity.CENTER_HORIZONTAL })
         stage.addView(Ui.gap(this, 14))
         if (q.prompt.isNotEmpty()) {
-            stage.addView(Ui.label(this, q.prompt, if (q.prompt.length > 16) 30f else 38f, heading = true).apply {
+            val size = when {
+                game == Brain.ARROWS -> if (q.prompt.length > 10) 40f else 48f
+                q.prompt.length > 16 -> 30f
+                else -> 38f
+            }
+            stage.addView(Ui.label(this, q.prompt, size, heading = true).apply {
                 gravity = Gravity.CENTER_HORIZONTAL
+                if (game == Brain.ARROWS) contentDescription = tr("Strelkalar qatori")
             })
             stage.addView(Ui.gap(this, 24))
+        }
+        if (q.clock >= 0) {
+            val face = ClockView(this, q.clock).apply { contentDescription = tr("Soat") }
+            val side = Ui.dp(this, 200)
+            stage.addView(face, LinearLayout.LayoutParams(side, side).apply { gravity = Gravity.CENTER_HORIZONTAL })
+            stage.addView(Ui.gap(this, 20))
+        }
+        if (q.notes.isNotEmpty()) {
+            showNotes(q.notes)
+            stage.addView(Ui.gap(this, 20))
         }
         if (game == Brain.COLORS) {
             stage.addView(Ui.label(this, GameArt.colorName(q.word).uppercase(), 46f, heading = true).apply {
@@ -132,6 +151,7 @@ class GameActivity : BaseActivity() {
             game == Brain.COMPARE -> 3
             game == Brain.COLORS && q.options.size == 3 -> 3
             game == Brain.COLORS && q.options.size == 5 -> 3
+            game == Brain.ARROWS && q.options.size == 4 -> 4
             else -> 2
         }
         var timer: ProgressBar? = null
@@ -171,6 +191,43 @@ class GameActivity : BaseActivity() {
                 }
             }
             handler.postDelayed(tick, 100)
+        }
+    }
+
+    /** Pul sanash: the notes and coins, three to a row, each in the colour of its value. */
+    private fun showNotes(notes: List<Int>) {
+        val gap = Ui.dp(this, 8)
+        for (start in notes.indices step 3) {
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_HORIZONTAL
+            }
+            for (value in notes.subList(start, minOf(notes.size, start + 3))) {
+                val note = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER
+                    background = GradientDrawable().apply {
+                        cornerRadius = Ui.dp(this@GameActivity, if (value < 1_000) 40 else 10).toFloat()
+                        setColor(GameArt.noteColor(value))
+                    }
+                    setPadding(gap, gap, gap, gap)
+                    contentDescription = tr("{0} soʻm", Brain.sum(value))
+                }
+                note.addView(Ui.label(this, Brain.sum(value), 20f, heading = true).apply {
+                    gravity = Gravity.CENTER
+                    setTextColor(0xFFFFFFFF.toInt())
+                })
+                note.addView(Ui.label(this, tr("soʻm"), 12f).apply {
+                    gravity = Gravity.CENTER
+                    setTextColor(0xE6FFFFFF.toInt())
+                })
+                row.addView(note, LinearLayout.LayoutParams(Ui.dp(this, 96), Ui.dp(this, 64)).apply {
+                    leftMargin = gap / 2
+                    rightMargin = gap / 2
+                })
+            }
+            stage.addView(row)
+            stage.addView(Ui.gap(this, 8))
         }
     }
 
@@ -288,48 +345,8 @@ class GameActivity : BaseActivity() {
     private fun finishRound() {
         val total = Brain.total(game)
         val seconds = ((SystemClock.elapsedRealtime() - startedAt) / 1000).toInt()
-        val before = level
-        val state = Games.state(this)
-        val worth = Games.finish(this, game, level, correct, total, seconds)
-        val after = Games.state(this).level(game)
         bar.progress = total
-        head.text = tr("{0}-daraja", before)
-        stage.removeAllViews()
-
-        val card = Ui.card(this, radiusDp = 20)
-        card.gravity = Gravity.CENTER_HORIZONTAL
-        card.addView(Ui.label(this, tr("{0} / {1}", correct, total), 44f, heading = true).apply { gravity = Gravity.CENTER })
-        card.addView(Ui.label(this, tr("toʻgʻri javob"), 14f, R.color.text_second).apply { gravity = Gravity.CENTER })
-        card.addView(Ui.gap(this, 12))
-        val praise = when {
-            correct == total -> tr("Barakalla! Hammasi toʻgʻri.")
-            Brain.passed(correct, total) -> tr("Zoʻr natija!")
-            else -> tr("Yana urinib koʻr, har safar yaxshiroq chiqadi.")
-        }
-        card.addView(Ui.label(this, praise, 18f, weight = 600).apply { gravity = Gravity.CENTER })
-        val levelLine = when {
-            seconds < Brain.shortest(game, total) -> tr("Juda tez boʻldi: bu safar hisobga olinmadi.")
-            after > before -> tr("Yangi daraja: {0}", after)
-            after < before -> tr("Keyingi safar biroz osonroq boʻladi.")
-            else -> tr("Daraja: {0}", after)
-        }
-        card.addView(Ui.label(this, levelLine, 15f, R.color.text_second).apply { gravity = Gravity.CENTER })
-        val pointsLine = when {
-            worth > 0 -> tr("+{0} ball", worth)
-            Brain.passed(correct, total) && state.enabled && state.dailyPoints > 0 && state.pointsLeft == 0 ->
-                tr("Bugungi oʻyin ballari allaqachon yigʻilgan.")
-            else -> ""
-        }
-        if (pointsLine.isNotEmpty()) {
-            card.addView(Ui.gap(this, 10))
-            card.addView(Ui.label(this, pointsLine, if (worth > 0) 22f else 14f, if (worth > 0) R.color.saffron_text else R.color.text_second, weight = 700).apply {
-                gravity = Gravity.CENTER
-            })
-        }
-        stage.addView(card)
-        stage.addView(Ui.gap(this, 16))
-        stage.addView(Ui.button(this, tr("Yana oʻynash")) { start() })
-        stage.addView(Ui.gap(this, 10))
-        stage.addView(Ui.button(this, tr("Boshqa oʻyin"), primary = false) { finish() })
+        head.text = tr("{0}-daraja", level)
+        RoundEnd.show(this, stage, game, level, correct, total, seconds) { start() }
     }
 }

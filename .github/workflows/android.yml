@@ -57,8 +57,10 @@ jobs:
         run: kotlinc app/src/main/java/uz/famillyapp/child/Care.kt checks/CareTest.kt -d out/care && kotlin -cp out/care CareTestKt
       - name: Brain games (BrainTest)
         run: kotlinc app/src/main/java/uz/famillyapp/child/Brain.kt checks/BrainTest.kt -d out/brain && kotlin -cp out/brain BrainTestKt
+      - name: Puzzles (PuzzlesTest)
+        run: kotlinc app/src/main/java/uz/famillyapp/child/Brain.kt app/src/main/java/uz/famillyapp/child/Puzzles.kt checks/PuzzlesTest.kt -d out/puzzles && kotlin -cp out/puzzles PuzzlesTestKt
       - name: Moving games (MovesTest)
-        run: kotlinc app/src/main/java/uz/famillyapp/L.kt app/src/main/java/uz/famillyapp/health/PoseRules.kt app/src/main/java/uz/famillyapp/child/Brain.kt app/src/main/java/uz/famillyapp/child/Moves.kt checks/MovesTest.kt -d out/moves && kotlin -cp out/moves MovesTestKt
+        run: kotlinc app/src/main/java/uz/famillyapp/L.kt app/src/main/java/uz/famillyapp/health/PoseRules.kt app/src/main/java/uz/famillyapp/child/Brain.kt app/src/main/java/uz/famillyapp/child/Moves.kt app/src/main/java/uz/famillyapp/child/Runner.kt checks/MovesTest.kt -d out/moves && kotlin -cp out/moves MovesTestKt
       - name: Words (WordsTest)
         run: kotlinc app/src/main/java/uz/famillyapp/child/Words.kt checks/WordsTest.kt -d out/words && kotlin -cp out/words WordsTestKt
       - name: Course (CourseTest)

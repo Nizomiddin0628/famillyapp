@@ -54,6 +54,8 @@ class UsageCounter(private val context: Context) {
             "uz.famillyapp.child.GameActivity",
             "uz.famillyapp.child.MoveGameActivity",
             "uz.famillyapp.child.VoiceGameActivity",
+            "uz.famillyapp.child.PuzzleActivity",
+            "uz.famillyapp.child.RunnerActivity",
         )
 
         /** Learning words counts as [Decider.WORDS_APP]. */

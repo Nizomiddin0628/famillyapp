@@ -61,7 +61,7 @@ class GamesReportActivity : Screen() {
     private fun draw() {
         clear()
         title(tr("Aql oʻyinlari"))
-        page.addView(text(tr("{0} telefonida 6 ta aql oʻyini bor. Yaxshi oʻynasa ball oladi, ballar sovgʻalarga yigʻiladi.", name), 14f, R.color.text_second))
+        page.addView(text(tr("{0} telefonida {1} ta oʻyin bor: aql oʻyinlari, jumboqlar va harakatli oʻyinlar. Yaxshi oʻynasa ball oladi, ballar sovgʻalarga yigʻiladi.", name, Brain.ALL.size), 14f, R.color.text_second))
         gap(16)
         val enabled = games.optBoolean("enabled", true)
         val daily = games.optInt("daily_points", 20)

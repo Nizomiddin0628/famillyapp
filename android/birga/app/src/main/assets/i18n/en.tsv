@@ -1569,7 +1569,6 @@ Oʻyinlar bolaning telefonida koʻrinmaydi	Games are hidden on your child's phon
 Oʻyinlar yoqilgan	Games are on
 Oʻynamagan	Didn't play
 {0} ta oʻyin · {1}/{2} toʻgʻri · {3} daq	{0} games · {1}/{2} correct · {3} min
-{0} telefonida 6 ta aql oʻyini bor. Yaxshi oʻynasa ball oladi, ballar sovgʻalarga yigʻiladi.	{0}'s phone has 6 brain games. Playing well earns points, and points add up toward rewards.
 {0}-daraja · {1} ta oʻyin · {2}% toʻgʻri	Level {0} · {1} games · {2}% correct
 {0}-darajadan boshlaydi · hali oʻynamagan	Starts at level {0} · hasn't played yet
 Aql oʻyini: {0}	Brain game: {0}
@@ -1834,3 +1833,67 @@ Oʻqildi	Read
 Premium bilan ochiladi	Opens with Premium
 Qolgan darslar Premium obunada ochiladi.	The other lessons open with Premium.
 {0} / {1} oʻqildi	{0} of {1} read
+Hammasi qancha soʻm?	How many soʻm in all?
+Narxi {0} soʻm. Qancha qaytim beriladi?	It costs {0} soʻm. How much change comes back?
+Oʻrtadagi strelka qayerga qarab turibdi?	Which way does the middle arrow point?
+Soat	Clock
+Soat necha?	What time is it?
+Strelkalar qatori	A row of arrows
+soʻm	soʻm
+{0} daqiqadan keyin soat necha boʻladi?	What time will it be in {0} minutes?
+{0} soʻm	{0} soʻm
+Chapga, oʻngga qadam qoʻy, sakra va engash	Step left, step right, jump and duck
+Faqat oʻrtadagi strelkaga qara	Look only at the middle arrow
+Har qator, ustun va qutida raqamlar takrorlanmasin	No digit repeats in a row, column or box
+Ikki rang	Two colours
+Ikki rang teng boʻlsin, bir xil uchtasi yonma-yon tushmasin	Equal colours, never three the same in a row
+Juftini top	Find the pair
+Kartalarni ochib, bir xil juftlarni top	Turn the cards and find matching pairs
+Kichik sudoku	Mini sudoku
+Pul sanash	Counting money
+Pullarni qoʻsh va qaytimni hisobla	Add up money and work out the change
+Raqamlarni tartib bilan ulab, hamma katakdan oʻt	Join the numbers in order through every cell
+Raqamli yoʻl	Number path
+Soatni oʻqi	Read the clock
+Strelkalar	Arrows
+Strelkali soatdan vaqtni ayt	Tell the time on a clock with hands
+Toʻxta-yur	Stop and go
+Yoʻlak poygasi	Lane run
+«Yur» deganda harakat qil, «Toʻxta» deganda qotib qol	Move on “Go!”, freeze on “Stop!”
+Jumboqlar	Puzzles
+Shoshilmasdan oʻylab yechiladigan mantiqiy jumboqlar. Har bir xato natijadan 1 ball kamaytiradi.	Logic puzzles to solve without hurrying. Each mistake takes 1 off the score.
+Barakalla, qotib turding!	Well done, you froze!
+Harakat qil!	Move!
+Harakat qilmading	You didn't move
+Qimirlab qolding!	You moved!
+Qimirlama!	Don't move!
+Toʻxta!	Stop!
+Yur!	Go!
+«Yur» deganda joyingda yugur yoki raqs qil. «Toʻxta» deganda qotib qol.	On “Go!” run on the spot or dance. On “Stop!” freeze.
+1 dan boshlab barmogʻingni yurgiz: raqamlarni tartib bilan ulab, hamma katakdan bir martadan oʻt. Eng katta raqam oxirida.	Draw with your finger from 1: join the numbers in order and pass every cell once. The biggest number comes last.
+1 raqamidan boshla.	Start at 1.
+Avval boʻsh katakni tanla.	First pick an empty cell.
+Boshidan boshlash	Start over
+Bu yerga boshqa rang kerak. Qatorlarni sanab koʻr.	Another colour goes here. Count the rows.
+Bu yerga boshqa raqam kerak. Qator, ustun va qutini tekshir.	Another digit goes here. Check the row, column and box.
+Eng katta raqam oxirida: avval qolgan kataklardan oʻt.	The biggest number is last: go through the other cells first.
+Har qator va ustunda ikki rang teng boʻlsin, bir xil rang uchtasi yonma-yon tushmasin. Katakni tanla, keyin rangni bos.	Each row and column has as many of each colour, and never three the same side by side. Pick a cell, then tap a colour.
+Har qator, ustun va qalin chiziqli qutida har raqam bir marta boʻlsin. Katakni tanla, keyin raqamni bos.	Each digit appears once in every row, column and thick-lined box. Pick a cell, then tap a digit.
+Ikkita kartani och. Rasmi bir xil boʻlsa, ochiq qoladi.	Turn over two cards. If the pictures match, they stay open.
+Ortiqcha urinishlar: {0}	Extra tries: {0}
+Raqamlarni tartib bilan ula: avval {0}.	Join the numbers in order: {0} first.
+Toʻgʻri! Barakalla.	Right! Well done.
+Xatolar: {0}	Mistakes: {0}
+Yopiq karta {0}	Card {0}, face down
+bitta ham xato yoʻq	not a single mistake
+{0} ta xato	{0} mistakes
+Joyingda yugur. Yashikni chetlab oʻtish uchun yonga qadam qoʻy, toʻsiqdan sakra, ustun tagidan engashib oʻt.	Run on the spot. Step aside to pass a crate, jump over a fence, duck under a bar.
+Seni koʻrmayapman. Telefon oldiga qayt: yoʻl kutib turadi.	I can't see you. Come back in front of the phone: the road will wait.
+Telefonni tik qoʻyib, 2–3 metr orqaga tur: butun gavdang koʻrinsin.	Stand the phone up and step 2–3 metres back so your whole body shows.
+Toʻsiq: sakra!	Fence: jump!
+Urilib qolding	You bumped into it
+Ustun: engash!	Bar: duck!
+Yashik: boʻsh yoʻlakka oʻt!	Crate: move to a free lane!
+Yugur!	Run!
+{0} / {1} toʻsiqdan oʻtding	{0} of {1} obstacles passed
+{0} telefonida {1} ta oʻyin bor: aql oʻyinlari, jumboqlar va harakatli oʻyinlar. Yaxshi oʻynasa ball oladi, ballar sovgʻalarga yigʻiladi.	{0}'s phone has {1} games: brain games, puzzles and moving games. Playing well earns points, and points add up toward rewards.

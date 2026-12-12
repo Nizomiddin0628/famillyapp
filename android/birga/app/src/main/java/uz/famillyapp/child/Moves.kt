@@ -26,6 +26,32 @@ data class Command(val pose: Int, val trick: Boolean, val seconds: Int)
 
 data class SpokenQuestion(val prompt: String, val answer: Int)
 
+/** One call of Toʻxta-yur: [go] = move (run on the spot, dance), else freeze. [graceMs]: time to stop; [holdMs]: time to stay frozen. */
+data class FreezeCall(val go: Boolean, val graceMs: Long, val holdMs: Long) {
+    /** The whole time the call lasts: moving needs [Moves.MOVE_MS] of movement within it. */
+    val seconds: Int get() = if (go) 5 else ((graceMs + holdMs + 999L) / 1000L).toInt() + 1
+}
+
+/**
+ * Toʻxta-yur judged as it goes: fed the body's speed (shoulder widths a second) and the time since
+ * the last picture; says right (1), wrong (-1) or not yet (0).
+ */
+class FreezeJudge(private val call: FreezeCall) {
+    private var elapsed = 0L
+    private var moving = 0L
+
+    fun feed(speed: Float, dtMs: Long): Int {
+        elapsed += dtMs
+        if (call.go) {
+            if (speed >= Moves.MOVING) moving += dtMs
+            return if (moving >= Moves.MOVE_MS) 1 else 0
+        }
+        if (elapsed <= call.graceMs) return 0
+        if (speed >= Moves.MOVING) return -1
+        return if (elapsed >= call.graceMs + call.holdMs) 1 else 0
+    }
+}
+
 object Moves {
     // The moves of Aytganimni qil.
     const val BOTH_UP = 1
@@ -94,6 +120,54 @@ object Moves {
             last = pose
         }
         return result
+    }
+
+    // --- Toʻxta-yur -----------------------------------------------------------------------------
+
+    /** The body moves at least this fast (shoulder widths a second) to count as moving. */
+    const val MOVING = 0.6f
+    /** Moving this long within a "Yur!" answers it. */
+    const val MOVE_MS = 1_500L
+
+    /** Ten calls at [level]: the first is "Yur!"; later, the same call twice in a row now and then, to catch the child out; less time to stop and longer to stay frozen. */
+    fun freezeRound(level: Int, random: Random): List<FreezeCall> {
+        val l = level.coerceIn(1, Brain.MAX_LEVEL)
+        val grace = 1_100L - (l - 1) * 70L
+        val hold = 2_000L + (l - 1) * 120L
+        val repeats = if (l <= 3) 0 else if (l <= 6) 2 else 3
+        val again = (2 until Brain.QUESTIONS).shuffled(random).take(repeats).toSet()
+        val result = ArrayList<FreezeCall>()
+        var go = true
+        for (i in 0 until Brain.QUESTIONS) {
+            if (i > 0 && i !in again) go = !go
+            result.add(FreezeCall(go, grace, hold))
+        }
+        return result
+    }
+
+    private val MOVING_JOINTS = listOf(
+        Joints.NOSE, Joints.LEFT_SHOULDER, Joints.RIGHT_SHOULDER, Joints.LEFT_ELBOW, Joints.RIGHT_ELBOW,
+        Joints.LEFT_WRIST, Joints.RIGHT_WRIST, Joints.LEFT_HIP, Joints.RIGHT_HIP,
+        Joints.LEFT_KNEE, Joints.RIGHT_KNEE, Joints.LEFT_ANKLE, Joints.RIGHT_ANKLE,
+    )
+
+    /**
+     * How fast the body moved between two pictures [dtMs] apart: the joints seen in both, how far
+     * they went on average, in shoulder widths a second. Null when the shoulders are not seen.
+     */
+    fun speed(before: PoseFrame, now: PoseFrame, dtMs: Long): Float? {
+        if (dtMs <= 0L) return null
+        val ls = now.seen(Joints.LEFT_SHOULDER) ?: return null
+        val rs = now.seen(Joints.RIGHT_SHOULDER) ?: return null
+        val width = abs(ls.x - rs.x)
+        if (width < now.width * 0.04f) return null
+        val moves = MOVING_JOINTS.mapNotNull { type ->
+            val a = before.seen(type) ?: return@mapNotNull null
+            val b = now.seen(type) ?: return@mapNotNull null
+            kotlin.math.hypot((b.x - a.x).toDouble(), (b.y - a.y).toDouble()).toFloat()
+        }
+        if (moves.size < 4) return null
+        return moves.average().toFloat() / width * 1000f / dtMs
     }
 
     /** Whether a move needs the legs in the picture (the whole body, phone further away). */

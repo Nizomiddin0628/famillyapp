@@ -74,6 +74,11 @@ class MoveGameActivity : BaseActivity() {
     private var level = 1
     private var sides: List<SideQuestion> = emptyList()
     private var commands: List<Command> = emptyList()
+    /** Toʻxta-yur: the calls of the round, the one being judged, and the last picture to measure speed from. */
+    private var calls: List<FreezeCall> = emptyList()
+    private var judge: FreezeJudge? = null
+    private var lastFrame: PoseFrame? = null
+    private var lastFrameAt = 0L
     private var legs = false
     private var index = 0
     private var correct = 0
@@ -126,7 +131,7 @@ class MoveGameActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        game = intent.getStringExtra(GAME)?.takeIf { it == Brain.HANDS || it == Brain.SIMON } ?: run {
+        game = intent.getStringExtra(GAME)?.takeIf { it == Brain.HANDS || it == Brain.SIMON || it == Brain.FREEZE } ?: run {
             finish()
             return
         }
@@ -202,10 +207,10 @@ class MoveGameActivity : BaseActivity() {
     private fun newRound() {
         level = Games.state(this).level(game)
         val random = Random(System.nanoTime())
-        if (game == Brain.HANDS) {
-            sides = Moves.sideRound(level, random)
-        } else {
-            commands = Moves.commands(level, random)
+        when (game) {
+            Brain.HANDS -> sides = Moves.sideRound(level, random)
+            Brain.FREEZE -> calls = Moves.freezeRound(level, random)
+            else -> commands = Moves.commands(level, random)
         }
         legs = game == Brain.SIMON && Moves.needsLegs(commands)
         index = 0
@@ -251,6 +256,8 @@ class MoveGameActivity : BaseActivity() {
         }
         timer.progress = 1000
         paintSides(null)
+        // Toʻxta-yur goes straight on: the next call is the game.
+        if (game == Brain.FREEZE) ask(now)
     }
 
     private fun ask(now: Long) {
@@ -261,6 +268,12 @@ class MoveGameActivity : BaseActivity() {
         if (game == Brain.HANDS) {
             questionMs = Moves.SIDE_SECONDS * 1000L
             voice?.say(Moves.spoken(sides[index].prompt, lang), lang)
+        } else if (game == Brain.FREEZE) {
+            val c = calls[index]
+            questionMs = c.seconds * 1000L
+            judge = FreezeJudge(c)
+            prompt.text = freezeText(c.go)
+            if (voice?.say(freezeText(c.go), lang) != true) beep(ToneGenerator.TONE_PROP_BEEP, 120)
         } else {
             val c = commands[index]
             questionMs = c.seconds * 1000L
@@ -281,8 +294,12 @@ class MoveGameActivity : BaseActivity() {
         draw()
     }
 
+    private fun freezeText(go: Boolean): String = if (go) tr("Yur!") else tr("Toʻxta!")
+
     private fun timeUp() {
-        if (game == Brain.HANDS) {
+        if (game == Brain.FREEZE) {
+            if (calls[index].go) answer(false, tr("Harakat qilmading")) else answer(true, tr("Barakalla, qotib turding!"))
+        } else if (game == Brain.HANDS) {
             answer(false, tr("Vaqt tugadi"))
         } else if (commands[index].trick) {
             answer(true, tr("Barakalla, aldanmading!"))
@@ -332,6 +349,13 @@ class MoveGameActivity : BaseActivity() {
         val now = SystemClock.elapsedRealtime()
         val visible = bodySeen(frame)
         if (visible) lastSeen = now
+        val before = lastFrame
+        val speed = if (before != null && found != null) Moves.speed(before, frame, now - lastFrameAt) else null
+        val dt = now - lastFrameAt
+        if (found != null) {
+            lastFrame = found
+            lastFrameAt = now
+        }
         when (state) {
             WAITING -> {
                 if (!visible) {
@@ -345,9 +369,18 @@ class MoveGameActivity : BaseActivity() {
                     beep(ToneGenerator.TONE_PROP_BEEP, 80)
                 }
             }
-            PLAYING -> play(frame, now)
+            PLAYING -> if (game == Brain.FREEZE) freeze(speed, dt) else play(frame, now)
         }
         draw()
+    }
+
+    /** Toʻxta-yur: the speed of the body since the last picture, judged against the call. */
+    private fun freeze(speed: Float?, dt: Long) {
+        if (phase != ASK || speed == null) return
+        when (judge?.feed(speed, dt.coerceIn(0L, 500L))) {
+            1 -> answer(true, if (calls[index].go) tr("Barakalla!") else tr("Barakalla, qotib turding!"))
+            -1 -> answer(false, tr("Qimirlab qolding!"))
+        }
     }
 
     private fun play(frame: PoseFrame, now: Long) {
@@ -558,6 +591,8 @@ class MoveGameActivity : BaseActivity() {
                 cue.text = tr("{0} soniyadan keyin boshlaymiz", countdown)
                 tip.text = if (game == Brain.HANDS) {
                     tr("Toʻgʻri javob qaysi tomonda boʻlsa, oʻsha tomondagi qoʻlingni koʻtarib tur.")
+                } else if (game == Brain.FREEZE) {
+                    tr("«Yur» deganda joyingda yugur yoki raqs qil. «Toʻxta» deganda qotib qol.")
                 } else if (commands.any { it.trick }) {
                     tr("«Birga aytadi» deyilsa, bajar. Deyilmasa, qimirlama!")
                 } else {
@@ -588,6 +623,10 @@ class MoveGameActivity : BaseActivity() {
                     }
                     game == Brain.HANDS -> {
                         cue.text = if (holding == Moves.NONE) tr("Toʻgʻri javob tomonidagi qoʻlingni koʻtar") else tr("Ushlab tur…")
+                        tip.text = ""
+                    }
+                    game == Brain.FREEZE -> {
+                        cue.text = if (calls[index].go) tr("Harakat qil!") else tr("Qimirlama!")
                         tip.text = ""
                     }
                     else -> {
