@@ -665,6 +665,56 @@ paths:
               schema:
                 $ref: '#/components/schemas/Enrollment'
           description: ''
+  /api/v1/children/{child_id}/languages/:
+    get:
+      operationId: v1_children_languages_retrieve
+      description: 'The child''s language lessons: the parents'' settings, the lessons
+        done and the last week.'
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - languages
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Languages'
+          description: ''
+    patch:
+      operationId: v1_children_languages_partial_update
+      description: Turn the lessons on or off, pick the languages, change the most
+        points a day. Parents only.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - languages
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedLanguageSettingsRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Languages'
+          description: ''
   /api/v1/children/{child_id}/locate/:
     post:
       operationId: v1_children_locate_create
@@ -1359,6 +1409,44 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HeartbeatResponse'
+          description: ''
+  /api/v1/device/languages/:
+    get:
+      operationId: v1_device_languages_retrieve
+      description: Whether the child may learn, which languages, today's points and
+        the lessons done.
+      tags:
+      - device
+      security:
+      - deviceToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceLanguages'
+          description: ''
+  /api/v1/device/languages/results/:
+    post:
+      operationId: v1_device_languages_results_create
+      description: A finished lesson. Sent again later if the phone was offline; the
+        same id counts once.
+      tags:
+      - device
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewResultRequest'
+        required: true
+      security:
+      - deviceToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result'
           description: ''
   /api/v1/device/locations/:
     post:
@@ -4418,6 +4506,32 @@ components:
       - date
       - me
       - people
+    DeviceLanguages:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+          description: false = the parents turned the lessons off.
+        daily_points:
+          type: integer
+          description: Most points a day from lessons.
+        languages:
+          type: array
+          items:
+            $ref: '#/components/schemas/LanguagesEnum'
+        points_today:
+          type: integer
+        lessons:
+          type: array
+          items:
+            $ref: '#/components/schemas/Lesson'
+          description: The lessons the child has done.
+      required:
+      - daily_points
+      - enabled
+      - languages
+      - lessons
+      - points_today
     DeviceMe:
       type: object
       description: What the child app knows about itself. Child and family stay hidden
@@ -5247,6 +5361,14 @@ components:
       description: |-
         * `doctor` - Doctor's visit
         * `vaccine` - Vaccine
+    LangEnum:
+      enum:
+      - en
+      - ru
+      type: string
+      description: |-
+        * `en` - Ingliz tili
+        * `ru` - Rus tili
     LanguageEnum:
       enum:
       - uz
@@ -5257,6 +5379,46 @@ components:
         * `uz` - O'zbekcha
         * `ru` - Русский
         * `en` - English
+    Languages:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+          description: false = the parents turned the lessons off.
+        daily_points:
+          type: integer
+          description: Most points a day from lessons.
+        languages:
+          type: array
+          items:
+            $ref: '#/components/schemas/LanguagesEnum'
+        points_today:
+          type: integer
+        lessons:
+          type: array
+          items:
+            $ref: '#/components/schemas/Lesson'
+          description: The lessons the child has done.
+        days:
+          type: array
+          items:
+            $ref: '#/components/schemas/Day'
+          description: The last 7 days, today first.
+      required:
+      - daily_points
+      - days
+      - enabled
+      - languages
+      - lessons
+      - points_today
+    LanguagesEnum:
+      enum:
+      - en
+      - ru
+      type: string
+      description: |-
+        * `en` - Ingliz tili
+        * `ru` - Rus tili
     LastLocation:
       type: object
       properties:
@@ -5267,6 +5429,36 @@ components:
           description: null = the phone has not sent a location yet.
       required:
       - location
+    Lesson:
+      type: object
+      properties:
+        lang:
+          $ref: '#/components/schemas/LangEnum'
+        lesson:
+          type: string
+          description: The lesson's key in the app.
+        tries:
+          type: integer
+        best:
+          type: integer
+          description: The most right answers in one try.
+        total:
+          type: integer
+          description: Questions in the lesson.
+        passed:
+          type: boolean
+          description: Passed at least once (8 of 10 or more right).
+        last_at:
+          type: string
+          format: date-time
+      required:
+      - best
+      - lang
+      - last_at
+      - lesson
+      - passed
+      - total
+      - tries
     Limits:
       type: object
       description: Numbers the family may use. null = no limit.
@@ -5668,6 +5860,43 @@ components:
       - lang
       - title
       - words
+    NewResultRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Made by the phone; the same lesson sent again counts once.
+        lang:
+          $ref: '#/components/schemas/LangEnum'
+        lesson:
+          type: string
+          minLength: 1
+          maxLength: 40
+          pattern: ^[a-z]{2}-[a-z0-9-]{1,37}$
+        correct:
+          type: integer
+          minimum: 0
+        total:
+          type: integer
+          maximum: 30
+          minimum: 1
+        seconds:
+          type: integer
+          maximum: 7200
+          minimum: 0
+        done_at:
+          type: string
+          format: date-time
+          description: When the lesson ended.
+      required:
+      - correct
+      - done_at
+      - id
+      - lang
+      - lesson
+      - seconds
+      - total
     NewReviewRequest:
       type: object
       properties:
@@ -6246,6 +6475,22 @@ components:
           allOf:
           - $ref: '#/components/schemas/GroupInputKindEnum'
           default: kindergarten
+    PatchedLanguageSettingsRequest:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        daily_points:
+          type: integer
+          maximum: 100
+          minimum: 0
+          description: Most points a day from lessons. 0 = lessons give none.
+        languages:
+          type: array
+          items:
+            $ref: '#/components/schemas/LanguagesEnum'
+          maxItems: 2
+          minItems: 1
     PatchedMedicineRequest:
       type: object
       description: |-
@@ -6637,7 +6882,7 @@ components:
         note:
           type: string
           description: 'For a game round: the game''s code (count, memory...). For
-            word practice: the word.'
+            word practice: the word. For a lesson: its key.'
           maxLength: 120
         task_title:
           type: string
@@ -6721,6 +6966,7 @@ components:
       - adjustment
       - game
       - words
+      - lesson
       type: string
       description: |-
         * `task` - Task approved
@@ -6728,6 +6974,7 @@ components:
         * `adjustment` - Changed by a parent
         * `game` - Brain game round
         * `words` - Word practice
+        * `lesson` - Language lesson
     RefreshRequest:
       type: object
       properties:
@@ -6842,6 +7089,24 @@ components:
       required:
       - expires_in
       - resend_in
+    Result:
+      type: object
+      properties:
+        points:
+          type: integer
+          description: Points this lesson earned.
+        points_today:
+          type: integer
+        passed:
+          type: boolean
+        balance:
+          type: integer
+          description: The child's points now.
+      required:
+      - balance
+      - passed
+      - points
+      - points_today
     ReviewRequest:
       type: object
       properties:
