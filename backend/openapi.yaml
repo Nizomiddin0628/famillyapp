@@ -2301,6 +2301,58 @@ paths:
               schema:
                 $ref: '#/components/schemas/Child'
           description: ''
+  /api/v1/families/{family_id}/games/:
+    get:
+      operationId: v1_families_games_retrieve
+      description: 'Kunning oʻyini for the adults: today''s family game, the family
+        board and the adult''s levels.'
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - games
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdultGames'
+          description: ''
+  /api/v1/families/{family_id}/games/rounds/:
+    post:
+      operationId: v1_families_games_rounds_create
+      description: A round a parent or grandparent played. It counts on the family
+        board only; the same id counts once.
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - games
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewRoundRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdultRoundResult'
+          description: ''
   /api/v1/families/{family_id}/health/:
     get:
       operationId: v1_families_health_retrieve
@@ -3921,6 +3973,57 @@ components:
           type: string
       required:
       - access
+    AdultGames:
+      type: object
+      properties:
+        challenge:
+          $ref: '#/components/schemas/Challenge'
+        family:
+          type: array
+          items:
+            $ref: '#/components/schemas/FamilyPlace'
+          description: 'Oila reytingi: children and adults, best first.'
+        levels:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdultLevel'
+          description: The adult's level in each game of the family game.
+        points_today:
+          type: integer
+          description: The adult's board points today (at most 20).
+      required:
+      - challenge
+      - family
+      - levels
+      - points_today
+    AdultLevel:
+      type: object
+      properties:
+        game:
+          $ref: '#/components/schemas/GameEnum'
+        level:
+          type: integer
+      required:
+      - game
+      - level
+    AdultRoundResult:
+      type: object
+      properties:
+        points:
+          type: integer
+          description: Board points this round earned, the bonus included.
+        bonus:
+          type: integer
+        points_today:
+          type: integer
+        level:
+          type: integer
+          description: The adult's level in this game now.
+      required:
+      - bonus
+      - level
+      - points
+      - points_today
     Alert:
       type: object
       properties:
@@ -5615,13 +5718,22 @@ components:
         child_id:
           type: string
           format: uuid
+          nullable: true
+          description: Empty for an adult.
+        user_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: The adult, for a parent or grandparent who played.
+        adult:
+          type: boolean
         name:
           type: string
         avatar:
           type: string
         me:
           type: boolean
-          description: The child this answer is for.
+          description: The child (or adult) this answer is for.
         rank:
           type: integer
           description: 1 is first; equal results share a place.
@@ -5642,6 +5754,7 @@ components:
           type: integer
           nullable: true
       required:
+      - adult
       - avatar
       - challenge_percent
       - challenge_seconds
@@ -5650,6 +5763,7 @@ components:
       - name
       - rank
       - streak
+      - user_id
       - week_points
       - week_rounds
     FamilyPlan:
