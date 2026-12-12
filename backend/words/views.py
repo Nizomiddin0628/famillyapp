@@ -38,7 +38,7 @@ class WordsView(APIView):
         """Turn words on or off, change the new words and the most points a day, pick Birga's lists. Parents only."""
         child = get_child(request.user, child_id, write=True)
         settings = services.settings_of(child)
-        if settings.pk is None:
+        if settings._state.adding:
             today = family_today(child.family)
             settings.save()
             settings.lists.set(services.default_lists(child, today))

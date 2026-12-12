@@ -124,7 +124,7 @@ class TodayTests(WordsTestCase):
         self.assertEqual(self.answer(cat.id, at=timezone.now() - timedelta(days=8)).data["code"], "too_old")
         self.assertEqual(self.answer(cat.id, at=timezone.now() + timedelta(hours=1)).data["code"], "bad_time")
         self.assertEqual(self.answer(cat.id, way="guess").status_code, 400)
-        sister = Child.objects.get(pk=self.add_child("Malika"))
+        sister = Child.objects.create(family=self.family, name="Malika")  # the free plan allows one child
         theirs = services.save_list(sister, {"title": "Mine", "lang": "en", "words": [{"text": "kite", "meaning": "varrak"}]})
         self.assertEqual(self.answer(theirs.words.get().id).data["code"], "unknown_word")
 

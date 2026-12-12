@@ -71,7 +71,7 @@ def default_lists(child, today) -> list[WordList]:
 
 def chosen(child, settings, today) -> list[WordList]:
     """Birga's lists the child learns: the parents' choice, or the defaults when they never chose."""
-    if settings.pk is None:
+    if settings._state.adding:  # no row yet: BaseModel gives every new row an id, so pk is never None
         return default_lists(child, today)
     return list(settings.lists.order_by("position"))
 
