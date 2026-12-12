@@ -111,7 +111,7 @@ fun main() {
 
     // --- Yoʻlak poygasi ---
     fun moved(frame: PoseFrame, dx: Float, dy: Float): PoseFrame =
-        PoseFrame(frame.width, frame.height, Joints.ALL.mapNotNull { t -> frame.seen(t)?.let { t to Joint(it.x + dx, it.y + dy, 0.95f) } }.toMap())
+        PoseFrame(frame.width, frame.height, Joints.ALL.toList().mapNotNull { t -> frame.seen(t)?.let { t to Joint(it.x + dx, it.y + dy, 0.95f) } }.toMap())
     val stand = body()
     val start = Runner.stance(stand)!!
     check("runner: stands in the middle", Runner.lane(stand, start, true) == 1)
