@@ -97,6 +97,8 @@ class HomeworkTests(DiaryTestCase):
         self.assertEqual(first.data["id"], again.data["id"])
         self.assertTrue(first.data["by_child"])
         self.assertEqual(Homework.objects.count(), 1)
+        done = self.phone.post("/api/v1/device/diary/homework/done/", {"homework": body["id"], "done": True}, format="json")
+        self.assertEqual((done.data["id"], done.data["done"]), (first.data["id"], True))
 
     def test_the_child_ticks_homework_off(self):
         math = self.subject()

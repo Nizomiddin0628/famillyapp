@@ -449,6 +449,278 @@ paths:
                 items:
                   $ref: '#/components/schemas/ParentDevice'
           description: ''
+  /api/v1/children/{child_id}/diary/:
+    get:
+      operationId: v1_children_diary_retrieve
+      description: 'The child''s school diary: subjects with averages, the week, homework
+        and the latest marks.'
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - diary
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Diary'
+          description: ''
+  /api/v1/children/{child_id}/diary/grades/:
+    post:
+      operationId: v1_children_diary_grades_create
+      description: Add a mark. Parents only.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - diary
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewGradeRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Diary'
+          description: ''
+  /api/v1/children/{child_id}/diary/grades/{grade_id}/:
+    delete:
+      operationId: v1_children_diary_grades_destroy
+      description: Remove a mark. Parents only.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: grade_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - diary
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/children/{child_id}/diary/homework/:
+    post:
+      operationId: v1_children_diary_homework_create
+      description: Add homework. Parents only.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - diary
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewHomeworkRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Diary'
+          description: ''
+  /api/v1/children/{child_id}/diary/homework/{homework_id}/:
+    patch:
+      operationId: v1_children_diary_homework_partial_update
+      description: Tick homework off, or change its text or day. Parents only.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: homework_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - diary
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedHomeworkChangeRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Diary'
+          description: ''
+    delete:
+      operationId: v1_children_diary_homework_destroy
+      description: Remove homework. Parents only.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: homework_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - diary
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/children/{child_id}/diary/subjects/:
+    post:
+      operationId: v1_children_diary_subjects_create
+      description: Add a subject. Parents only.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - diary
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewSubjectRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Diary'
+          description: ''
+  /api/v1/children/{child_id}/diary/subjects/{subject_id}/:
+    patch:
+      operationId: v1_children_diary_subjects_partial_update
+      description: Rename a subject. Parents only.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: subject_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - diary
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedNewSubjectRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Diary'
+          description: ''
+    delete:
+      operationId: v1_children_diary_subjects_destroy
+      description: Remove a subject with its lessons, homework and marks. Parents
+        only.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: subject_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - diary
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/children/{child_id}/diary/timetable/:
+    put:
+      operationId: v1_children_diary_timetable_update
+      description: The whole week's timetable at once. Parents only.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - diary
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TimetableRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Diary'
+          description: ''
   /api/v1/children/{child_id}/doses/:
     post:
       operationId: v1_children_doses_create
@@ -1272,6 +1544,86 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DeviceCare'
+          description: ''
+  /api/v1/device/diary/:
+    get:
+      operationId: v1_device_diary_retrieve
+      description: The child's diary on the phone.
+      tags:
+      - device
+      security:
+      - deviceToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Diary'
+          description: ''
+  /api/v1/device/diary/grades/:
+    post:
+      operationId: v1_device_diary_grades_create
+      description: A mark the child got at school. The parents are told. Sent again
+        later, it is saved once.
+      tags:
+      - device
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceGradeRequest'
+        required: true
+      security:
+      - deviceToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Grade'
+          description: ''
+  /api/v1/device/diary/homework/:
+    post:
+      operationId: v1_device_diary_homework_create
+      description: Homework the child wrote down. Sent again later if the phone was
+        offline; saved once.
+      tags:
+      - device
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceHomeworkRequest'
+        required: true
+      security:
+      - deviceToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Homework'
+          description: ''
+  /api/v1/device/diary/homework/done/:
+    post:
+      operationId: v1_device_diary_homework_done_create
+      description: The child ticked homework off, or took the tick back.
+      tags:
+      - device
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceDoneRequest'
+        required: true
+      security:
+      - deviceToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Homework'
           description: ''
   /api/v1/device/doses/:
     post:
@@ -4446,6 +4798,17 @@ components:
       required:
       - id
       - name
+    DeviceDoneRequest:
+      type: object
+      properties:
+        homework:
+          type: string
+          format: uuid
+        done:
+          type: boolean
+      required:
+      - done
+      - homework
     DeviceFamily:
       type: object
       properties:
@@ -4486,6 +4849,32 @@ components:
       - enabled
       - points_today
       - progress
+    DeviceGradeRequest:
+      type: object
+      properties:
+        subject:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+        value:
+          type: integer
+          maximum: 5
+          minimum: 1
+        note:
+          type: string
+          default: ''
+          maxLength: 200
+        id:
+          type: string
+          format: uuid
+          description: Made by the phone; sent again, it is saved once.
+      required:
+      - date
+      - id
+      - subject
+      - value
     DeviceHealth:
       type: object
       properties:
@@ -4506,6 +4895,28 @@ components:
       - date
       - me
       - people
+    DeviceHomeworkRequest:
+      type: object
+      properties:
+        subject:
+          type: string
+          format: uuid
+        due_date:
+          type: string
+          format: date
+        text:
+          type: string
+          minLength: 1
+          maxLength: 500
+        id:
+          type: string
+          format: uuid
+          description: Made by the phone; sent again, it is saved once.
+      required:
+      - due_date
+      - id
+      - subject
+      - text
     DeviceLanguages:
       type: object
       properties:
@@ -4788,6 +5199,37 @@ components:
       - date
       - kind
       - started_at
+    Diary:
+      type: object
+      properties:
+        today:
+          type: string
+          format: date
+          description: The family's today.
+        subjects:
+          type: array
+          items:
+            $ref: '#/components/schemas/Subject'
+        timetable:
+          type: array
+          items:
+            $ref: '#/components/schemas/TimetableLesson'
+        homework:
+          type: array
+          items:
+            $ref: '#/components/schemas/Homework'
+          description: Due from a week ago on, the soonest first.
+        grades:
+          type: array
+          items:
+            $ref: '#/components/schemas/Grade'
+          description: The last 30 days, the newest first.
+      required:
+      - grades
+      - homework
+      - subjects
+      - timetable
+      - today
     DoneRequest:
       type: object
       properties:
@@ -5123,6 +5565,37 @@ components:
       - points_today
       - progress
       - recent
+    Grade:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        subject:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+        value:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          description: 1 to 5.
+        note:
+          type: string
+          description: 'What it was for: a test, homework...'
+          maxLength: 200
+        by_child:
+          type: boolean
+          description: The child added it.
+      required:
+      - date
+      - id
+      - subject
+      - value
     Group:
       type: object
       properties:
@@ -5267,6 +5740,37 @@ components:
           format: date-time
       required:
       - server_time
+    Homework:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        subject:
+          type: string
+          format: uuid
+        due_date:
+          type: string
+          format: date
+          description: The day it is due at school.
+        text:
+          type: string
+          maxLength: 500
+        done:
+          type: boolean
+        done_at:
+          type: string
+          format: date-time
+          nullable: true
+        by_child:
+          type: boolean
+          description: The child wrote it down.
+      required:
+      - due_date
+      - id
+      - subject
+      - text
     InboxItem:
       type: object
       properties:
@@ -5839,6 +6343,44 @@ components:
         * `blocked` - Never allowed
         * `always` - Always allowed, not counted
         * `limited` - Its own daily limit, also counted
+    NewGradeRequest:
+      type: object
+      properties:
+        subject:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+        value:
+          type: integer
+          maximum: 5
+          minimum: 1
+        note:
+          type: string
+          default: ''
+          maxLength: 200
+      required:
+      - date
+      - subject
+      - value
+    NewHomeworkRequest:
+      type: object
+      properties:
+        subject:
+          type: string
+          format: uuid
+        due_date:
+          type: string
+          format: date
+        text:
+          type: string
+          minLength: 1
+          maxLength: 500
+      required:
+      - due_date
+      - subject
+      - text
     NewListRequest:
       type: object
       properties:
@@ -5957,6 +6499,15 @@ components:
       - played_at
       - seconds
       - total
+    NewSubjectRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+      required:
+      - name
     Note:
       type: object
       properties:
@@ -6475,6 +7026,18 @@ components:
           allOf:
           - $ref: '#/components/schemas/GroupInputKindEnum'
           default: kindergarten
+    PatchedHomeworkChangeRequest:
+      type: object
+      properties:
+        done:
+          type: boolean
+        text:
+          type: string
+          minLength: 1
+          maxLength: 500
+        due_date:
+          type: string
+          format: date
     PatchedLanguageSettingsRequest:
       type: object
       properties:
@@ -6528,6 +7091,13 @@ components:
       properties:
         role:
           $ref: '#/components/schemas/RoleEnum'
+    PatchedNewSubjectRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
     PatchedRewardRequest:
       type: object
       description: 'status: active = collecting, reached = enough points now, given
@@ -7465,6 +8035,27 @@ components:
       required:
       - date
       - steps
+    Subject:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        average:
+          type: number
+          format: double
+          nullable: true
+          description: Average mark of the last 90 days; null without marks.
+        grades:
+          type: integer
+          description: Marks in the last 90 days.
+      required:
+      - average
+      - grades
+      - id
+      - name
     Submission:
       type: object
       description: A hand-in as the parent reviews it.
@@ -7992,6 +8583,55 @@ components:
       - note
       - reply
       - type
+    TimetableLesson:
+      type: object
+      properties:
+        weekday:
+          type: integer
+          maximum: 6
+          minimum: 1
+          description: 1 Monday ... 6 Saturday.
+        position:
+          type: integer
+          maximum: 10
+          minimum: 1
+          description: Which lesson of the day, from 1.
+        subject:
+          type: string
+          format: uuid
+      required:
+      - position
+      - subject
+      - weekday
+    TimetableLessonRequest:
+      type: object
+      properties:
+        weekday:
+          type: integer
+          maximum: 6
+          minimum: 1
+          description: 1 Monday ... 6 Saturday.
+        position:
+          type: integer
+          maximum: 10
+          minimum: 1
+          description: Which lesson of the day, from 1.
+        subject:
+          type: string
+          format: uuid
+      required:
+      - position
+      - subject
+      - weekday
+    TimetableRequest:
+      type: object
+      properties:
+        lessons:
+          type: array
+          items:
+            $ref: '#/components/schemas/TimetableLessonRequest'
+      required:
+      - lessons
     TypeEnum:
       enum:
       - note

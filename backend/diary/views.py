@@ -1,4 +1,5 @@
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema
 from rest_framework.exceptions import NotFound
@@ -190,9 +191,12 @@ class DeviceDoneView(DeviceView):
     @extend_schema(request=DeviceDoneSerializer, responses=HomeworkSerializer, tags=["device"])
     def post(self, request):
         """The child ticked homework off, or took the tick back."""
+        # [homework] is the server's id, or the phone's own id for homework written down on the
+        # phone that it has not heard back about yet.
         serializer = DeviceDoneSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        homework = Homework.objects.filter(child=request.auth.child, pk=serializer.validated_data["homework"]).first()
+        key = serializer.validated_data["homework"]
+        homework = Homework.objects.filter(Q(pk=key) | Q(client_id=key), child=request.auth.child).first()
         if homework is None:
             raise NotFound()
         services.mark_done(homework, serializer.validated_data["done"], timezone.now())
