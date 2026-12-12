@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     "kinder",
     "care",
     "games",
+    "words",
 ]
 
 MIDDLEWARE = [

@@ -35,5 +35,6 @@ urlpatterns = [
     path("api/v1/", include("kinder.urls")),
     path("api/v1/", include("care.urls")),
     path("api/v1/", include("games.urls")),
+    path("api/v1/", include("words.urls")),
     path("t/<str:token>/", teacher_page, name="kinder-teacher-page"),
 ]
