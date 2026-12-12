@@ -125,3 +125,13 @@ TEXTS.update({
         "en": ("In an hour: {title}", "{child} at {time}."),
     },
 })
+
+
+# Kundalik (0.13.0). To the family, when the child adds a mark from school:
+TEXTS.update({
+    "grade_new": {
+        "uz": ("{child}: yangi baho", "{subject} fanidan {value}"),
+        "ru": ("{child}: новая оценка", "{subject}: {value}"),
+        "en": ("{child}: a new mark", "{subject}: {value}"),
+    },
+})

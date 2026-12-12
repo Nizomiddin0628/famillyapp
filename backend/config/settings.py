@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     "games",
     "words",
     "languages",
+    "diary",
 ]
 
 MIDDLEWARE = [

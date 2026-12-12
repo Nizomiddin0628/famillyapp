@@ -34,6 +34,7 @@ for _kind in ("kinder_join", "kinder_note", "kinder_parent_message", "kinder_app
     CHANNELS[_kind] = "kinder"
 for _kind in ("dose_late", "visit_day", "visit_hour"):
     CHANNELS[_kind] = "health"
+CHANNELS["grade_new"] = "kinder"  # Bog'cha va maktab
 
 # The adult's own switch for each kind (Profil, Bildirishnomalar). A kind that is not here, SOS
 # above all, has no switch and always comes.
@@ -55,6 +56,7 @@ SWITCHES = {
     "dose_late": "notify_health",
     "visit_day": "notify_health",
     "visit_hour": "notify_health",
+    "grade_new": "notify_kinder",
 }
 QUIET_FROM, QUIET_UNTIL = 22, 7
 
@@ -210,5 +212,5 @@ def notify_device(device, kind: str, data=None) -> None:
 
 
 def sync_child(child_id, *what: str) -> None:
-    """Tell the child's phones to fetch fresh data: "tasks", "rules", "rewards", "care", "games", "words" and/or "languages"."""
+    """Tell the child's phones to fetch fresh data: "tasks", "rules", "rewards", "care", "games", "words", "languages" and/or "diary"."""
     notify_child(child_id, "sync", {"what": ",".join(what)})
