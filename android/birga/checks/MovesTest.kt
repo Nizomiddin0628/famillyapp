@@ -90,7 +90,7 @@ fun main() {
         check("level $level: time shrinks", commands.all { it.seconds == (if (level <= 3) 6 else if (level <= 6) 5 else if (level <= 8) 4 else 3) })
     }
     check("not too fast: two seconds a move", Brain.shortest(Brain.HANDS, 10) == 20 && Brain.shortest(Brain.VOICE, 10) == 20 && Brain.shortest(Brain.COUNT, 10) == 10)
-    check("every game the server knows", Brain.ALL.size == 9 && Brain.ALL.all { it.length <= 8 } && Brain.ALL.toSet().size == 9)
+    check("every game the server knows", Brain.ALL.size == 18 && Brain.ALL.all { it.length <= 8 } && Brain.ALL.toSet().size == 18)
 
     // --- Hearing a number ---
     val heard = mapOf(
