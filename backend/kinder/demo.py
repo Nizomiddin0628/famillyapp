@@ -26,7 +26,9 @@ def build(parent, laylo, user_factory):
     Family.objects.filter(name=CLASSMATES_FAMILY, memberships__isnull=True).delete()
 
     code = CODE if not Group.objects.filter(code=CODE).exists() else services.new_code()
-    group = Group.objects.create(name="Quyoshcha", place="12-son bogʻcha", code=code, created_by=teacher)
+    group = Group.objects.create(
+        name="Quyoshcha", place="12-son bogʻcha", code=code, staff_code=services.new_staff_code(), created_by=teacher,
+    )
     Teacher.objects.create(group=group, user=teacher, is_lead=True)
     day = services.today()
     Menu.objects.create(group=group, date=day, items=MENU)

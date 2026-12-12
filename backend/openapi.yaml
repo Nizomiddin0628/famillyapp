@@ -3262,8 +3262,9 @@ paths:
   /api/v1/kinder/groups/{group_id}/code/:
     post:
       operationId: v1_kinder_groups_code_create
-      description: 'A new code: the old one stops working (someone who should not
-        have it got it).'
+      description: |-
+        A new code: the old one stops working (someone who should not have it got it).
+        With staff = true it is the teachers' code that changes, else the parents'.
       parameters:
       - in: path
         name: group_id
@@ -3273,6 +3274,11 @@ paths:
         required: true
       tags:
       - kinder
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewCodeRequest'
       security:
       - jwtAuth: []
       responses:
@@ -3439,7 +3445,8 @@ paths:
   /api/v1/kinder/groups/join/:
     post:
       operationId: v1_kinder_groups_join_create
-      description: A second teacher (an assistant) joins a group with its code.
+      description: A second teacher (an assistant) joins a group with its teachers'
+        code (not the parents' one).
       tags:
       - kinder
       requestBody:
@@ -6130,6 +6137,9 @@ components:
         code:
           type: string
           description: 'Teachers only: parents join with it.'
+        staff_code:
+          type: string
+          description: 'Teachers only: a second teacher joins with it.'
         children:
           type: integer
         pending:
@@ -6146,6 +6156,7 @@ components:
       - name
       - pending
       - place
+      - staff_code
       - teachers
     GroupChild:
       type: object
@@ -6918,6 +6929,13 @@ components:
         * `blocked` - Never allowed
         * `always` - Always allowed, not counted
         * `limited` - Its own daily limit, also counted
+    NewCodeRequest:
+      type: object
+      properties:
+        staff:
+          type: boolean
+          default: false
+          description: 'true: a new teachers'' code instead of a new parents'' code.'
     NewGradeRequest:
       type: object
       properties:

@@ -42,12 +42,11 @@ class PlanActivity : Screen() {
             }
             section(tr("Tez orada"))
             val soon = Ui.card(this)
+            // Only what is not built yet. Own app limits, the YouTube list and the parents' lessons
+            // stood here long after they were ready; they are on the Premium card now.
             for (line in listOf(
-                tr("Har bir ilovaga alohida limit"),
-                tr("YouTube uchun ruxsat etilgan kanallar"),
                 tr("Geozona: bola maktabga yetib borganda xabar"),
                 tr("Vazifa rasmini sunʼiy intellekt tekshiradi"),
-                tr("Ota-onalar uchun darslar"),
             )) {
                 soon.addView(text("·  $line", 14f, R.color.text_second))
             }
@@ -82,7 +81,12 @@ class PlanActivity : Screen() {
             if (limits.isNull("devices_per_child")) tr("Har bolaga cheksiz telefon") else tr("Har bolaga {0} ta telefon", limits.optInt("devices_per_child")),
             if (history > 0) tr("Kun davomidagi yoʻl: {0} kun saqlanadi", history) else tr("Faqat oxirgi joylashuv"),
             tr("Vazifa, ball va sovgʻalar, ekran vaqti, ilovalarni yopish, SOS"),
-        )) {
+        ) + if (premium) listOf(
+            // What only Premium has (the server refuses these on the free plan).
+            tr("Har bir ilovaga alohida limit"),
+            tr("YouTube uchun ruxsat etilgan kanallar"),
+            tr("Ota-onalar uchun darslar"),
+        ) else emptyList()) {
             val item = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = android.view.Gravity.CENTER_VERTICAL

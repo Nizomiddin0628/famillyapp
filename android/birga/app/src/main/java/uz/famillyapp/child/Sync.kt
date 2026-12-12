@@ -388,7 +388,7 @@ object Sync {
             for (key in listOf("id", "game", "level", "correct", "total", "seconds", "played_at")) body.put(key, item.opt(key))
             val reply = Api.call("POST", "device/games/rounds/", token, body)
             if (!seen(context, reply)) return
-            if (!reply.ok && reply.status !in 400..499) return
+            if (!reply.ok && !refused(reply)) return
             if (!reply.ok) Journal.add(context, "ERROR", "game round refused ${reply.status} ${reply.code}")
             if (reply.ok && reply.json != null) Games.counted(context, item.optString("game"), reply.json)
             Queues.remove(context, Queues.GAMES, setOf(item.optString("id")))
@@ -410,7 +410,7 @@ object Sync {
             for (key in listOf("id", "word", "right", "way", "at")) body.put(key, item.opt(key))
             val reply = Api.call("POST", "device/words/reviews/", token, body)
             if (!seen(context, reply)) return
-            if (!reply.ok && reply.status !in 400..499) return
+            if (!reply.ok && !refused(reply)) return
             if (!reply.ok) Journal.add(context, "ERROR", "word answer refused ${reply.status} ${reply.code}")
             if (reply.ok && reply.json != null) WordBook.counted(context, reply.json)
             Queues.remove(context, Queues.WORDS, setOf(item.optString("id")))
@@ -432,7 +432,7 @@ object Sync {
             for (key in listOf("id", "lang", "lesson", "correct", "total", "seconds", "done_at")) body.put(key, item.opt(key))
             val reply = Api.call("POST", "device/languages/results/", token, body)
             if (!seen(context, reply)) return
-            if (!reply.ok && reply.status !in 400..499) return
+            if (!reply.ok && !refused(reply)) return
             if (!reply.ok) Journal.add(context, "ERROR", "lesson refused ${reply.status} ${reply.code}")
             if (reply.ok && reply.json != null) LangBook.counted(context, reply.json)
             Queues.remove(context, Queues.LANGUAGES, setOf(item.optString("id")))
@@ -459,7 +459,7 @@ object Sync {
             for (key in keys) body.put(key, item.opt(key))
             val reply = Api.call("POST", path, token, body)
             if (!seen(context, reply)) return
-            if (!reply.ok && reply.status !in 400..499) return
+            if (!reply.ok && !refused(reply)) return
             if (!reply.ok) Journal.add(context, "ERROR", "diary note refused ${reply.status} ${reply.code}")
             if (reply.ok && reply.json != null) DiaryBook.sent(context, item, reply.json)
             Queues.remove(context, Queues.DIARY, setOf(item.optString("id")))
@@ -477,7 +477,7 @@ object Sync {
                 .put("taken_at", item.optString("taken_at"))
             val reply = Api.call("POST", "device/doses/", token, body)
             if (!seen(context, reply)) return
-            if (!reply.ok && reply.status !in 400..499) return
+            if (!reply.ok && !refused(reply)) return
             if (!reply.ok) Journal.add(context, "ERROR", "dose refused ${reply.status} ${reply.code}")
             Queues.remove(context, Queues.DOSES, setOf(item.optString("id")))
         }
@@ -610,6 +610,16 @@ object Sync {
     }
 
     // --- Helpers -----------------------------------------------------------------------------
+
+    /**
+     * Whether the server said no to this item itself: the API's own answer, in JSON with its reason
+     * (too old, the word list was removed). An answer without one is not about the item: a server
+     * that does not know the address yet (an older version answers 404 with a page), a proxy's
+     * error page, "too many requests". Then the item stays in its queue and is sent again later;
+     * until 0.12.1 it was thrown away, and a child's rounds, answers and lessons were lost.
+     */
+    private fun refused(reply: Reply): Boolean =
+        reply.status in 400..499 && reply.status != 408 && reply.status != 429 && reply.json != null
 
     private fun activeToken(context: Context): String? =
         if (Store.status(context) == Store.ACTIVE) Store.token(context) else null

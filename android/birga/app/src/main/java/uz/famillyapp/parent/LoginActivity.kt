@@ -358,7 +358,9 @@ class LoginActivity : Screen() {
         busy = true
         codeProblem.hide()
         Ui.busy(enter, true, tr("Tekshirilmoqda…"))
-        val body = JSONObject().put("phone", sentTo).put("code", digits).put("language", "uz")
+        // A new account is made in the language of this phone (push, SMS and Telegram come in it).
+        val language = uz.famillyapp.Lang.chosen(this)
+        val body = JSONObject().put("phone", sentTo).put("code", digits).put("language", language)
         work({ Api.call(this, "POST", "auth/verify/", body, auth = false) }) { reply ->
             busy = false
             Ui.busy(enter, false, tr("Kirish"))
@@ -375,6 +377,13 @@ class LoginActivity : Screen() {
             val json = reply.obj ?: return@work
             Session.signIn(this, json.optString("access"), json.optString("refresh"))
             Session.setStaff(this, json.optJSONObject("user")?.optBoolean("is_staff") == true)
+            // An account that already exists keeps its own language, unless another one was chosen
+            // on this phone's first screen: then the account follows the phone.
+            val theirs = json.optJSONObject("user")?.optString("language").orEmpty()
+            if (uz.famillyapp.Lang.picked(this) && theirs.isNotEmpty() && theirs != language) {
+                val app = applicationContext
+                Thread { Api.call(app, "PATCH", "me/", JSONObject().put("language", language)) }.start()
+            }
             val known = json.optJSONObject("user")?.optString("full_name").orEmpty()
             if (known.isBlank()) showNameStep() else home()
         }

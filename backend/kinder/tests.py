@@ -85,9 +85,28 @@ class JoiningTests(KinderTestCase):
         new = self.teacher.post(f"/api/v1/kinder/groups/{self.group['id']}/code/").data["code"]
         self.assertNotEqual(old, new)
         self.assertEqual(self.client.post(f"/api/v1/children/{self.child_id}/kinder/join/", {"code": old}, format="json").data["code"], "invalid_code")
+        # The parents' code never makes a teacher: every parent has it, and a teacher sees every child.
         assistant = self.adult_client("+998935553333", "Yordamchi")
-        self.assertEqual(assistant.post("/api/v1/kinder/groups/join/", {"code": new}, format="json").status_code, 201)
+        refused = assistant.post("/api/v1/kinder/groups/join/", {"code": new}, format="json")
+        self.assertEqual((refused.status_code, refused.data["code"]), (400, "invalid_code"))
+        self.assertEqual(assistant.get("/api/v1/kinder/groups/").data, [])
+        self.assertEqual(assistant.get(f"/api/v1/kinder/groups/{self.group['id']}/children/").status_code, 404)
+        staff = self.teacher.get("/api/v1/kinder/groups/").data[0]["staff_code"]
+        self.assertEqual(len(staff), 8)
+        self.assertEqual(assistant.post("/api/v1/kinder/groups/join/", {"code": staff.lower()}, format="json").status_code, 201)
         self.assertEqual(len(assistant.get("/api/v1/kinder/groups/").data), 1)
+        # A new teachers' code: the old one stops working, the parents' code stays as it was.
+        changed = self.teacher.post(f"/api/v1/kinder/groups/{self.group['id']}/code/", {"staff": True}, format="json").data
+        self.assertNotEqual(changed["staff_code"], staff)
+        self.assertEqual(changed["code"], new)
+        late = self.adult_client("+998935554444", "Kechikkan")
+        self.assertEqual(late.post("/api/v1/kinder/groups/join/", {"code": staff}, format="json").data["code"], "invalid_code")
+
+    def test_a_parent_never_sees_the_teachers_code(self):
+        enrollment = self.joined()
+        card = self.client.get(f"/api/v1/children/{self.child_id}/kinder/")
+        self.assertNotIn(self.group["staff_code"], str(card.data))
+        self.assertNotIn("staff_code", str(self.client.get(f"/api/v1/kinder/enrollments/{enrollment}/thread/").data))
 
 
 class NotesTests(KinderTestCase):
@@ -250,7 +269,7 @@ class KeepingTests(KinderTestCase):
         Menu.objects.create(group_id=self.group["id"], date=long_ago, items=["Mastava"])
         Announcement.objects.create(group_id=self.group["id"], text="Eski eʼlon")
         Announcement.objects.update(created_at=timezone.now() - timedelta(days=100))
-        closed = Group.objects.create(name="Eski", code="ESKI01", is_active=False)
+        closed = Group.objects.create(name="Eski", code="ESKI01", staff_code="ESKI0001", is_active=False)
         Group.objects.filter(pk=closed.pk).update(updated_at=timezone.now() - timedelta(days=40))
 
         out = StringIO()

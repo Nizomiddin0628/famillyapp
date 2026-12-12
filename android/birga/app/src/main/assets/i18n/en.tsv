@@ -125,7 +125,7 @@ Rasmga olish	Take a photo
 Ruxsat oʻchirilgan: {0} marta	Permission switched off: {0} {0|time|times}
 Ruxsatlar	Permissions
 SOS	SOS
-SOS yuborildi. Ota-onang xabarni oldi.	SOS sent. Your parents got the message.
+SOS yuborildi. Ota-onangga xabar ketdi.	SOS sent. A message has gone to your parents.
 SOS yuborilgan: {0} marta	SOS sent: {0} {0|time|times}
 SOS yuborilsinmi?	Send an SOS?
 SOS {0}. Joylashuv ruxsati: 	SOS {0}. Location permission: 
@@ -576,7 +576,12 @@ Ota-onalar uchun guruh kodi	The group code for parents
 Qoʻngʻiroq ilovasi topilmadi	No phone app found
 Qoʻngʻiroq qilish: {0}	Call: {0}
 Qoʻshilish soʻrovlari	Requests to join
-U «Ikkinchi tarbiyachimisiz?» orqali shu kod bilan qoʻshiladi	They join with this code through «Are you a second teacher?»
+Tarbiyachilar kodi: {0}. Faqat hamkasbingizga bering, ota-onalarga emas: bu kod bilan kirgan odam hamma bolani koʻradi.	Teachers' code: {0}. Give it only to a colleague, never to parents: whoever joins with it sees every child.
+«{0}» guruhining tarbiyachilar kodi: {1}. Birga ilovasida «Tarbiyachi yoki oʻqituvchiniki» → «Ikkinchi tarbiyachimisiz?» ga yozing. Kodni ota-onalarga bermang.	The teachers' code of «{0}»: {1}. In the Birga app: «A teacher's» → «Are you a second teacher?». Do not give the code to parents.
+Tarbiyachilar kodi	Teachers' code
+Tarbiyachilar kodini almashtirish	Change the teachers' code
+Kod begona odamga oʻtib qolgan boʻlsa	If the code got to someone it should not have
+Tarbiyachilar kodi almashtirilsinmi? Eski kod ishlamay qoladi; qoʻshilgan tarbiyachilar guruhda qoladi.	Change the teachers' code? The old one stops working; teachers already in the group stay.
 Ulashish	Share
 Yana bir guruh ochish	Open another group
 Yangi guruh nomi	The new group's name
@@ -675,7 +680,8 @@ Doimiy eslatmalar	Standing notes
 Guruh nomi, masalan: Quyoshcha yoki 3-«A»	Group name, for example: Sunshine or 3A
 Guruh nomini yozing	Write the group's name
 Guruh yarating	Make a group
-Guruhning kodini birinchi tarbiyachidan oling.	Get the group's code from the first teacher.
+Tarbiyachilar kodini birinchi tarbiyachidan oling: 8 ta belgi. Ota-onalar kodi bu yerda ishlamaydi.	Get the teachers' code from the first teacher: 8 characters. The parents' code does not work here.
+Tarbiyachilar kodi 8 ta belgidan iborat. Ota-onalar kodi (6 ta belgi) bu yerda ishlamaydi.	The teachers' code has 8 characters. The parents' code (6 characters) does not work here.
 Har bir ovqat yangi qatorda yoki vergul bilan	Each dish on its own line or with commas
 Ikkinchi tarbiyachimisiz?	Are you a second teacher?
 Keldi	Came

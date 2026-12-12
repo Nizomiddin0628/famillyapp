@@ -11,7 +11,6 @@ import uz.famillyapp.tr
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import android.text.InputFilter
 import android.view.Gravity
 import android.widget.LinearLayout
 import org.json.JSONArray
@@ -349,13 +348,18 @@ class TeacherActivity : Screen() {
         gap(16)
         val join = Ui.card(this, radiusDp = 20)
         join.addView(text(tr("Ikkinchi tarbiyachimisiz?"), 17f, weight = 700))
-        join.addView(text(tr("Guruhning kodini birinchi tarbiyachidan oling."), 14f, R.color.text_second))
+        join.addView(text(tr("Tarbiyachilar kodini birinchi tarbiyachidan oling: 8 ta belgi. Ota-onalar kodi bu yerda ishlamaydi."), 14f, R.color.text_second))
         join.addView(Ui.gap(this, 10))
-        val code = field(tr("Guruh kodi"), kind = Kind.INVITE).apply { filters = arrayOf(InputFilter.LengthFilter(6), InputFilter.AllCaps()) }
+        val code = field(tr("Tarbiyachilar kodi"), kind = Kind.INVITE)
         join.addView(code)
         join.addView(Ui.gap(this, 10))
         join.addView(Ui.button(this, tr("Qoʻshilish"), primary = false) {
-            call("POST", "kinder/groups/join/", JSONObject().put("code", code.text.toString().trim())) { reply ->
+            val typed = code.text.toString().filter { it.isLetterOrDigit() }.uppercase()
+            if (typed.length != 8) {
+                notice(tr("Tarbiyachilar kodi 8 ta belgidan iborat. Ota-onalar kodi (6 ta belgi) bu yerda ishlamaydi."), error = true)
+                return@button
+            }
+            call("POST", "kinder/groups/join/", JSONObject().put("code", typed)) { reply ->
                 if (failed(reply)) return@call
                 Teacher.setGroup(this, reply.obj?.optString("id").orEmpty())
                 load()

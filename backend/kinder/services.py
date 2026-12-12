@@ -112,18 +112,33 @@ def new_code() -> str:
     raise ApiError("try_again", "Could not make a code; try again.", status.HTTP_503_SERVICE_UNAVAILABLE)
 
 
+def new_staff_code() -> str:
+    """The teachers' own code: eight letters, so it cannot be taken for the parents' six."""
+    for _ in range(20):
+        code = "".join(secrets.choice(CODE_LETTERS) for _ in range(8))
+        if not Group.objects.filter(staff_code=code).exists():
+            return code
+    raise ApiError("try_again", "Could not make a code; try again.", status.HTTP_503_SERVICE_UNAVAILABLE)
+
+
 def create_group(user, name: str, place: str, kind: str) -> Group:
     with transaction.atomic():
-        group = Group.objects.create(name=name, place=place, kind=kind, code=new_code(), created_by=user)
+        group = Group.objects.create(
+            name=name, place=place, kind=kind, code=new_code(), staff_code=new_staff_code(), created_by=user,
+        )
         Teacher.objects.create(group=group, user=user, is_lead=True)
     return group
 
 
 def join_as_teacher(user, code: str) -> Group:
-    """A second teacher (an assistant) joins a group with its code."""
-    group = Group.objects.filter(code=code.strip().upper(), is_active=True).first()
+    """A second teacher (an assistant) joins a group with the teachers' code.
+
+    Not with the parents' code: every parent of the group has that one, and a teacher sees every
+    child, the parents' names and phone numbers and who takes each child home.
+    """
+    group = Group.objects.filter(staff_code=code.strip().upper(), is_active=True).first()
     if group is None:
-        raise ApiError("invalid_code", "No group has this code.")
+        raise ApiError("invalid_code", "No group has this teachers' code. Ask the group's first teacher for it.")
     Teacher.objects.get_or_create(group=group, user=user)
     return group
 

@@ -91,21 +91,21 @@ abstract class Screen : BaseActivity() {
         }
     }
 
-    /** A change (anything but GET) is on its way to the server. */
-    private var changing = false
+    /** The changes (anything but GET) on their way to the server: the method, the address and the body of each. */
+    private val changing = HashSet<String>()
 
     /**
-     * One request, the answer back on the screen. While a change is on its way a second one is
-     * dropped: a double tap on "Vazifa berish" must not give the task twice.
+     * One request, the answer back on the screen. While a change is on its way the same change is
+     * dropped: a double tap on "Vazifa berish" must not give the task twice. Another change is
+     * sent after it (until 0.12.1 it was dropped too, without a word: a teacher marking two
+     * children one after the other lost the second mark).
      */
     protected fun call(method: String, path: String, body: Any? = null, done: (Reply) -> Unit) {
         val change = method != "GET"
-        if (change) {
-            if (changing) return
-            changing = true
-        }
+        val key = "$method $path $body"
+        if (change && !changing.add(key)) return
         work({ Api.call(this, method, path, body) }) { reply ->
-            if (change) changing = false
+            if (change) changing.remove(key)
             done(reply)
         }
     }

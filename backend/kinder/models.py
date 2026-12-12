@@ -24,6 +24,10 @@ class Group(BaseModel):
     place = models.CharField(max_length=120, blank=True, help_text="12-son bog'cha, 45-maktab.")
     kind = models.CharField(max_length=12, choices=Kind.choices, default=Kind.KINDERGARTEN)
     code = models.CharField(max_length=6, unique=True, help_text="Parents join with it; the teacher can change it.")
+    staff_code = models.CharField(
+        max_length=8, unique=True,
+        help_text="A second teacher joins with it. Never the parents' code: whoever has it sees every child of the group.",
+    )
     is_active = models.BooleanField(default=True)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+")
 

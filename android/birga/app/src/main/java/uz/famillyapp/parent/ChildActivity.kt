@@ -121,13 +121,22 @@ class ChildActivity : Screen() {
         work({
             val info = Api.call(this, "GET", "children/$child/")
             if (!info.ok) return@work Data(null, JSONArray(), null, null, null, null, info)
+            // Every part or none. With one answer missing the page used to say what is not true:
+            // "Kunlik limit: cheklovsiz" without the rule (and its button then set 2 hours over the
+            // real limit), "Telefon ulanmagan" without the phones.
+            val parts = ArrayList<Reply>()
+            for (path in listOf("devices", "screen-rule", "usage", "location", "day")) {
+                val reply = Api.call(this, "GET", "children/$child/$path/")
+                if (!reply.ok) return@work Data(null, JSONArray(), null, null, null, null, reply)
+                parts.add(reply)
+            }
             Data(
                 info.obj,
-                Api.call(this, "GET", "children/$child/devices/").arr,
-                Api.call(this, "GET", "children/$child/screen-rule/").obj,
-                Api.call(this, "GET", "children/$child/usage/").obj,
-                Api.call(this, "GET", "children/$child/location/").obj?.optJSONObject("location"),
-                Api.call(this, "GET", "children/$child/day/").obj,
+                parts[0].arr,
+                parts[1].obj,
+                parts[2].obj,
+                parts[3].obj?.optJSONObject("location"),
+                parts[4].obj,
                 null,
                 Api.call(this, "GET", "families/$family/health/").obj?.optJSONArray("people")?.let { people ->
                     (0 until people.length()).map { people.getJSONObject(it) }.firstOrNull { it.optString("kind") == "child" && it.optString("id") == child }

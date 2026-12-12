@@ -195,7 +195,23 @@ class GroupActivity : Screen() {
                 }
             }
         })
-        settings.addView(line(R.drawable.ic_family, R.color.bg, tr("Ikkinchi tarbiyachi"), tr("U «Ikkinchi tarbiyachimisiz?» orqali shu kod bilan qoʻshiladi"), chevron = false))
+        // A second teacher joins with the teachers' own code, never with the parents' one: whoever
+        // is a teacher here sees every child, the parents' phone numbers and who takes a child home.
+        val staff = group.optString("staff_code")
+        if (staff.isNotEmpty()) {
+            val shown = staff.chunked(4).joinToString(" ")
+            settings.addView(line(R.drawable.ic_family, R.color.bg, tr("Ikkinchi tarbiyachi"),
+                tr("Tarbiyachilar kodi: {0}. Faqat hamkasbingizga bering, ota-onalarga emas: bu kod bilan kirgan odam hamma bolani koʻradi.", shown)) {
+                val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,
+                    tr("«{0}» guruhining tarbiyachilar kodi: {1}. Birga ilovasida «Tarbiyachi yoki oʻqituvchiniki» → «Ikkinchi tarbiyachimisiz?» ga yozing. Kodni ota-onalarga bermang.", group.optString("name"), shown))
+                startActivity(Intent.createChooser(send, tr("Tarbiyachilar kodi")))
+            })
+            settings.addView(line(R.drawable.ic_lock, R.color.bg, tr("Tarbiyachilar kodini almashtirish"), tr("Kod begona odamga oʻtib qolgan boʻlsa")) {
+                confirm(tr("Tarbiyachilar kodi almashtirilsinmi? Eski kod ishlamay qoladi; qoʻshilgan tarbiyachilar guruhda qoladi."), tr("Yangi kod")) {
+                    call("POST", "kinder/groups/$id/code/", JSONObject().put("staff", true)) { reply -> if (!failed(reply)) load() }
+                }
+            })
+        }
         settings.addView(line(R.drawable.ic_lock, R.color.bg, tr("Guruhni yopish"), tr("Ota-onalar endi yoza olmaydi"), last = true) {
             confirm(tr("«{0}» yopilsinmi? Bu qaytarilmaydi.", group.optString("name")), tr("Yopish")) {
                 call("DELETE", "kinder/groups/$id/") { reply ->

@@ -125,7 +125,7 @@ Rasmga olish	Сфотографировать
 Ruxsat oʻchirilgan: {0} marta	Разрешение выключалось: {0} {0|раз|раза|раз}
 Ruxsatlar	Разрешения
 SOS	SOS
-SOS yuborildi. Ota-onang xabarni oldi.	SOS отправлен. Родители получили сообщение.
+SOS yuborildi. Ota-onangga xabar ketdi.	SOS отправлен. Сообщение ушло родителям.
 SOS yuborilgan: {0} marta	SOS отправлено: {0} {0|раз|раза|раз}
 SOS yuborilsinmi?	Отправить SOS?
 SOS {0}. Joylashuv ruxsati: 	SOS {0}. Разрешение на местоположение: 
@@ -576,7 +576,12 @@ Ota-onalar uchun guruh kodi	Код группы для родителей
 Qoʻngʻiroq ilovasi topilmadi	Приложение для звонков не найдено
 Qoʻngʻiroq qilish: {0}	Позвонить: {0}
 Qoʻshilish soʻrovlari	Заявки на вступление
-U «Ikkinchi tarbiyachimisiz?» orqali shu kod bilan qoʻshiladi	Он(а) присоединится с этим кодом через «Вы второй воспитатель?»
+Tarbiyachilar kodi: {0}. Faqat hamkasbingizga bering, ota-onalarga emas: bu kod bilan kirgan odam hamma bolani koʻradi.	Код воспитателей: {0}. Давайте его только коллеге, не родителям: с этим кодом человек видит всех детей.
+«{0}» guruhining tarbiyachilar kodi: {1}. Birga ilovasida «Tarbiyachi yoki oʻqituvchiniki» → «Ikkinchi tarbiyachimisiz?» ga yozing. Kodni ota-onalarga bermang.	Код воспитателей группы «{0}»: {1}. В приложении Birga: «Воспитателя или учителя» → «Вы второй воспитатель?». Не давайте код родителям.
+Tarbiyachilar kodi	Код воспитателей
+Tarbiyachilar kodini almashtirish	Сменить код воспитателей
+Kod begona odamga oʻtib qolgan boʻlsa	Если код попал к постороннему
+Tarbiyachilar kodi almashtirilsinmi? Eski kod ishlamay qoladi; qoʻshilgan tarbiyachilar guruhda qoladi.	Сменить код воспитателей? Старый код перестанет работать; воспитатели, которые уже в группе, останутся.
 Ulashish	Поделиться
 Yana bir guruh ochish	Открыть ещё одну группу
 Yangi guruh nomi	Название новой группы
@@ -675,7 +680,8 @@ Doimiy eslatmalar	Постоянные напоминания
 Guruh nomi, masalan: Quyoshcha yoki 3-«A»	Название группы, например: Солнышко или 3 «А»
 Guruh nomini yozing	Напишите название группы
 Guruh yarating	Создайте группу
-Guruhning kodini birinchi tarbiyachidan oling.	Код группы возьмите у первого воспитателя.
+Tarbiyachilar kodini birinchi tarbiyachidan oling: 8 ta belgi. Ota-onalar kodi bu yerda ishlamaydi.	Код воспитателей возьмите у первого воспитателя: 8 знаков. Код для родителей здесь не подходит.
+Tarbiyachilar kodi 8 ta belgidan iborat. Ota-onalar kodi (6 ta belgi) bu yerda ishlamaydi.	В коде воспитателей 8 знаков. Код для родителей (6 знаков) здесь не подходит.
 Har bir ovqat yangi qatorda yoki vergul bilan	Каждое блюдо с новой строки или через запятую
 Ikkinchi tarbiyachimisiz?	Вы второй воспитатель?
 Keldi	Пришёл

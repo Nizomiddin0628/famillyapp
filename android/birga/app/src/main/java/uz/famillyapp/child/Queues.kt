@@ -24,6 +24,13 @@ object Queues {
     /** At most this many locations wait (about a week of points every 10 minutes); the oldest go first. */
     private const val MAX_LOCATIONS = 1000
 
+    /**
+     * At most this many rounds, answers, lessons, diary notes or doses wait: they stay while the
+     * server cannot take them (Sync.refused), and a queue must not grow without an end.
+     */
+    private const val MAX_RESULTS = 500
+    private val RESULTS = setOf(DOSES, GAMES, WORDS, LANGUAGES, DIARY)
+
     private val lock = Any()
 
     private fun file(context: Context, name: String) = File(context.applicationContext.filesDir, name)
@@ -58,6 +65,7 @@ object Queues {
     fun add(context: Context, name: String, item: JSONObject) = synchronized(lock) {
         var list = items(context, name) + item
         if (name == LOCATIONS && list.size > MAX_LOCATIONS) list = list.takeLast(MAX_LOCATIONS)
+        if (name in RESULTS && list.size > MAX_RESULTS) list = list.takeLast(MAX_RESULTS)
         write(context, name, list)
     }
 

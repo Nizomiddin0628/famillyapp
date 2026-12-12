@@ -18,17 +18,18 @@ from .serializers import (
     AnnouncementAnswerInputSerializer,
     AnnouncementInputSerializer,
     AnnouncementSerializer,
-    GroupHomeworkInputSerializer,
-    GroupHomeworkSerializer,
     AttendanceInputSerializer,
     CodeSerializer,
     ContactInputSerializer,
     EnrollmentSerializer,
     GroupChildSerializer,
+    GroupHomeworkInputSerializer,
+    GroupHomeworkSerializer,
     GroupInputSerializer,
     GroupSerializer,
     InboxItemSerializer,
     MenuSerializer,
+    NewCodeSerializer,
     NoteInputSerializer,
     NoteSerializer,
     ReplyInputSerializer,
@@ -46,7 +47,7 @@ def group_data(group: Group) -> dict:
         pending=Count("id", filter=Q(status=Enrollment.Status.PENDING)),
     )
     names = [t.user.full_name or t.user.phone for t in group.teachers.select_related("user").order_by("-is_lead", "created_at")]
-    return {"id": group.pk, "name": group.name, "place": group.place, "kind": group.kind, "code": group.code, "teachers": names, **counts}
+    return {"id": group.pk, "name": group.name, "place": group.place, "kind": group.kind, "code": group.code, "staff_code": group.staff_code, "teachers": names, **counts}
 
 
 def attendance_data(row) -> dict | None:
@@ -101,6 +102,9 @@ class ChildKinderView(APIView):
 
 
 class ChildJoinView(APIView):
+    # A code is tried here: the same cap on tries as pairing a phone.
+    throttle_scope = "pair"
+
     @extend_schema(request=CodeSerializer, responses={201: EnrollmentSerializer}, tags=["kinder"])
     def post(self, request, child_id):
         """Join a group with the teacher's 6-letter code; the teacher approves (status pending until then)."""
@@ -238,9 +242,12 @@ class GroupsView(APIView):
 
 
 class GroupJoinView(APIView):
+    # A code is tried here: the same cap on tries as pairing a phone.
+    throttle_scope = "pair"
+
     @extend_schema(request=CodeSerializer, responses={201: GroupSerializer}, tags=["kinder"])
     def post(self, request):
-        """A second teacher (an assistant) joins a group with its code."""
+        """A second teacher (an assistant) joins a group with its teachers' code (not the parents' one)."""
         serializer = CodeSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         group = services.join_as_teacher(request.user, serializer.validated_data["code"])
@@ -269,12 +276,19 @@ class GroupView(APIView):
 
 
 class GroupCodeView(APIView):
-    @extend_schema(request=None, responses={201: GroupSerializer}, tags=["kinder"])
+    @extend_schema(request=NewCodeSerializer, responses={201: GroupSerializer}, tags=["kinder"])
     def post(self, request, group_id):
-        """A new code: the old one stops working (someone who should not have it got it)."""
+        """A new code: the old one stops working (someone who should not have it got it).
+        With staff = true it is the teachers' code that changes, else the parents'."""
         group = services.teacher_group(request.user, group_id)
-        group.code = services.new_code()
-        group.save(update_fields=["code", "updated_at"])
+        serializer = NewCodeSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        if serializer.validated_data["staff"]:
+            group.staff_code = services.new_staff_code()
+            group.save(update_fields=["staff_code", "updated_at"])
+        else:
+            group.code = services.new_code()
+            group.save(update_fields=["code", "updated_at"])
         return Response(GroupSerializer(group_data(group)).data, status=status.HTTP_201_CREATED)
 
 

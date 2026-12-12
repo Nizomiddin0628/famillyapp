@@ -241,13 +241,17 @@ class TaskActivity : Screen() {
         })
     }
 
+    /** A ready task's name in the app's language (the server keeps all three), Uzbek when that one is empty. */
+    private fun templateTitle(item: JSONObject): String =
+        item.optString("title_" + uz.famillyapp.L.lang).ifEmpty { item.optString("title_uz") }
+
     private fun drawTemplates() {
         templatesBox.removeAllViews()
         val buttons = ArrayList<View>()
         for (i in 0 until templates.length()) {
             val item = templates.getJSONObject(i)
             val picked = item.optString("id") == template
-            val button = Ui.label(this, item.optString("title_uz"), 14f, if (picked) R.color.on_brand else R.color.text, weight = 600).apply {
+            val button = Ui.label(this, templateTitle(item), 14f, if (picked) R.color.on_brand else R.color.text, weight = 600).apply {
                 gravity = Gravity.CENTER_VERTICAL
                 minHeight = Ui.dp(this@TaskActivity, 52)
                 setPadding(Ui.dp(this@TaskActivity, 12), Ui.dp(this@TaskActivity, 6), Ui.dp(this@TaskActivity, 12), Ui.dp(this@TaskActivity, 6))
@@ -265,7 +269,7 @@ class TaskActivity : Screen() {
     private fun useTemplate(item: JSONObject) {
         if (exercise.isNotEmpty()) clearExercise()
         template = item.optString("id")
-        titleField.setText(item.optString("title_uz"))
+        titleField.setText(templateTitle(item))
         pointsField.setText(item.optInt("points").toString())
         bonusField.setText(item.optInt("bonus_minutes").toString())
         photo.isChecked = item.optBoolean("requires_photo")

@@ -17,6 +17,7 @@ class GroupSerializer(serializers.Serializer):
     place = serializers.CharField()
     kind = serializers.CharField()
     code = serializers.CharField(help_text="Teachers only: parents join with it.")
+    staff_code = serializers.CharField(help_text="Teachers only: a second teacher joins with it.")
     children = serializers.IntegerField()
     pending = serializers.IntegerField()
     teachers = serializers.ListField(child=serializers.CharField())
@@ -24,6 +25,10 @@ class GroupSerializer(serializers.Serializer):
 
 class CodeSerializer(serializers.Serializer):
     code = serializers.CharField(max_length=8)
+
+
+class NewCodeSerializer(serializers.Serializer):
+    staff = serializers.BooleanField(default=False, help_text="true: a new teachers' code instead of a new parents' code.")
 
 
 class ContactInputSerializer(serializers.Serializer):

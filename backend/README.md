@@ -185,8 +185,8 @@ python manage.py test
 | `POST kinder/enrollments/{id}/notes/` | Ota-ona | Xabar: `kind` (`food`, `medicine`, `pickup`, `absent`, `other`), `span` (`today`, `days` + `until`, `always` = doimiy eslatma), `items` (menyudan), `medicine`, `dose`, `at_time`, `person`, `sms_wanted` |
 | `GET kinder/enrollments/{id}/thread/`, `POST .../replies/` | Ikkalasi | Oxirgi 7 kunlik yozishma; javob (tarbiyachi: `kind` `text`, `meal`, `sleep`, `mood`) |
 | `POST kinder/enrollments/{id}/standing/`, `PATCH, DELETE .../standing/{sid}/` | Ota-ona | Doimiy eslatmalar (allergiya va boshqalar): qo'shish, o'zgartirish, olib tashlash |
-| `GET, POST kinder/groups/`, `POST kinder/groups/join/` | Tarbiyachi | O'z guruhlari, yangi guruh; ikkinchi tarbiyachi kod bilan qo'shiladi |
-| `PATCH, DELETE kinder/groups/{gid}/`, `POST .../code/` | Tarbiyachi | Nomini o'zgartirish, yopish, yangi kod |
+| `GET, POST kinder/groups/`, `POST kinder/groups/join/` | Tarbiyachi | O'z guruhlari, yangi guruh; ikkinchi tarbiyachi alohida 8 belgili tarbiyachilar kodi (`staff_code`) bilan qo'shiladi. Ota-onalarning 6 belgili kodi bu yerda ishlamaydi: tarbiyachi guruhdagi hamma bolani va ota-onalarning raqamini ko'radi |
+| `PATCH, DELETE kinder/groups/{gid}/`, `POST .../code/` | Tarbiyachi | Nomini o'zgartirish, yopish, yangi kod (ota-onalar kodi; `{"staff": true}` bilan tarbiyachilar kodi) |
 | `GET kinder/groups/{gid}/children/` | Tarbiyachi | Bolalar va ota-onalari, kutayotgan so'rovlar |
 | `GET kinder/groups/{gid}/today/` | Tarbiyachi | Bugun: davomat soni, e'tibor kerak xabarlar (dori vaqti bilan), doimiy eslatmalar, menyu |
 | `POST kinder/groups/{gid}/attendance/` | Tarbiyachi | `present`, `absent`, `left` (+ `picked_by`); ota-onaga push |

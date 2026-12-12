@@ -338,13 +338,14 @@ class MainActivity : BaseActivity() {
         // The child's own language (0.12): the screens, the protection notice and the reminders.
         page.addView(Ui.button(this, tr("Til: {0}", uz.famillyapp.Lang.name(uz.famillyapp.Lang.chosen(this))), primary = false) { pickLanguage() })
 
-        // Until the pilot is over the journal is how we learn what each phone model does to the service.
         page.addView(Ui.gap(this, 24))
-        page.addView(Ui.label(this, tr("Sinov uchun"), 13f, R.color.text_second, weight = 600))
-        page.addView(Ui.gap(this, 6))
-        page.addView(Ui.button(this, tr("Jurnalni yuborish"), primary = false) { shareJournal() })
-        page.addView(Ui.gap(this, 10))
         if (uz.famillyapp.Dev.on(this)) {
+            // The journal is how we learn what each phone model does to the service. A developer's
+            // tool: on a test build (and for the team) only, a family's child never sees it.
+            page.addView(Ui.label(this, tr("Sinov uchun"), 13f, R.color.text_second, weight = 600))
+            page.addView(Ui.gap(this, 6))
+            page.addView(Ui.button(this, tr("Jurnalni yuborish"), primary = false) { shareJournal() })
+            page.addView(Ui.gap(this, 10))
             page.addView(Ui.button(this, tr("Sinov rejimi: kim boʻlib koʻrish"), primary = false) { uz.famillyapp.Dev.open(this) })
             page.addView(Ui.gap(this, 10))
         }
@@ -767,7 +768,7 @@ class MainActivity : BaseActivity() {
                     sosButton.text = tr("SOS")
                     if (isFinishing) return@runOnUiThread
                     if (sent) {
-                        Toast.makeText(this, tr("SOS yuborildi. Ota-onang xabarni oldi."), Toast.LENGTH_LONG).show()
+                        Toast.makeText(this, tr("SOS yuborildi. Ota-onangga xabar ketdi."), Toast.LENGTH_LONG).show()
                     } else {
                         AlertDialog.Builder(this)
                             .setMessage(tr("Internet yoʻq. SOS internet paydo boʻlishi bilan yuboriladi. Iloji boʻlsa, ota-onangga qoʻngʻiroq qil."))
