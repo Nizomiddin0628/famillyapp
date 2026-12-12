@@ -191,6 +191,8 @@ object Store {
     const val REWARDS = "rewards"
     const val GAMES = "games" // GET device/games/: on or off, today's points from games, the levels
     const val GAME_LEVELS = "game_levels" // this phone's own level in each game, JSON {"count": 4}
+    const val WORDS = "words" // GET device/words/: on or off, today's points and today's words
+    const val WORDS_DONE = "words_done" // words answered here today, until the server has the answers: {"day": "...", "ids": [...]}
     const val USAGE_WAITING = "usage_waiting"
     const val LAST_PLACE_AT = "last_place_at"
     const val LAST_PLACE_TIME = "last_place_time"

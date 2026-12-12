@@ -49,6 +49,12 @@ object Decider {
     /** Birga's brain games, counted the same way: a lock, study time and the daily limit close them. */
     const val GAMES_APP = "birga.games"
 
+    /**
+     * Learning words (Soʻz yodlash). A lock and the daily limit close it like the games, but it is
+     * learning: it stays open in study time, and time spent there in study time is not added.
+     */
+    const val WORDS_APP = "birga.words"
+
     /** YouTube itself and its look-alikes; closed when the parent allows only their own list. */
     val YOUTUBE_APPS = setOf(
         "com.google.android.youtube",
@@ -99,14 +105,14 @@ object Decider {
 
     /** Whether the time on screen right now is added: study time in a study app or in Birga's lessons is not. */
     fun adds(rules: Rules?, app: String, alwaysOpen: Set<String>, now: Long): Boolean =
-        counts(rules, app, alwaysOpen) && !(studying(rules, now) && (app == WEB_APP || app in rules!!.studyApps))
+        counts(rules, app, alwaysOpen) && !(studying(rules, now) && (app == WEB_APP || app == WORDS_APP || app in rules!!.studyApps))
 
     /**
      * [alwaysOpen] are the apps no rule may close (home screen, phone, settings, this app).
      * [browsers] are the web browsers on this phone. [usedInApp]: seconds in [app] today.
      *
      * Order: a blocked app is blocked; a lock closes everything else; study time leaves only the
-     * study apps, Birga's lessons and the always-allowed apps; YouTube and the browsers when the parent allows only their
+     * study apps, Birga's lessons, learning words and the always-allowed apps; YouTube and the browsers when the parent allows only their
      * own list; an always-allowed app is free of the limits; the app's own limit; the daily limit.
      */
     fun decide(
@@ -122,7 +128,7 @@ object Decider {
         if (app in rules.blocked) return Block.APP
         if (rules.lockedUntil != null && rules.lockedUntil > now) return Block.LOCKED
         if (studying(rules, now)) {
-            if (app == WEB_APP || app in rules.studyApps) return Block.NONE
+            if (app == WEB_APP || app == WORDS_APP || app in rules.studyApps) return Block.NONE
             // "Always allowed" keeps its word in study time too (a dictionary, the school's messenger).
             if (app !in rules.alwaysAllowed) return Block.STUDY
         }

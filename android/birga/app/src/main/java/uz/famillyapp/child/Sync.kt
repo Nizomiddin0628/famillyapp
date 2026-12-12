@@ -39,6 +39,7 @@ object Sync {
             listsNow(app)
             careNow(app)
             gamesNow(app)
+            wordsNow(app)
         }
     }
 
@@ -48,6 +49,16 @@ object Sync {
         worker.execute {
             roundsNow(app)
             gamesNow(app)
+            then?.invoke()
+        }
+    }
+
+    /** Words: answers waiting to be sent, then today's words. [then] runs afterwards. */
+    fun words(context: Context, then: (() -> Unit)? = null) {
+        val app = context.applicationContext
+        worker.execute {
+            reviewsNow(app)
+            wordsNow(app)
             then?.invoke()
         }
     }
@@ -314,6 +325,7 @@ object Sync {
         usageNow(context)
         dosesNow(context)
         roundsNow(context)
+        reviewsNow(context)
         uz.famillyapp.health.HealthSync.flushNow(context, uz.famillyapp.health.HealthSync.CHILD)
     }
 
@@ -356,6 +368,28 @@ object Sync {
             if (!reply.ok) Journal.add(context, "ERROR", "game round refused ${reply.status} ${reply.code}")
             if (reply.ok && reply.json != null) Games.counted(context, item.optString("game"), reply.json)
             Queues.remove(context, Queues.GAMES, setOf(item.optString("id")))
+        }
+    }
+
+    private fun wordsNow(context: Context) {
+        val token = activeToken(context) ?: return
+        val reply = Api.call("GET", "device/words/", token)
+        if (!seen(context, reply)) return
+        if (reply.status == 200 && reply.json != null) WordBook.server(context, reply.json)
+    }
+
+    /** Answers to word questions. Sent, or refused for good (too old, or the list was removed): either way done. */
+    private fun reviewsNow(context: Context) {
+        val token = activeToken(context) ?: return
+        for (item in Queues.items(context, Queues.WORDS)) {
+            val body = JSONObject()
+            for (key in listOf("id", "word", "right", "way", "at")) body.put(key, item.opt(key))
+            val reply = Api.call("POST", "device/words/reviews/", token, body)
+            if (!seen(context, reply)) return
+            if (!reply.ok && reply.status !in 400..499) return
+            if (!reply.ok) Journal.add(context, "ERROR", "word answer refused ${reply.status} ${reply.code}")
+            if (reply.ok && reply.json != null) WordBook.counted(context, reply.json)
+            Queues.remove(context, Queues.WORDS, setOf(item.optString("id")))
         }
     }
 

@@ -1033,6 +1033,142 @@ paths:
               schema:
                 $ref: '#/components/schemas/ChildUsage'
           description: ''
+  /api/v1/children/{child_id}/words/:
+    get:
+      operationId: v1_children_words_retrieve
+      description: 'The child''s words: the parents'' settings, every list with the
+        child''s progress, the last week.'
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - words
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Words'
+          description: ''
+    patch:
+      operationId: v1_children_words_partial_update
+      description: Turn words on or off, change the new words and the most points
+        a day, pick Birga's lists. Parents only.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - words
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedWordSettingsRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Words'
+          description: ''
+  /api/v1/children/{child_id}/words/lists/:
+    post:
+      operationId: v1_children_words_lists_create
+      description: A list of the parents' own words for this child. Parents only.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - words
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewListRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Words'
+          description: ''
+  /api/v1/children/{child_id}/words/lists/{list_id}/:
+    patch:
+      operationId: v1_children_words_lists_partial_update
+      description: Change a list's title, language or words. The words sent replace
+        the old ones. Parents only.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: list_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - words
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedChangeListRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Words'
+          description: ''
+    delete:
+      operationId: v1_children_words_lists_destroy
+      description: Remove one of the parents' lists, with the child's progress in
+        it. Parents only.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: list_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - words
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/device/alerts/:
     post:
       operationId: v1_device_alerts_create
@@ -1446,6 +1582,43 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/device/words/:
+    get:
+      operationId: v1_device_words_retrieve
+      description: Today's words and whether the child may learn them.
+      tags:
+      - device
+      security:
+      - deviceToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceWords'
+          description: ''
+  /api/v1/device/words/reviews/:
+    post:
+      operationId: v1_device_words_reviews_create
+      description: One answer. Sent again later if the phone was offline; the same
+        id counts once.
+      tags:
+      - device
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewReviewRequest'
+        required: true
+      security:
+      - deviceToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewResult'
+          description: ''
   /api/v1/device/workouts/:
     post:
       operationId: v1_device_workouts_create
@@ -4406,6 +4579,41 @@ components:
         * `pending` - Waiting for a parent
         * `active` - Connected
         * `revoked` - Disconnected
+    DeviceWords:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+          description: false = the parents turned words off.
+        daily_points:
+          type: integer
+        new_per_day:
+          type: integer
+        points_today:
+          type: integer
+        learned:
+          type: integer
+        learning:
+          type: integer
+        words:
+          type: array
+          items:
+            $ref: '#/components/schemas/Word'
+          description: 'Today''s words: the ones due, then the new ones.'
+        extra:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExtraWord'
+          description: Other words of the same lists, for the wrong choices.
+      required:
+      - daily_points
+      - enabled
+      - extra
+      - learned
+      - learning
+      - new_per_day
+      - points_today
+      - words
     DeviceWorkoutUploadRequest:
       type: object
       properties:
@@ -4616,6 +4824,28 @@ components:
         * `wall_sit` - Wall sit (seconds)
         * `jump_rope` - Rope jumps
         * `one_leg` - Standing on one leg (seconds)
+    ExtraWord:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        text:
+          type: string
+        meaning:
+          type: string
+        meanings:
+          type: object
+          additionalProperties:
+            type: string
+        lang:
+          type: string
+      required:
+      - id
+      - lang
+      - meaning
+      - meanings
+      - text
     Family:
       type: object
       properties:
@@ -4873,6 +5103,25 @@ components:
           default: kindergarten
       required:
       - name
+    HardWord:
+      type: object
+      properties:
+        text:
+          type: string
+        meaning:
+          type: string
+        wrong:
+          type: integer
+        right:
+          type: integer
+        box:
+          type: integer
+      required:
+      - box
+      - meaning
+      - right
+      - text
+      - wrong
     HeartbeatRequest:
       type: object
       properties:
@@ -5038,6 +5287,77 @@ components:
       - children
       - devices_per_child
       - location_history_days
+    List:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        lang:
+          type: string
+        own:
+          type: boolean
+          description: true = the parents made it.
+        'on':
+          type: boolean
+          description: Whether the child learns it.
+        min_age:
+          type: integer
+          nullable: true
+        max_age:
+          type: integer
+          nullable: true
+        words_count:
+          type: integer
+        learned:
+          type: integer
+        started:
+          type: integer
+          description: Words of this list the child has met.
+      required:
+      - id
+      - lang
+      - learned
+      - max_age
+      - min_age
+      - 'on'
+      - own
+      - started
+      - title
+      - words_count
+    ListWord:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        text:
+          type: string
+          maxLength: 80
+        meaning:
+          type: string
+          maxLength: 160
+      required:
+      - id
+      - meaning
+      - text
+    ListWordRequest:
+      type: object
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 80
+        meaning:
+          type: string
+          minLength: 1
+          maxLength: 160
+      required:
+      - meaning
+      - text
     LocateResponse:
       type: object
       properties:
@@ -5327,6 +5647,51 @@ components:
         * `blocked` - Never allowed
         * `always` - Always allowed, not counted
         * `limited` - Its own daily limit, also counted
+    NewListRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 80
+        lang:
+          type: string
+          minLength: 1
+          description: 'The language of the words: en, ru, de...'
+          maxLength: 8
+          pattern: ^[a-z]{2,3}$
+        words:
+          type: array
+          items:
+            $ref: '#/components/schemas/ListWordRequest'
+      required:
+      - lang
+      - title
+      - words
+    NewReviewRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Made by the phone; the same answer sent again counts once.
+        word:
+          type: string
+          format: uuid
+        right:
+          type: boolean
+        way:
+          $ref: '#/components/schemas/WayEnum'
+        at:
+          type: string
+          format: date-time
+          description: When the child answered.
+      required:
+      - at
+      - id
+      - right
+      - way
+      - word
     NewRoundRequest:
       type: object
       properties:
@@ -5599,6 +5964,51 @@ components:
       - has_tasks
       - pending_reviews
       - unseen_alerts
+    OwnList:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        lang:
+          type: string
+        own:
+          type: boolean
+          description: true = the parents made it.
+        'on':
+          type: boolean
+          description: Whether the child learns it.
+        min_age:
+          type: integer
+          nullable: true
+        max_age:
+          type: integer
+          nullable: true
+        words_count:
+          type: integer
+        learned:
+          type: integer
+        started:
+          type: integer
+          description: Words of this list the child has met.
+        words:
+          type: array
+          items:
+            $ref: '#/components/schemas/ListWord'
+      required:
+      - id
+      - lang
+      - learned
+      - max_age
+      - min_age
+      - 'on'
+      - own
+      - started
+      - title
+      - words
+      - words_count
     PairRequestRequest:
       type: object
       properties:
@@ -5743,6 +6153,22 @@ components:
           type: boolean
           writeOnly: true
           description: true = it happened, false = not yet.
+    PatchedChangeListRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 80
+        lang:
+          type: string
+          minLength: 1
+          maxLength: 8
+          pattern: ^[a-z]{2,3}$
+        words:
+          type: array
+          items:
+            $ref: '#/components/schemas/ListWordRequest'
     PatchedChildRequest:
       type: object
       properties:
@@ -6024,6 +6450,27 @@ components:
           minimum: 100
           nullable: true
           description: For the walking distance only; null = an adult's usual.
+    PatchedWordSettingsRequest:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        daily_points:
+          type: integer
+          maximum: 100
+          minimum: 0
+          description: Most points a day from words. 0 = words give none.
+        new_per_day:
+          type: integer
+          maximum: 30
+          minimum: 1
+          description: New words a day.
+        lists:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: Birga's lists the child learns.
     Person:
       type: object
       properties:
@@ -6189,7 +6636,8 @@ components:
           $ref: '#/components/schemas/ReasonEnum'
         note:
           type: string
-          description: 'For a game round: the game''s code (count, memory...).'
+          description: 'For a game round: the game''s code (count, memory...). For
+            word practice: the word.'
           maxLength: 120
         task_title:
           type: string
@@ -6272,12 +6720,14 @@ components:
       - reward
       - adjustment
       - game
+      - words
       type: string
       description: |-
         * `task` - Task approved
         * `reward` - Spent on a reward
         * `adjustment` - Changed by a parent
         * `game` - Brain game round
+        * `words` - Word practice
     RefreshRequest:
       type: object
       properties:
@@ -6399,6 +6849,30 @@ components:
           type: string
           default: ''
           maxLength: 200
+    ReviewResult:
+      type: object
+      properties:
+        points:
+          type: integer
+          description: Points this answer earned.
+        points_today:
+          type: integer
+        counted:
+          type: boolean
+          description: false = the word was answered already today, or is not due.
+        box:
+          type: integer
+        learned:
+          type: boolean
+        balance:
+          type: integer
+      required:
+      - balance
+      - box
+      - counted
+      - learned
+      - points
+      - points_today
     Reward:
       type: object
       description: 'status: active = collecting, reached = enough points now, given
@@ -7352,6 +7826,20 @@ components:
       required:
       - code
       - phone
+    WayEnum:
+      enum:
+      - choose
+      - listen
+      - pick
+      - write
+      - say
+      type: string
+      description: |-
+        * `choose` - Picked the meaning
+        * `listen` - Heard the word and picked it
+        * `pick` - Picked the word for a meaning
+        * `write` - Wrote the word
+        * `say` - Said the word aloud
     Week:
       type: object
       description: 'The family''s week (Monday to Sunday): the weekly goal of every
@@ -7372,6 +7860,98 @@ components:
       - adults
       - children
       - week_start
+    Word:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        text:
+          type: string
+        meaning:
+          type: string
+          description: In Uzbek for Birga's lists; as typed for the parents' lists.
+        meanings:
+          type: object
+          additionalProperties:
+            type: string
+          description: 'Other languages: {"ru": "...", "en": "..."}.'
+        lang:
+          type: string
+          description: 'The language of the word: en, ru...'
+        list:
+          type: string
+          description: The list's title.
+        box:
+          type: integer
+          description: 0 = new, 1 to 5 = the box it is in.
+        new:
+          type: boolean
+        learned:
+          type: boolean
+      required:
+      - box
+      - id
+      - lang
+      - learned
+      - list
+      - meaning
+      - meanings
+      - new
+      - text
+    Words:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        daily_points:
+          type: integer
+        new_per_day:
+          type: integer
+        points_today:
+          type: integer
+        age:
+          type: integer
+          nullable: true
+        learned:
+          type: integer
+        learning:
+          type: integer
+        due_today:
+          type: integer
+        builtin:
+          type: array
+          items:
+            $ref: '#/components/schemas/List'
+          description: Birga's own lists.
+        own:
+          type: array
+          items:
+            $ref: '#/components/schemas/OwnList'
+          description: The lists the parents made for this child.
+        days:
+          type: array
+          items:
+            $ref: '#/components/schemas/Day'
+          description: The last 7 days, today first.
+        hard:
+          type: array
+          items:
+            $ref: '#/components/schemas/HardWord'
+          description: Up to 5 words the child gets wrong most.
+      required:
+      - age
+      - builtin
+      - daily_points
+      - days
+      - due_today
+      - enabled
+      - hard
+      - learned
+      - learning
+      - new_per_day
+      - own
+      - points_today
     Workout:
       type: object
       properties:

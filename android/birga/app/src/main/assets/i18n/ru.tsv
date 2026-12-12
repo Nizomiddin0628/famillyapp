@@ -1573,3 +1573,90 @@ Oʻynamagan	Не играл(а)
 {0}-daraja · {1} ta oʻyin · {2}% toʻgʻri	Уровень {0} · игр: {1} · {2}% верно
 {0}-darajadan boshlaydi · hali oʻynamagan	Начнёт с уровня {0} · ещё не играл(а)
 Aql oʻyini: {0}	Игра для ума: {0}
+Bugun {0} ta soʻz	Сегодня слов: {0}
+Bugun {0} ta soʻz · {1} / {2} ball	Сегодня слов: {0} · {1} / {2} баллов
+Bugungi soʻzlar tugadi	Слова на сегодня закончились
+Barakalla! Ertaga yangi soʻzlar va takrorlash boʻladi.	Молодец! Завтра будут новые слова и повторение.
+Bilmayman	Не знаю
+Bu soʻz nimani anglatadi?	Что значит это слово?
+Bu soʻz qanday boʻladi?	Как будет это слово?
+Deyarli! Toʻgʻri yozilishi: {0}	Почти! Правильно пишется: {0}
+Eshit va qaysi soʻz ekanini top	Послушай и найди это слово
+Eshita olmadim. Yana bir bor bos va aniq ayt.	Не расслышал. Нажми ещё раз и скажи чётко.
+Eshitish	Послушать
+Eshityapman…	Слушаю…
+Gapirish	Сказать
+Hechqisi yoʻq: xato qilingan soʻzlar ertaga yana chiqadi.	Ничего страшного: слова с ошибками завтра будут снова.
+Shu yerga yoz	Напиши здесь
+Soʻzni ovoz chiqarib ayt	Скажи слово вслух
+Soʻzni ovoz chiqarib bir-ikki marta aytib koʻr.	Попробуй произнести слово вслух пару раз.
+Soʻzni yoz	Напиши слово
+Toʻgʻri javob: {0} ({1})	Правильный ответ: {0} ({1})
+Tushundim	Понятно
+Yana eshitish	Послушать ещё
+Yangi soʻz	Новое слово
+Yozib javob beraman	Отвечу письменно
+Zoʻr! Xato qilinganlari ertaga yana chiqadi.	Отлично! Слова с ошибками завтра будут снова.
+soʻz birinchi urinishda topildi	слов угадано с первого раза
+“{0}” deb eshitdim. Yana bir bor urinib koʻr.	Я услышал «{0}». Попробуй ещё раз.
+Bugun soʻzlardan	Сегодня за слова
+Bugun: {0} ta soʻz	Сегодня: слов {0}
+Bugungi ballar yigʻildi. Takrorlayversang boʻladi.	Баллы на сегодня собраны. Можно повторять дальше.
+Har bir toʻgʻri javob 1 ball beradi.	Каждый правильный ответ даёт 1 балл.
+Har kuni bir nechta yangi soʻz va oldingilarini takrorlash. Kam-kamdan, lekin har kuni.	Каждый день несколько новых слов и повторение прежних. Понемногу, но каждый день.
+Ota-onang shunday tanlagan. Soʻz bilish baribir foydali.	Так выбрали твои родители. Знать слова всё равно полезно.
+Ota-onang soʻz yodlashni hozircha oʻchirib qoʻygan.	Родители пока выключили изучение слов.
+Oʻrganilayotgan: {0}	Изучается: {0}
+Oʻrganmoqchi boʻlsang, ota-onangdan soʻra.	Если хочешь учить, попроси родителей.
+Soʻz 5 marta, har gal bir necha kun oraliq bilan, toʻgʻri topilsa yodlangan hisoblanadi.	Слово считается выученным, если его угадать 5 раз, каждый раз с перерывом в несколько дней.
+Soʻzlar uchun ball berilmaydi	За слова баллы не даются
+Yodlangan soʻzlar: {0}	Выучено слов: {0}
+{0} ta takrorlash	повторений: {0}
+{0} ta yangi	новых: {0}
+Birga: soʻz yodlash	Birga: изучение слов
+Soʻz yodlash	Изучение слов
+Soʻz takrorlash: {0}	Повторение слов: {0}
+Arab tili	Арабский
+Bir roʻyxatda koʻpi bilan 300 ta soʻz boʻladi	В одном списке не больше 300 слов
+Bu qatorlarni oʻqib boʻlmadi: {0}. Soʻz va maʼnosi orasiga chiziqcha qoʻying.	Не удалось прочитать строки: {0}. Поставьте дефис между словом и значением.
+Bu roʻyxat va undagi soʻzlardagi yutuqlar oʻchiriladi.	Список и успехи по его словам будут удалены.
+Fransuz tili	Французский
+Har qatorga bitta soʻz: avval soʻz, keyin chiziqcha va maʼnosi. Masalan: apple - olma	Одно слово в строке: сначала слово, потом дефис и значение. Например: apple - яблоко
+Ispan tili	Испанский
+Kamida bitta soʻz yozing	Напишите хотя бы одно слово
+Koreys tili	Корейский
+Masalan: Maktab, 3-dars	Например: Школа, урок 3
+Nemis tili	Немецкий
+Oʻzbek tili	Узбекский
+Roʻyxat oʻchirildi	Список удалён
+Roʻyxatga nom bering	Дайте списку название
+Roʻyxatni oʻchirish	Удалить список
+Roʻyxatni oʻzgartirish	Изменить список
+Soʻzlar	Слова
+Soʻzlar qaysi tilda	На каком языке слова
+Turk tili	Турецкий
+Xitoy tili	Китайский
+Yangi roʻyxat	Новый список
+Birga roʻyxatlari	Списки Birga
+Bola soʻzlarni oʻz telefonida oʻrganadi	Ребёнок учит слова на своём телефоне
+Bugun takrorlash kerak	Повторить сегодня
+Hali roʻyxat qoʻshilmagan	Списков пока нет
+Har bir toʻgʻri javob 1 ball. Soʻz yodlash ekran vaqtiga kiradi, lekin dars vaqtida ham ochiq qoladi.	Каждый правильный ответ: 1 балл. Изучение слов входит в экранное время, но открыто и во время уроков.
+Kuniga soʻzlardan koʻpi bilan	В день за слова не больше
+Kuniga yangi soʻz	Новых слов в день
+Maktabdagi soʻzlarni yozing: bola ularni birinchi oʻrganadi	Впишите слова из школы: ребёнок выучит их первыми
+Oʻrganilayotgan	Изучается
+Oʻzingiz qoʻshgan soʻzlar	Ваши списки слов
+Qiyin soʻzlar	Трудные слова
+Roʻyxat qoʻshish	Добавить список
+Soʻz yodlash yoqilgan	Изучение слов включено
+Soʻzlar bolaning telefonida koʻrinmaydi	Слова не видны на телефоне ребёнка
+Takrorlamagan	Не повторял
+Yodlangan soʻzlar	Выучено слов
+{0} har kuni bir nechta yangi soʻz oʻrganadi va oldingilarini takrorlaydi. Toʻgʻri javoblar ball beradi.	{0} каждый день учит несколько новых слов и повторяет прежние. Правильные ответы дают баллы.
+{0} marta xato	ошибок: {0}
+{0} ta	{0}
+{0} ta javob · {1} tasi toʻgʻri · {2} ta yangi soʻz	ответов: {0} · верно: {1} · новых слов: {2}
+{0} ta soʻz	слов: {0}
+{0} ta soʻz · {1} tasi yodlangan	слов: {0} · выучено: {1}
+{0} · {1} ta soʻz · {2} tasi yodlangan	{0} · слов: {1} · выучено: {2}

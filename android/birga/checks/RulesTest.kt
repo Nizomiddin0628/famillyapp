@@ -99,6 +99,10 @@ fun main() {
     check("Birga's games close in study time", Decider.decide(study, Decider.GAMES_APP, open, noon, 0) == Block.STUDY)
     check("lock closes Birga's games", Decider.decide(web.copy(lockedUntil = noon + 60_000), Decider.GAMES_APP, open, noon, 0) == Block.LOCKED)
     check("Birga's games count toward the daily limit", Decider.adds(web, Decider.GAMES_APP, open, noon) && Decider.decide(web, Decider.GAMES_APP, open, noon, 150 * 60) == Block.TIME_UP)
+    check("Soʻz yodlash stays open in study time", Decider.decide(study, Decider.WORDS_APP, open, noon, 0) == Block.NONE)
+    check("study time is not counted for words", !Decider.adds(study, Decider.WORDS_APP, open, noon))
+    check("lock closes Soʻz yodlash", Decider.decide(web.copy(lockedUntil = noon + 60_000), Decider.WORDS_APP, open, noon, 0) == Block.LOCKED)
+    check("Soʻz yodlash counts toward the daily limit", Decider.adds(web, Decider.WORDS_APP, open, noon) && Decider.decide(web, Decider.WORDS_APP, open, noon, 150 * 60) == Block.TIME_UP)
 
     println(if (failed == 0) "ALL OK" else "FAILED: $failed")
     if (failed != 0) kotlin.system.exitProcess(1)

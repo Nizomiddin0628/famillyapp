@@ -17,6 +17,7 @@ object Queues {
     const val SOS = "queue-sos.json"
     const val DOSES = "queue-doses.json" // "Ichdim" presses (CareReminders)
     const val GAMES = "queue-games.json" // finished brain game rounds (GameActivity)
+    const val WORDS = "queue-words.json" // answers to word questions (WordActivity)
 
     /** At most this many locations wait (about a week of points every 10 minutes); the oldest go first. */
     private const val MAX_LOCATIONS = 1000
@@ -73,7 +74,7 @@ object Queues {
     fun size(context: Context, name: String): Int = items(context, name).size
 
     fun clearAll(context: Context) = synchronized(lock) {
-        for (name in listOf(SUBMISSIONS, LOCATIONS, SOS, DOSES, GAMES, uz.famillyapp.health.HealthSync.CHILD_QUEUE)) file(context, name).delete()
+        for (name in listOf(SUBMISSIONS, LOCATIONS, SOS, DOSES, GAMES, WORDS, uz.famillyapp.health.HealthSync.CHILD_QUEUE)) file(context, name).delete()
         Photos.deleteAll(context)
     }
 

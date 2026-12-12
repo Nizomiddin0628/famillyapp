@@ -26,6 +26,11 @@
         pictures stay on the phone. Task photos are still taken by the phone's own camera app.
     -->
     <uses-permission android:name="android.permission.CAMERA" />
+    <!--
+        RECORD_AUDIO only for Soʻz yodlash (child/WordActivity): the child says a word aloud and
+        the phone's own speech recognition checks it. Asked when the first such question comes.
+    -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-feature
         android:name="android.hardware.location"
         android:required="false" />
@@ -40,6 +45,10 @@
         android:name="android.hardware.camera.autofocus"
         android:required="false" />
     <!-- Counting exercises and steps: a phone without these counts by hand. -->
+    <!-- Saying words aloud: a phone without a microphone writes them instead. -->
+    <uses-feature
+        android:name="android.hardware.microphone"
+        android:required="false" />
     <uses-feature
         android:name="android.hardware.sensor.stepcounter"
         android:required="false" />
@@ -73,6 +82,13 @@
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="https" />
+        </intent>
+        <!-- Soʻz yodlash: the phone's voice (text-to-speech) and its speech recognition. -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
         </intent>
         <!-- Phone makers' own "autostart" screens (see Permissions.kt). -->
         <package android:name="com.miui.securitycenter" />
@@ -169,6 +185,15 @@
         <activity
             android:name=".child.GameActivity"
             android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
+        <!-- Soʻz yodlash: today's words and one practice session. -->
+        <activity
+            android:name=".child.WordsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".child.WordActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
         <!-- Birga's safe internet: the allowed sites and videos, inside the app (WebActivity). -->
         <activity
@@ -282,6 +307,8 @@
         <activity android:name=".parent.AppsActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
         <activity android:name=".parent.InternetActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
         <activity android:name=".parent.GamesReportActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
+        <activity android:name=".parent.WordsReportActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
+        <activity android:name=".parent.WordListActivity" android:exported="false" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
         <activity android:name=".parent.CareActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
         <activity android:name=".parent.AlertsActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
         <activity android:name=".parent.TasksActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />

@@ -64,6 +64,9 @@ class MainActivity : BaseActivity() {
     private lateinit var gamesCard: LinearLayout
     private lateinit var gamesLine: TextView
     private lateinit var gamesGap: View
+    private lateinit var wordsCard: LinearLayout
+    private lateinit var wordsLine: TextView
+    private lateinit var wordsGap: View
     private lateinit var careCard: LinearLayout
     private lateinit var careBox: LinearLayout
     private lateinit var careGap: View
@@ -190,6 +193,34 @@ class MainActivity : BaseActivity() {
         page.addView(gamesCard)
         gamesGap = Ui.gap(this, 20)
         page.addView(gamesGap)
+
+        // --- Soʻz yodlash ---
+        wordsCard = Ui.card(this, radiusDp = 20)
+        val wordsRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        wordsRow.addView(ImageView(this).apply {
+            setImageResource(R.drawable.ic_book)
+            imageTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.text))
+            val inset = Ui.dp(this@MainActivity, 9)
+            setPadding(inset, inset, inset, inset)
+            background = Ui.rounded(this@MainActivity, R.color.teal_tint, 12)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }, LinearLayout.LayoutParams(Ui.dp(this, 40), Ui.dp(this, 40)))
+        val wordsWords = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        wordsWords.addView(Ui.label(this, tr("Soʻz yodlash"), 17f, weight = 600))
+        wordsLine = Ui.label(this, "", 14f, R.color.text_second)
+        wordsWords.addView(wordsLine)
+        wordsRow.addView(wordsWords, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+            leftMargin = Ui.dp(this@MainActivity, 12)
+        })
+        wordsRow.addView(Ui.chevron(this))
+        wordsCard.addView(wordsRow)
+        Ui.tap(wordsCard, 20) { startActivity(Intent(this@MainActivity, WordsActivity::class.java)) }
+        page.addView(wordsCard)
+        wordsGap = Ui.gap(this, 20)
+        page.addView(wordsGap)
 
         // --- Today's tasks ---
         page.addView(Ui.label(this, tr("Bugungi vazifalar"), 19f, heading = true))
@@ -339,6 +370,14 @@ class MainActivity : BaseActivity() {
         } else {
             tr("Fikrlashni charxlaydigan oʻyinlar")
         }
+        val words = WordBook.state(this)
+        wordsCard.visibility = if (words.enabled) View.VISIBLE else View.GONE
+        wordsGap.visibility = wordsCard.visibility
+        wordsLine.text = when {
+            words.words.isEmpty() -> tr("Bugungi soʻzlar tugadi")
+            words.dailyPoints > 0 -> tr("Bugun {0} ta soʻz · {1} / {2} ball", words.words.size, words.pointsToday, words.dailyPoints)
+            else -> tr("Bugun {0} ta soʻz", words.words.size)
+        }
         val bonus = if (rules != null && rules.date == Decider.today(rules.zone, now)) rules.bonusMinutes else 0
         bonusView.text = if (bonus > 0) tr("Vazifalar uchun qoʻshimcha: +{0} daqiqa", bonus) else ""
 
@@ -361,6 +400,7 @@ class MainActivity : BaseActivity() {
             Sync.lists(this) { runOnUiThread { showLists() } }
             Sync.care(this)
             Sync.games(this)
+            Sync.words(this)
         }
         showLists()
         showCare()
