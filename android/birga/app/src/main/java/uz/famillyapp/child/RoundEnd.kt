@@ -63,6 +63,12 @@ object RoundEnd {
                 gravity = Gravity.CENTER
             })
         }
+        val challenge = state.challenge
+        if (worth > 0 && challenge != null && challenge.game == game && !challenge.done) {
+            card.addView(Ui.label(activity, tr("Kunning oʻyini bonusi ham qoʻshildi."), 14f, R.color.text_second).apply {
+                gravity = Gravity.CENTER
+            })
+        }
         stage.addView(card)
         stage.addView(Ui.gap(activity, 16))
         stage.addView(Ui.button(activity, tr("Yana oʻynash")) { again() })

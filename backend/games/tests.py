@@ -1,6 +1,7 @@
 """Aql oʻyinlari: rounds from the phone, levels, points with the daily limit, the parents' view."""
 import uuid
-from datetime import timedelta
+from datetime import date, timedelta
+from unittest import mock
 
 from django.test import override_settings
 from django.utils import timezone
@@ -12,9 +13,18 @@ from rewards.models import PointEntry
 from . import services
 from .models import GameRound
 
+PICK = services.challenge_game  # the real one; GamesTestCase fixes it to one game
+
 
 @override_settings(PUSH_BACKEND="push.backends.MemoryBackend")
 class GamesTestCase(PushTestCase):
+    def setUp(self):
+        super().setUp()
+        # The family game of the day changes with the date; the tests play it only when they mean to.
+        patcher = mock.patch("games.services.challenge_game", return_value="compare")
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
     def play(self, game="count", level=3, correct=8, total=10, seconds=60, played_at=None, id=None, client=None):
         body = {
             "id": str(id or uuid.uuid4()), "game": game, "level": level, "correct": correct, "total": total,
@@ -147,3 +157,75 @@ class SettingsTests(GamesTestCase):
         with self.captureOnCommitCallbacks(execute=True):
             self.client.patch(f"/api/v1/children/{self.child_id}/games/", {"daily_points": 30}, format="json")
         self.assertTrue(any(m.data.get("what") == "games" for m in self.pushes("sync")))
+
+
+class ChallengeTests(GamesTestCase):
+    def test_the_family_game_is_one_anyone_can_play_and_changes_each_day(self):
+        family = Child.objects.get(pk=self.child_id).family
+        first = date(2026, 12, 1)
+        picks = [PICK(family, first + timedelta(days=d)) for d in range(30)]
+        self.assertTrue(set(picks) <= {g.value for g in services.CHALLENGES})
+        self.assertTrue(all(a != b for a, b in zip(picks, picks[1:])))
+        self.assertEqual(len(set(picks)), len(services.CHALLENGES))
+
+    def test_the_first_good_round_of_the_family_game_earns_the_bonus(self):
+        answer = self.play(game="compare", correct=8)
+        self.assertEqual((answer.data["points"], answer.data["bonus"]), (2 + services.CHALLENGE_BONUS, services.CHALLENGE_BONUS))
+        answer = self.play(game="compare", correct=8)
+        self.assertEqual((answer.data["points"], answer.data["bonus"]), (2, 0))
+        data = self.phone.get("/api/v1/device/games/").data
+        self.assertEqual((data["challenge"]["game"], data["challenge"]["done"]), ("compare", True))
+
+    def test_a_weak_round_leaves_the_bonus_for_later(self):
+        self.assertEqual(self.play(game="compare", correct=5).data["bonus"], 0)
+        self.assertFalse(self.phone.get("/api/v1/device/games/").data["challenge"]["done"])
+        self.assertEqual(self.play(game="compare", correct=7).data["bonus"], services.CHALLENGE_BONUS)
+
+    def test_the_bonus_stays_within_the_daily_limit(self):
+        self.client.patch(f"/api/v1/children/{self.child_id}/games/", {"daily_points": 4}, format="json")
+        answer = self.play(game="compare", correct=8)
+        self.assertEqual((answer.data["points"], answer.data["bonus"]), (4, 2))
+        self.assertEqual(self.balance(), 4)
+
+
+class FamilyBoardTests(GamesTestCase):
+    def round(self, child, game="count", correct=8, seconds=60, day=None):
+        played_at = timezone.now() - timedelta(days=day or 0)
+        data = {"id": uuid.uuid4(), "game": game, "level": 3, "correct": correct, "total": 10, "seconds": seconds, "played_at": played_at}
+        return services.record(child, data)[0]
+
+    def test_the_children_are_side_by_side_best_first(self):
+        me = Child.objects.get(pk=self.child_id)
+        bobur = Child.objects.create(family=me.family, name="Bobur")
+        off = Child.objects.create(family=me.family, name="Zarina")
+        self.client.patch(f"/api/v1/children/{off.pk}/games/", {"enabled": False}, format="json")
+        self.play(correct=8)
+        self.round(bobur)
+        self.round(bobur, game="compare", correct=9, seconds=50)
+        board = self.phone.get("/api/v1/device/games/").data["family"]
+        self.assertEqual([p["name"] for p in board], ["Bobur", me.name])
+        first, second = board
+        self.assertEqual((first["rank"], first["week_points"], first["week_rounds"], first["me"]), (1, 2 + 2 + services.CHALLENGE_BONUS, 2, False))
+        self.assertEqual((first["challenge_percent"], first["challenge_seconds"]), (90, 50))
+        self.assertEqual((second["rank"], second["week_points"], second["me"], second["challenge_percent"]), (2, 2, True, None))
+        parents = self.games()["family"]
+        self.assertTrue(next(p for p in parents if p["name"] == me.name)["me"])
+
+    def test_equal_results_share_a_place(self):
+        me = Child.objects.get(pk=self.child_id)
+        bobur = Child.objects.create(family=me.family, name="Bobur")
+        self.play(correct=8)
+        self.round(bobur)
+        self.assertEqual([p["rank"] for p in self.games()["family"]], [1, 1])
+
+    def test_days_in_a_row(self):
+        today = date(2026, 12, 12)
+        days = {today, today - timedelta(days=1), today - timedelta(days=3)}
+        self.assertEqual(services.streak(days, today), 2)
+        self.assertEqual(services.streak({today - timedelta(days=1), today - timedelta(days=2)}, today), 2)
+        self.assertEqual(services.streak({today - timedelta(days=2)}, today), 0)
+        me = Child.objects.get(pk=self.child_id)
+        for back in (2, 1, 0):
+            self.round(me, day=back)
+        self.round(me, correct=3, day=3)  # a weak round does not count toward the run
+        self.assertEqual(self.games()["family"][0]["streak"], 3)

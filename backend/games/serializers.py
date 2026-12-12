@@ -14,12 +14,34 @@ class ProgressSerializer(serializers.Serializer):
     last_played_at = serializers.DateTimeField(allow_null=True)
 
 
+class ChallengeSerializer(serializers.Serializer):
+    game = serializers.ChoiceField(choices=Game.choices, help_text="Kunning oʻyini: the same game for the whole family today.")
+    date = serializers.DateField()
+    bonus = serializers.IntegerField(help_text="Extra points for the first good round of it today.")
+    done = serializers.BooleanField(help_text="This child already had a good round of it today.")
+
+
+class FamilyPlaceSerializer(serializers.Serializer):
+    child_id = serializers.UUIDField()
+    name = serializers.CharField()
+    avatar = serializers.CharField()
+    me = serializers.BooleanField(help_text="The child this answer is for.")
+    rank = serializers.IntegerField(help_text="1 is first; equal results share a place.")
+    week_points = serializers.IntegerField(help_text="Points from games since Monday.")
+    week_rounds = serializers.IntegerField(help_text="Good rounds since Monday.")
+    streak = serializers.IntegerField(help_text="Days in a row with a good round.")
+    challenge_percent = serializers.IntegerField(allow_null=True, help_text="Best share right in today's family game.")
+    challenge_seconds = serializers.IntegerField(allow_null=True)
+
+
 class DeviceGamesSerializer(serializers.Serializer):
     enabled = serializers.BooleanField(help_text="false = the parents turned the games off.")
     daily_points = serializers.IntegerField(help_text="Most points a day from games.")
     points_today = serializers.IntegerField()
     age = serializers.IntegerField(allow_null=True)
     progress = ProgressSerializer(many=True)
+    challenge = ChallengeSerializer()
+    family = FamilyPlaceSerializer(many=True, help_text="Oila reytingi: the family's children, best first.")
 
 
 class DaySerializer(serializers.Serializer):
@@ -65,7 +87,8 @@ class NewRoundSerializer(serializers.Serializer):
 
 
 class RoundResultSerializer(serializers.Serializer):
-    points = serializers.IntegerField(help_text="Points this round earned.")
+    points = serializers.IntegerField(help_text="Points this round earned, the bonus included.")
+    bonus = serializers.IntegerField(help_text="Of those, the bonus for today's family game.")
     points_today = serializers.IntegerField()
     level = serializers.IntegerField(help_text="The child's level in this game now.")
     balance = serializers.IntegerField(help_text="The child's points now.")

@@ -17,7 +17,7 @@ import android.widget.Toast
 
 /**
  * Aql oʻyinlari: the list of Birga's brain games with the child's level in each and today's points
- * from games. A game opens in [GameActivity]. Then Jumboqlar ([PuzzleActivity]), and Harakatli
+ * from games, then the day's family game and the family board ([Contest]). A game opens in [GameActivity]. Then Jumboqlar ([PuzzleActivity]), and Harakatli
  * oʻyinlar: played with the body in front of the camera ([MoveGameActivity], [RunnerActivity]) or
  * with the voice ([VoiceGameActivity]).
  */
@@ -80,6 +80,20 @@ class GamesActivity : BaseActivity() {
         }
         list.addView(points)
         list.addView(Ui.gap(this, 16))
+
+        val challenge = state.challenge
+        if (challenge != null) {
+            list.addView(Contest.challengeCard(this, challenge, state.family.firstOrNull { it.me }) { startGame(challenge.game) })
+            list.addView(Ui.gap(this, 16))
+        }
+        if (state.family.size > 1) {
+            list.addView(Ui.label(this, tr("Oila reytingi"), 20f, heading = true))
+            list.addView(Ui.gap(this, 4))
+            list.addView(Ui.label(this, tr("Shu hafta oʻyinlardan yigʻilgan ballar. Har dushanba yangidan boshlanadi."), 14f, R.color.text_second))
+            list.addView(Ui.gap(this, 12))
+            list.addView(Contest.board(this, state.family, challenge?.let { GameArt.name(it.game) }))
+            list.addView(Ui.gap(this, 20))
+        }
 
         for (game in Brain.GAMES) {
             list.addView(gameCard(game, state.level(game)))

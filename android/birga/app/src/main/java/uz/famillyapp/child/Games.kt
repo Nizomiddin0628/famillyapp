@@ -2,6 +2,7 @@ package uz.famillyapp.child
 
 import android.content.Context
 import android.os.SystemClock
+import org.json.JSONArray
 import org.json.JSONObject
 import java.time.Instant
 import java.util.UUID
@@ -22,9 +23,50 @@ object Games {
         val age: Int?,
         val levels: Map<String, Int>,
         val rounds: Map<String, Int>,
+        /** Kunning oʻyini, when the server named one for today. */
+        val challenge: Challenge?,
+        /** Oila reytingi: the family's children, best first. */
+        val family: List<Place>,
     ) {
         fun level(game: String): Int = levels[game] ?: Brain.startLevel(age)
         val pointsLeft: Int get() = (dailyPoints - pointsToday).coerceAtLeast(0)
+    }
+
+    /** Today's family game: the same game for every child of the family. */
+    data class Challenge(val game: String, val bonus: Int, val done: Boolean)
+
+    /** One child in the family board. */
+    data class Place(
+        val name: String,
+        val me: Boolean,
+        val rank: Int,
+        val weekPoints: Int,
+        val weekRounds: Int,
+        val streak: Int,
+        val challengePercent: Int?,
+    )
+
+    fun places(array: JSONArray?): List<Place> {
+        if (array == null) return emptyList()
+        return (0 until array.length()).mapNotNull { i ->
+            val item = array.optJSONObject(i) ?: return@mapNotNull null
+            Place(
+                name = item.optString("name"),
+                me = item.optBoolean("me"),
+                rank = item.optInt("rank", i + 1),
+                weekPoints = item.optInt("week_points"),
+                weekRounds = item.optInt("week_rounds"),
+                streak = item.optInt("streak"),
+                challengePercent = if (item.isNull("challenge_percent") || !item.has("challenge_percent")) null else item.optInt("challenge_percent"),
+            )
+        }
+    }
+
+    private fun challenge(json: JSONObject, today: String): Challenge? {
+        val item = json.optJSONObject("challenge") ?: return null
+        val game = item.optString("game")
+        if (item.optString("date") != today || game !in Brain.ALL) return null
+        return Challenge(game, item.optInt("bonus"), item.optBoolean("done"))
     }
 
     fun now(): Long = TrueTime.now(System.currentTimeMillis(), SystemClock.elapsedRealtime())
@@ -47,7 +89,8 @@ object Games {
         for (game in Brain.ALL) {
             if (local.has(game)) levels[game] = local.optInt(game).coerceIn(1, Brain.MAX_LEVEL)
         }
-        val sameDay = json.optString("day") == today(context)
+        val day = today(context)
+        val sameDay = json.optString("day") == day
         return State(
             enabled = json.optBoolean("enabled", true),
             dailyPoints = json.optInt("daily_points", 20),
@@ -55,11 +98,19 @@ object Games {
             age = if (json.isNull("age") || !json.has("age")) null else json.optInt("age"),
             levels = levels,
             rounds = rounds,
+            challenge = challenge(json, day),
+            family = if (sameDay) places(json.optJSONArray("family")) else emptyList(),
         )
     }
 
     /** GET device/games/. A game with rounds still waiting keeps this phone's own level. */
     fun server(context: Context, json: JSONObject) {
+        val before = Queues.parse(Store.getString(context, Store.GAMES))?.optJSONObject("challenge")
+        val now = json.optJSONObject("challenge")
+        // A bonus round still waiting to be sent: the server does not know of it yet.
+        if (before != null && now != null && before.optBoolean("done") &&
+            before.optString("date") == now.optString("date") && before.optString("game") == now.optString("game")
+        ) now.put("done", true)
         json.put("day", today(context))
         Store.setString(context, Store.GAMES, json.toString())
         val waiting = Queues.items(context, Queues.GAMES).map { it.optString("game") }.toSet()
@@ -77,6 +128,7 @@ object Games {
     fun counted(context: Context, game: String, reply: JSONObject) {
         val json = Queues.parse(Store.getString(context, Store.GAMES)) ?: JSONObject()
         json.put("points_today", reply.optInt("points_today"))
+        if (reply.optInt("bonus") > 0) json.optJSONObject("challenge")?.put("done", true)
         json.put("day", today(context))
         Store.setString(context, Store.GAMES, json.toString())
         val waiting = Queues.items(context, Queues.GAMES).count { it.optString("game") == game }
@@ -95,7 +147,10 @@ object Games {
     fun finish(context: Context, game: String, level: Int, correct: Int, total: Int, seconds: Int): Int {
         val state = state(context)
         val fast = seconds < Brain.shortest(game, total)
-        val worth = if (fast || !state.enabled) 0 else minOf(Brain.points(level, correct, total), state.pointsLeft)
+        val base = if (fast || !state.enabled) 0 else Brain.points(level, correct, total)
+        val challenge = state.challenge
+        val bonus = if (base > 0 && challenge != null && challenge.game == game && !challenge.done) challenge.bonus else 0
+        val worth = minOf(base + bonus, state.pointsLeft)
         val item = JSONObject()
             .put("id", UUID.randomUUID().toString())
             .put("game", game)
@@ -112,6 +167,7 @@ object Games {
         }
         val json = Queues.parse(Store.getString(context, Store.GAMES)) ?: JSONObject()
         json.put("points_today", state.pointsToday + worth)
+        if (bonus > 0) json.optJSONObject("challenge")?.put("done", true)
         json.put("day", today(context))
         Store.setString(context, Store.GAMES, json.toString())
         Sync.games(context)

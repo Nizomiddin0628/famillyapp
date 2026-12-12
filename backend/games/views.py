@@ -68,6 +68,7 @@ class DeviceRoundView(DeviceView):
         level = GameProgress.objects.filter(child=child, game=played.game).values_list("level", flat=True).first()
         result = {
             "points": played.points,
+            "bonus": getattr(played, "bonus", 0),
             "points_today": services.points_on(child, family_today(child.family, now)),
             "level": level or played.level,
             "balance": child.points_balance,

@@ -4,6 +4,8 @@ import uz.famillyapp.tr
 
 import uz.famillyapp.R
 import uz.famillyapp.child.Brain
+import uz.famillyapp.child.Contest
+import uz.famillyapp.child.Games
 import uz.famillyapp.child.GameArt
 
 import android.os.Bundle
@@ -84,6 +86,25 @@ class GamesReportActivity : Screen() {
             }
             gap(6)
             page.addView(text(tr("10 tadan 7 tasi toʻgʻri boʻlsa 2–4 ball beriladi. Oʻyinlar ekran vaqtiga kiradi: qulf, dars vaqti va kunlik limit ularni ham yopadi."), 13f, R.color.text_second))
+            gap(18)
+        }
+
+        // --- The family game and board ---
+        val places = Games.places(games.optJSONArray("family"))
+        val today = games.optJSONObject("challenge")
+        val todayGame = today?.optString("game")?.takeIf { it in Brain.ALL }
+        if (todayGame != null || places.size > 1) {
+            groupTitle(tr("Musobaqa"))
+            if (todayGame != null) {
+                page.addView(text(tr("Kunning oʻyini: {0}. Bugun hamma bolalar shu oʻyinni oʻynaydi, birinchi yaxshi natija uchun +{1} ball.",
+                    GameArt.name(todayGame), today?.optInt("bonus") ?: 3), 14f, R.color.text_second))
+                gap(10)
+            }
+            if (places.size > 1) {
+                page.addView(Contest.board(this, places, todayGame?.let { GameArt.name(it) }, toChild = false))
+                gap(6)
+                page.addView(text(tr("Shu hafta oʻyinlardan yigʻilgan ballar. Har dushanba yangidan boshlanadi."), 13f, R.color.text_second))
+            }
             gap(18)
         }
 
