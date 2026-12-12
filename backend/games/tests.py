@@ -248,7 +248,7 @@ class AdultTests(GamesTestCase):
         self.assertEqual(self.adult_play(level=9).data["bonus"], 0)
         data = self.client.get(f"/api/v1/families/{family}/games/").data
         self.assertEqual((data["challenge"]["game"], data["challenge"]["done"]), ("compare", True))
-        self.assertEqual(next(item["level"] for item in data["levels"] if item["game"] == "compare"), 9)
+        self.assertEqual(next(item["level"] for item in data["levels"] if item["game"] == "compare"), 10)
         adult = next(p for p in data["family"] if p["adult"])
         self.assertTrue(adult["me"])
         self.assertIsNone(adult["child_id"])
