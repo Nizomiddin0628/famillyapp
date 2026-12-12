@@ -43,6 +43,9 @@ class MainActivity : Screen() {
     private var shown = ""
     private var drawn = false
 
+    /** The last refresh failed and the screen shows what an earlier one brought. */
+    private var stale = false
+
     /** What the bottom menu hands on: set at every drawing. */
     private var familyId = ""
     private var role = "0"
@@ -149,10 +152,18 @@ class MainActivity : Screen() {
 
     private fun show(home: Home) {
         if (home.problem != null) {
-            // A failed refresh keeps what is on the screen; only an empty screen shows the reason.
-            if (!drawn) trouble(tr("Birga"), home.problem, back = false) { load() }
+            // A failed refresh keeps what is on the screen; an empty screen shows the reason. Over a
+            // drawn screen the reason is said once, until a refresh works again: without it the old
+            // place and screen time looked like the present ones.
+            if (!drawn) {
+                trouble(tr("Birga"), home.problem, back = false) { load() }
+            } else if (!stale) {
+                stale = true
+                notice(Texts.problem(home.problem) + "\n" + tr("Ekrandagi maʼlumot eskirgan boʻlishi mumkin."), error = true)
+            }
             return
         }
+        stale = false
         if (home.fingerprint == shown) return
         shown = home.fingerprint
         drawn = true
@@ -356,7 +367,7 @@ class MainActivity : Screen() {
         row.addView(words, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         if (next) {
             // The next step is the one to see first: a tinted row with an arrow.
-            row.addView(Ui.chevron(this, R.color.brand, 22))
+            row.addView(Ui.chevron(this, R.color.brand_text, 22))
             row.background = Ui.rounded(this, R.color.brand_tint, 16)
             row.setPadding(Ui.dp(this, 12), Ui.dp(this, 8), Ui.dp(this, 12), Ui.dp(this, 8))
             row.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
@@ -441,7 +452,7 @@ class MainActivity : Screen() {
         val card = Ui.card(this)
         card.setPadding(Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14))
         card.minimumHeight = Ui.dp(this, 104)
-        card.addView(iconBox(icon, R.color.brand_tint, R.color.brand, 40), LinearLayout.LayoutParams(Ui.dp(this, 40), Ui.dp(this, 40)))
+        card.addView(iconBox(icon, R.color.brand_tint, R.color.brand_text, 40), LinearLayout.LayoutParams(Ui.dp(this, 40), Ui.dp(this, 40)))
         card.addView(Ui.gap(this, 8))
         card.addView(text(name, 15f, weight = 700))
         card.addView(text(hint, 13f, R.color.text_second))

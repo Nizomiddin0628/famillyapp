@@ -73,7 +73,7 @@ class ProfileActivity : Screen() {
         }
         val edit = ImageView(this).apply {
             setImageResource(R.drawable.ic_edit)
-            imageTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.brand))
+            imageTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.brand_text))
             scaleType = ImageView.ScaleType.CENTER
             background = Ui.rounded(this@ProfileActivity, R.color.brand_tint, 14)
             contentDescription = tr("Tahrirlash")

@@ -191,7 +191,7 @@ class CareActivity : Screen() {
         fun drawTimes() {
             timesRow.removeAllViews()
             for (time in times.sorted()) {
-                val chip = Ui.label(this, "$time  ×", 15f, R.color.brand, weight = 600).apply {
+                val chip = Ui.label(this, "$time  ×", 15f, R.color.brand_text, weight = 600).apply {
                     minHeight = Ui.dp(this@CareActivity, 44)
                     gravity = android.view.Gravity.CENTER
                     setPadding(Ui.dp(this@CareActivity, 14), 0, Ui.dp(this@CareActivity, 14), 0)

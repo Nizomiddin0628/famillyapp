@@ -38,7 +38,7 @@ class DiaryAddActivity : BaseActivity() {
         day = savedInstanceState?.getString("day").orEmpty()
         value = savedInstanceState?.getInt("value") ?: 0
         val page = Ui.page(this)
-        page.addView(Ui.label(this, if (grade) tr("Baho qoʻshish") else tr("Uy vazifasini yozish"), 24f, heading = true))
+        page.addView(Ui.header(this, if (grade) tr("Baho qoʻshish") else tr("Uy vazifasini yozish"), 24f))
         page.addView(Ui.gap(this, 6))
         page.addView(Ui.label(this, if (grade) tr("Maktabda olgan bahoingni yoz. Ota-onang darhol koʻradi.") else tr("Maktabda berilgan vazifani yozib qoʻy, unutmaysan."), 15f, R.color.text_second))
         page.addView(Ui.gap(this, 18))

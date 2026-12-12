@@ -66,7 +66,7 @@ class WordActivity : BaseActivity() {
         language = Lang.chosen(this)
         voice = Voice(this) {}
         val page = Ui.page(this)
-        page.addView(Ui.label(this, tr("Soʻz yodlash"), 22f, heading = true))
+        page.addView(Ui.header(this, tr("Soʻz yodlash"), 22f))
         head = Ui.label(this, "", 14f, R.color.text_second)
         page.addView(head)
         bar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
@@ -166,7 +166,7 @@ class WordActivity : BaseActivity() {
     // --- A new word --------------------------------------------------------------------
 
     private fun showIntro(word: WordItem) {
-        stage.addView(centered(Ui.label(this, tr("Yangi soʻz"), 14f, R.color.brand, weight = 600)))
+        stage.addView(centered(Ui.label(this, tr("Yangi soʻz"), 14f, R.color.brand_text, weight = 600)))
         stage.addView(Ui.gap(this, 10))
         val card = Ui.card(this, R.color.brand_tint, radiusDp = 20)
         card.gravity = Gravity.CENTER_HORIZONTAL

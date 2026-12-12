@@ -76,7 +76,7 @@ class KinderActivity : Screen() {
         val group = enrollment.optJSONObject("group")
         val pending = enrollment.optString("status") == "pending"
         val head = Ui.card(this, R.color.brand_tint, 20)
-        head.addView(text(if (group != null) "$name · ${Kinder.groupKind(group.optString("kind"))}" else name, 13f, R.color.brand, 700))
+        head.addView(text(if (group != null) "$name · ${Kinder.groupKind(group.optString("kind"))}" else name, 13f, R.color.brand_text, 700))
         head.addView(Ui.label(this, group?.let { listOf(it.optString("place"), "«${it.optString("name")}»").filter { p -> p.isNotBlank() && p != "«»" }.joinToString(", ") }
             ?: tr("Oʻqituvchi (SMS orqali)"), 18f, heading = true))
         head.addView(Ui.gap(this, 10))
@@ -210,7 +210,7 @@ class KinderActivity : Screen() {
             setPadding(0, Ui.dp(this@KinderActivity, 8), 0, 0)
         }
         if (given.isNotEmpty()) {
-            box.addView(text(if (given == "yes") tr("Javobingiz: Ha") else tr("Javobingiz: Yoʻq"), 14f, R.color.brand, 700))
+            box.addView(text(if (given == "yes") tr("Javobingiz: Ha") else tr("Javobingiz: Yoʻq"), 14f, R.color.brand_text, 700))
         }
         if (!canWrite) {
             if (given.isEmpty()) box.addView(text(tr("Tarbiyachi javob kutyapti: buni ota-ona belgilaydi."), 13f, R.color.text_second))

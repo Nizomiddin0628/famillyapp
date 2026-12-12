@@ -299,7 +299,7 @@ class ChildActivity : Screen() {
         title(name)
         drawn = true
         if (parent) {
-            page.addView(text(tr("Ismini oʻzgartirish"), 14f, R.color.brand, 600).apply {
+            page.addView(text(tr("Ismini oʻzgartirish"), 14f, R.color.brand_text, 600).apply {
                 minHeight = Ui.dp(this@ChildActivity, 40)
                 gravity = Gravity.CENTER_VERTICAL
                 Ui.tap(this, 8) {
@@ -392,7 +392,7 @@ class ChildActivity : Screen() {
         if (studyUntil.isNotEmpty() && studyUntil != "null" && isFuture(studyUntil)) {
             val subject = rule?.optString("study_subject").orEmpty().takeIf { it != "null" }.orEmpty()
             time.addView(Ui.gap(this, 6))
-            time.addView(text(tr("Dars vaqti: {0}, {1} gacha", subject.ifEmpty { tr("barcha darslar") }, Texts.time(studyUntil)), 15f, R.color.brand, 700))
+            time.addView(text(tr("Dars vaqti: {0}, {1} gacha", subject.ifEmpty { tr("barcha darslar") }, Texts.time(studyUntil)), 15f, R.color.brand_text, 700))
         }
         if (parent) {
             time.addView(Ui.gap(this, 8))
@@ -521,7 +521,7 @@ class ChildActivity : Screen() {
             val task = tasks.getJSONObject(i)
             val submission = task.optJSONObject("submission")
             val (state, color) = when (submission?.optString("status")) {
-                "pending" -> tr("Tekshirish kutmoqda") to R.color.brand
+                "pending" -> tr("Tekshirish kutmoqda") to R.color.brand_text
                 "approved" -> tr("Tasdiqlangan · +{0} ball", submission.optInt("points_awarded")) to R.color.text_second
                 "rejected" -> tr("Qaytarilgan") to R.color.danger
                 else -> tr("Bajarilmagan") to R.color.text_second

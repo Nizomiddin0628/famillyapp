@@ -114,7 +114,7 @@ class PairActivity : BaseActivity() {
         codeBox.addView(Ui.gap(this, 12))
         // Chosen "Bolaniki" by mistake on a parent's phone: back to the parent part. Only here,
         // before the phone is connected; a connected phone is let go by a parent only.
-        codeBox.addView(Ui.label(this, tr("Bu ota-onaning telefonimi? Ota-ona sifatida kirish"), 14f, R.color.brand, weight = 600).apply {
+        codeBox.addView(Ui.label(this, tr("Bu ota-onaning telefonimi? Ota-ona sifatida kirish"), 14f, R.color.brand_text, weight = 600).apply {
             gravity = Gravity.CENTER
             minHeight = Ui.dp(this@PairActivity, 44)
             Ui.tap(this, 12) { uz.famillyapp.Role.switchTo(this@PairActivity, uz.famillyapp.Role.PARENT) }

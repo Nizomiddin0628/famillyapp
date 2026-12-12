@@ -27,7 +27,7 @@ class LanguagesActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         lang = savedInstanceState?.getString("lang").orEmpty()
         val page = Ui.page(this)
-        page.addView(Ui.label(this, tr("Tillar"), 24f, heading = true))
+        page.addView(Ui.header(this, tr("Tillar"), 24f))
         page.addView(Ui.gap(this, 6))
         page.addView(Ui.label(this, tr("Qisqa darslar: qoida, misollar va mashqlar. Har bir dars bir oldingisini oʻtgandan keyin ochiladi."), 15f, R.color.text_second))
         page.addView(Ui.gap(this, 16))

@@ -55,7 +55,7 @@ class LessonActivity : BaseActivity() {
         // The voice gets ready a moment after the screen: the rule is drawn again then, with its buttons.
         voice = Voice(this) { runOnUiThread { if (!isFinishing && index < 0) showTip() } }
         val page = Ui.page(this)
-        page.addView(Ui.label(this, lesson.title, 22f, heading = true))
+        page.addView(Ui.header(this, lesson.title, 22f))
         head = Ui.label(this, "", 14f, R.color.text_second)
         page.addView(head)
         bar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {

@@ -88,13 +88,13 @@ class GroupActivity : Screen() {
         }
         card.addView(Ui.gap(this, 12))
         val buttons = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        buttons.addView(Ui.label(this, tr("Ulashish"), 15f, R.color.brand, weight = 700).apply {
+        buttons.addView(Ui.label(this, tr("Ulashish"), 15f, R.color.brand_text, weight = 700).apply {
             gravity = Gravity.CENTER
             minHeight = Ui.dp(this@GroupActivity, 48)
             background = Ui.rounded(this@GroupActivity, R.color.card, 14)
             Ui.tap(this, 14) { share(group) }
         }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        buttons.addView(Ui.label(this, tr("Yangi kod"), 15f, R.color.on_brand, weight = 700).apply {
+        buttons.addView(Ui.label(this, tr("Yangi kod"), 15f, R.color.on_teal, weight = 700).apply {
             gravity = Gravity.CENTER
             minHeight = Ui.dp(this@GroupActivity, 48)
             background = Ui.rounded(this@GroupActivity, R.color.teal, 14)
@@ -151,7 +151,7 @@ class GroupActivity : Screen() {
             for (note in Kinder.list(child.optJSONArray("standing"))) box.addView(text("• " + note.optString("text"), 14f, R.color.saffron_text))
             for (parent in Kinder.list(child.optJSONArray("parents"))) {
                 val phone = parent.optString("phone")
-                box.addView(text(listOf(parent.optString("name"), phone).filter { it.isNotBlank() }.joinToString(" · "), 14f, R.color.brand, 600).apply {
+                box.addView(text(listOf(parent.optString("name"), phone).filter { it.isNotBlank() }.joinToString(" · "), 14f, R.color.brand_text, 600).apply {
                     minHeight = Ui.dp(this@GroupActivity, 40)
                     gravity = Gravity.CENTER_VERTICAL
                     contentDescription = tr("Qoʻngʻiroq qilish: {0}", phone)

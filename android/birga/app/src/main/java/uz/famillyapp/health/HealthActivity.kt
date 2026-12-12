@@ -239,7 +239,7 @@ class HealthActivity : BaseActivity() {
                 box.addView(Ui.label(this, value, 17f, heading = true))
                 return box
             }
-            tiles.addView(tile(tr("Yurdi"), tr("{0} km", Format.km(mine.optInt("walk_m_today").toDouble())), R.color.brand_tint, R.color.brand), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            tiles.addView(tile(tr("Yurdi"), tr("{0} km", Format.km(mine.optInt("walk_m_today").toDouble())), R.color.brand_tint, R.color.brand_text), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
             tiles.addView(View(this), LinearLayout.LayoutParams(Ui.dp(this, 8), 1))
             tiles.addView(tile(tr("Yugurdi"), tr("{0} km", Format.km(mine.optInt("run_m_today").toDouble())), R.color.teal_tint, R.color.text), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
             tiles.addView(View(this), LinearLayout.LayoutParams(Ui.dp(this, 8), 1))
@@ -367,9 +367,9 @@ class HealthActivity : BaseActivity() {
             val exercise = Exercises.byCode(task.exercise) ?: continue
             val (state, color) = when (task.status) {
                 "approved" -> tr("+{0} ball", task.pointsAwarded) to R.color.teal
-                "pending" -> tr("Tekshirilmoqda") to R.color.brand
+                "pending" -> tr("Tekshirilmoqda") to R.color.brand_text
                 "rejected" -> tr("Qaytarildi") to R.color.danger
-                else -> "" to R.color.brand
+                else -> "" to R.color.brand_text
             }
             val canDo = task.status == null || task.status == "rejected"
             val line = tr("{0} {1} · +{2} ball", task.exerciseTarget, exercise.unit, task.points)
@@ -388,7 +388,7 @@ class HealthActivity : BaseActivity() {
         card.addView(Ui.label(this, tr("Oʻzing uchun: mashqni tanla, kamera koʻrib sanaydi va qanday qilishni koʻrsatadi."), 14f, R.color.text_second))
         card.addView(Ui.gap(this, 6))
         for (exercise in Exercises.all) {
-            card.addView(exerciseRow(exercise.code, exercise.name, "${exercise.defaultTarget} ${exercise.unit}", "", R.color.brand, R.color.bg) {
+            card.addView(exerciseRow(exercise.code, exercise.name, "${exercise.defaultTarget} ${exercise.unit}", "", R.color.brand_text, R.color.bg) {
                 openExercise(exercise.code, exercise.defaultTarget, null)
             })
         }
@@ -398,7 +398,7 @@ class HealthActivity : BaseActivity() {
     /** Walking and running with the map: two buttons, or "Ochish" while one is going on. */
     private fun moveCard(mine: JSONObject?): View {
         val card = Ui.card(this, R.color.teal, 20)
-        card.addView(Ui.label(this, tr("Yurish va yugurish"), 18f, R.color.on_saffron, heading = true))
+        card.addView(Ui.label(this, tr("Yurish va yugurish"), 18f, R.color.on_teal, heading = true))
         val today = mine?.optInt("run_m_today") ?: 0
         val walked = mine?.optInt("walk_gps_m_today") ?: 0
         val goal = mine?.optInt("run_goal_m") ?: 0
@@ -411,7 +411,7 @@ class HealthActivity : BaseActivity() {
             goal > 0 -> tr("Bugungi yugurish maqsadi: {0} km", Format.km(goal.toDouble()))
             else -> tr("Yoʻl xaritaga chiziladi, ekran oʻchsa ham sanaydi")
         }
-        card.addView(Ui.label(this, line, 14f, R.color.on_saffron, weight = 500))
+        card.addView(Ui.label(this, line, 14f, R.color.on_teal, weight = 500))
         card.addView(Ui.gap(this, 12))
         fun go(kind: String?, text: String): View = Ui.label(this, text, 16f, R.color.on_brand, weight = 700).apply {
             gravity = Gravity.CENTER

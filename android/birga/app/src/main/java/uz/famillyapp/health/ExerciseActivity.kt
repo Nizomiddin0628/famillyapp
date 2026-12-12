@@ -91,7 +91,7 @@ class ExerciseActivity : BaseActivity() {
                 scaleType = ImageView.ScaleType.FIT_CENTER
                 contentDescription = picture.second
             }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 92)))
-            figure.addView(Ui.label(this, "${index + 1}. ${picture.second}", 13f, R.color.brand, weight = 700).apply {
+            figure.addView(Ui.label(this, "${index + 1}. ${picture.second}", 13f, R.color.brand_text, weight = 700).apply {
                 gravity = Gravity.CENTER
                 setPadding(0, Ui.dp(this@ExerciseActivity, 6), 0, 0)
             })
@@ -109,7 +109,7 @@ class ExerciseActivity : BaseActivity() {
         for ((index, step) in exercise.steps.withIndex()) {
             how.addView(Ui.gap(this, 12))
             val line = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-            line.addView(Ui.label(this, "${index + 1}", 14f, R.color.brand, weight = 700).apply {
+            line.addView(Ui.label(this, "${index + 1}", 14f, R.color.brand_text, weight = 700).apply {
                 gravity = Gravity.CENTER
                 background = Ui.rounded(this@ExerciseActivity, R.color.brand_tint, 14)
             }, LinearLayout.LayoutParams(Ui.dp(this, 28), Ui.dp(this, 28)))
@@ -217,7 +217,7 @@ class ExerciseActivity : BaseActivity() {
         targetView.text = tr("Maqsad: {0} {1}", target, exercise.unit) + if (points > 0) tr(" · +{0} ball", points) else ""
     }
 
-    private fun small(text: String, onTap: () -> Unit): View = Ui.label(this, text, 22f, R.color.brand, weight = 700).apply {
+    private fun small(text: String, onTap: () -> Unit): View = Ui.label(this, text, 22f, R.color.brand_text, weight = 700).apply {
         gravity = Gravity.CENTER
         background = Ui.rounded(this@ExerciseActivity, R.color.brand_tint, 16)
         contentDescription = if (text == "+") tr("Koʻpaytirish") else tr("Kamaytirish")
@@ -236,7 +236,7 @@ class ExerciseActivity : BaseActivity() {
             contentDescription = "$name. $line" + if (chosen) tr(". Tanlangan") else ""
         }
         val words = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        words.addView(Ui.label(this, name, 15f, if (chosen) R.color.brand else R.color.text, weight = 700))
+        words.addView(Ui.label(this, name, 15f, if (chosen) R.color.brand_text else R.color.text, weight = 700))
         words.addView(Ui.label(this, line, 13f, R.color.text_second))
         box.addView(words, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         val mark = View(this).apply {

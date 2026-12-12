@@ -21,7 +21,7 @@ object Contest {
     /** Today's family game: what it is, the bonus, and a button to play it. */
     fun challengeCard(context: Context, challenge: Games.Challenge, me: Games.Place?, adult: Boolean = false, onPlay: () -> Unit): View {
         val card = Ui.card(context, R.color.brand_tint, radiusDp = 20)
-        card.addView(Ui.label(context, tr("Kunning oʻyini"), 14f, R.color.brand, weight = 700))
+        card.addView(Ui.label(context, tr("Kunning oʻyini"), 14f, R.color.brand_text, weight = 700))
         card.addView(Ui.gap(context, 8))
         val row = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -51,7 +51,7 @@ object Contest {
             val parts = ArrayList<String>()
             if (best != null) parts.add(if (adult) tr("Bugungi eng yaxshi natijangiz: {0}%", best) else tr("Bugungi eng yaxshi natijang: {0}%", best))
             if ((me?.streak ?: 0) > 1) parts.add(tr("{0} kun ketma-ket", me!!.streak))
-            if (parts.isNotEmpty()) card.addView(Ui.label(context, parts.joinToString(" · "), 13f, R.color.brand, weight = 600))
+            if (parts.isNotEmpty()) card.addView(Ui.label(context, parts.joinToString(" · "), 13f, R.color.brand_text, weight = 600))
         }
         card.addView(Ui.gap(context, 12))
         card.addView(Ui.button(context, if (challenge.done) tr("Yana oʻynash") else tr("Oʻynash")) { onPlay() })
@@ -101,14 +101,14 @@ object Contest {
             place.me && reader == Reader.ADULT -> tr("{0} (siz)", place.name)
             else -> place.name
         }
-        words.addView(Ui.label(context, name, 16f, if (place.me) R.color.brand else R.color.text, weight = 600))
+        words.addView(Ui.label(context, name, 16f, if (place.me) R.color.brand_text else R.color.text, weight = 600))
         val parts = ArrayList<String>()
         parts.add(tr("{0} ta yaxshi oʻyin", place.weekRounds))
         if (place.streak > 1) parts.add(tr("{0} kun ketma-ket", place.streak))
         words.addView(Ui.label(context, parts.joinToString(" · "), 13f, R.color.text_second))
         val percent = place.challengePercent
         if (percent != null && challengeName != null) {
-            words.addView(Ui.label(context, tr("{0}: {1}%", challengeName, percent), 13f, R.color.brand))
+            words.addView(Ui.label(context, tr("{0}: {1}%", challengeName, percent), 13f, R.color.brand_text))
         }
         row.addView(words, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
             leftMargin = Ui.dp(context, 12)

@@ -146,7 +146,7 @@ abstract class Screen : BaseActivity() {
         params.setMargins(side + (scroll?.paddingLeft ?: 0), 0, side + (scroll?.paddingRight ?: 0), side + lift + (scroll?.paddingBottom ?: 0))
         view.layoutParams = params
         view.text = text
-        view.setTextColor(getColor(if (error) R.color.on_brand else R.color.bg))
+        view.setTextColor(getColor(if (error) R.color.on_danger else R.color.bg))
         view.background = Ui.rounded(this, if (error) R.color.danger else R.color.text, 16)
         view.visibility = View.VISIBLE
         view.bringToFront()
@@ -452,7 +452,7 @@ abstract class Screen : BaseActivity() {
         val row = uz.famillyapp.Flow(this, 6)
         for (option in options) {
             val picked = option.first == chosen
-            val button = Ui.label(this, option.second, 14f, if (picked) R.color.on_brand else R.color.brand, weight = 600).apply {
+            val button = Ui.label(this, option.second, 14f, if (picked) R.color.on_brand else R.color.brand_text, weight = 600).apply {
                 gravity = Gravity.CENTER
                 maxLines = 1
                 minHeight = Ui.dp(this@Screen, 44)

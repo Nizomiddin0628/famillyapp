@@ -66,7 +66,7 @@ class PuzzleActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         game = intent.getStringExtra(GAME)?.takeIf { it in Brain.PUZZLES } ?: Brain.SUDOKU
         val page = Ui.page(this)
-        page.addView(Ui.label(this, GameArt.name(game), 22f, heading = true))
+        page.addView(Ui.header(this, GameArt.name(game), 22f))
         head = Ui.label(this, "", 14f, R.color.text_second)
         page.addView(head)
         page.addView(Ui.gap(this, 10))

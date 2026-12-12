@@ -61,7 +61,7 @@ class VoiceGameActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         voice = Voice(this) { runOnUiThread { if (!isFinishing && index == 0 && !waiting && questions.isNotEmpty()) say() } }
         val page = Ui.page(this)
-        page.addView(Ui.label(this, GameArt.name(Brain.VOICE), 22f, heading = true))
+        page.addView(Ui.header(this, GameArt.name(Brain.VOICE), 22f))
         head = Ui.label(this, "", 14f, R.color.text_second)
         page.addView(head)
         bar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
@@ -163,7 +163,7 @@ class VoiceGameActivity : BaseActivity() {
         stage.removeAllViews()
         stage.addView(centered(Ui.label(this, questions[index].prompt + " = ?", 42f, heading = true)))
         stage.addView(Ui.gap(this, 24))
-        stage.addView(centered(Ui.label(this, tr("Eshityapman… Javobni ayt"), 20f, R.color.brand, weight = 700)))
+        stage.addView(centered(Ui.label(this, tr("Eshityapman… Javobni ayt"), 20f, R.color.brand_text, weight = 700)))
         stage.addView(Ui.gap(this, 16))
         stage.addView(Ui.button(this, tr("Toʻxtatish"), primary = false) {
             voice.stopListening()
@@ -233,7 +233,7 @@ class VoiceGameActivity : BaseActivity() {
         stage.addView(centered(Ui.label(this, q.prompt + " = " + answer, 38f, heading = true)))
         stage.addView(Ui.gap(this, 16))
         stage.addView(centered(Ui.label(this, if (right) tr("Toʻgʻri!") else tr("Sen aytding: {0}. Toʻgʻri javob: {1}", said, answer),
-            20f, if (right) R.color.brand else R.color.danger, weight = 700)))
+            20f, if (right) R.color.brand_text else R.color.danger, weight = 700)))
         index++
         handler.postDelayed({ if (!isFinishing) showNext() }, NEXT_AFTER_MS)
     }

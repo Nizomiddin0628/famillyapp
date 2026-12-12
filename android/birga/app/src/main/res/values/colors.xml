@@ -10,12 +10,20 @@
     <color name="text_second">#5E636E</color>
     <color name="brand">#22408A</color>
     <color name="brand_tint">#E3E8F4</color>
+    <!-- The brand colour as text and icons on the page, a card or a tint: links, the light buttons,
+         the choices that are not picked. The same blue by day; at night a lighter one, because the
+         night's brand blue on its own tint was 2.7 : 1 and could hardly be read. -->
+    <color name="brand_text">#22408A</color>
     <color name="teal">#0E8173</color>
     <color name="teal_tint">#DCEFEA</color>
     <color name="saffron">#E8A317</color>
     <color name="saffron_tint">#FBEFD3</color>
     <color name="danger">#C2352F</color>
     <color name="on_brand">#FFFFFF</color>
+    <!-- Text on the danger red (the error banner, SOS) and on the teal card: white by day, dark ink
+         at night, where both colours are light. -->
+    <color name="on_danger">#FFFFFF</color>
+    <color name="on_teal">#FFFFFF</color>
     <!-- Second-rank text on the brand colour (the Premium card, the pairing code card). The same in
          both modes: brand_tint turns dark at night and could not be read there. -->
     <color name="on_brand_soft">#D9E0F2</color>

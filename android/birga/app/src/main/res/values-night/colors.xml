@@ -8,12 +8,15 @@
     <color name="text_second">#A2A6AF</color>
     <color name="brand">#4A6AC0</color>
     <color name="brand_tint">#232C44</color>
+    <color name="brand_text">#9DB4F0</color>
     <color name="teal">#2BA393</color>
     <color name="teal_tint">#12312D</color>
     <color name="saffron">#F0B33A</color>
     <color name="saffron_tint">#3A2E15</color>
     <color name="danger">#E5605A</color>
     <color name="on_brand">#FFFFFF</color>
+    <color name="on_danger">#16181D</color>
+    <color name="on_teal">#16181D</color>
     <color name="line">#2A2D34</color>
     <color name="map_ground">#1F2228</color>
     <color name="saffron_text">#F3C567</color>

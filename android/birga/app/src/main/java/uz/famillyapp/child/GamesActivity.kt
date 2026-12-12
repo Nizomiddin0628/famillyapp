@@ -36,7 +36,7 @@ class GamesActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val page = Ui.page(this)
-        page.addView(Ui.label(this, tr("Aql oʻyinlari"), 24f, heading = true))
+        page.addView(Ui.header(this, tr("Aql oʻyinlari"), 24f))
         page.addView(Ui.gap(this, 6))
         page.addView(Ui.label(this, tr("Har kuni bir-ikki oʻyin oʻyna: fikrlash tezlashadi, ball yigʻiladi."), 15f, R.color.text_second))
         page.addView(Ui.gap(this, 16))
@@ -174,7 +174,7 @@ class GamesActivity : BaseActivity() {
         val words = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         words.addView(Ui.label(this, GameArt.name(game), 17f, weight = 600))
         words.addView(Ui.label(this, GameArt.about(game), 14f, R.color.text_second))
-        words.addView(Ui.label(this, tr("{0}-daraja", level), 13f, R.color.brand, weight = 600))
+        words.addView(Ui.label(this, tr("{0}-daraja", level), 13f, R.color.brand_text, weight = 600))
         row.addView(words, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
             leftMargin = Ui.dp(this@GamesActivity, 14)
         })

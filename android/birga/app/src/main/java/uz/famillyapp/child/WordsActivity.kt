@@ -22,7 +22,7 @@ class WordsActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val page = Ui.page(this)
-        page.addView(Ui.label(this, tr("Soʻz yodlash"), 24f, heading = true))
+        page.addView(Ui.header(this, tr("Soʻz yodlash"), 24f))
         page.addView(Ui.gap(this, 6))
         page.addView(Ui.label(this, tr("Har kuni bir nechta yangi soʻz va oldingilarini takrorlash. Kam-kamdan, lekin har kuni."), 15f, R.color.text_second))
         page.addView(Ui.gap(this, 16))

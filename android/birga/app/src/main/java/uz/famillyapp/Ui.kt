@@ -75,6 +75,29 @@ object Ui {
         layoutParams = LinearLayout.LayoutParams(dp(context, sizeDp), dp(context, sizeDp))
     }
 
+    /**
+     * The top of a screen opened over another one: a back button and the screen's name, the same
+     * as on the parents' screens (Screen.title). The child's screens had the name only, and the
+     * phone's own Back (a swipe from the edge on new phones) was the one way out of them.
+     */
+    fun header(activity: Activity, title: CharSequence, size: Float = 24f): LinearLayout {
+        val row = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val back = ImageView(activity).apply {
+            setImageResource(R.drawable.ic_back)
+            scaleType = ImageView.ScaleType.CENTER
+            background = rounded(activity, R.color.card, 16)
+            contentDescription = tr("Orqaga")
+        }
+        tap(back, 16) { activity.finish() }
+        row.addView(back, LinearLayout.LayoutParams(dp(activity, 44), dp(activity, 44)))
+        row.addView(View(activity), LinearLayout.LayoutParams(dp(activity, 12), 1))
+        row.addView(label(activity, title, size, heading = true), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        return row
+    }
+
     fun rounded(context: Context, color: Int, radiusDp: Int): GradientDrawable = GradientDrawable().apply {
         cornerRadius = dp(context, radiusDp).toFloat()
         setColor(context.getColor(color))
@@ -116,7 +139,7 @@ object Ui {
 
     /** The main button of a screen. At least 52 dp tall (the design asks for 44 or more). */
     fun button(context: Context, value: CharSequence, primary: Boolean = true, onClick: () -> Unit): TextView =
-        label(context, value, 16f, if (primary) R.color.on_brand else R.color.brand, weight = 600).apply {
+        label(context, value, 16f, if (primary) R.color.on_brand else R.color.brand_text, weight = 600).apply {
             gravity = Gravity.CENTER
             minHeight = dp(context, 52)
             setPadding(dp(context, 20), dp(context, 8), dp(context, 20), dp(context, 8))
@@ -158,7 +181,7 @@ object Ui {
             setPadding(dp(activity, 8), 0, dp(activity, 8), 0)
         }
         for (place in places) {
-            val ink = if (place.current) R.color.brand else R.color.text_second
+            val ink = if (place.current) R.color.brand_text else R.color.text_second
             val item = LinearLayout(activity).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER

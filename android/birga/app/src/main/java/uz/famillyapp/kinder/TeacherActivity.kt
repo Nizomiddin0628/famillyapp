@@ -136,7 +136,7 @@ class TeacherActivity : Screen() {
         }
         head.addView(tiles)
         head.addView(Ui.gap(this, 12))
-        head.addView(Ui.label(this, if (marking) tr("Davomatni yopish") else tr("Davomat"), 16f, R.color.brand, weight = 700).apply {
+        head.addView(Ui.label(this, if (marking) tr("Davomatni yopish") else tr("Davomat"), 16f, R.color.brand_text, weight = 700).apply {
             gravity = Gravity.CENTER
             minHeight = Ui.dp(this@TeacherActivity, 48)
             background = Ui.rounded(this@TeacherActivity, R.color.card, 14)
@@ -176,7 +176,7 @@ class TeacherActivity : Screen() {
             }
             headBox.addView(head, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
             if (kind == Kinder.FOOD) {
-                headBox.addView(text(tr("Oshpazga roʻyxat"), 14f, R.color.brand, 700).apply {
+                headBox.addView(text(tr("Oshpazga roʻyxat"), 14f, R.color.brand_text, 700).apply {
                     minHeight = Ui.dp(this@TeacherActivity, 40)
                     gravity = Gravity.CENTER_VERTICAL
                     Ui.tap(this, 10) { shareCookList(mine, lasting) }
@@ -222,7 +222,7 @@ class TeacherActivity : Screen() {
         val menu = Kinder.strings(today.optJSONArray("menu"))
         val box = group()
         val title = row(text(tr("Bugungi menyu"), 16f, weight = 700).apply { layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f) })
-        title.addView(text(if (menu.isEmpty()) tr("Qoʻyish") else tr("Oʻzgartirish"), 14f, R.color.brand, 700).apply {
+        title.addView(text(if (menu.isEmpty()) tr("Qoʻyish") else tr("Oʻzgartirish"), 14f, R.color.brand_text, 700).apply {
             minHeight = Ui.dp(this@TeacherActivity, 40)
             gravity = Gravity.CENTER_VERTICAL
             Ui.tap(this, 10) { editMenu(groupId, menu) }
@@ -279,7 +279,7 @@ class TeacherActivity : Screen() {
             for ((index, choice) in choices.withIndex()) {
                 val (code, label) = choice
                 val on = code == state
-                buttons.addView(Ui.label(this, label, 14f, if (on) R.color.on_brand else R.color.brand, weight = 700).apply {
+                buttons.addView(Ui.label(this, label, 14f, if (on) R.color.on_brand else R.color.brand_text, weight = 700).apply {
                     gravity = Gravity.CENTER
                     minHeight = Ui.dp(this@TeacherActivity, 44)
                     background = Ui.rounded(this@TeacherActivity, if (on) R.color.brand else R.color.brand_tint, 12)

@@ -67,7 +67,7 @@ class AppsActivity : Screen() {
                 })
                 card.addView(Ui.gap(this, 4))
                 val study = if (subject(app).isEmpty()) tr("Dars ilovasi deb belgilash") else tr("Dars: {0} · oʻzgartirish", subject(app))
-                card.addView(text(study, 14f, R.color.brand, 600).apply {
+                card.addView(text(study, 14f, R.color.brand_text, 600).apply {
                     gravity = Gravity.CENTER_VERTICAL
                     minHeight = Ui.dp(this@AppsActivity, 44)
                     Ui.tap(this, 12) { askSubject(app) }

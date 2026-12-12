@@ -33,7 +33,7 @@ class DiaryActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         weekday = savedInstanceState?.getInt("weekday") ?: 0
         val page = Ui.page(this)
-        page.addView(Ui.label(this, tr("Kundalik"), 24f, heading = true))
+        page.addView(Ui.header(this, tr("Kundalik"), 24f))
         page.addView(Ui.gap(this, 6))
         page.addView(Ui.label(this, tr("Darslar, uy vazifasi va baholar. Ota-onang ham koʻradi."), 15f, R.color.text_second))
         page.addView(Ui.gap(this, 16))

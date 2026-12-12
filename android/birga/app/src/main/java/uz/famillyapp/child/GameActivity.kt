@@ -52,7 +52,7 @@ class GameActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         game = intent.getStringExtra(GAME)?.takeIf { it in Brain.GAMES } ?: Brain.COUNT
         val page = Ui.page(this)
-        page.addView(Ui.label(this, GameArt.name(game), 22f, heading = true))
+        page.addView(Ui.header(this, GameArt.name(game), 22f))
         head = Ui.label(this, "", 14f, R.color.text_second)
         page.addView(head)
         bar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
@@ -73,6 +73,34 @@ class GameActivity : BaseActivity() {
         super.onDestroy()
     }
 
+    /** When the screen left the front in the middle of a round (elapsedRealtime); 0 = it did not. */
+    private var pausedAt = 0L
+
+    /** The result card is on the screen: nothing of the round is running. */
+    private var roundOver = false
+
+    /**
+     * A call, a notification that was tapped, the screen going off: the round waits. Until 0.12.1
+     * the question's clock went on behind the other app and the question was counted as wrong.
+     */
+    override fun onPause() {
+        if (!roundOver) {
+            handler.removeCallbacksAndMessages(null)
+            pausedAt = SystemClock.elapsedRealtime()
+        }
+        super.onPause()
+    }
+
+    /** Back in front: the question that was on the screen starts again with its whole time (the board is lit again). */
+    override fun onResume() {
+        super.onResume()
+        if (pausedAt != 0L && !roundOver) {
+            startedAt += SystemClock.elapsedRealtime() - pausedAt
+            showNext()
+        }
+        pausedAt = 0L
+    }
+
     private fun start() {
         handler.removeCallbacksAndMessages(null)
         level = adultFamily?.let { AdultPlay.level(this, game) } ?: Games.state(this).level(game)
@@ -80,6 +108,7 @@ class GameActivity : BaseActivity() {
         if (game == Brain.MEMORY) boards = Brain.boards(level, random) else questions = Brain.round(game, level, random)
         index = 0
         correct = 0
+        roundOver = false
         startedAt = SystemClock.elapsedRealtime()
         bar.visibility = View.VISIBLE
         showNext()
@@ -350,6 +379,7 @@ class GameActivity : BaseActivity() {
         val seconds = ((SystemClock.elapsedRealtime() - startedAt) / 1000).toInt()
         bar.progress = total
         head.text = tr("{0}-daraja", level)
+        roundOver = true
         RoundEnd.show(this, stage, game, level, correct, total, seconds, adultFamily = adultFamily) { start() }
     }
 }

@@ -319,7 +319,7 @@ class RunActivity : BaseActivity() {
         val modes = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         fun mode(code: String, name: String): View {
             val picked = code == kind
-            return Ui.label(this, name, 16f, if (picked) R.color.on_brand else R.color.brand, weight = 700).apply {
+            return Ui.label(this, name, 16f, if (picked) R.color.on_brand else R.color.brand_text, weight = 700).apply {
                 gravity = Gravity.CENTER
                 minHeight = Ui.dp(this@RunActivity, 52)
                 background = Ui.rounded(this@RunActivity, if (picked) R.color.brand else R.color.brand_tint, 16)

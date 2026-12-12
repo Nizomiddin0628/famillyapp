@@ -183,7 +183,7 @@ class DayActivity : BaseActivity() {
             gravity = Gravity.CENTER_VERTICAL
             minimumHeight = Ui.dp(this@DayActivity, 52)
         }
-        row.addView(Ui.label(this, clockOf(workout.optString("started_at")), 14f, if (run) R.color.brand else R.color.text, weight = 700),
+        row.addView(Ui.label(this, clockOf(workout.optString("started_at")), 14f, if (run) R.color.brand_text else R.color.text, weight = 700),
             LinearLayout.LayoutParams(Ui.dp(this, 54), LinearLayout.LayoutParams.WRAP_CONTENT))
         val words = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL

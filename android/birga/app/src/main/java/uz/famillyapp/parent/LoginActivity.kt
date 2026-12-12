@@ -124,7 +124,7 @@ class LoginActivity : Screen() {
         phoneCard.addView(send)
         phoneCard.addView(Ui.gap(this, 8))
         // Chosen "Ota-onaniki" on the child's phone by mistake: to the child part.
-        phoneCard.addView(text(tr("Bu bolaning telefonimi? Bola sifatida ulash"), 14f, R.color.brand, 600).apply {
+        phoneCard.addView(text(tr("Bu bolaning telefonimi? Bola sifatida ulash"), 14f, R.color.brand_text, 600).apply {
             gravity = Gravity.CENTER
             minHeight = Ui.dp(this@LoginActivity, 44)
             Ui.tap(this, 12) { uz.famillyapp.Role.switchTo(this@LoginActivity, uz.famillyapp.Role.CHILD) }
@@ -139,7 +139,7 @@ class LoginActivity : Screen() {
         sentLine = text("", 14f, R.color.text_second)
         codeCard.addView(sentLine)
         codeCard.addView(Ui.gap(this, 4))
-        codeCard.addView(text(tr("Raqamni oʻzgartirish"), 14f, R.color.brand, 600).apply {
+        codeCard.addView(text(tr("Raqamni oʻzgartirish"), 14f, R.color.brand_text, 600).apply {
             minHeight = Ui.dp(this@LoginActivity, 40)
             gravity = Gravity.CENTER_VERTICAL
             Ui.tap(this, 8) { backToPhone() }
@@ -169,7 +169,7 @@ class LoginActivity : Screen() {
         enter = Ui.button(this, tr("Kirish")) { verify() }
         codeCard.addView(enter)
         codeCard.addView(Ui.gap(this, 8))
-        resend = text("", 15f, R.color.brand, 600).apply {
+        resend = text("", 15f, R.color.brand_text, 600).apply {
             gravity = Gravity.CENTER
             minHeight = Ui.dp(this@LoginActivity, 44)
             Ui.tap(this, 12) { requestCode() }
@@ -200,7 +200,7 @@ class LoginActivity : Screen() {
         nameCard.addView(Ui.gap(this, 16))
         save = Ui.button(this, tr("Davom etish")) { saveName() }
         nameCard.addView(save)
-        nameCard.addView(text(tr("Keyinroq"), 15f, R.color.brand, 600).apply {
+        nameCard.addView(text(tr("Keyinroq"), 15f, R.color.brand_text, 600).apply {
             gravity = Gravity.CENTER
             minHeight = Ui.dp(this@LoginActivity, 44)
             Ui.tap(this, 12) { home() }
@@ -341,7 +341,7 @@ class LoginActivity : Screen() {
             resend.isEnabled = false
         } else {
             resend.text = tr("Kodni qayta olish")
-            resend.setTextColor(getColor(R.color.brand))
+            resend.setTextColor(getColor(R.color.brand_text))
             resend.isEnabled = true
         }
     }

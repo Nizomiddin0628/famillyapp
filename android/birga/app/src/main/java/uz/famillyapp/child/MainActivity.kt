@@ -300,12 +300,12 @@ class MainActivity : BaseActivity() {
         nextRewardView = Ui.label(this, "", 15f)
         points.addView(nextRewardView)
         points.addView(Ui.gap(this, 6))
-        points.addView(Ui.label(this, tr("Sovgʻalarni koʻrish"), 14f, R.color.brand, weight = 600))
+        points.addView(Ui.label(this, tr("Sovgʻalarni koʻrish"), 14f, R.color.brand_text, weight = 600))
         page.addView(points)
         page.addView(Ui.gap(this, 12))
 
         // --- SOS ---
-        sosButton = Ui.label(this, tr("SOS"), 30f, R.color.on_brand, heading = true, weight = 800).apply {
+        sosButton = Ui.label(this, tr("SOS"), 30f, R.color.on_danger, heading = true, weight = 800).apply {
             gravity = Gravity.CENTER
             minHeight = Ui.dp(this@MainActivity, 72)
             background = Ui.rounded(this@MainActivity, R.color.danger, 16)
@@ -617,7 +617,7 @@ class MainActivity : BaseActivity() {
 
         val status: Pair<String, Int>? = when {
             sending -> tr("Yuborilmoqda…") to R.color.text_second
-            task.status == "pending" -> tr("Ota-onang tekshiryapti") to R.color.brand
+            task.status == "pending" -> tr("Ota-onang tekshiryapti") to R.color.brand_text
             task.status == "approved" -> tr("Tasdiqlandi: +{0} ball", task.pointsAwarded) to R.color.teal
             task.status == "rejected" && task.note.isNotEmpty() -> tr("Qaytarildi: {0}", task.note) to R.color.danger
             task.status == "rejected" -> tr("Qaytarildi. Yana bir bor bajarib koʻr.") to R.color.danger
