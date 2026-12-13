@@ -71,5 +71,26 @@ def data(zone: Zone) -> dict:
     }
 
 
+def changed(family_id) -> None:
+    """The family's places changed: every child's phone fetches them again (device/zones/) and
+    hands them to Android, which watches their edges (child/Fences.kt)."""
+    from django.db import transaction
+
+    from families.models import Child
+    from push import services as push
+
+    children = list(Child.objects.filter(family_id=family_id).values_list("pk", flat=True))
+    transaction.on_commit(lambda: [push.sync_child(child_id, "zones") for child_id in children])
+
+
+def for_phone(family_id) -> list:
+    """The places as a phone needs them to watch their edges: the centre, the radius, and how far
+    outside it "left" begins (the same margin as check(), so the phone wakes where the server decides)."""
+    return [
+        {"id": z.pk, "latitude": float(z.latitude), "longitude": float(z.longitude), "radius_m": z.radius_m, "exit_m": z.radius_m + MARGIN_M}
+        for z in Zone.objects.filter(family_id=family_id)
+    ]
+
+
 def of_family(family_id) -> list:
     return [data(z) for z in Zone.objects.filter(family_id=family_id).prefetch_related("presences__child")]

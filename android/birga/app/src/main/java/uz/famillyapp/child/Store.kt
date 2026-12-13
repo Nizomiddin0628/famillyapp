@@ -197,6 +197,8 @@ object Store {
     const val DIARY = "diary" // GET device/diary/: subjects, the week, homework and marks
     const val USAGE_WAITING = "usage_waiting"
     const val LAST_PLACE_AT = "last_place_at"
+    const val ZONES = "zones" // GET device/zones/: the family's places, watched by Android (Fences)
+    const val ZONES_AT = "zones_at" // when they were last handed to Android
     const val LAST_PLACE_TIME = "last_place_time"
     const val LAST_LOCATE = "last_locate" // the parent's last "Hozir yangilash" this phone answered
     const val CAPTURE = "capture" // the task a photo is being taken for, while the camera is open

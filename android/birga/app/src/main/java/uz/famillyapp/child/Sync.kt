@@ -42,6 +42,50 @@ object Sync {
             wordsNow(app)
             languagesNow(app)
             diaryNow(app)
+            zonesNow(app)
+        }
+    }
+
+    /** The family's places changed (a push): Android is given the new ones to watch. */
+    fun zones(context: Context) {
+        val app = context.applicationContext
+        worker.execute { zonesNow(app) }
+    }
+
+    /** Android watches the places again this often, in case it dropped them (location turned off and on). */
+    private const val ZONES_AGAIN_MS = 6 * 3_600_000L
+
+    private fun zonesNow(context: Context) {
+        val token = activeToken(context) ?: return
+        val reply = Api.call("GET", "device/zones/", token)
+        if (!seen(context, reply) || reply.status != 200) return
+        val text = reply.text.ifEmpty { "[]" }
+        val zones = try {
+            JSONArray(text)
+        } catch (e: Exception) {
+            return
+        }
+        Store.setString(context, Store.ZONES, text)
+        if (Fences.apply(context, zones)) Store.setLong(context, Store.ZONES_AT, System.currentTimeMillis())
+    }
+
+    /**
+     * Android says the phone crossed a place's edge (FenceReceiver): the place it gave and a fresh
+     * one go to the server now. [done] runs when that is over (the receiver may then end).
+     */
+    fun fenced(context: Context, location: Location?, done: () -> Unit) {
+        val app = context.applicationContext
+        worker.execute {
+            try {
+                if (Store.status(app) == Store.ACTIVE) {
+                    if (location != null) place(app, location)
+                    Places.current(app, 6_000)?.let { place(app, it) }
+                    Store.setLong(app, Store.LAST_PLACE_AT, System.currentTimeMillis())
+                    locationsNow(app)
+                }
+            } finally {
+                done()
+            }
         }
     }
 
@@ -364,6 +408,7 @@ object Sync {
         sosNow(context)
         locationsNow(context)
         usageNow(context)
+        if (now - Store.getLong(context, Store.ZONES_AT) >= ZONES_AGAIN_MS) zonesNow(context)
         uz.famillyapp.health.HealthSync.stepsNow(context, uz.famillyapp.health.HealthSync.CHILD)
         uz.famillyapp.health.HealthSync.flushNow(context, uz.famillyapp.health.HealthSync.CHILD)
     }
@@ -715,6 +760,7 @@ object Sync {
         Journal.add(context, "UNPAIRED", "the server no longer knows this phone")
         Store.clearPairing(context)
         Queues.clearAll(context)
+        Fences.clear(context)
         HeartbeatReceiver.cancel(context)
         CareReceiver.cancel(context)
         GuardService.stop(context)

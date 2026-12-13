@@ -295,6 +295,23 @@ class ZoneTests(PushTestCase):
         self.assertEqual(self.client.post(f"/api/v1/children/{self.child_id}/locate/").status_code, 202)
         self.assertTrue(self.at(0, minutes_ago=1).headers["X-Locate"].isdigit())
 
+    def test_the_phones_get_the_places_and_hear_when_they_change(self):
+        self.phone_token()
+        self.assertEqual(self.phone.get("/api/v1/device/zones/").data, [])
+        with self.captureOnCommitCallbacks(execute=True):
+            made = self.zone(radius=150).data
+        self.assertEqual([(m.token, m.data["what"]) for m in self.pushes("sync")], [("child-token", "zones")])
+        [zone] = self.phone.get("/api/v1/device/zones/").data
+        self.assertEqual((str(zone["id"]), zone["radius_m"], zone["exit_m"]), (str(made["id"]), 150, 210))
+        self.assertAlmostEqual(zone["latitude"], HOME[0], places=6)
+        url = f"/api/v1/families/{self.family_id}/zones/{made['id']}/"
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.patch(url, {"name": "Uyimiz"}, format="json")  # a name: nothing for the phone
+            self.client.patch(url, {"radius_m": 300}, format="json")
+            self.client.delete(url)
+        self.assertEqual(len(self.pushes("sync")), 3)
+        self.assertEqual(self.phone.get("/api/v1/device/zones/").data, [])
+
     def test_a_rough_or_late_location_sends_no_news(self):
         self.register_token()
         self.zone()

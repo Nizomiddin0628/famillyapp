@@ -162,6 +162,7 @@ python manage.py test
 | `POST device/locations/` | Bola ilovasi | Joylashuvlar (bir yuborishda 100 tagacha). Qayta yuborish xavfsiz: bir telefonning bir vaqtdagi nuqtasi bir marta saqlanadi |
 | `POST device/sos/` | Bola ilovasi | SOS tugmasi: hamma kattalarga shoshilinch xabar |
 | `POST device/pickup/` | Bola ilovasi | "Meni olib keting": hamma kattalarga joylashuv bilan push (tinch vaqtda ham); bir daqiqa ichida qayta bosilsa, bitta xabar |
+| `GET device/zones/` | Bola ilovasi | Oilaning zonalari (markaz, `radius_m`, `exit_m`): telefon ularni Android'ga (Google geofencing) beradi, chegaradan o'tganda joyini darhol yuboradi. Zona o'zgarsa, bola telefonlariga `sync` (`zones`) push boradi |
 | `PUT device/steps/` | Bola ilovasi | Bugungi (yoki 7 kun ichidagi) qadamlar jami. Faqat oshadi |
 | `POST device/workouts/` | Bola ilovasi | Yurish (`walk`, 0.9.1), yugurish (`run`) yoki mashq (13 tur, `tasks.models.Exercise`) (`client_id` bilan, qayta yuborish xavfsiz). `task` bilan: maqsadga yetgan mashq vazifani topshiradi; `task_problem` nima uchun topshirilmaganini aytadi. Yurish va yugurishda `route`: `[[kenglik, uzunlik, boshidan soniya], ...]`, 6000 nuqtagacha (0.9). Javobda `kcal` |
 | `GET device/health/days/` | Bola ilovasi | Kunlar tarixi: `?days=` 1–366 (standart 30), eskisi birinchi; har kun qadam, `walk_m`, `walk_gps_m` (0.9.1), `run_m`, `kcal`, yurish, yugurish va mashqlar soni; `weight_kg`, `height_cm`, `body_known` |

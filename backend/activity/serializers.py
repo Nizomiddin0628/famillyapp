@@ -138,3 +138,11 @@ class ZoneSerializer(serializers.Serializer):
         if not value:
             raise serializers.ValidationError("Give the place a name.")
         return value
+
+
+class DeviceZoneSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    latitude = serializers.FloatField()
+    longitude = serializers.FloatField()
+    radius_m = serializers.IntegerField()
+    exit_m = serializers.IntegerField(help_text="The phone wakes when it goes farther than this from the centre.")

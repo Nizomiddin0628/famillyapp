@@ -30,6 +30,7 @@ from .serializers import (
     SosSerializer,
     UsageUploadSerializer,
     ZoneSerializer,
+    DeviceZoneSerializer,
 )
 
 
@@ -293,6 +294,7 @@ class FamilyZonesView(APIView):
                 limit="zones", allowed=allowed, plan=billing.current_plan(family_id).code,
             )
         zone = Zone.objects.create(family_id=family_id, created_by=request.user, **serializer.validated_data)
+        zones.changed(family_id)
         return Response(ZoneSerializer(zones.data(zone)).data, status=status.HTTP_201_CREATED)
 
 
@@ -316,9 +318,20 @@ class FamilyZoneView(APIView):
         zone.save()
         if moved:
             zone.presences.all().delete()  # another circle: nobody "left" the old one
+            zones.changed(family_id)
         return Response(ZoneSerializer(zones.data(zone)).data)
 
     @extend_schema(responses={204: None}, tags=["location"])
     def delete(self, request, family_id, zone_id):
         self.zone(request, family_id, zone_id).delete()
+        zones.changed(family_id)
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class DeviceZonesView(DeviceView):
+    @extend_schema(responses=DeviceZoneSerializer(many=True), tags=["device"])
+    def get(self, request):
+        """The family's places, for the phone to have Android watch their edges: on coming in or
+        going out the phone sends its place at once (device/locations/), and the server says who came or left."""
+        device: Device = request.auth
+        return Response(DeviceZoneSerializer(zones.for_phone(device.child.family_id), many=True).data)

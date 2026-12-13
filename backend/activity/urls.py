@@ -10,6 +10,7 @@ from .views import (
     DevicePickupView,
     DeviceSosView,
     DeviceUsageView,
+    DeviceZonesView,
     FamilyAlertListView,
     FamilyAlertSeenView,
     FamilyZonesView,
@@ -31,5 +32,6 @@ urlpatterns = [
     path("device/locations/", DeviceLocationView.as_view(), name="device-locations"),
     path("device/sos/", DeviceSosView.as_view(), name="device-sos"),
     path("device/pickup/", DevicePickupView.as_view(), name="device-pickup"),
+    path("device/zones/", DeviceZonesView.as_view(), name="device-zones"),
     path("device/alerts/", DeviceAlertView.as_view(), name="device-alerts"),
 ]
