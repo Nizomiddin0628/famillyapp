@@ -143,7 +143,6 @@ Topshirilgan vazifalar: {0}	Сданные задания: {0}
 Vaqt tugashi yoki qulf boʻyicha bloklash: {0} marta	Блокировок по времени или замку: {0} {0|раз|раза|раз}
 Vazifalar uchun qoʻshimcha: +{0} daqiqa	Дополнительно за задания: +{0} мин
 Xatolar: {0} (jurnalda ERROR qatorlari)	Ошибки: {0} (строки ERROR в журнале)
-Xavf boʻlsa yoki yordam kerak boʻlsa bos	Нажми, если опасно или нужна помощь
 Xizmat qayta ishga tushgan: {0} marta	Служба перезапускалась: {0} {0|раз|раза|раз}
 Xizmat toʻxtab qolgan vaqt: yoʻq	Служба не останавливалась
 Xizmat toʻxtab qolgan vaqtlar:	Когда служба останавливалась:
@@ -813,7 +812,6 @@ Android	Android
 Bajarilmagan	Не выполнено
 Ball va sovgʻalar · {0} ball	Баллы и подарки · {0} балл.
 Bola telefoni javob bermadi: u oʻchgan, internetsiz yoki joylashuv oʻchirilgan boʻlishi mumkin. Keyinroq yana urinib koʻring.	Телефон ребёнка не ответил: возможно, он выключен, без интернета или с выключенным местоположением. Попробуйте позже.
-Bola telefonida joylashuvga ruxsat berilsa, har 10 daqiqada keladi.	Если на телефоне ребёнка разрешено местоположение, оно приходит каждые 10 минут.
 Bola telefonida kod yozilgan. Tasdiqlamaguningizcha u oila haqida hech narsa koʻrmaydi.	На телефоне ребёнка введён код. Пока вы не подтвердите, он ничего не видит о семье.
 Bola telefoniga Birga ilovasini oʻrnating, «Bolaniki»ni tanlang va shu yerda kod oling.	Установите Birga на телефон ребёнка, выберите «Ребёнка» и получите код здесь.
 Bolani oʻchirish	Удалить ребёнка
@@ -1070,7 +1068,6 @@ Yangi kod olish	Получить новый код
 {0} ulanmoqchi	{0} хочет подключиться
 Bepul	Бесплатно
 Faqat oxirgi joylashuv	Только последнее местоположение
-Geozona: bola maktabga yetib borganda xabar	Геозона: уведомление, когда ребёнок дошёл до школы
 Har bir ilovaga alohida limit	Отдельный лимит для каждого приложения
 Hozirgi tarif	Текущий тариф
 Kun davomidagi yoʻl: {0} kun saqlanadi	Путь за день: хранится {0} {0|день|дня|дней}
@@ -1364,8 +1361,6 @@ Masalan, Ingliz tili	Например, Английский
 Birga: saytlar va videolar	Birga: сайты и видео
 Dars vaqti: {0}, {1} gacha	Время урока: {0}, до {1}
 barcha darslar	все уроки
-Ilovalar: limit, yopiq, doim ochiq	Приложения: лимит, закрыто, всегда открыто
-Saytlar, YouTube va dars vaqti	Сайты, YouTube и время урока
 Saytlar, YouTube va dars	Сайты, YouTube и уроки
 {0} telefonida nima ochilishini shu yerda tanlaysiz.	Здесь вы выбираете, что открывается на телефоне {0}.
 Dars vaqti	Время урока
@@ -1963,3 +1958,50 @@ Yangi eʼlon	Новое объявление
 Yoʻq: {0}	Нет: {0}
 Yuborilganlar	Отправленные
 oʻqituvchidan: {0}	от учителя: {0}
+
+# Xavfsiz zonalar, «Meni olib keting», the regrouped home screens (2026-12-13)
+«Meni olib keting» deb soʻradi	Просьба: «Заберите меня»
+{0}: yetib keldi	{0}: уже здесь
+{0}: chiqib ketdi	{0}: выход из зоны
+Saytlar va YouTube	Сайты и YouTube
+Xavfsiz zonalar	Безопасные зоны
+Bola telefonida joylashuvga «har doim» ruxsati berilsa, yoʻlda taxminan har daqiqada, bir joyda turganda har 10 daqiqada keladi.	Если на телефоне ребёнка геолокация разрешена «всегда», место приходит примерно раз в минуту в пути и раз в 10 минут на одном месте.
+Bola yoʻlda boʻlsa, joyi taxminan har daqiqada keladi va bu sahifa oʻzi yangilanadi.	Когда ребёнок в пути, место приходит примерно раз в минуту, и эта страница обновляется сама.
+Nazorat	Контроль
+Ruxsat etilgan saytlar, videolar va dars vaqti	Разрешённые сайты, видео и время уроков
+Uyga yoki maktabga yetganda xabar	Сообщение, когда ребёнок дома или в школе
+Vazifa va ragʻbat	Задания и поощрения
+Kunning oʻyinini oʻzingiz ham oʻynang: bitta reyting	Сыграйте в игру дня сами: общий рейтинг
+Oʻqish va oʻyin	Учёба и игры
+Soʻz roʻyxatlari va natijalar	Списки слов и результаты
+Ingliz va rus tili darslari	Уроки английского и русского
+Natijalar, ball va kunning oʻyini	Результаты, баллы и игра дня
+Sogʻliq, bogʻcha va maslahat	Здоровье, садик и советы
+Dori vaqti, shifokor va emlash kunlari	Время лекарств, врач и прививки
+Tarifingizda {0} ta zona. Koʻproq zona uchun Oila Premium kerak.	В вашем тарифе зон: {0}. Для большего числа нужен «Семейный Премиум».
+{0} m	{0} м
+Uy, maktab, toʻgarak: bola shu joyga yetib kelganda yoki undan chiqqanda sizga xabar keladi.	Дом, школа, кружок: вам приходит сообщение, когда ребёнок на месте и когда уходит оттуда.
+Hali zona yoʻq	Зон пока нет
+Bola uyda yoki maktabda turganida «Zona qoʻshish»ni bosing: zona uning oʻsha paytdagi joyida yaratiladi.	Нажмите «Добавить зону», когда ребёнок дома или в школе: зона создаётся там, где ребёнок находится в этот момент.
+Zona qoʻshish	Добавить зону
+Bepul tarifda 2 ta zona. Koʻproq zona Oila Premium tarifida.	В бесплатном тарифе 2 зоны. Больше зон в тарифе «Семейный Премиум».
+Hozir bu yerda hech kim yoʻq	Сейчас здесь никого нет
+Hozir shu yerda: {0}	Сейчас здесь: {0}
+Kattaligi: markazdan {0}	Размер: {0} от центра
+Zona kattaligi (markazdan)	Размер зоны (от центра)
+Zona bolaning turgan joyida yaratiladi, lekin hali hech bir bolaning joylashuvi kelmagan.	Зона создаётся там, где находится ребёнок, но пока ни от одного ребёнка место не пришло.
+{0} turgan joy ({1})	Где сейчас {0} ({1})
+Zona qayerda boʻlsin?	Где сделать зону?
+Bu joyning nomi	Название места
+Masalan: Uy, Maktab, Toʻgarak	Например: Дом, Школа, Кружок
+Zona qoʻshildi. Bola kelganda va ketganda xabar olasiz.	Зона добавлена. Вы получите сообщение, когда ребёнок придёт и уйдёт.
+Kattaligini oʻzgartirish	Изменить размер
+«{0}» zonasi oʻchirilsinmi? U haqda xabar kelmay qoladi.	Удалить зону «{0}»? Сообщения о ней больше не придут.
+SOS: xavf boʻlsa yoki yordam kerak boʻlsa bos	SOS: нажми, если опасно или нужна помощь
+Meni olib keting	Заберите меня
+Xavf boʻlsa SOS ni bos. Olib ketishlari kerak boʻlsa, ikkinchisini.	Если опасно, нажми SOS. Если нужно, чтобы тебя забрали, вторую кнопку.
+Ota-onangga «meni olib keting» degan xabar boradi. Joylashuvga ruxsat bergan boʻlsang, qayerdaliging ham.	Родителям уйдёт сообщение «заберите меня». Если геолокация разрешена, то и место, где ты сейчас.
+Xabar ketdi. Ota-onang qayerdaligingni koʻradi. Shu yerda kut.	Сообщение ушло. Родители видят, где ты. Жди на этом месте.
+Xabar yuborilmadi: internet yoʻq. Ota-onangga qoʻngʻiroq qil.	Сообщение не ушло: нет интернета. Позвони родителям.
+Xavfsiz zonalar: 20 tagacha joy	Безопасные зоны: до 20 мест
+Xavfsiz zonalar: 2 ta joy (uy va maktab)	Безопасные зоны: 2 места (дом и школа)

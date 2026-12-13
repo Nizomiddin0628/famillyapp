@@ -55,10 +55,12 @@ class ChildActivity : Screen() {
         super.onResume()
         maps.resume()
         load()
+        waiter.postDelayed(watchPlace, 15_000L)
     }
 
     override fun onPause() {
         waiter.removeCallbacks(checkPlace)
+        waiter.removeCallbacks(watchPlace)
         maps.pause()
         super.onPause()
     }
@@ -82,6 +84,43 @@ class ChildActivity : Screen() {
     private var askedOver = ""
     private var placeStatus: android.widget.TextView? = null
     private val checkPlace = Runnable { pollPlace() }
+
+    /** The time of the place on the card: a newer one on the server draws the page again. */
+    private var placeShownAt = ""
+
+    /**
+     * While this page is open the child's place is asked for every 15 seconds: a child on the way
+     * sends one about every minute, and the parent sees the dot move without pressing anything.
+     */
+    private val watchPlace = object : Runnable {
+        override fun run() {
+            if (askedAt == 0L && drawn) {
+                work({ Api.call(this@ChildActivity, "GET", "children/$child/location/") }) { reply ->
+                    val at = reply.obj?.optJSONObject("location")?.optString("recorded_at").orEmpty()
+                    if (reply.ok && at.isNotEmpty() && at != placeShownAt) load()
+                }
+            }
+            waiter.postDelayed(this, 15_000L)
+        }
+    }
+
+    /** One of this child's parts: an icon and a name, two in a row under the phones. */
+    private fun partTile(icon: Int, tint: Int, name: String, onTap: () -> Unit): android.view.View {
+        val row = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = Ui.dp(this@ChildActivity, 60)
+            background = Ui.rounded(this@ChildActivity, R.color.card, 16)
+            setPadding(Ui.dp(this@ChildActivity, 12), Ui.dp(this@ChildActivity, 8), Ui.dp(this@ChildActivity, 10), Ui.dp(this@ChildActivity, 8))
+            contentDescription = name
+        }
+        row.addView(iconBox(icon, tint, 36))
+        row.addView(text(name, 14f, weight = 600), android.widget.LinearLayout.LayoutParams(0, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+            leftMargin = Ui.dp(this@ChildActivity, 10)
+        })
+        Ui.tap(row, 16) { onTap() }
+        return row
+    }
 
     private fun locateNow(shownAt: String) {
         if (askedAt != 0L) return
@@ -361,6 +400,30 @@ class ChildActivity : Screen() {
         }
         gap(2)
 
+        // --- This child's parts: all of them, two in a row, before the long cards. Until 0.12.1 they
+        // were eight look-alike buttons at the very bottom of this page. ---
+        val role = "parent" to if (parent) "1" else "0"
+        fun part(screen: Class<*>) = open(screen, "child" to child, "name" to name, role)
+        val parts = listOf(
+            partTile(R.drawable.ic_gift, R.color.saffron_tint, tr("Ball va sovgʻalar · {0} ball", info.optInt("points_balance"))) { part(RewardsActivity::class.java) },
+            partTile(R.drawable.ic_apps, R.color.brand_tint, tr("Ilovalar")) { part(AppsActivity::class.java) },
+            partTile(R.drawable.ic_globe, R.color.teal_tint, tr("Saytlar va YouTube")) { part(InternetActivity::class.java) },
+            partTile(R.drawable.ic_shield, R.color.teal_tint, tr("Xavfsiz zonalar")) {
+                open(ZonesActivity::class.java, "family" to family, role, "plan" to intent.getStringExtra("plan").orEmpty())
+            },
+            partTile(R.drawable.ic_pill, R.color.rose_tint, tr("Dori va shifokor")) { part(CareActivity::class.java) },
+            partTile(R.drawable.ic_school, R.color.violet_tint, tr("Bogʻcha va maktab")) { part(uz.famillyapp.kinder.KinderActivity::class.java) },
+            partTile(R.drawable.ic_doc, R.color.teal_tint, tr("Kundalik")) { part(DiaryReportActivity::class.java) },
+            partTile(R.drawable.ic_book, R.color.brand_tint, tr("Soʻz yodlash")) { part(WordsReportActivity::class.java) },
+            partTile(R.drawable.ic_language, R.color.violet_tint, tr("Tillar")) { part(LanguagesReportActivity::class.java) },
+            partTile(R.drawable.ic_puzzle, R.color.violet_tint, tr("Aql oʻyinlari")) { part(GamesReportActivity::class.java) },
+        )
+        for (pair in parts.chunked(2)) {
+            page.addView(Ui.pair(this, pair[0], pair.getOrNull(1), 10))
+            gap(10)
+        }
+        gap(4)
+
         // --- Screen time, limit and lock ---
         val rule = view.rule
         val usage = view.usage
@@ -460,7 +523,7 @@ class ChildActivity : Screen() {
         if (location == null) {
             maps.destroy()
             place.addView(text(tr("Joylashuv hali kelmagan"), 16f, weight = 700))
-            place.addView(text(tr("Bola telefonida joylashuvga ruxsat berilsa, har 10 daqiqada keladi."), 14f, R.color.text_second))
+            place.addView(text(tr("Bola telefonida joylashuvga «har doim» ruxsati berilsa, yoʻlda taxminan har daqiqada, bir joyda turganda har 10 daqiqada keladi."), 14f, R.color.text_second))
         } else {
             val lat = location.optDouble("latitude")
             val lon = location.optDouble("longitude")
@@ -488,6 +551,7 @@ class ChildActivity : Screen() {
         }
         place.addView(Ui.gap(this, 8))
         val shownAt = location?.optString("recorded_at").orEmpty()
+        placeShownAt = shownAt
         place.addView(Ui.button(this, tr("Hozir yangilash"), primary = false) { locateNow(shownAt) })
         placeStatus = text(if (askedAt != 0L) tr("Soʻraldi. Bola telefonining javobi kutilmoqda…") else "", 13f, R.color.text_second)
         place.addView(placeStatus)
@@ -495,12 +559,9 @@ class ChildActivity : Screen() {
         place.addView(Ui.button(this, tr("Kun davomidagi yoʻl"), primary = false) {
             open(RouteActivity::class.java, "child" to child, "name" to name, "family" to family)
         })
+        place.addView(Ui.gap(this, 8))
+        place.addView(text(tr("Bola yoʻlda boʻlsa, joyi taxminan har daqiqada keladi va bu sahifa oʻzi yangilanadi."), 13f, R.color.text_second))
         page.addView(place)
-        gap(12)
-        // Bogʻcha va maktab (0.12): the teacher's notes and answers have their own screen.
-        page.addView(line(R.drawable.ic_school, R.color.violet_tint, tr("Bogʻcha va maktab"), tr("Tarbiyachiga yozish: ovqat, dori, kim olib ketadi"), last = true) {
-            open(uz.famillyapp.kinder.KinderActivity::class.java, "child" to child, "name" to name, "parent" to if (parent) "1" else "0")
-        }.let { row -> Ui.card(this).apply { addView(row) } })
         gap(12)
         if (show == "place") {
             show = ""
@@ -533,42 +594,9 @@ class ChildActivity : Screen() {
             gap(8)
         }
         gap(4)
-        val role = "parent" to if (parent) "1" else "0"
         if (parent) {
             page.addView(Ui.button(this, tr("Vazifa berish")) { open(TaskActivity::class.java, "child" to child, "family" to family, "name" to name) })
-            gap(10)
         }
-        page.addView(Ui.button(this, tr("Ball va sovgʻalar · {0} ball", info.optInt("points_balance")), primary = false) {
-            open(RewardsActivity::class.java, "child" to child, "name" to name, role)
-        })
-        gap(10)
-        page.addView(Ui.button(this, tr("Ilovalar: limit, yopiq, doim ochiq"), primary = false) {
-            open(AppsActivity::class.java, "child" to child, "name" to name, role)
-        })
-        gap(10)
-        page.addView(Ui.button(this, tr("Saytlar, YouTube va dars vaqti"), primary = false) {
-            open(InternetActivity::class.java, "child" to child, "name" to name, role)
-        })
-        gap(10)
-        page.addView(Ui.button(this, tr("Dori, shifokor va emlash"), primary = false) {
-            open(CareActivity::class.java, "child" to child, "name" to name, role)
-        })
-        gap(10)
-        page.addView(Ui.button(this, tr("Aql oʻyinlari"), primary = false) {
-            open(GamesReportActivity::class.java, "child" to child, "name" to name, role)
-        })
-        gap(10)
-        page.addView(Ui.button(this, tr("Soʻz yodlash"), primary = false) {
-            open(WordsReportActivity::class.java, "child" to child, "name" to name, role)
-        })
-        gap(10)
-        page.addView(Ui.button(this, tr("Tillar"), primary = false) {
-            open(LanguagesReportActivity::class.java, "child" to child, "name" to name, role)
-        })
-        gap(10)
-        page.addView(Ui.button(this, tr("Kundalik"), primary = false) {
-            open(DiaryReportActivity::class.java, "child" to child, "name" to name, role)
-        })
         if (!parent) return
         gap(20)
         page.addView(text(tr("Bolani oʻchirish"), 15f, R.color.danger, 600).apply {

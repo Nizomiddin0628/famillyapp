@@ -115,3 +115,26 @@ class AlertPageSerializer(serializers.Serializer):
     unseen_count = serializers.IntegerField()
     alerts = AlertSerializer(many=True)
     next_before = serializers.UUIDField(allow_null=True, help_text="Pass as ?before= for older alerts; null = no more.")
+
+
+class ZoneChildSerializer(serializers.Serializer):
+    child = serializers.UUIDField()
+    name = serializers.CharField()
+    since = serializers.DateTimeField()
+
+
+class ZoneSerializer(serializers.Serializer):
+    """A place of the family as a circle on the map, with the children who are there now."""
+
+    id = serializers.UUIDField(read_only=True)
+    name = serializers.CharField(max_length=60)
+    latitude = CoordinateField(min_value=-90, max_value=90)
+    longitude = CoordinateField(min_value=-180, max_value=180)
+    radius_m = serializers.IntegerField(min_value=50, max_value=5000, required=False, help_text="50 to 5000; 200 when left out.")
+    children = ZoneChildSerializer(many=True, read_only=True)
+
+    def validate_name(self, value):
+        value = " ".join(value.split())
+        if not value:
+            raise serializers.ValidationError("Give the place a name.")
+        return value

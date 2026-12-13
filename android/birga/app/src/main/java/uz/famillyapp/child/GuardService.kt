@@ -193,6 +193,7 @@ class GuardService : Service() {
     private val alive = object : Runnable {
         override fun run() {
             Journal.add(this@GuardService, "ALIVE", "session=$session")
+            mainHandler.post { watchMoves() } // location may have been allowed since the start
             workHandler.postDelayed(this, Config.ALIVE_MS)
         }
     }
@@ -237,6 +238,8 @@ class GuardService : Service() {
             workHandler.post(look)
             HeartbeatReceiver.schedule(this)
             Sync.all(this)
+            // The child's place while they are on the way (no-op until location is allowed "all the time").
+            mainHandler.post { watchMoves() }
         }
         return START_STICKY
     }
@@ -246,8 +249,17 @@ class GuardService : Service() {
         super.onTaskRemoved(rootIntent)
     }
 
+    /** The phone's place whenever it has moved (Places.Watch); started again when the permission comes later. */
+    private val moves by lazy { Places.Watch(this) { Sync.moved(this, it) } }
+
+    private fun watchMoves() {
+        if (!isRunning || moves.running) return
+        if (moves.start()) Journal.add(this, "PLACE", "watching moves")
+    }
+
     override fun onDestroy() {
         isRunning = false
+        moves.stop()
         if (started) Journal.add(this, "STOP", "session=$session")
         workHandler.removeCallbacksAndMessages(null)
         workHandler.post { counter.save() }

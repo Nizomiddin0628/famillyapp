@@ -146,6 +146,7 @@ python manage.py test
 | `GET children/{id}/location/` | Ota-ona ilovasi | Oxirgi joylashuv |
 | `GET children/{id}/locations/` | Ota-ona ilovasi | Kunlik yo'l (Premium) |
 | `POST children/{id}/locate/` | Ota-ona ilovasi | "Hozir yangilash": telefon darhol joylashuv yuboradi (push bilan). 0.9.1: push yetmasa ham, 3 daqiqa davomida telefonning `device/rules/` (har 2 daqiqa) va `device/heartbeat/` javoblarida `X-Locate` sarlavhasi bo'ladi; telefon har so'rovga bir marta javob beradi |
+| `GET, POST families/{id}/zones/`, `PATCH, DELETE families/{id}/zones/{zid}/` | Ota-ona ilovasi | Xavfsiz zonalar: oilaning joylari (nom, markaz, radius 50–5000 m) va hozir kim o'sha yerda. Yaratish va o'zgartirish faqat ota-onaga. Bepul tarifda 2 ta, Premium'da 20 ta (`403 plan_limit`, `limit: zones`). Bola zonaga kirsa yoki chiqsa, kattalarga `zone_enter` / `zone_exit` ogohlantirishi va push boradi (chetda turgan bola uchun 60 m zaxira, 300 m dan yomon aniqlik hisobga olinmaydi, 20 daqiqadan eski joy push bermaydi) |
 | `GET families/{id}/alerts/` | Ota-ona ilovasi | SOS, jim telefon, himoya ogohlantirishlari (`?unseen=true`) |
 | `POST families/{id}/alerts/seen/` | Ota-ona ilovasi | Hammasini ko'rildi deb belgilash |
 | `POST pair/` | Bola ilovasi | Kod bilan ulanadi, token oladi va tasdiq kutadi |
@@ -160,6 +161,7 @@ python manage.py test
 | `PUT device/usage/` | Bola ilovasi | Kunlik foydalanish vaqti (7 kun orqagacha) |
 | `POST device/locations/` | Bola ilovasi | Joylashuvlar (bir yuborishda 100 tagacha). Qayta yuborish xavfsiz: bir telefonning bir vaqtdagi nuqtasi bir marta saqlanadi |
 | `POST device/sos/` | Bola ilovasi | SOS tugmasi: hamma kattalarga shoshilinch xabar |
+| `POST device/pickup/` | Bola ilovasi | "Meni olib keting": hamma kattalarga joylashuv bilan push (tinch vaqtda ham); bir daqiqa ichida qayta bosilsa, bitta xabar |
 | `PUT device/steps/` | Bola ilovasi | Bugungi (yoki 7 kun ichidagi) qadamlar jami. Faqat oshadi |
 | `POST device/workouts/` | Bola ilovasi | Yurish (`walk`, 0.9.1), yugurish (`run`) yoki mashq (13 tur, `tasks.models.Exercise`) (`client_id` bilan, qayta yuborish xavfsiz). `task` bilan: maqsadga yetgan mashq vazifani topshiradi; `task_problem` nima uchun topshirilmaganini aytadi. Yurish va yugurishda `route`: `[[kenglik, uzunlik, boshidan soniya], ...]`, 6000 nuqtagacha (0.9). Javobda `kcal` |
 | `GET device/health/days/` | Bola ilovasi | Kunlar tarixi: `?days=` 1–366 (standart 30), eskisi birinchi; har kun qadam, `walk_m`, `walk_gps_m` (0.9.1), `run_m`, `kcal`, yurish, yugurish va mashqlar soni; `weight_kg`, `height_cm`, `body_known` |

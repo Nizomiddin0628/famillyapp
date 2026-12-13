@@ -76,7 +76,7 @@ def _quiet_now(family_id) -> bool:
 
 def _wanted(user, kind: str, quiet) -> bool:
     """Does this adult want a push of this kind now? [quiet] is asked only when someone uses quiet hours."""
-    if kind == "sos":
+    if kind in ("sos", "pickup"):  # a child asking for help or for a lift is never held back
         return True
     switch = SWITCHES.get(kind)
     if switch and not getattr(user, switch):
@@ -161,7 +161,7 @@ def notify_parents(family_id, kind: str, params: dict, *, roles=PARENTS, data=No
                 data={"kind": kind, "family": str(family_id), **(data or {})},
                 title=title,
                 body=body,
-                high_priority=kind == "sos",
+                high_priority=kind in ("sos", "pickup"),
                 channel=CHANNELS.get(kind, "alerts"),
             )
         )

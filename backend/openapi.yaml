@@ -1856,6 +1856,24 @@ paths:
               schema:
                 $ref: '#/components/schemas/PhotoKey'
           description: ''
+  /api/v1/device/pickup/:
+    post:
+      operationId: v1_device_pickup_create
+      description: |-
+        "Meni olib keting": the child asks to be picked up. Every adult of the family gets a push
+        with the child's place; not an alarm like the SOS, but it comes through quiet hours too.
+      tags:
+      - device
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SosRequest'
+      security:
+      - deviceToken: []
+      responses:
+        '201':
+          description: No response body
   /api/v1/device/rewards/:
     get:
       operationId: v1_device_rewards_retrieve
@@ -2782,6 +2800,115 @@ paths:
               schema:
                 $ref: '#/components/schemas/Week'
           description: ''
+  /api/v1/families/{family_id}/zones/:
+    get:
+      operationId: v1_families_zones_list
+      description: 'Xavfsiz zonalar: the family''s places, each with the children
+        who are there now.'
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - location
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Zone'
+          description: ''
+    post:
+      operationId: v1_families_zones_create
+      description: A new place. Parents only. The free plan keeps two (home and school);
+        more is 403 plan_limit.
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - location
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ZoneRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Zone'
+          description: ''
+  /api/v1/families/{family_id}/zones/{zone_id}/:
+    patch:
+      operationId: v1_families_zones_partial_update
+      description: Another name, centre or radius. Who is inside is worked out again
+        from the next locations.
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: zone_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - location
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedZoneRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Zone'
+          description: ''
+    delete:
+      operationId: v1_families_zones_destroy
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: zone_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - location
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/invites/{invite_id}/:
     delete:
       operationId: v1_invites_destroy
@@ -7978,6 +8105,30 @@ components:
             type: string
             format: uuid
           description: Birga's lists the child learns.
+    PatchedZoneRequest:
+      type: object
+      description: A place of the family as a circle on the map, with the children
+        who are there now.
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        latitude:
+          type: number
+          format: double
+          maximum: 90
+          minimum: -90
+        longitude:
+          type: number
+          format: double
+          maximum: 180
+          minimum: -180
+        radius_m:
+          type: integer
+          maximum: 5000
+          minimum: 50
+          description: 50 to 5000; 200 when left out.
     Person:
       type: object
       properties:
@@ -9750,6 +9901,103 @@ components:
       - date
       - kind
       - started_at
+    Zone:
+      type: object
+      description: A place of the family as a circle on the map, with the children
+        who are there now.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 60
+        latitude:
+          type: number
+          format: double
+          maximum: 90
+          minimum: -90
+        longitude:
+          type: number
+          format: double
+          maximum: 180
+          minimum: -180
+        radius_m:
+          type: integer
+          maximum: 5000
+          minimum: 50
+          description: 50 to 5000; 200 when left out.
+        children:
+          type: array
+          items:
+            $ref: '#/components/schemas/ZoneChild'
+          readOnly: true
+      required:
+      - children
+      - id
+      - latitude
+      - longitude
+      - name
+    ZoneChild:
+      type: object
+      properties:
+        child:
+          type: string
+          format: uuid
+        name:
+          type: string
+        since:
+          type: string
+          format: date-time
+      required:
+      - child
+      - name
+      - since
+    ZoneChildRequest:
+      type: object
+      properties:
+        child:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+        since:
+          type: string
+          format: date-time
+      required:
+      - child
+      - name
+      - since
+    ZoneRequest:
+      type: object
+      description: A place of the family as a circle on the map, with the children
+        who are there now.
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        latitude:
+          type: number
+          format: double
+          maximum: 90
+          minimum: -90
+        longitude:
+          type: number
+          format: double
+          maximum: 180
+          minimum: -180
+        radius_m:
+          type: integer
+          maximum: 5000
+          minimum: 50
+          description: 50 to 5000; 200 when left out.
+      required:
+      - latitude
+      - longitude
+      - name
   securitySchemes:
     deviceToken:
       type: apiKey

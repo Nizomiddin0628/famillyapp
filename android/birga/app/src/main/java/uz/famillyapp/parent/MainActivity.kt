@@ -399,43 +399,67 @@ class MainActivity : Screen() {
             ChildActivity::class.java,
             "child" to child.optString("id"), "family" to family, role, "phones" to phones, "plan" to plan, "show" to show,
         )
-        val tiles = ArrayList<View>()
+        // A part that belongs to one child: with one child straight to it, with more the question "which one?".
+        fun forChild(screen: Class<*>) = pickChild(children) { open(screen, "child" to it.optString("id"), "name" to it.optString("name"), role) }
+        // Two in a row, both as tall as the taller one.
+        fun grid(tiles: List<View>) {
+            for (pair in tiles.chunked(2)) {
+                page.addView(Ui.pair(this, pair[0], pair.getOrNull(1), 10))
+                gap(10)
+            }
+        }
+
+        // Every part of the app, one tap from the home screen, in four groups. Until 0.12.1 the
+        // newer ones (sites, medicine, games, words, languages, the diary) were eight buttons at the
+        // very bottom of a child's page, and the family game four screens deep.
+        groupTitle(tr("Nazorat"))
+        grid(listOf(
+            tile(tr("Ekran vaqti"), tr("Kunlik limit va qulf"), R.drawable.ic_time) { pickChild(children) { childPage(it, "time") } },
+            tile(tr("Ilovalar"), tr("Yopish yoki doim ochiq qoldirish"), R.drawable.ic_apps) { forChild(AppsActivity::class.java) },
+            tile(tr("Saytlar va YouTube"), tr("Ruxsat etilgan saytlar, videolar va dars vaqti"), R.drawable.ic_globe) { forChild(InternetActivity::class.java) },
+            tile(tr("Joylashuv"), tr("Hozir qayerda, kun davomidagi yoʻl"), R.drawable.ic_place) { pickChild(children) { childPage(it, "place") } },
+            tile(tr("Xavfsiz zonalar"), tr("Uyga yoki maktabga yetganda xabar"), R.drawable.ic_shield) {
+                open(ZonesActivity::class.java, "family" to family, role, "plan" to plan)
+            },
+        ))
+
+        groupTitle(tr("Vazifa va ragʻbat"))
+        val rewards = ArrayList<View>()
         if (parent) {
-            tiles.add(tile(tr("Vazifa berish"), tr("Tayyor vazifalar, rasm bilan topshirish"), R.drawable.ic_tasks) {
+            rewards.add(tile(tr("Vazifa berish"), tr("Tayyor vazifalar, rasm bilan topshirish"), R.drawable.ic_tasks) {
                 pickChild(children) { open(TaskActivity::class.java, "child" to it.optString("id"), "family" to family, "name" to it.optString("name")) }
             })
-        }
-        tiles.add(tile(tr("Ekran vaqti"), tr("Kunlik limit va qulf"), R.drawable.ic_time) {
-            pickChild(children) { childPage(it, "time") }
-        })
-        tiles.add(tile(tr("Ilovalar"), tr("Yopish yoki doim ochiq qoldirish"), R.drawable.ic_apps) {
-            pickChild(children) { open(AppsActivity::class.java, "child" to it.optString("id"), "name" to it.optString("name"), role) }
-        })
-        tiles.add(tile(tr("Joylashuv"), tr("Hozir qayerda, kun davomidagi yoʻl"), R.drawable.ic_place) {
-            pickChild(children) { childPage(it, "place") }
-        })
-        tiles.add(tile(tr("Ball va sovgʻalar"), tr("Ball yigʻadi, sovgʻaga almashtiradi"), R.drawable.ic_gift) {
-            pickChild(children) { open(RewardsActivity::class.java, "child" to it.optString("id"), "name" to it.optString("name"), role) }
-        })
-        tiles.add(tile(tr("Sogʻlom hayot"), tr("Qadam, mashq, yugurish: butun oila"), R.drawable.ic_heart) {
-            open(uz.famillyapp.health.HealthActivity::class.java, "who" to uz.famillyapp.health.HealthSync.ADULT, "family" to family, "me" to me)
-        })
-        tiles.add(tile(tr("Bogʻcha va maktab"), tr("Tarbiyachiga yozish: ovqat, dori, kim olib ketadi"), R.drawable.ic_school) {
-            pickChild(children) { open(uz.famillyapp.kinder.KinderActivity::class.java, "child" to it.optString("id"), "name" to it.optString("name"), role) }
-        })
-        tiles.add(tile(tr("Ota-onaga darslar"), tr("3–5 daqiqalik maslahatlar: ekran, uyqu, maqtov"), R.drawable.ic_book) {
-            open(ParentLessonsActivity::class.java, "family" to family, "plan" to plan, role)
-        })
-        if (parent) {
-            tiles.add(tile(tr("Tekshirish"), tr("Topshirilgan vazifalarni tasdiqlash"), R.drawable.ic_review) {
+            rewards.add(tile(tr("Tekshirish"), tr("Topshirilgan vazifalarni tasdiqlash"), R.drawable.ic_review) {
                 open(ReviewActivity::class.java, "family" to family)
             })
         }
-        // Two in a row, both as tall as the taller one.
-        for (pair in tiles.chunked(2)) {
-            page.addView(Ui.pair(this, pair[0], pair.getOrNull(1), 10))
-            gap(10)
-        }
+        rewards.add(tile(tr("Ball va sovgʻalar"), tr("Ball yigʻadi, sovgʻaga almashtiradi"), R.drawable.ic_gift) { forChild(RewardsActivity::class.java) })
+        rewards.add(tile(tr("Oila musobaqasi"), tr("Kunning oʻyinini oʻzingiz ham oʻynang: bitta reyting"), R.drawable.ic_star) {
+            open(FamilyGamesActivity::class.java)
+        })
+        grid(rewards)
+
+        groupTitle(tr("Oʻqish va oʻyin"))
+        grid(listOf(
+            tile(tr("Kundalik"), tr("Dars jadvali, uy vazifasi va baholar"), R.drawable.ic_doc) { forChild(DiaryReportActivity::class.java) },
+            tile(tr("Soʻz yodlash"), tr("Soʻz roʻyxatlari va natijalar"), R.drawable.ic_book) { forChild(WordsReportActivity::class.java) },
+            tile(tr("Tillar"), tr("Ingliz va rus tili darslari"), R.drawable.ic_language) { forChild(LanguagesReportActivity::class.java) },
+            tile(tr("Aql oʻyinlari"), tr("Natijalar, ball va kunning oʻyini"), R.drawable.ic_puzzle) { forChild(GamesReportActivity::class.java) },
+        ))
+
+        groupTitle(tr("Sogʻliq, bogʻcha va maslahat"))
+        grid(listOf(
+            tile(tr("Sogʻlom hayot"), tr("Qadam, mashq, yugurish: butun oila"), R.drawable.ic_heart) {
+                open(uz.famillyapp.health.HealthActivity::class.java, "who" to uz.famillyapp.health.HealthSync.ADULT, "family" to family, "me" to me)
+            },
+            tile(tr("Dori va shifokor"), tr("Dori vaqti, shifokor va emlash kunlari"), R.drawable.ic_pill) { forChild(CareActivity::class.java) },
+            tile(tr("Bogʻcha va maktab"), tr("Tarbiyachiga yozish: ovqat, dori, kim olib ketadi"), R.drawable.ic_school) {
+                forChild(uz.famillyapp.kinder.KinderActivity::class.java)
+            },
+            tile(tr("Ota-onaga darslar"), tr("3–5 daqiqalik maslahatlar: ekran, uyqu, maqtov"), R.drawable.ic_book) {
+                open(ParentLessonsActivity::class.java, "family" to family, "plan" to plan, role)
+            },
+        ))
     }
 
     /** An icon in a tinted, rounded square, on the tiles of "Nima qila olasiz". */

@@ -143,7 +143,6 @@ Topshirilgan vazifalar: {0}	Tasks handed in: {0}
 Vaqt tugashi yoki qulf boʻyicha bloklash: {0} marta	Blocked for time or lock: {0} {0|time|times}
 Vazifalar uchun qoʻshimcha: +{0} daqiqa	Extra for tasks: +{0} min
 Xatolar: {0} (jurnalda ERROR qatorlari)	Errors: {0} (ERROR lines in the journal)
-Xavf boʻlsa yoki yordam kerak boʻlsa bos	Press if you are in danger or need help
 Xizmat qayta ishga tushgan: {0} marta	The service restarted: {0} {0|time|times}
 Xizmat toʻxtab qolgan vaqt: yoʻq	The service never stopped
 Xizmat toʻxtab qolgan vaqtlar:	When the service stopped:
@@ -813,7 +812,6 @@ Android	Android
 Bajarilmagan	Not done
 Ball va sovgʻalar · {0} ball	Points and rewards · {0} {0|point|points}
 Bola telefoni javob bermadi: u oʻchgan, internetsiz yoki joylashuv oʻchirilgan boʻlishi mumkin. Keyinroq yana urinib koʻring.	The child's phone did not answer: it may be off, offline or with location switched off. Try again later.
-Bola telefonida joylashuvga ruxsat berilsa, har 10 daqiqada keladi.	If location is allowed on the child's phone, it arrives every 10 minutes.
 Bola telefonida kod yozilgan. Tasdiqlamaguningizcha u oila haqida hech narsa koʻrmaydi.	The code was typed on the child's phone. Until you approve, it sees nothing of the family.
 Bola telefoniga Birga ilovasini oʻrnating, «Bolaniki»ni tanlang va shu yerda kod oling.	Install Birga on the child's phone, choose «A child's» and get the code here.
 Bolani oʻchirish	Delete the child
@@ -1070,7 +1068,6 @@ Yangi kod olish	Get a new code
 {0} ulanmoqchi	{0} wants to connect
 Bepul	Free
 Faqat oxirgi joylashuv	Only the last location
-Geozona: bola maktabga yetib borganda xabar	Geofence: a message when the child reaches school
 Har bir ilovaga alohida limit	A separate limit for each app
 Hozirgi tarif	Current plan
 Kun davomidagi yoʻl: {0} kun saqlanadi	The day's route: kept for {0} {0|day|days}
@@ -1364,8 +1361,6 @@ Masalan, Ingliz tili	For example, English
 Birga: saytlar va videolar	Birga: sites and videos
 Dars vaqti: {0}, {1} gacha	Study time: {0}, until {1}
 barcha darslar	all subjects
-Ilovalar: limit, yopiq, doim ochiq	Apps: limit, blocked, always allowed
-Saytlar, YouTube va dars vaqti	Sites, YouTube and study time
 Saytlar, YouTube va dars	Sites, YouTube and study
 {0} telefonida nima ochilishini shu yerda tanlaysiz.	Choose here what opens on {0}'s phone.
 Dars vaqti	Study time
@@ -1963,3 +1958,50 @@ Yangi eʼlon	New announcement
 Yoʻq: {0}	No: {0}
 Yuborilganlar	Sent
 oʻqituvchidan: {0}	from the teacher: {0}
+
+# Xavfsiz zonalar, «Meni olib keting», the regrouped home screens (2026-12-13)
+«Meni olib keting» deb soʻradi	Asked: «Pick me up»
+{0}: yetib keldi	{0}: arrived
+{0}: chiqib ketdi	{0}: left
+Saytlar va YouTube	Sites and YouTube
+Xavfsiz zonalar	Safe zones
+Bola telefonida joylashuvga «har doim» ruxsati berilsa, yoʻlda taxminan har daqiqada, bir joyda turganda har 10 daqiqada keladi.	With location allowed «all the time» on the child's phone, the place comes about every minute on the way and every 10 minutes when still.
+Bola yoʻlda boʻlsa, joyi taxminan har daqiqada keladi va bu sahifa oʻzi yangilanadi.	While the child is on the way the place comes about every minute, and this page updates by itself.
+Nazorat	Control
+Ruxsat etilgan saytlar, videolar va dars vaqti	Allowed sites, videos and study time
+Uyga yoki maktabga yetganda xabar	A message on arriving home or at school
+Vazifa va ragʻbat	Tasks and rewards
+Kunning oʻyinini oʻzingiz ham oʻynang: bitta reyting	Play the day's game yourself: one board
+Oʻqish va oʻyin	Learning and games
+Soʻz roʻyxatlari va natijalar	Word lists and results
+Ingliz va rus tili darslari	English and Russian lessons
+Natijalar, ball va kunning oʻyini	Results, points and the day's game
+Sogʻliq, bogʻcha va maslahat	Health, kindergarten and advice
+Dori vaqti, shifokor va emlash kunlari	Medicine times, doctor and vaccination days
+Tarifingizda {0} ta zona. Koʻproq zona uchun Oila Premium kerak.	Your plan has {0} {0|zone|zones}. More zones need Family Premium.
+{0} m	{0} m
+Uy, maktab, toʻgarak: bola shu joyga yetib kelganda yoki undan chiqqanda sizga xabar keladi.	Home, school, a club: you get a message when the child arrives there and when they leave.
+Hali zona yoʻq	No zones yet
+Bola uyda yoki maktabda turganida «Zona qoʻshish»ni bosing: zona uning oʻsha paytdagi joyida yaratiladi.	Tap «Add a zone» while the child is at home or at school: the zone is made where the child is at that moment.
+Zona qoʻshish	Add a zone
+Bepul tarifda 2 ta zona. Koʻproq zona Oila Premium tarifida.	The free plan has 2 zones. More zones come with Family Premium.
+Hozir bu yerda hech kim yoʻq	Nobody is here now
+Hozir shu yerda: {0}	Here now: {0}
+Kattaligi: markazdan {0}	Size: {0} from the centre
+Zona kattaligi (markazdan)	Zone size (from the centre)
+Zona bolaning turgan joyida yaratiladi, lekin hali hech bir bolaning joylashuvi kelmagan.	A zone is made where a child is, but no child's place has come yet.
+{0} turgan joy ({1})	Where {0} is ({1})
+Zona qayerda boʻlsin?	Where should the zone be?
+Bu joyning nomi	The name of this place
+Masalan: Uy, Maktab, Toʻgarak	For example: Home, School, Club
+Zona qoʻshildi. Bola kelganda va ketganda xabar olasiz.	Zone added. You will hear when the child arrives and leaves.
+Kattaligini oʻzgartirish	Change the size
+«{0}» zonasi oʻchirilsinmi? U haqda xabar kelmay qoladi.	Remove the zone «{0}»? Its messages will stop.
+SOS: xavf boʻlsa yoki yordam kerak boʻlsa bos	SOS: press if there is danger or you need help
+Meni olib keting	Pick me up
+Xavf boʻlsa SOS ni bos. Olib ketishlari kerak boʻlsa, ikkinchisini.	Press SOS if there is danger. Press the other one if you need to be picked up.
+Ota-onangga «meni olib keting» degan xabar boradi. Joylashuvga ruxsat bergan boʻlsang, qayerdaliging ham.	Your parents get the message «pick me up». If location is allowed, where you are too.
+Xabar ketdi. Ota-onang qayerdaligingni koʻradi. Shu yerda kut.	The message has gone. Your parents see where you are. Wait here.
+Xabar yuborilmadi: internet yoʻq. Ota-onangga qoʻngʻiroq qil.	The message did not go: no internet. Call your parents.
+Xavfsiz zonalar: 20 tagacha joy	Safe zones: up to 20 places
+Xavfsiz zonalar: 2 ta joy (uy va maktab)	Safe zones: 2 places (home and school)

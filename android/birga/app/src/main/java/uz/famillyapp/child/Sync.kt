@@ -196,6 +196,60 @@ object Sync {
 
     fun sosWaiting(context: Context): Boolean = Queues.size(context, Queues.SOS) > 0
 
+    /**
+     * "Meni olib keting". [then] gets true when the server took it. Not kept for later like an SOS:
+     * a request that arrives an hour late would send a parent to a place the child has left, so
+     * the child is told at once when it did not go out.
+     */
+    fun pickup(context: Context, location: Location?, then: (Boolean) -> Unit) {
+        val app = context.applicationContext
+        Thread {
+            var sent = false
+            val token = activeToken(app)
+            if (token != null) {
+                val body = JSONObject()
+                battery(app)?.let { body.put("battery_percent", it) }
+                if (location != null) {
+                    body.put("latitude", location.latitude).put("longitude", location.longitude)
+                    if (location.hasAccuracy()) body.put("accuracy_m", location.accuracy.toInt().coerceIn(0, 100_000))
+                }
+                val reply = Api.call("POST", "device/pickup/", token, body, timeoutMs = 8_000)
+                sent = seen(app, reply) && reply.ok
+                Journal.add(app, "PICKUP", if (sent) "sent" else "not sent ${reply.status}")
+            }
+            then(sent)
+        }.start()
+    }
+
+    /** A moving phone's places are this far apart at least (Places.Watch may give more). */
+    private const val MOVE_GAP_MS = 45_000L
+
+    /** A fix worse than this (the mobile network alone, in the open) would jump about the map. */
+    private const val MOVE_WORST_M = 150f
+
+    @Volatile
+    private var movedAt = 0L
+
+    /**
+     * The phone has moved (Places.Watch, kept by the service): its place goes to the parents now
+     * instead of at the next 10-minute alarm, so they see the child on the way and the server can
+     * say "yetib keldi" at the gate, not ten minutes later.
+     */
+    fun moved(context: Context, location: Location) {
+        val uptime = SystemClock.elapsedRealtime()
+        if (location.hasAccuracy() && location.accuracy > MOVE_WORST_M) return
+        if (movedAt != 0L && uptime - movedAt < MOVE_GAP_MS) return
+        movedAt = uptime
+        val app = context.applicationContext
+        worker.execute {
+            if (Store.status(app) != Store.ACTIVE || !Places.allowed(app)) return@execute
+            place(app, location)
+            // The alarm need not take a place of its own right after this one.
+            Store.setLong(app, Store.LAST_PLACE_AT, System.currentTimeMillis())
+            locationsNow(app)
+        }
+    }
+
     /** A location for the parents. Points with the same time are sent once. */
     fun place(context: Context, location: Location) {
         val shift = TrueTime.now(System.currentTimeMillis(), SystemClock.elapsedRealtime()) - System.currentTimeMillis()

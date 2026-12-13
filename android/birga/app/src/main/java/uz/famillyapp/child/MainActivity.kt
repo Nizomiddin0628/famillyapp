@@ -58,21 +58,9 @@ class MainActivity : BaseActivity() {
     private lateinit var sosButton: TextView
     private lateinit var stateView: TextView
     private lateinit var contactView: TextView
-    private lateinit var webCard: LinearLayout
-    private lateinit var webLine: TextView
-    private lateinit var webGap: View
-    private lateinit var gamesCard: LinearLayout
-    private lateinit var gamesLine: TextView
-    private lateinit var gamesGap: View
-    private lateinit var wordsCard: LinearLayout
-    private lateinit var wordsLine: TextView
-    private lateinit var wordsGap: View
-    private lateinit var langCard: LinearLayout
-    private lateinit var langLine: TextView
-    private lateinit var langGap: View
-    private lateinit var diaryCard: LinearLayout
-    private lateinit var diaryLine: TextView
-    private lateinit var diaryGap: View
+    private lateinit var pickupButton: TextView
+    private lateinit var sectionsBox: LinearLayout
+    private var shownSections = ""
     private lateinit var careCard: LinearLayout
     private lateinit var careBox: LinearLayout
     private lateinit var careGap: View
@@ -96,7 +84,31 @@ class MainActivity : BaseActivity() {
 
         hello = Ui.label(this, "", 24f, heading = true)
         page.addView(hello)
-        page.addView(Ui.gap(this, 16))
+        page.addView(Ui.gap(this, 14))
+
+        // --- SOS and "Meni olib keting": the first thing on the screen, never under a scroll ---
+        sosButton = Ui.label(this, tr("SOS"), 26f, R.color.on_danger, heading = true, weight = 800).apply {
+            gravity = Gravity.CENTER
+            minHeight = Ui.dp(this@MainActivity, 64)
+            background = Ui.rounded(this@MainActivity, R.color.danger, 16)
+            contentDescription = tr("SOS: xavf boʻlsa yoki yordam kerak boʻlsa bos")
+            Ui.tap(this, 16, onDark = true) { askSos() }
+        }
+        pickupButton = Ui.label(this, tr("Meni olib keting"), 16f, R.color.brand_text, weight = 700).apply {
+            gravity = Gravity.CENTER
+            minHeight = Ui.dp(this@MainActivity, 64)
+            setPadding(Ui.dp(this@MainActivity, 8), 0, Ui.dp(this@MainActivity, 8), 0)
+            background = Ui.rounded(this@MainActivity, R.color.brand_tint, 16)
+            Ui.tap(this, 16) { askPickup() }
+        }
+        page.addView(Ui.pair(this, sosButton, pickupButton, 10))
+        page.addView(
+            Ui.label(this, tr("Xavf boʻlsa SOS ni bos. Olib ketishlari kerak boʻlsa, ikkinchisini."), 13f, R.color.text_second).apply {
+                gravity = Gravity.CENTER
+                setPadding(0, Ui.dp(this@MainActivity, 6), 0, 0)
+            },
+        )
+        page.addView(Ui.gap(this, 14))
 
         // --- Screen time ---
         val time = Ui.card(this, radiusDp = 20)
@@ -144,145 +156,12 @@ class MainActivity : BaseActivity() {
         careGap = Ui.gap(this, 12)
         page.addView(careGap)
 
-        // --- The sites and videos the parents allow (Birga's safe internet) ---
-        webCard = Ui.card(this, radiusDp = 20)
-        val webRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        webRow.addView(ImageView(this).apply {
-            setImageResource(R.drawable.ic_globe)
-            imageTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.text))
-            val inset = Ui.dp(this@MainActivity, 9)
-            setPadding(inset, inset, inset, inset)
-            background = Ui.rounded(this@MainActivity, R.color.brand_tint, 12)
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        }, LinearLayout.LayoutParams(Ui.dp(this, 40), Ui.dp(this, 40)))
-        val webWords = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        webWords.addView(Ui.label(this, tr("Saytlar va videolar"), 17f, weight = 600))
-        webLine = Ui.label(this, "", 14f, R.color.text_second)
-        webWords.addView(webLine)
-        webRow.addView(webWords, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-            leftMargin = Ui.dp(this@MainActivity, 12)
-        })
-        webRow.addView(Ui.chevron(this))
-        webCard.addView(webRow)
-        Ui.tap(webCard, 20) { startActivity(Intent(this@MainActivity, WebActivity::class.java)) }
-        page.addView(webCard)
-        webGap = Ui.gap(this, 12)
-        page.addView(webGap)
-
-        // --- Birga's brain games (Aql oʻyinlari) ---
-        gamesCard = Ui.card(this, radiusDp = 20)
-        val gamesRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        gamesRow.addView(ImageView(this).apply {
-            setImageResource(R.drawable.ic_puzzle)
-            imageTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.text))
-            val inset = Ui.dp(this@MainActivity, 9)
-            setPadding(inset, inset, inset, inset)
-            background = Ui.rounded(this@MainActivity, R.color.violet_tint, 12)
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        }, LinearLayout.LayoutParams(Ui.dp(this, 40), Ui.dp(this, 40)))
-        val gamesWords = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        gamesWords.addView(Ui.label(this, tr("Aql oʻyinlari"), 17f, weight = 600))
-        gamesLine = Ui.label(this, "", 14f, R.color.text_second)
-        gamesWords.addView(gamesLine)
-        gamesRow.addView(gamesWords, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-            leftMargin = Ui.dp(this@MainActivity, 12)
-        })
-        gamesRow.addView(Ui.chevron(this))
-        gamesCard.addView(gamesRow)
-        Ui.tap(gamesCard, 20) { startActivity(Intent(this@MainActivity, GamesActivity::class.java)) }
-        page.addView(gamesCard)
-        gamesGap = Ui.gap(this, 20)
-        page.addView(gamesGap)
-
-        // --- Soʻz yodlash ---
-        wordsCard = Ui.card(this, radiusDp = 20)
-        val wordsRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        wordsRow.addView(ImageView(this).apply {
-            setImageResource(R.drawable.ic_book)
-            imageTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.text))
-            val inset = Ui.dp(this@MainActivity, 9)
-            setPadding(inset, inset, inset, inset)
-            background = Ui.rounded(this@MainActivity, R.color.teal_tint, 12)
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        }, LinearLayout.LayoutParams(Ui.dp(this, 40), Ui.dp(this, 40)))
-        val wordsWords = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        wordsWords.addView(Ui.label(this, tr("Soʻz yodlash"), 17f, weight = 600))
-        wordsLine = Ui.label(this, "", 14f, R.color.text_second)
-        wordsWords.addView(wordsLine)
-        wordsRow.addView(wordsWords, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-            leftMargin = Ui.dp(this@MainActivity, 12)
-        })
-        wordsRow.addView(Ui.chevron(this))
-        wordsCard.addView(wordsRow)
-        Ui.tap(wordsCard, 20) { startActivity(Intent(this@MainActivity, WordsActivity::class.java)) }
-        page.addView(wordsCard)
-        wordsGap = Ui.gap(this, 20)
-        page.addView(wordsGap)
-
-        // --- Tillar ---
-        langCard = Ui.card(this, radiusDp = 20)
-        val langRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        langRow.addView(ImageView(this).apply {
-            setImageResource(R.drawable.ic_language)
-            imageTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.text))
-            val inset = Ui.dp(this@MainActivity, 9)
-            setPadding(inset, inset, inset, inset)
-            background = Ui.rounded(this@MainActivity, R.color.violet_tint, 12)
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        }, LinearLayout.LayoutParams(Ui.dp(this, 40), Ui.dp(this, 40)))
-        val langWords = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        langWords.addView(Ui.label(this, tr("Tillar"), 17f, weight = 600))
-        langLine = Ui.label(this, "", 14f, R.color.text_second)
-        langWords.addView(langLine)
-        langRow.addView(langWords, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-            leftMargin = Ui.dp(this@MainActivity, 12)
-        })
-        langRow.addView(Ui.chevron(this))
-        langCard.addView(langRow)
-        Ui.tap(langCard, 20) { startActivity(Intent(this@MainActivity, LanguagesActivity::class.java)) }
-        page.addView(langCard)
-        langGap = Ui.gap(this, 20)
-        page.addView(langGap)
-
-        // --- Kundalik ---
-        diaryCard = Ui.card(this, radiusDp = 20)
-        val diaryRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        diaryRow.addView(ImageView(this).apply {
-            setImageResource(R.drawable.ic_school)
-            imageTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.text))
-            val inset = Ui.dp(this@MainActivity, 9)
-            setPadding(inset, inset, inset, inset)
-            background = Ui.rounded(this@MainActivity, R.color.teal_tint, 12)
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        }, LinearLayout.LayoutParams(Ui.dp(this, 40), Ui.dp(this, 40)))
-        val diaryWords = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        diaryWords.addView(Ui.label(this, tr("Kundalik"), 17f, weight = 600))
-        diaryLine = Ui.label(this, "", 14f, R.color.text_second)
-        diaryWords.addView(diaryLine)
-        diaryRow.addView(diaryWords, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-            leftMargin = Ui.dp(this@MainActivity, 12)
-        })
-        diaryRow.addView(Ui.chevron(this))
-        diaryCard.addView(diaryRow)
-        Ui.tap(diaryCard, 20) { startActivity(Intent(this@MainActivity, DiaryActivity::class.java)) }
-        page.addView(diaryCard)
-        diaryGap = Ui.gap(this, 20)
-        page.addView(diaryGap)
+        // --- The child's parts (sites and videos, games, words, languages, the diary): two tiles in a
+        // row, each with its line for today. Until 0.12.1 they were five wide cards one under another,
+        // and the tasks and the SOS button were two screens down. Filled in refresh(). ---
+        sectionsBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        page.addView(sectionsBox)
+        page.addView(Ui.gap(this, 10))
 
         // --- Today's tasks ---
         page.addView(Ui.label(this, tr("Bugungi vazifalar"), 19f, heading = true))
@@ -303,22 +182,6 @@ class MainActivity : BaseActivity() {
         points.addView(Ui.label(this, tr("Sovgʻalarni koʻrish"), 14f, R.color.brand_text, weight = 600))
         page.addView(points)
         page.addView(Ui.gap(this, 12))
-
-        // --- SOS ---
-        sosButton = Ui.label(this, tr("SOS"), 30f, R.color.on_danger, heading = true, weight = 800).apply {
-            gravity = Gravity.CENTER
-            minHeight = Ui.dp(this@MainActivity, 72)
-            background = Ui.rounded(this@MainActivity, R.color.danger, 16)
-            Ui.tap(this, 16, onDark = true) { askSos() }
-        }
-        page.addView(sosButton)
-        page.addView(
-            Ui.label(this, tr("Xavf boʻlsa yoki yordam kerak boʻlsa bos"), 13f, R.color.text_second).apply {
-                gravity = Gravity.CENTER
-                setPadding(0, Ui.dp(this@MainActivity, 6), 0, 0)
-            },
-        )
-        page.addView(Ui.gap(this, 16))
 
         // --- Protection ---
         val state = Ui.card(this, R.color.teal_tint)
@@ -415,55 +278,57 @@ class MainActivity : BaseActivity() {
             leftView.text = if (left > 0) tr("{0} qoldi", duration(left)) else tr("Bugungi vaqt tugadi")
             leftView.setTextColor(getColor(if (left > 0) R.color.text else R.color.danger))
         }
+        val tiles = ArrayList<Section>()
         val allowed = Store.allowed(this)
         val lessons = allowed.open(allowed.sites, now).size + allowed.open(allowed.videos, now).size
-        val showWeb = lessons > 0 || allowed.webFilter || allowed.youtubeFilter || allowed.studying(now)
-        webCard.visibility = if (showWeb) View.VISIBLE else View.GONE
-        webGap.visibility = webCard.visibility
-        webLine.text = when {
-            allowed.studying(now) -> tr("Dars vaqti: {0} gacha", clock(allowed.studyUntil ?: 0L, rules?.zone ?: ""))
-            lessons == 0 -> tr("Ota-onang hali qoʻshmagan")
-            else -> tr("{0} ta ochiq", lessons)
+        if (lessons > 0 || allowed.webFilter || allowed.youtubeFilter || allowed.studying(now)) {
+            val line = when {
+                allowed.studying(now) -> tr("Dars vaqti: {0} gacha", clock(allowed.studyUntil ?: 0L, rules?.zone ?: ""))
+                lessons == 0 -> tr("Ota-onang hali qoʻshmagan")
+                else -> tr("{0} ta ochiq", lessons)
+            }
+            tiles.add(Section(R.drawable.ic_globe, R.color.brand_tint, tr("Saytlar va videolar"), line) { startActivity(Intent(this, WebActivity::class.java)) })
         }
         val games = Games.state(this)
-        gamesCard.visibility = if (games.enabled) View.VISIBLE else View.GONE
-        gamesGap.visibility = gamesCard.visibility
-        gamesLine.text = if (games.dailyPoints > 0) {
-            tr("Bugun: {0} / {1} ball", games.pointsToday, games.dailyPoints)
-        } else {
-            tr("Fikrlashni charxlaydigan oʻyinlar")
+        if (games.enabled) {
+            val line = if (games.dailyPoints > 0) tr("Bugun: {0} / {1} ball", games.pointsToday, games.dailyPoints) else tr("Fikrlashni charxlaydigan oʻyinlar")
+            tiles.add(Section(R.drawable.ic_puzzle, R.color.violet_tint, tr("Aql oʻyinlari"), line) { startActivity(Intent(this, GamesActivity::class.java)) })
         }
         val words = WordBook.state(this)
-        wordsCard.visibility = if (words.enabled) View.VISIBLE else View.GONE
-        wordsGap.visibility = wordsCard.visibility
-        wordsLine.text = when {
-            words.words.isEmpty() -> tr("Bugungi soʻzlar tugadi")
-            words.dailyPoints > 0 -> tr("Bugun {0} ta soʻz · {1} / {2} ball", words.words.size, words.pointsToday, words.dailyPoints)
-            else -> tr("Bugun {0} ta soʻz", words.words.size)
+        if (words.enabled) {
+            val line = when {
+                words.words.isEmpty() -> tr("Bugungi soʻzlar tugadi")
+                words.dailyPoints > 0 -> tr("Bugun {0} ta soʻz · {1} / {2} ball", words.words.size, words.pointsToday, words.dailyPoints)
+                else -> tr("Bugun {0} ta soʻz", words.words.size)
+            }
+            tiles.add(Section(R.drawable.ic_book, R.color.teal_tint, tr("Soʻz yodlash"), line) { startActivity(Intent(this, WordsActivity::class.java)) })
         }
         val lang = LangBook.state(this)
-        langCard.visibility = if (lang.enabled) View.VISIBLE else View.GONE
-        langGap.visibility = langCard.visibility
-        val lessonsDone = lang.passed.count { Course.lesson(it)?.lang in lang.languages }
-        val lessonsAll = lang.languages.sumOf { Course.lessons(it).size }
-        langLine.text = if (lang.dailyPoints > 0) {
-            tr("{0} / {1} dars · bugun {2} / {3} ball", lessonsDone, lessonsAll, lang.pointsToday, lang.dailyPoints)
-        } else {
-            tr("{0} / {1} dars oʻtildi", lessonsDone, lessonsAll)
+        if (lang.enabled) {
+            val lessonsDone = lang.passed.count { Course.lesson(it)?.lang in lang.languages }
+            val lessonsAll = lang.languages.sumOf { Course.lessons(it).size }
+            val line = if (lang.dailyPoints > 0) {
+                tr("{0} / {1} dars · bugun {2} / {3} ball", lessonsDone, lessonsAll, lang.pointsToday, lang.dailyPoints)
+            } else {
+                tr("{0} / {1} dars oʻtildi", lessonsDone, lessonsAll)
+            }
+            tiles.add(Section(R.drawable.ic_language, R.color.violet_tint, tr("Tillar"), line) { startActivity(Intent(this, LanguagesActivity::class.java)) })
         }
         val diary = DiaryBook.state(this)
         // Shown once the parents have put in the school's subjects: an empty diary is theirs to fill.
-        diaryCard.visibility = if (diary.subjects.isNotEmpty()) View.VISIBLE else View.GONE
-        diaryGap.visibility = diaryCard.visibility
-        val school = Diary.schoolDay(diary.today)
-        val lessonsThen = Diary.lessons(diary.timetable, Diary.weekday(school)).size
-        val homeworkLeft = Diary.open(diary.homework, diary.today).size
-        diaryLine.text = when {
-            homeworkLeft > 0 -> tr("{0} ta uy vazifasi bajarilmagan", homeworkLeft)
-            lessonsThen > 0 && school == diary.today -> tr("Bugun {0} ta dars", lessonsThen)
-            lessonsThen > 0 -> tr("Dushanba {0} ta dars", lessonsThen)
-            else -> tr("Dars jadvali, uy vazifasi va baholar")
+        if (diary.subjects.isNotEmpty()) {
+            val school = Diary.schoolDay(diary.today)
+            val lessonsThen = Diary.lessons(diary.timetable, Diary.weekday(school)).size
+            val homeworkLeft = Diary.open(diary.homework, diary.today).size
+            val line = when {
+                homeworkLeft > 0 -> tr("{0} ta uy vazifasi bajarilmagan", homeworkLeft)
+                lessonsThen > 0 && school == diary.today -> tr("Bugun {0} ta dars", lessonsThen)
+                lessonsThen > 0 -> tr("Dushanba {0} ta dars", lessonsThen)
+                else -> tr("Dars jadvali, uy vazifasi va baholar")
+            }
+            tiles.add(Section(R.drawable.ic_school, R.color.teal_tint, tr("Kundalik"), line) { startActivity(Intent(this, DiaryActivity::class.java)) })
         }
+        showSections(tiles)
         val bonus = if (rules != null && rules.date == Decider.today(rules.zone, now)) rules.bonusMinutes else 0
         bonusView.text = if (bonus > 0) tr("Vazifalar uchun qoʻshimcha: +{0} daqiqa", bonus) else ""
 
@@ -492,6 +357,41 @@ class MainActivity : BaseActivity() {
         }
         showLists()
         showCare()
+    }
+
+    /** One of the child's parts on the home screen: its icon, its name, a line for today and where a tap leads. */
+    private class Section(val icon: Int, val tint: Int, val name: String, val line: String, val open: () -> Unit)
+
+    /** The tiles, two in a row. Drawn again only when a part came or went or its line changed. */
+    private fun showSections(list: List<Section>) {
+        val key = list.joinToString("|") { it.name + ":" + it.line }
+        if (key == shownSections) return
+        shownSections = key
+        sectionsBox.removeAllViews()
+        for (pair in list.chunked(2)) {
+            sectionsBox.addView(Ui.pair(this, sectionTile(pair[0]), pair.getOrNull(1)?.let { sectionTile(it) }, 10))
+            sectionsBox.addView(Ui.gap(this, 10))
+        }
+    }
+
+    private fun sectionTile(section: Section): View {
+        val card = Ui.card(this)
+        card.setPadding(Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14))
+        card.minimumHeight = Ui.dp(this, 112)
+        card.addView(ImageView(this).apply {
+            setImageResource(section.icon)
+            imageTintList = ColorStateList.valueOf(getColor(R.color.text))
+            val inset = Ui.dp(this@MainActivity, 9)
+            setPadding(inset, inset, inset, inset)
+            background = Ui.rounded(this@MainActivity, section.tint, 12)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }, LinearLayout.LayoutParams(Ui.dp(this, 40), Ui.dp(this, 40)))
+        card.addView(Ui.gap(this, 8))
+        card.addView(Ui.label(this, section.name, 16f, weight = 600))
+        card.addView(Ui.label(this, section.line, 13f, R.color.text_second))
+        card.contentDescription = section.name + ". " + section.line
+        Ui.tap(card, 16) { section.open() }
+        return card
     }
 
     /** Today's doses with an "Ichdim" button, and the visits of the coming week. Drawn again only when something changed. */
@@ -776,6 +676,41 @@ class MainActivity : BaseActivity() {
                             .setNegativeButton(tr("Yaxshi"), null)
                             .show()
                     }
+                }
+            }
+        }.start()
+    }
+
+    // --- "Meni olib keting" --------------------------------------------------------------------------
+
+    private var pickupBusy = false
+
+    private fun askPickup() {
+        if (pickupBusy) return
+        AlertDialog.Builder(this)
+            .setTitle(tr("Meni olib keting"))
+            .setMessage(tr("Ota-onangga «meni olib keting» degan xabar boradi. Joylashuvga ruxsat bergan boʻlsang, qayerdaliging ham."))
+            .setPositiveButton(tr("Yuborish")) { _, _ -> sendPickup() }
+            .setNegativeButton(tr("Bekor qilish"), null)
+            .show()
+    }
+
+    private fun sendPickup() {
+        pickupBusy = true
+        pickupButton.text = tr("Yuborilmoqda…")
+        val app = applicationContext
+        Thread {
+            val location = Places.current(app, 6_000)
+            Sync.pickup(app, location) { sent ->
+                runOnUiThread {
+                    pickupBusy = false
+                    pickupButton.text = tr("Meni olib keting")
+                    if (isFinishing) return@runOnUiThread
+                    AlertDialog.Builder(this)
+                        .setMessage(if (sent) tr("Xabar ketdi. Ota-onang qayerdaligingni koʻradi. Shu yerda kut.") else tr("Xabar yuborilmadi: internet yoʻq. Ota-onangga qoʻngʻiroq qil."))
+                        .setPositiveButton(if (sent) tr("Yaxshi") else tr("Qoʻngʻiroq qilish")) { _, _ -> if (!sent) openDialer() }
+                        .apply { if (!sent) setNegativeButton(tr("Yaxshi"), null) }
+                        .show()
                 }
             }
         }.start()

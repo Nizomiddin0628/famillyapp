@@ -41,6 +41,21 @@ TEXTS = {
         "ru": ("{child} пытался(ась) удалить приложение", "Проверьте телефон."),
         "en": ("{child} tried to remove the app", "Check the phone."),
     },
+    "zone_enter": {
+        "uz": ("{child}: {zone}", "{child} shu yerga yetib keldi."),
+        "ru": ("{child}: {zone}", "{child} уже здесь."),
+        "en": ("{child}: {zone}", "{child} has arrived here."),
+    },
+    "zone_exit": {
+        "uz": ("{child} {zone}dan chiqdi", "Joylashuvni oching."),
+        "ru": ("{child}: выход из зоны «{zone}»", "Откройте местоположение."),
+        "en": ("{child} left {zone}", "Open the location."),
+    },
+    "pickup": {
+        "uz": ("{child}: meni olib keting", "{child} olib ketishingizni so'rayapti. Joylashuvni oching."),
+        "ru": ("{child}: заберите меня", "{child} просит забрать. Откройте местоположение."),
+        "en": ("{child}: pick me up", "{child} is asking to be picked up. Open the location."),
+    },
     "member_joined": {
         "uz": ("{name} oilaga qo'shildi", ""),
         "ru": ("{name} присоединился(ась) к семье", ""),

@@ -223,3 +223,94 @@ class SilentPhoneTests(PushTestCase):
     def test_recent_phone_is_left_alone(self):
         self.go_quiet(minutes=10)
         self.assertIn("silent phones reported: 0", self.run_watch())
+
+
+HOME = (41.311081, 69.240562)
+
+
+class ZoneTests(PushTestCase):
+    """Xavfsiz zonalar: the family's places, and the news when a child comes or leaves."""
+
+    def zone(self, name="Uy", radius=200, client=None):
+        body = {"name": name, "latitude": HOME[0], "longitude": HOME[1], "radius_m": radius}
+        return (client or self.client).post(f"/api/v1/families/{self.family_id}/zones/", body, format="json")
+
+    def at(self, metres_north, minutes_ago=0, accuracy=12):
+        """The phone reports a place this far north of the zone's centre."""
+        point = {
+            "latitude": round(HOME[0] + metres_north / 111_320, 6), "longitude": HOME[1], "accuracy_m": accuracy,
+            "recorded_at": (timezone.now() - timedelta(minutes=minutes_ago)).isoformat(),
+        }
+        with self.captureOnCommitCallbacks(execute=True):
+            return self.phone.post("/api/v1/device/locations/", {"points": [point]}, format="json")
+
+    def here(self):
+        [zone] = self.client.get(f"/api/v1/families/{self.family_id}/zones/").data
+        return [child["name"] for child in zone["children"]]
+
+    def test_parents_make_places_and_the_free_plan_keeps_two(self):
+        made = self.zone()
+        self.assertEqual(made.status_code, 201, made.data)
+        self.assertEqual((made.data["name"], made.data["radius_m"], made.data["children"]), ("Uy", 200, []))
+        self.assertEqual(self.zone("Maktab").status_code, 201)
+        third = self.zone("Buvimnikida")
+        self.assertEqual((third.status_code, third.data["code"], third.data["limit"]), (403, "plan_limit", "zones"))
+        # A grandparent sees the places and changes nothing; a stranger sees nothing.
+        guardian = self.guardian()
+        self.assertEqual(len(guardian.get(f"/api/v1/families/{self.family_id}/zones/").data), 2)
+        self.assertEqual(self.zone("Bogʻ", client=guardian).status_code, 403)
+        self.assertEqual(self.other_adult().get(f"/api/v1/families/{self.family_id}/zones/").status_code, 404)
+        # A name is needed, and the radius has its bounds.
+        self.assertEqual(self.zone(" ").status_code, 400)
+        self.assertEqual(self.zone(radius=10).status_code, 400)
+        url = f"/api/v1/families/{self.family_id}/zones/{made.data['id']}/"
+        self.assertEqual(self.client.patch(url, {"name": "Uyimiz", "radius_m": 300}, format="json").data["radius_m"], 300)
+        self.assertEqual(self.client.delete(url).status_code, 204)
+        self.assertEqual(self.zone("Buvimnikida").status_code, 201)
+
+    def test_the_adults_hear_when_a_child_comes_and_leaves(self):
+        self.register_token()
+        self.assertEqual(self.zone().status_code, 201)
+        # The first place only says where the child is: nobody came or left yet.
+        self.assertEqual(self.at(1500, minutes_ago=4).status_code, 204)
+        self.assertEqual((self.pushes("zone_enter"), self.pushes("zone_exit"), self.here()), ([], [], []))
+        self.at(40, minutes_ago=3)
+        [came] = self.pushes("zone_enter")
+        self.assertEqual((came.title, came.body), ("Amir: Uy", "Amir shu yerga yetib keldi."))
+        self.assertEqual(self.here(), ["Amir"])
+        # On the edge (30 m past the radius) nothing changes, however often the phone reports it.
+        self.at(230, minutes_ago=2)
+        self.at(190, minutes_ago=1.5)
+        self.assertEqual((len(self.pushes("zone_enter")), self.pushes("zone_exit")), (1, []))
+        self.at(900, minutes_ago=1)
+        [left] = self.pushes("zone_exit")
+        self.assertEqual(left.title, "Amir Uydan chiqdi")
+        self.assertEqual(self.here(), [])
+        feed = self.client.get(f"/api/v1/families/{self.family_id}/alerts/").data["alerts"]
+        self.assertEqual([(a["kind"], a["data"]["zone_name"]) for a in feed[:2]], [("zone_exit", "Uy"), ("zone_enter", "Uy")])
+
+    def test_a_rough_or_late_location_sends_no_news(self):
+        self.register_token()
+        self.zone()
+        self.at(1500, minutes_ago=50)
+        # The mobile network alone (800 m off) decides nothing.
+        self.at(20, minutes_ago=45, accuracy=800)
+        self.assertEqual(self.here(), [])
+        # A place sent late (the phone had no internet): the list is right, but it is no news any more.
+        self.at(20, minutes_ago=40)
+        self.assertEqual((self.here(), self.pushes("zone_enter")), (["Amir"], []))
+
+
+class PickupTests(PushTestCase):
+    def test_pick_me_up_reaches_the_adults_once_with_the_place(self):
+        self.register_token()
+        body = {"latitude": "41.3", "longitude": "69.2", "battery_percent": 40}
+        with self.captureOnCommitCallbacks(execute=True):
+            self.assertEqual(self.phone.post("/api/v1/device/pickup/", body, format="json").status_code, 201)
+            self.phone.post("/api/v1/device/pickup/", body, format="json")  # pressed again
+        [message] = self.pushes("pickup")
+        self.assertTrue(message.high_priority)
+        self.assertEqual(message.title, "Amir: meni olib keting")
+        self.assertEqual(Alert.objects.filter(kind="pickup").count(), 1)
+        location = self.client.get(f"/api/v1/children/{self.child_id}/location/").data["location"]
+        self.assertEqual((location["latitude"], location["is_sos"]), (41.3, False))
