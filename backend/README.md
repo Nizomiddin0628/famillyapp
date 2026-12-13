@@ -105,7 +105,7 @@ python manage.py test
 |---|---|---|
 | `POST auth/code/` | Ota-ona ilovasi | Telefon raqamga SMS kod yuboradi |
 | `POST auth/verify/` | Ota-ona ilovasi | Kodni tokenga almashtiradi; birinchi kirishda hisob yaratadi |
-| `POST auth/refresh/` | Ota-ona ilovasi | Yangi access token beradi; chiqilgan bo'lsa `401 session_ended` |
+| `POST auth/refresh/` | Ota-ona ilovasi | Yangi access token beradi; chiqilgan bo'lsa `401 session_ended`. Refresh token umrining ikkinchi yarmida bo'lsa (90 kunning 45 kunidan keyin), javobda yangi `refresh` ham keladi: ishlatilayotgan telefon kirishdan chiqib qolmaydi |
 | `POST auth/logout/` | Ota-ona ilovasi | Shu telefondagi kirishni tugatadi |
 | `GET, PATCH me/` | Ota-ona ilovasi | O'z profili: ism, qadam maqsadi, `avatar` (harf-belgi rangi, 0–4), `language` (`uz`, `ru`, `en`: push, Telegram va SMS shu tilda), `notifications` (`protection`, `silent`, `tasks`, `rewards`, `pairing`, `members`, `kinder` (0.10), `quiet_hours`; PATCH'da istalgan birini yuborish mumkin, qolganlari o'zgarmaydi). `is_staff` (faqat o'qiladi): jamoa a'zosi, ilova unga sinov rejimini ko'rsatadi |
 | `GET families/{id}/overview/` | Ota-ona ilovasi | Bosh ekran bitta so'rovda: har bola bugun (vazifalar, ekran vaqti va bugungi limit, ball, telefon, qulf), tekshirish kutayotganlar, ko'rilmagan ogohlantirishlar, birinchi qadamlar uchun `has_tasks` va `has_rewards` |

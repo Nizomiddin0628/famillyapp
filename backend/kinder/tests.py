@@ -345,6 +345,16 @@ class ClassHomeworkTests(KinderTestCase):
         with self.captureOnCommitCallbacks(execute=True):
             return self.teacher.post(f"/api/v1/kinder/groups/{self.group['id']}/homework/", body, format="json")
 
+    def test_the_teachers_spelling_finds_the_childs_subject(self):
+        # The apostrophe of oʻ is typed in many ways, and a teacher's spelling is not the family's.
+        self.joined()
+        self.give(subject="Oʻzbek tili", text="12-bet")
+        self.give(subject="O'zbek  tili.", text="13-bet")
+        self.give(subject="o`zbek tili", text="14-bet")
+        names = [s["name"] for s in self.client.get(f"/api/v1/children/{self.child_id}/diary/").data["subjects"]]
+        self.assertEqual(names.count("Oʻzbek tili"), 1, names)
+        self.assertEqual(len([n for n in names if "zbek" in n]), 1, names)
+
     def test_homework_lands_in_every_childs_diary(self):
         self.joined()
         answer = self.give()

@@ -127,6 +127,8 @@ Ruxsatlar	Разрешения
 SOS	SOS
 SOS yuborildi. Ota-onangga xabar ketdi.	SOS отправлен. Сообщение ушло родителям.
 Ekrandagi maʼlumot eskirgan boʻlishi mumkin.	Данные на экране могли устареть.
+Kuni oʻtgan, bajarilmagan	День прошёл, не сделано
+Bugundan yana necha kun? Boʻsh qolsa, muddat oʻzgarmaydi	Ещё сколько дней с сегодняшнего? Пусто: срок не меняется
 SOS yuborilgan: {0} marta	SOS отправлено: {0} {0|раз|раза|раз}
 SOS yuborilsinmi?	Отправить SOS?
 SOS {0}. Joylashuv ruxsati: 	SOS {0}. Разрешение на местоположение: 

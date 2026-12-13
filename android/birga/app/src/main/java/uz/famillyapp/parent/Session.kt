@@ -19,6 +19,11 @@ object Session {
         prefs(context).edit().putString("access", access).apply()
     }
 
+    /** The server exchanged the refresh token for a newer one (Api.renew): this sign-in goes on. */
+    fun setRefresh(context: Context, refresh: String) {
+        prefs(context).edit().putString("refresh", refresh).apply()
+    }
+
     fun family(context: Context): String = prefs(context).getString("family", "") ?: ""
 
     fun setFamily(context: Context, id: String) {

@@ -154,13 +154,25 @@ class DiaryActivity : BaseActivity() {
         list.addView(Ui.gap(this, 10))
         val open = Diary.open(state.homework, state.today)
         val done = state.homework.filter { it.done && it.due >= state.today }.sortedBy { it.due }
-        if (open.isEmpty() && done.isEmpty()) {
+        // Homework whose day passed without a tick. It used to leave the screen on that day, so the
+        // child could neither see it nor mark it done; the parents saw it as missed all the same.
+        val missed = Diary.missed(state.homework, state.today).sortedByDescending { it.due }
+        if (open.isEmpty() && done.isEmpty() && missed.isEmpty()) {
             list.addView(Ui.label(this, tr("Hozircha uy vazifasi yoʻq. Maktabda berilsa, yozib qoʻy."), 15f, R.color.text_second))
             list.addView(Ui.gap(this, 10))
         }
         for (homework in open + done) {
             list.addView(homeworkRow(homework, state))
             list.addView(Ui.gap(this, 8))
+        }
+        if (missed.isNotEmpty()) {
+            list.addView(Ui.gap(this, 6))
+            list.addView(Ui.label(this, tr("Kuni oʻtgan, bajarilmagan"), 15f, R.color.text_second, weight = 500))
+            list.addView(Ui.gap(this, 8))
+            for (homework in missed) {
+                list.addView(homeworkRow(homework, state))
+                list.addView(Ui.gap(this, 8))
+            }
         }
         list.addView(Ui.gap(this, 4))
         list.addView(Ui.button(this, tr("Uy vazifasini yozish"), primary = false) {

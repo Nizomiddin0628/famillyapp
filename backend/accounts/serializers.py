@@ -74,6 +74,10 @@ class RefreshSerializer(serializers.Serializer):
 
 class AccessSerializer(serializers.Serializer):
     access = serializers.CharField()
+    refresh = serializers.CharField(
+        required=False,
+        help_text="Only when the refresh token sent is in the second half of its life: keep this one instead of it.",
+    )
 
 
 class SessionSerializer(serializers.Serializer):

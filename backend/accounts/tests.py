@@ -249,6 +249,29 @@ class SessionTests(ApiTestCase):
         self.assertEqual(response.status_code, 200)
         self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {response.data['access']}")
         self.assertEqual(self.client.get("/api/v1/me/").status_code, 200)
+        # A fresh refresh token is kept as it is.
+        self.assertNotIn("refresh", response.data)
+
+    def test_an_old_refresh_token_is_exchanged_so_a_used_phone_stays_signed_in(self):
+        from datetime import timedelta
+
+        from rest_framework_simplejwt.tokens import RefreshToken
+
+        session = self.sign_in()
+        old = RefreshToken(session["refresh"])
+        old.set_exp(lifetime=timedelta(days=10))  # as if the sign-in were 80 days old
+        response = self.client.post("/api/v1/auth/refresh/", {"refresh": str(old)}, format="json")
+        self.assertEqual(response.status_code, 200)
+        new = response.data["refresh"]
+        self.assertGreater(RefreshToken(new)["exp"], old["exp"])
+        # The new one works, belongs to the same sign-in and ends with it.
+        again = self.client.post("/api/v1/auth/refresh/", {"refresh": new}, format="json")
+        self.assertEqual(again.status_code, 200)
+        self.assertNotIn("refresh", again.data)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {again.data['access']}")
+        self.assertEqual(self.client.post("/api/v1/auth/logout/").status_code, 204)
+        ended = self.client.post("/api/v1/auth/refresh/", {"refresh": new}, format="json")
+        self.assertEqual(ended.data["code"], "session_ended")
 
     def refresh(self, refresh_token):
         return APIClient().post("/api/v1/auth/refresh/", {"refresh": refresh_token}, format="json")

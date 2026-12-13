@@ -183,7 +183,12 @@ class CareActivity : Screen() {
         }
         val nameField = field(tr("Dori nomi"), medicine?.optString("name").orEmpty())
         val doseField = field(tr("Miqdori, masalan 1 tabletka yoki 5 ml"), medicine?.optString("dose").orEmpty())
-        val daysField = field(tr("Necha kun? Boʻsh qolsa, toʻxtatguningizcha"), "", Kind.NUMBER)
+        // A new medicine: how many days. One that is being taken: how many more from today (a course
+        // made longer by the doctor; until 0.12.1 that took deleting the medicine with its history).
+        val daysField = field(
+            if (medicine == null) tr("Necha kun? Boʻsh qolsa, toʻxtatguningizcha") else tr("Bugundan yana necha kun? Boʻsh qolsa, muddat oʻzgarmaydi"),
+            "", Kind.NUMBER,
+        )
         val noteField = field(tr("Izoh, masalan ovqatdan keyin"), medicine?.optString("note").orEmpty())
         val times = (0 until (medicine?.optJSONArray("times")?.length() ?: 0)).map { medicine!!.getJSONArray("times").optString(it) }.toMutableList()
         if (times.isEmpty()) times += "08:00"
@@ -223,7 +228,7 @@ class CareActivity : Screen() {
         add(doseField)
         add(text(tr("Ichish vaqtlari"), 14f, R.color.text_second, weight = 600))
         add(timesRow)
-        if (medicine == null) add(daysField)
+        add(daysField)
         add(noteField)
         val dialog = AlertDialog.Builder(this)
             .setTitle(if (medicine == null) tr("Yangi dori") else tr("Dorini oʻzgartirish"))
@@ -243,12 +248,10 @@ class CareActivity : Screen() {
                     .put("dose", doseField.text.toString().trim())
                     .put("note", noteField.text.toString().trim())
                     .put("times", JSONArray(times.sorted()))
-                if (medicine == null) {
-                    val today = LocalDate.now()
-                    body.put("start_date", today.toString())
-                    val days = daysField.text.toString().toIntOrNull()
-                    if (days != null && days > 0) body.put("end_date", today.plusDays(days - 1L).toString())
-                }
+                val today = LocalDate.now()
+                if (medicine == null) body.put("start_date", today.toString())
+                val days = daysField.text.toString().toIntOrNull()
+                if (days != null && days > 0) body.put("end_date", today.plusDays(days - 1L).toString())
                 dialog.dismiss()
                 if (medicine == null) {
                     call("POST", "children/$child/medicines/", body) { reply ->

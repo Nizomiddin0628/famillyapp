@@ -70,7 +70,7 @@ class RefreshView(APIView):
     def post(self, request):
         serializer = RefreshSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        return Response({"access": services.refresh_access(serializer.validated_data["refresh"])})
+        return Response(services.refresh_access(serializer.validated_data["refresh"]))
 
 
 class LogoutView(APIView):

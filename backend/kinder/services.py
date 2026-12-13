@@ -490,11 +490,24 @@ def active_children(group: Group) -> list:
     return list(group.enrollments.filter(status=Enrollment.Status.ACTIVE).select_related("child").order_by("child__name"))
 
 
+def subject_key(name: str) -> str:
+    """A subject's name as it is compared: "Oʻzbek tili", "O'zbek  tili" and "o`zbek tili." are one subject.
+    The apostrophe of oʻ and gʻ is typed in half a dozen ways, and a teacher's spelling is not the family's."""
+    for mark in "ʻʼ‘’`´":
+        name = name.replace(mark, "'")
+    return " ".join(name.casefold().replace(".", " ").split())
+
+
 def subject_for(child, name: str):
+    """The child's own subject of this name, or a new one: class homework must not open a second
+    "Ona tili" beside the one the parents made."""
     from diary.models import Subject
 
-    subject = Subject.objects.filter(child=child, name__iexact=name).first()
-    return subject or Subject.objects.create(child=child, name=name)
+    key = subject_key(name)
+    for subject in Subject.objects.filter(child=child).order_by("created_at"):
+        if subject_key(subject.name) == key:
+            return subject
+    return Subject.objects.create(child=child, name=name)
 
 
 @transaction.atomic

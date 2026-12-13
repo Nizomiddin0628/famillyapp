@@ -4086,6 +4086,10 @@ components:
       properties:
         access:
           type: string
+        refresh:
+          type: string
+          description: 'Only when the refresh token sent is in the second half of
+            its life: keep this one instead of it.'
       required:
       - access
     AdultGames:

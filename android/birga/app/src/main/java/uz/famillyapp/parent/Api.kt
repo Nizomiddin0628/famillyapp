@@ -91,7 +91,13 @@ object Api {
         val reply = send("POST", Config.API + "auth/refresh/", JSONObject().put("refresh", refresh), null)
         val access = reply.obj?.optString("access").orEmpty()
         when {
-            reply.ok && access.isNotEmpty() -> Session.setAccess(context, access)
+            reply.ok && access.isNotEmpty() -> {
+                Session.setAccess(context, access)
+                // A refresh token in the second half of its 90 days comes back with a new one: a
+                // phone that is used stays signed in instead of asking for an SMS every three months.
+                val newer = reply.obj?.optString("refresh").orEmpty()
+                if (newer.isNotEmpty() && Session.signedIn(context)) Session.setRefresh(context, newer)
+            }
             reply.status == 401 || reply.status == 400 -> Session.signOut(context)
         }
         return reply

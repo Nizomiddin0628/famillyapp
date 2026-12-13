@@ -198,8 +198,13 @@ def _session_ended() -> ApiError:
     return ApiError("session_ended", "This sign-in has ended. Sign in again.", status.HTTP_401_UNAUTHORIZED)
 
 
-def refresh_access(raw_refresh: str) -> str:
-    """New access token for a refresh token whose session is still open and whose user is active."""
+def refresh_access(raw_refresh: str) -> dict:
+    """New access token for a refresh token whose session is still open and whose user is active.
+
+    A refresh token in the second half of its life comes back with a new one for the same session
+    ("refresh"): a phone that is used stays signed in. Before this every sign-in ended 90 days
+    after it was made, in the middle of use, and the parent had to wait for an SMS again.
+    """
     try:
         refresh = RefreshToken(raw_refresh)
         session_id = uuid.UUID(str(refresh.get("sid")))
@@ -216,7 +221,12 @@ def refresh_access(raw_refresh: str) -> str:
     now = timezone.now()
     if now - session.last_used_at > timedelta(seconds=SESSION_TOUCH_SECONDS):
         AuthSession.objects.filter(pk=session.pk).update(last_used_at=now)
-    return str(refresh.access_token)
+    tokens = {"access": str(refresh.access_token)}
+    if refresh["exp"] - now.timestamp() < jwt_settings.REFRESH_TOKEN_LIFETIME.total_seconds() / 2:
+        fresh = RefreshToken.for_user(session.user)
+        fresh["sid"] = str(session.id)
+        tokens["refresh"] = str(fresh)
+    return tokens
 
 
 def end_session(session_id) -> None:
