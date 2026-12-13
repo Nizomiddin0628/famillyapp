@@ -88,17 +88,16 @@ object Places {
         return if (System.currentTimeMillis() - known.time <= MAX_AGE_MS) known else null
     }
 
-    /** A moving phone tells its place about this often, and only after it has gone this far. */
+    /** Fixes of other apps are taken this often at most, and only after the phone has gone this far. */
     private const val MOVE_EVERY_MS = 60_000L
     private const val MOVE_METRES = 40f
 
     /**
-     * The phone's place whenever it has moved: about once a minute on the way, nothing while it
-     * lies still (so the battery is spared where the child spends the day). Until 0.12.1 the
-     * parents had one place every 10 minutes, and a child on the way to school was a dot two
-     * streets behind. Android's own location service again: its fused provider from Android 12,
-     * the network (Wi-Fi and mobile masts) before that, and any fix another app has just taken.
-     * The 10-minute alarm stays for a phone that lies still or does not give these.
+     * Places the phone finds for other apps (a map, a taxi app): Android's passive provider, which
+     * costs this app nothing, since it never turns the GPS or the radio on itself. The child's place
+     * is taken every 10 minutes (HeartbeatReceiver), and every 10 seconds while an adult looks (Live);
+     * these come in between for free. 0.12.2 asked the network for a place every minute on the way;
+     * that was dropped to spare the battery (decided 2026-12-13).
      */
     class Watch(context: Context, private val onMove: (Location) -> Unit) {
         private val context = context.applicationContext
@@ -120,32 +119,15 @@ object Places {
             stop()
             if (!allowedAlways(context)) return false
             val phone = context.getSystemService(LocationManager::class.java) ?: return false
-            val wanted = ArrayList<String>()
-            if (Build.VERSION.SDK_INT >= 31) wanted.add(LocationManager.FUSED_PROVIDER)
-            wanted.add(LocationManager.NETWORK_PROVIDER)
-            var started = false
             try {
-                val main = wanted.firstOrNull {
-                    try {
-                        phone.isProviderEnabled(it)
-                    } catch (e: Exception) {
-                        false
-                    }
-                }
-                if (main != null) {
-                    phone.requestLocationUpdates(main, MOVE_EVERY_MS, MOVE_METRES, listener, Looper.getMainLooper())
-                    started = true
-                }
-                // Free of charge: fixes other apps ask for (a map, a taxi app).
                 phone.requestLocationUpdates(LocationManager.PASSIVE_PROVIDER, MOVE_EVERY_MS, MOVE_METRES, listener, Looper.getMainLooper())
-                started = true
             } catch (e: SecurityException) {
                 return false
             } catch (e: Exception) {
-                // A phone without that provider.
+                return false
             }
-            if (started) manager = phone
-            return started
+            manager = phone
+            return true
         }
 
         fun stop() {

@@ -991,8 +991,9 @@ paths:
     post:
       operationId: v1_children_locate_create
       description: |-
-        "Update now": the child's phones are asked to send a fresh location within seconds (by push),
-        or at their next check of the rules (about 2 minutes) when push does not reach them.
+        Jonli kuzatuv: the child's phones send their place from GPS about every 10 seconds for the
+        next 90 seconds (by push at once, or with the answers to their checks when push does not reach
+        them). The parents' app asks again every 35 seconds while the child's place is on its screen.
       parameters:
       - in: path
         name: child_id

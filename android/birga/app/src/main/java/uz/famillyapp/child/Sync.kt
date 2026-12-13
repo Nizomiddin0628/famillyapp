@@ -119,9 +119,25 @@ object Sync {
         worker.execute { locateNow(app) }
     }
 
+    /**
+     * An adult opened the child's place. The place the phone has now goes at once (it may be a few
+     * minutes old); then the GPS gives a fresh one about every 10 seconds while the adult looks (Live).
+     */
     private fun locateNow(context: Context) {
-        if (Places.allowed(context)) Places.current(context, 8_000)?.let { place(context, it) }
+        if (!Live.running && Places.allowed(context)) Places.current(context, 8_000)?.let { place(context, it) }
+        Live.start(context)
         locationsNow(context)
+    }
+
+    /** A fix of Live: sent at once, not at the next alarm. */
+    fun live(context: Context, location: Location) {
+        val app = context.applicationContext
+        worker.execute {
+            if (Store.status(app) != Store.ACTIVE) return@execute
+            place(app, location)
+            Store.setLong(app, Store.LAST_PLACE_AT, System.currentTimeMillis())
+            locationsNow(app)
+        }
     }
 
     /**
@@ -221,8 +237,8 @@ object Sync {
         }.start()
     }
 
-    /** A moving phone's places are this far apart at least (Places.Watch may give more). */
-    private const val MOVE_GAP_MS = 45_000L
+    /** Places that other apps had the phone find are passed on this far apart at least (Places.Watch). */
+    private const val MOVE_GAP_MS = 60_000L
 
     /** A fix worse than this (the mobile network alone, in the open) would jump about the map. */
     private const val MOVE_WORST_M = 150f
@@ -231,9 +247,8 @@ object Sync {
     private var movedAt = 0L
 
     /**
-     * The phone has moved (Places.Watch, kept by the service): its place goes to the parents now
-     * instead of at the next 10-minute alarm, so they see the child on the way and the server can
-     * say "yetib keldi" at the gate, not ten minutes later.
+     * Another app on the phone (a map, a taxi) had it find its place (Places.Watch, kept by the
+     * service): the place costs nothing, so it goes to the parents now instead of at the next alarm.
      */
     fun moved(context: Context, location: Location) {
         val uptime = SystemClock.elapsedRealtime()
@@ -637,6 +652,8 @@ object Sync {
                 // Sent (the server skips points it already has), or a batch it will never take.
                 Queues.remove(context, Queues.LOCATIONS, batch.map { it.optString("id") }.toSet())
                 if (!reply.ok) Journal.add(context, "ERROR", "locations refused ${reply.status} ${reply.code}")
+                // An adult still looking (a new ask): Live goes on.
+                answerLocate(context, reply)
             } else {
                 return
             }

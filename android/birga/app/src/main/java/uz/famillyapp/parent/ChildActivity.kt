@@ -55,11 +55,16 @@ class ChildActivity : Screen() {
         super.onResume()
         maps.resume()
         load()
-        waiter.postDelayed(watchPlace, 15_000L)
+        // Jonli kuzatuv: the child's phone is asked now and again every 35 seconds while this page
+        // is in front; its places come about every 10 seconds and are read every 10.
+        liveSince = android.os.SystemClock.elapsedRealtime()
+        liveFrom = ""
+        waiter.post(liveAsk)
+        waiter.postDelayed(watchPlace, WATCH_MS)
     }
 
     override fun onPause() {
-        waiter.removeCallbacks(checkPlace)
+        waiter.removeCallbacks(liveAsk)
         waiter.removeCallbacks(watchPlace)
         maps.pause()
         super.onPause()
@@ -73,35 +78,97 @@ class ChildActivity : Screen() {
     /** The child's last place on the map of streets (0.12.1). */
     private val maps by lazy { uz.famillyapp.health.MapSlot(this) }
 
-    // --- "Hozir yangilash": the child's phone is asked where it is; the card waits for the answer ---
+    // --- Jonli kuzatuv: while this page is open, the child's place every 10 seconds ---------------
 
     private val waiter = android.os.Handler(android.os.Looper.getMainLooper())
 
-    /** When the ask was made (elapsedRealtime); 0 = not waiting. */
-    private var askedAt = 0L
+    private companion object {
+        /** The child's phone is asked this often; each ask keeps its GPS on for 90 seconds more (child/Live). */
+        const val ASK_MS = 35_000L
 
-    /** The time of the location on the card when the ask was made: a newer one is the answer. */
-    private var askedOver = ""
-    private var placeStatus: android.widget.TextView? = null
-    private val checkPlace = Runnable { pollPlace() }
+        /** The server is read this often for a newer place. */
+        const val WATCH_MS = 10_000L
 
-    /** The time of the place on the card: a newer one on the server draws the page again. */
+        /** Asked for this long with nothing newer: the phone is off, offline or without location. */
+        const val SILENT_MS = 90_000L
+    }
+
+    /** When this page came to the front (elapsedRealtime). */
+    private var liveSince = 0L
+
+    /** The time of the place on the card when the page came to the front: a newer one is the phone answering. */
+    private var liveFrom = ""
+
+    /** The time of the place on the card. */
     private var placeShownAt = ""
 
-    /**
-     * While this page is open the child's place is asked for every 15 seconds: a child on the way
-     * sends one about every minute, and the parent sees the dot move without pressing anything.
-     */
+    /** The map and the line under the place's title, changed in place as new places come. */
+    private var placeSurface: uz.famillyapp.health.RouteSurface? = null
+    private var placeLine: android.widget.TextView? = null
+    private var placeStatus: android.widget.TextView? = null
+
+    /** The places that came while this page was open, oldest first: the way the child went. */
+    private val trail = ArrayList<uz.famillyapp.health.RoutePoint>()
+    private val trailTimes = HashSet<String>()
+
+    private val liveAsk = object : Runnable {
+        override fun run() {
+            work({ Api.call(this@ChildActivity, "POST", "children/$child/locate/") }) { }
+            waiter.postDelayed(this, ASK_MS)
+        }
+    }
+
     private val watchPlace = object : Runnable {
         override fun run() {
-            if (askedAt == 0L && drawn) {
+            if (drawn) {
                 work({ Api.call(this@ChildActivity, "GET", "children/$child/location/") }) { reply ->
-                    val at = reply.obj?.optJSONObject("location")?.optString("recorded_at").orEmpty()
-                    if (reply.ok && at.isNotEmpty() && at != placeShownAt) load()
+                    val location = reply.obj?.optJSONObject("location")
+                    val at = location?.optString("recorded_at").orEmpty()
+                    when {
+                        !reply.ok -> {}
+                        at.isNotEmpty() && at != placeShownAt -> if (placeSurface != null) moved(location!!) else load()
+                        android.os.SystemClock.elapsedRealtime() - liveSince > SILENT_MS && placeShownAt.ifEmpty { "-" } == liveFrom ->
+                            placeStatus?.text = tr("Bola telefoni javob bermayapti: u oʻchgan, internetsiz yoki joylashuv oʻchirilgan boʻlishi mumkin. Oxirgi maʼlum joy koʻrsatilmoqda.")
+                    }
                 }
             }
-            waiter.postDelayed(this, 15_000L)
+            waiter.postDelayed(this, WATCH_MS)
         }
+    }
+
+    private fun accuracyOf(location: JSONObject): Double = if (location.isNull("accuracy_m")) 0.0 else location.optDouble("accuracy_m")
+
+    /** A place joins the way the child went (a rough one, over 300 m off, would only zigzag it). */
+    private fun addToTrail(location: JSONObject) {
+        val at = location.optString("recorded_at")
+        if (!trailTimes.add(at)) return
+        if (location.isNull("accuracy_m") || location.optInt("accuracy_m") <= 300) {
+            trail.add(uz.famillyapp.health.RoutePoint(location.optDouble("latitude"), location.optDouble("longitude"), 0))
+        }
+    }
+
+    /** The last place with its ring, or the way since the page opened, the map following its end. */
+    private fun drawPlace(surface: uz.famillyapp.health.RouteSurface, location: JSONObject) {
+        if (trail.size >= 2) {
+            surface.show(listOf(trail.toList()), live = true)
+        } else {
+            surface.place(uz.famillyapp.health.RoutePoint(location.optDouble("latitude"), location.optDouble("longitude"), 0), accuracyOf(location))
+        }
+    }
+
+    private fun placeWords(location: JSONObject): String = buildString {
+        append(Texts.ago(location.optString("recorded_at")))
+        if (!location.isNull("accuracy_m")) append(tr(" · aniqlik {0} m", location.optInt("accuracy_m")))
+        if (!location.isNull("battery_percent")) append(tr(" · batareya {0}%", location.optInt("battery_percent")))
+    }
+
+    /** A newer place: the map and its line change, the rest of the page stays as it is. */
+    private fun moved(location: JSONObject) {
+        placeShownAt = location.optString("recorded_at")
+        addToTrail(location)
+        placeSurface?.let { drawPlace(it, location) }
+        placeLine?.text = placeWords(location)
+        placeStatus?.text = tr("Jonli: bola telefoni joyini har 10 soniyada yuboryapti.")
     }
 
     /** One of this child's parts: an icon and a name, two in a row under the phones. */
@@ -120,40 +187,6 @@ class ChildActivity : Screen() {
         })
         Ui.tap(row, 16) { onTap() }
         return row
-    }
-
-    private fun locateNow(shownAt: String) {
-        if (askedAt != 0L) return
-        askedAt = android.os.SystemClock.elapsedRealtime()
-        askedOver = shownAt
-        placeStatus?.text = tr("Soʻraldi. Bola telefoni joylashuvni odatda bir necha soniyada yuboradi; internet yoki push boʻlmasa, 2 daqiqagacha.")
-        call("POST", "children/$child/locate/") { reply ->
-            if (failed(reply)) {
-                askedAt = 0L
-                placeStatus?.text = ""
-                return@call
-            }
-            waiter.postDelayed(checkPlace, 5_000L)
-        }
-    }
-
-    private fun pollPlace() {
-        if (askedAt == 0L) return
-        work({ Api.call(this, "GET", "children/$child/location/").obj?.optJSONObject("location") }) { location ->
-            val at = location?.optString("recorded_at").orEmpty()
-            if (at.isNotEmpty() && at != askedOver) {
-                askedAt = 0L
-                notice(tr("Joylashuv yangilandi"))
-                load()
-                return@work
-            }
-            if (android.os.SystemClock.elapsedRealtime() - askedAt > 3 * 60_000L) {
-                askedAt = 0L
-                placeStatus?.text = tr("Bola telefoni javob bermadi: u oʻchgan, internetsiz yoki joylashuv oʻchirilgan boʻlishi mumkin. Keyinroq yana urinib koʻring.")
-                return@work
-            }
-            waiter.postDelayed(checkPlace, 5_000L)
-        }
     }
 
     private fun load() {
@@ -523,21 +556,20 @@ class ChildActivity : Screen() {
         if (location == null) {
             maps.destroy()
             place.addView(text(tr("Joylashuv hali kelmagan"), 16f, weight = 700))
-            place.addView(text(tr("Bola telefonida joylashuvga «har doim» ruxsati berilsa, yoʻlda taxminan har daqiqada, bir joyda turganda har 10 daqiqada keladi."), 14f, R.color.text_second))
+            place.addView(text(tr("Bola telefonida joylashuvga «har doim» ruxsati berilsa, har 10 daqiqada keladi, siz shu sahifani ochganingizda esa har 10 soniyada."), 14f, R.color.text_second))
         } else {
             val lat = location.optDouble("latitude")
             val lon = location.optDouble("longitude")
             place.addView(text(if (location.optBoolean("is_sos")) tr("SOS paytidagi joy") else tr("Oxirgi joylashuv"), 16f, weight = 700))
-            val extra = buildString {
-                append(Texts.ago(location.optString("recorded_at")))
-                if (!location.isNull("accuracy_m")) append(tr(" · aniqlik {0} m", location.optInt("accuracy_m")))
-                if (!location.isNull("battery_percent")) append(tr(" · batareya {0}%", location.optInt("battery_percent")))
-            }
-            place.addView(text(extra, 14f, R.color.text_second))
+            placeLine = text(placeWords(location), 14f, R.color.text_second)
+            place.addView(placeLine)
             place.addView(Ui.gap(this, 10))
-            // The place itself, with a ring for how far off it may be; a tap opens the day's route.
+            // The place with a ring for how far off it may be, or the way the child went since the
+            // page opened; a tap opens the day's route.
             val surface = maps.make(lite = true)
-            surface.place(uz.famillyapp.health.RoutePoint(lat, lon, 0), if (location.isNull("accuracy_m")) 0.0 else location.optDouble("accuracy_m"))
+            placeSurface = surface
+            addToTrail(location)
+            drawPlace(surface, location)
             val holder = android.widget.FrameLayout(this).apply {
                 background = Ui.rounded(this@ChildActivity, R.color.map_ground, 20)
                 clipToOutline = true
@@ -552,15 +584,19 @@ class ChildActivity : Screen() {
         place.addView(Ui.gap(this, 8))
         val shownAt = location?.optString("recorded_at").orEmpty()
         placeShownAt = shownAt
-        place.addView(Ui.button(this, tr("Hozir yangilash"), primary = false) { locateNow(shownAt) })
-        placeStatus = text(if (askedAt != 0L) tr("Soʻraldi. Bola telefonining javobi kutilmoqda…") else "", 13f, R.color.text_second)
+        if (location == null) {
+            placeSurface = null
+            placeLine = null
+        }
+        if (liveFrom.isEmpty()) liveFrom = shownAt.ifEmpty { "-" }
+        placeStatus = text(tr("Bola telefonidan hozirgi joyi soʻraldi…"), 13f, R.color.brand_text, 600)
         place.addView(placeStatus)
         place.addView(Ui.gap(this, 8))
         place.addView(Ui.button(this, tr("Kun davomidagi yoʻl"), primary = false) {
             open(RouteActivity::class.java, "child" to child, "name" to name, "family" to family)
         })
         place.addView(Ui.gap(this, 8))
-        place.addView(text(tr("Bola yoʻlda boʻlsa, joyi taxminan har daqiqada keladi va bu sahifa oʻzi yangilanadi."), 13f, R.color.text_second))
+        place.addView(text(tr("Bu sahifa ochiq turganda bola telefoni joyini har 10 soniyada yuboradi, xaritada yurgan yoʻli chiziladi. Yopilgach, yana har 10 daqiqada."), 13f, R.color.text_second))
         page.addView(place)
         gap(12)
         if (show == "place") {

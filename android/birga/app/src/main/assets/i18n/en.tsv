@@ -811,7 +811,6 @@ Yopiq	Blocked
 Android	Android
 Bajarilmagan	Not done
 Ball va sovgʻalar · {0} ball	Points and rewards · {0} {0|point|points}
-Bola telefoni javob bermadi: u oʻchgan, internetsiz yoki joylashuv oʻchirilgan boʻlishi mumkin. Keyinroq yana urinib koʻring.	The child's phone did not answer: it may be off, offline or with location switched off. Try again later.
 Bola telefonida kod yozilgan. Tasdiqlamaguningizcha u oila haqida hech narsa koʻrmaydi.	The code was typed on the child's phone. Until you approve, it sees nothing of the family.
 Bola telefoniga Birga ilovasini oʻrnating, «Bolaniki»ni tanlang va shu yerda kod oling.	Install Birga on the child's phone, choose «A child's» and get the code here.
 Bolani oʻchirish	Delete the child
@@ -826,10 +825,8 @@ Bugungi yoʻl	Today's route
 Cheklovsiz	No limit
 Ertalabki mashqlar	Morning exercises
 Hozir qulflash	Lock now
-Hozir yangilash	Update now
 Ismini oʻzgartirish	Change the name
 Joylashuv hali kelmagan	No location yet
-Joylashuv yangilandi	Location updated
 Keyingisi	Next
 Koʻrish va tasdiqlash	See and approve
 Kun davomidagi yoʻl	The day's route
@@ -854,8 +851,6 @@ Qulfni ochish	Unlock
 SOS paytidagi joy	Location at SOS
 Shu hafta qadamlar	Steps this week
 Sogʻlom hayot: bugun	Healthy life: today
-Soʻraldi. Bola telefoni joylashuvni odatda bir necha soniyada yuboradi; internet yoki push boʻlmasa, 2 daqiqagacha.	Requested. The child's phone usually sends its location in a few seconds; without internet or push, up to 2 minutes.
-Soʻraldi. Bola telefonining javobi kutilmoqda…	Requested. Waiting for the child's phone…
 Tarbiyachiga yozish: ovqat, dori, kim olib ketadi	Write to the teacher: food, medicine, who picks up
 Tasdiqlangan vazifaning bonus daqiqalari oʻsha kunning limitiga qoʻshiladi.	Bonus minutes for an approved task are added to that day's limit.
 Tasdiqlangan · +{0} ball	Approved · +{0} {0|point|points}
@@ -1965,8 +1960,6 @@ oʻqituvchidan: {0}	from the teacher: {0}
 {0}: chiqib ketdi	{0}: left
 Saytlar va YouTube	Sites and YouTube
 Xavfsiz zonalar	Safe zones
-Bola telefonida joylashuvga «har doim» ruxsati berilsa, yoʻlda taxminan har daqiqada, bir joyda turganda har 10 daqiqada keladi.	With location allowed «all the time» on the child's phone, the place comes about every minute on the way and every 10 minutes when still.
-Bola yoʻlda boʻlsa, joyi taxminan har daqiqada keladi va bu sahifa oʻzi yangilanadi.	While the child is on the way the place comes about every minute, and this page updates by itself.
 Nazorat	Control
 Ruxsat etilgan saytlar, videolar va dars vaqti	Allowed sites, videos and study time
 Uyga yoki maktabga yetganda xabar	A message on arriving home or at school
@@ -1982,14 +1975,12 @@ Tarifingizda {0} ta zona. Koʻproq zona uchun Oila Premium kerak.	Your plan has 
 {0} m	{0} m
 Uy, maktab, toʻgarak: bola shu joyga yetib kelganda yoki undan chiqqanda sizga xabar keladi.	Home, school, a club: you get a message when the child arrives there and when they leave.
 Hali zona yoʻq	No zones yet
-Bola uyda yoki maktabda turganida «Zona qoʻshish»ni bosing: zona uning oʻsha paytdagi joyida yaratiladi.	Tap «Add a zone» while the child is at home or at school: the zone is made where the child is at that moment.
 Zona qoʻshish	Add a zone
 Bepul tarifda 2 ta zona. Koʻproq zona Oila Premium tarifida.	The free plan has 2 zones. More zones come with Family Premium.
 Hozir bu yerda hech kim yoʻq	Nobody is here now
 Hozir shu yerda: {0}	Here now: {0}
 Kattaligi: markazdan {0}	Size: {0} from the centre
 Zona kattaligi (markazdan)	Zone size (from the centre)
-Zona bolaning turgan joyida yaratiladi, lekin hali hech bir bolaning joylashuvi kelmagan.	A zone is made where a child is, but no child's place has come yet.
 {0} turgan joy ({1})	Where {0} is ({1})
 Zona qayerda boʻlsin?	Where should the zone be?
 Bu joyning nomi	The name of this place
@@ -2005,3 +1996,14 @@ Xabar ketdi. Ota-onang qayerdaligingni koʻradi. Shu yerda kut.	The message has 
 Xabar yuborilmadi: internet yoʻq. Ota-onangga qoʻngʻiroq qil.	The message did not go: no internet. Call your parents.
 Xavfsiz zonalar: 20 tagacha joy	Safe zones: up to 20 places
 Xavfsiz zonalar: 2 ta joy (uy va maktab)	Safe zones: 2 places (home and school)
+Bola telefoni javob bermayapti: u oʻchgan, internetsiz yoki joylashuv oʻchirilgan boʻlishi mumkin. Oxirgi maʼlum joy koʻrsatilmoqda.	The child's phone is not answering: it may be off, offline or with location turned off. The last known place is shown.
+Jonli: bola telefoni joyini har 10 soniyada yuboryapti.	Live: the child's phone is sending its place every 10 seconds.
+Bola telefonida joylashuvga «har doim» ruxsati berilsa, har 10 daqiqada keladi, siz shu sahifani ochganingizda esa har 10 soniyada.	With location allowed «all the time» on the child's phone, the place comes every 10 minutes, and every 10 seconds while you have this page open.
+Bola telefonidan hozirgi joyi soʻraldi…	The child's phone was asked where it is now…
+Bu sahifa ochiq turganda bola telefoni joyini har 10 soniyada yuboradi, xaritada yurgan yoʻli chiziladi. Yopilgach, yana har 10 daqiqada.	While this page is open the child's phone sends its place every 10 seconds and the way it goes is drawn on the map. Once closed, every 10 minutes again.
+«Zona qoʻshish»ni bosing va joyni xaritada tanlang yoki bola hozir turgan joyni oling.	Tap «Add a zone» and choose the place on the map, or take the place where the child is now.
+Xaritada tanlash	Choose on the map
+Xaritani surib, qizil belgini zona markaziga keltiring. Kattalashtirish uchun ikki barmoq bilan.	Move the map until the red pin is on the centre of the zone. Zoom with two fingers.
+Zona markazi	Centre of the zone
+Shu yer	Here
+Xarita yuklanmadi. Internetni tekshiring yoki bola turgan joyni tanlang.	The map did not load. Check the internet or choose the place where the child is.

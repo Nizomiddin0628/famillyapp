@@ -6,8 +6,11 @@ import uz.famillyapp.R
 import uz.famillyapp.Ui
 
 import android.app.AlertDialog
+import android.content.res.ColorStateList
 import android.os.Bundle
+import android.view.Gravity
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import org.json.JSONArray
 import org.json.JSONObject
@@ -17,14 +20,17 @@ import org.json.JSONObject
  * get a notification when a child comes to one or leaves it; here they see the places, who is at
  * each now, and (a parent) make, rename, resize and remove them.
  *
- * A place is made where a child is now: the parent is at home with the child, taps "Zona
- * qoʻshish" and names it "Uy". No address to type and no pin to drag.
+ * A place is made on the map (the parent moves the map under a pin) or where a child is now (the
+ * parent is at home with the child, taps "Zona qoʻshish" and names it "Uy"). No address to type.
  */
 class ZonesActivity : Screen() {
     private val family by lazy { intent.getStringExtra("family").orEmpty() }
     private val parent by lazy { intent.getStringExtra("parent") != "0" }
     private val plan by lazy { intent.getStringExtra("plan").orEmpty() }
     private val maps by lazy { uz.famillyapp.health.MapSlot(this) }
+
+    /** The moving map of the zone picker, apart from the still one on the page. */
+    private val picker by lazy { uz.famillyapp.health.MapSlot(this) }
 
     private var zones: List<JSONObject> = emptyList()
 
@@ -45,16 +51,19 @@ class ZonesActivity : Screen() {
     override fun onResume() {
         super.onResume()
         maps.resume()
+        picker.resume()
         load()
     }
 
     override fun onPause() {
         maps.pause()
+        picker.pause()
         super.onPause()
     }
 
     override fun onDestroy() {
         maps.destroy()
+        picker.destroy()
         super.onDestroy()
     }
 
@@ -90,7 +99,7 @@ class ZonesActivity : Screen() {
             maps.destroy()
             val empty = Ui.card(this, radiusDp = 20)
             empty.addView(text(tr("Hali zona yoʻq"), 17f, weight = 700))
-            empty.addView(text(tr("Bola uyda yoki maktabda turganida «Zona qoʻshish»ni bosing: zona uning oʻsha paytdagi joyida yaratiladi."), 14f, R.color.text_second))
+            empty.addView(text(tr("«Zona qoʻshish»ni bosing va joyni xaritada tanlang yoki bola hozir turgan joyni oling."), 14f, R.color.text_second))
             page.addView(empty)
             gap(12)
         } else {
@@ -163,32 +172,87 @@ class ZonesActivity : Screen() {
     private fun addZone() {
         val known = children.filter { it.second != null }
         if (known.isEmpty()) {
-            notice(tr("Zona bolaning turgan joyida yaratiladi, lekin hali hech bir bolaning joylashuvi kelmagan."), error = true)
+            pickOnMap(null) { lat, lon -> createZone(lat, lon) }
             return
         }
-        val names = known.map { (child, place) ->
+        val names = listOf(tr("Xaritada tanlash")) + known.map { (child, place) ->
             tr("{0} turgan joy ({1})", child.optString("name"), Texts.ago(place?.optString("recorded_at").orEmpty()))
         }
         AlertDialog.Builder(this)
             .setTitle(tr("Zona qayerda boʻlsin?"))
             .setItems(names.toTypedArray()) { _, which ->
-                val place = known[which].second ?: return@setItems
-                ask(tr("Bu joyning nomi"), tr("Masalan: Uy, Maktab, Toʻgarak"), tr("Keyingisi")) { name ->
-                    if (name.isEmpty()) return@ask
-                    pickRadius { radius ->
-                        val body = JSONObject().put("name", name.take(60)).put("radius_m", radius)
-                            .put("latitude", place.optDouble("latitude")).put("longitude", place.optDouble("longitude"))
-                        call("POST", "families/$family/zones/", body) { reply ->
-                            if (failed(reply)) return@call
-                            shown = reply.obj?.optString("id").orEmpty()
-                            notice(tr("Zona qoʻshildi. Bola kelganda va ketganda xabar olasiz."))
-                            load()
-                        }
-                    }
+                if (which == 0) {
+                    pickOnMap(known.first().second) { lat, lon -> createZone(lat, lon) }
+                } else {
+                    val place = known[which - 1].second ?: return@setItems
+                    createZone(place.optDouble("latitude"), place.optDouble("longitude"))
                 }
             }
             .setNegativeButton(tr("Bekor qilish"), null)
             .show()
+    }
+
+    /**
+     * The map moves under a pin that stays in the middle; "Shu yer" takes the point under the pin.
+     * [start] (a child's last place) is where the map opens, with the child's dot on it.
+     */
+    private fun pickOnMap(start: JSONObject?, then: (Double, Double) -> Unit) {
+        val surface = picker.make(lite = false)
+        if (start != null) {
+            surface.place(uz.famillyapp.health.RoutePoint(start.optDouble("latitude"), start.optDouble("longitude"), 0), 0.0)
+        }
+        val frame = FrameLayout(this).apply {
+            background = Ui.rounded(this@ZonesActivity, R.color.map_ground, 16)
+            clipToOutline = true
+        }
+        frame.addView(surface.view, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        val pinSize = Ui.dp(this, 40)
+        frame.addView(ImageView(this).apply {
+            setImageResource(R.drawable.ic_place)
+            imageTintList = ColorStateList.valueOf(getColor(R.color.danger))
+            importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }, FrameLayout.LayoutParams(pinSize, pinSize, Gravity.CENTER).apply {
+            // The pin's point, at the bottom of the icon, stands on the middle of the map.
+            bottomMargin = pinSize
+        })
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(Ui.dp(this@ZonesActivity, 20), Ui.dp(this@ZonesActivity, 4), Ui.dp(this@ZonesActivity, 20), 0)
+        }
+        box.addView(text(tr("Xaritani surib, qizil belgini zona markaziga keltiring. Kattalashtirish uchun ikki barmoq bilan."), 14f, R.color.text_second))
+        box.addView(Ui.gap(this, 10))
+        box.addView(frame, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 340)))
+        AlertDialog.Builder(this)
+            .setTitle(tr("Zona markazi"))
+            .setView(box)
+            .setPositiveButton(tr("Shu yer")) { _, _ ->
+                val middle = surface.center()
+                picker.destroy()
+                if (middle == null) {
+                    notice(tr("Xarita yuklanmadi. Internetni tekshiring yoki bola turgan joyni tanlang."), error = true)
+                } else {
+                    then(middle.lat, middle.lng)
+                }
+            }
+            .setNegativeButton(tr("Bekor qilish")) { _, _ -> picker.destroy() }
+            .setOnCancelListener { picker.destroy() }
+            .show()
+    }
+
+    /** The name and the size of a place whose centre is chosen, then the place itself. */
+    private fun createZone(lat: Double, lon: Double) {
+        ask(tr("Bu joyning nomi"), tr("Masalan: Uy, Maktab, Toʻgarak"), tr("Keyingisi")) { name ->
+            if (name.isEmpty()) return@ask
+            pickRadius { radius ->
+                val body = JSONObject().put("name", name.take(60)).put("radius_m", radius).put("latitude", lat).put("longitude", lon)
+                call("POST", "families/$family/zones/", body) { reply ->
+                    if (failed(reply)) return@call
+                    shown = reply.obj?.optString("id").orEmpty()
+                    notice(tr("Zona qoʻshildi. Bola kelganda va ketganda xabar olasiz."))
+                    load()
+                }
+            }
+        }
     }
 
     private fun zoneMenu(zone: JSONObject) {

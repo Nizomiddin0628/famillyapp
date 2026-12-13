@@ -115,7 +115,9 @@ class DeviceLocationView(DeviceView):
         if rows:
             last = max(rows, key=lambda row: row.recorded_at)
             zones.check(device.child, last.latitude, last.longitude, last.accuracy_m, last.recorded_at, device=device)
-        return Response(status=status.HTTP_204_NO_CONTENT)
+        # While an adult keeps the child's page open the ask is renewed, and a phone that is sending
+        # its place every few seconds learns of it here, with or without push.
+        return locate.mark(Response(status=status.HTTP_204_NO_CONTENT), device.child_id)
 
 
 class DeviceSosView(DeviceView):
@@ -216,8 +218,9 @@ class ChildLocationDayView(APIView):
 class ChildLocateView(APIView):
     @extend_schema(request=None, responses={202: LocateResponseSerializer}, tags=["location"])
     def post(self, request, child_id):
-        """ "Update now": the child's phones are asked to send a fresh location within seconds (by push),
-        or at their next check of the rules (about 2 minutes) when push does not reach them."""
+        """Jonli kuzatuv: the child's phones send their place from GPS about every 10 seconds for the
+        next 90 seconds (by push at once, or with the answers to their checks when push does not reach
+        them). The parents' app asks again every 35 seconds while the child's place is on its screen."""
         child = get_child(request.user, child_id)
         requested = alerts.first_in(f"locate:{child.pk}", 30)
         if requested:

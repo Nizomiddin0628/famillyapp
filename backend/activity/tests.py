@@ -289,6 +289,12 @@ class ZoneTests(PushTestCase):
         feed = self.client.get(f"/api/v1/families/{self.family_id}/alerts/").data["alerts"]
         self.assertEqual([(a["kind"], a["data"]["zone_name"]) for a in feed[:2]], [("zone_exit", "Uy"), ("zone_enter", "Uy")])
 
+    def test_a_phone_sending_its_place_learns_that_somebody_is_watching(self):
+        # The parents' app asks again while the child's page is open; the upload's answer carries the ask.
+        self.assertNotIn("X-Locate", self.at(0, minutes_ago=2).headers)
+        self.assertEqual(self.client.post(f"/api/v1/children/{self.child_id}/locate/").status_code, 202)
+        self.assertTrue(self.at(0, minutes_ago=1).headers["X-Locate"].isdigit())
+
     def test_a_rough_or_late_location_sends_no_news(self):
         self.register_token()
         self.zone()

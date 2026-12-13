@@ -145,7 +145,7 @@ python manage.py test
 | `GET families/{id}/week/` | Ota-ona ilovasi | Haftalik maqsad: har katta va har bola nechta vazifa bajargani |
 | `GET children/{id}/location/` | Ota-ona ilovasi | Oxirgi joylashuv |
 | `GET children/{id}/locations/` | Ota-ona ilovasi | Kunlik yo'l (Premium) |
-| `POST children/{id}/locate/` | Ota-ona ilovasi | "Hozir yangilash": telefon darhol joylashuv yuboradi (push bilan). 0.9.1: push yetmasa ham, 3 daqiqa davomida telefonning `device/rules/` (har 2 daqiqa) va `device/heartbeat/` javoblarida `X-Locate` sarlavhasi bo'ladi; telefon har so'rovga bir marta javob beradi |
+| `POST children/{id}/locate/` | Ota-ona ilovasi | Jonli kuzatuv: bola telefoni 90 soniya davomida GPS bilan har 10 soniyada joy yuboradi (push bilan, push bo'lmasa `X-Locate` sarlavhasi bilan). Ilova bola sahifasi ochiq turganda buni har 35 soniyada so'raydi; boshqa paytda joy har 10 daqiqada keladi |
 | `GET, POST families/{id}/zones/`, `PATCH, DELETE families/{id}/zones/{zid}/` | Ota-ona ilovasi | Xavfsiz zonalar: oilaning joylari (nom, markaz, radius 50–5000 m) va hozir kim o'sha yerda. Yaratish va o'zgartirish faqat ota-onaga. Bepul tarifda 2 ta, Premium'da 20 ta (`403 plan_limit`, `limit: zones`). Bola zonaga kirsa yoki chiqsa, kattalarga `zone_enter` / `zone_exit` ogohlantirishi va push boradi (chetda turgan bola uchun 60 m zaxira, 300 m dan yomon aniqlik hisobga olinmaydi, 20 daqiqadan eski joy push bermaydi) |
 | `GET families/{id}/alerts/` | Ota-ona ilovasi | SOS, jim telefon, himoya ogohlantirishlari (`?unseen=true`) |
 | `POST families/{id}/alerts/seen/` | Ota-ona ilovasi | Hammasini ko'rildi deb belgilash |

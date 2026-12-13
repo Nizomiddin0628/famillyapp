@@ -238,7 +238,7 @@ class GuardService : Service() {
             workHandler.post(look)
             HeartbeatReceiver.schedule(this)
             Sync.all(this)
-            // The child's place while they are on the way (no-op until location is allowed "all the time").
+            // Places other apps had the phone find, for free (no-op until location is allowed "all the time").
             mainHandler.post { watchMoves() }
         }
         return START_STICKY
