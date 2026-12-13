@@ -37,6 +37,9 @@ interface RouteSurface {
     /** Bring one point of the routes close (a time picked in the list under the map). */
     fun focus(point: RoutePoint) {}
 
+    /** The point in the middle of the map (the zone picker's pin), or null when the map cannot say. */
+    fun center(): RoutePoint? = null
+
     fun create(state: Bundle?) {}
     fun resume() {}
     fun pause() {}

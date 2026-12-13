@@ -12,7 +12,7 @@ import java.util.UUID
  * parent pressed "Hozir yangilash" (the X-Locate header, 0.11), so it reaches the phone even
  * without push.
  */
-class Reply(val status: Int, val json: JSONObject?, val etag: String?, val locate: String? = null) {
+class Reply(val status: Int, val json: JSONObject?, val etag: String?, val locate: String? = null, val text: String = "") {
     val ok: Boolean get() = status in 200..299
     val offline: Boolean get() = status == 0
 
@@ -90,7 +90,7 @@ object Api {
             } else {
                 null
             }
-            Reply(status, json, connection.getHeaderField("ETag"), connection.getHeaderField("X-Locate"))
+            Reply(status, json, connection.getHeaderField("ETag"), connection.getHeaderField("X-Locate"), text)
         } catch (e: Exception) {
             // No internet, a time-out, a broken answer: all the same to the caller, who tries again later.
             Reply(0, null, null)

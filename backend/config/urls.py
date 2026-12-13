@@ -33,5 +33,11 @@ urlpatterns = [
     path("api/v1/", include("tgbot.urls")),
     path("api/v1/", include("support.urls")),
     path("api/v1/", include("kinder.urls")),
+    path("api/v1/", include("care.urls")),
+    path("api/v1/", include("games.urls")),
+    path("api/v1/", include("words.urls")),
+    path("api/v1/", include("languages.urls")),
+    path("api/v1/", include("diary.urls")),
+    path("api/v1/", include("parenting.urls")),
     path("t/<str:token>/", teacher_page, name="kinder-teacher-page"),
 ]

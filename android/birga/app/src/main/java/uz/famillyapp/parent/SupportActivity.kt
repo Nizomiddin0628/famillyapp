@@ -26,7 +26,7 @@ class SupportActivity : Screen() {
         title(tr("Yordam va fikr"))
         page.addView(text(tr("Savolingiz, ishlamayotgan narsa yoki gʻoyangizni yozing. Jamoa oʻqiydi va javob beradi."), 15f, R.color.text_second))
         gap(14)
-        val card = Ui.card(this, radiusDp = 28)
+        val card = Ui.card(this, radiusDp = 20)
         card.addView(text(tr("Nima haqida"), 13f, R.color.text_second, 600))
         card.addView(Ui.gap(this, 6))
         kinds = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }

@@ -221,6 +221,12 @@ private class LibreRoute(private val context: Context, private val lite: Boolean
         libre?.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(point.lat, point.lng), 17.0), 600)
     }
 
+    override fun center(): RoutePoint? {
+        if (failed) return null
+        val target = libre?.cameraPosition?.target ?: return null
+        return RoutePoint(target.latitude, target.longitude, 0)
+    }
+
     /** The map could not load (no internet the first time, a blocked server): the drawn route instead. */
     private fun fallBack() {
         if (failed || destroyed) return

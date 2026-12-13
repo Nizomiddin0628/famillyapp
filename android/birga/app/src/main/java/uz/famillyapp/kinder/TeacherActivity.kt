@@ -11,7 +11,6 @@ import uz.famillyapp.tr
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import android.text.InputFilter
 import android.view.Gravity
 import android.widget.LinearLayout
 import org.json.JSONArray
@@ -118,7 +117,7 @@ class TeacherActivity : Screen() {
             })
             gap(12)
         }
-        val head = Ui.card(this, R.color.brand, 28)
+        val head = Ui.card(this, R.color.brand, 20)
         head.addView(Ui.label(this, "«${group.optString("name")}»" + if (group.optString("kind") == "school") "" else tr(" guruhi"), 20f, R.color.on_brand, heading = true))
         head.addView(Ui.label(this, listOf(Texts.date(java.time.LocalDate.parse(today.optString("date"))), group.optString("place")).filter { it.isNotBlank() }.joinToString(" · "), 14f, R.color.on_brand_soft))
         head.addView(Ui.gap(this, 14))
@@ -137,7 +136,7 @@ class TeacherActivity : Screen() {
         }
         head.addView(tiles)
         head.addView(Ui.gap(this, 12))
-        head.addView(Ui.label(this, if (marking) tr("Davomatni yopish") else tr("Davomat"), 16f, R.color.brand, weight = 700).apply {
+        head.addView(Ui.label(this, if (marking) tr("Davomatni yopish") else tr("Davomat"), 16f, R.color.brand_text, weight = 700).apply {
             gravity = Gravity.CENTER
             minHeight = Ui.dp(this@TeacherActivity, 48)
             background = Ui.rounded(this@TeacherActivity, R.color.card, 14)
@@ -177,7 +176,7 @@ class TeacherActivity : Screen() {
             }
             headBox.addView(head, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
             if (kind == Kinder.FOOD) {
-                headBox.addView(text(tr("Oshpazga roʻyxat"), 14f, R.color.brand, 700).apply {
+                headBox.addView(text(tr("Oshpazga roʻyxat"), 14f, R.color.brand_text, 700).apply {
                     minHeight = Ui.dp(this@TeacherActivity, 40)
                     gravity = Gravity.CENTER_VERTICAL
                     Ui.tap(this, 10) { shareCookList(mine, lasting) }
@@ -196,7 +195,7 @@ class TeacherActivity : Screen() {
                     else -> tr("Yangi")
                 }
                 val card = Kinder.noteCard(this, note, status, child = note.optString("child"), actions = actions)
-                Ui.tap(card, 22) { openThread(note.optString("enrollment"), note.optString("child")) }
+                Ui.tap(card, 16) { openThread(note.optString("enrollment"), note.optString("child")) }
                 page.addView(card)
                 gap(8)
             }
@@ -204,7 +203,7 @@ class TeacherActivity : Screen() {
                 val card = Ui.card(this, R.color.saffron_tint)
                 card.addView(text(item.optString("child"), 16f, weight = 700))
                 card.addView(text(item.optString("text") + " · " + tr("doim"), 15f))
-                Ui.tap(card, 22) { openThread(item.optString("enrollment"), item.optString("child")) }
+                Ui.tap(card, 16) { openThread(item.optString("enrollment"), item.optString("child")) }
                 page.addView(card)
                 gap(8)
             }
@@ -223,7 +222,7 @@ class TeacherActivity : Screen() {
         val menu = Kinder.strings(today.optJSONArray("menu"))
         val box = group()
         val title = row(text(tr("Bugungi menyu"), 16f, weight = 700).apply { layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f) })
-        title.addView(text(if (menu.isEmpty()) tr("Qoʻyish") else tr("Oʻzgartirish"), 14f, R.color.brand, 700).apply {
+        title.addView(text(if (menu.isEmpty()) tr("Qoʻyish") else tr("Oʻzgartirish"), 14f, R.color.brand_text, 700).apply {
             minHeight = Ui.dp(this@TeacherActivity, 40)
             gravity = Gravity.CENTER_VERTICAL
             Ui.tap(this, 10) { editMenu(groupId, menu) }
@@ -280,7 +279,7 @@ class TeacherActivity : Screen() {
             for ((index, choice) in choices.withIndex()) {
                 val (code, label) = choice
                 val on = code == state
-                buttons.addView(Ui.label(this, label, 14f, if (on) R.color.on_brand else R.color.brand, weight = 700).apply {
+                buttons.addView(Ui.label(this, label, 14f, if (on) R.color.on_brand else R.color.brand_text, weight = 700).apply {
                     gravity = Gravity.CENTER
                     minHeight = Ui.dp(this@TeacherActivity, 44)
                     background = Ui.rounded(this@TeacherActivity, if (on) R.color.brand else R.color.brand_tint, 12)
@@ -314,7 +313,7 @@ class TeacherActivity : Screen() {
         title(tr("Guruh yarating"), back = false)
         page.addView(text(tr("Ota-onalar bolalari haqida shu yerga yozadi: ovqat, dori, kim olib ketadi, kelmasligi. Siz koʻrganingizni belgilaysiz va javob berasiz."), 15f, R.color.text_second))
         gap(14)
-        val card = Ui.card(this, radiusDp = 28)
+        val card = Ui.card(this, radiusDp = 20)
         var kind = "kindergarten"
         val kinds = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         fun drawKinds() {
@@ -347,15 +346,20 @@ class TeacherActivity : Screen() {
         })
         page.addView(card)
         gap(16)
-        val join = Ui.card(this, radiusDp = 28)
+        val join = Ui.card(this, radiusDp = 20)
         join.addView(text(tr("Ikkinchi tarbiyachimisiz?"), 17f, weight = 700))
-        join.addView(text(tr("Guruhning kodini birinchi tarbiyachidan oling."), 14f, R.color.text_second))
+        join.addView(text(tr("Tarbiyachilar kodini birinchi tarbiyachidan oling: 8 ta belgi. Ota-onalar kodi bu yerda ishlamaydi."), 14f, R.color.text_second))
         join.addView(Ui.gap(this, 10))
-        val code = field(tr("Guruh kodi"), kind = Kind.INVITE).apply { filters = arrayOf(InputFilter.LengthFilter(6), InputFilter.AllCaps()) }
+        val code = field(tr("Tarbiyachilar kodi"), kind = Kind.INVITE)
         join.addView(code)
         join.addView(Ui.gap(this, 10))
         join.addView(Ui.button(this, tr("Qoʻshilish"), primary = false) {
-            call("POST", "kinder/groups/join/", JSONObject().put("code", code.text.toString().trim())) { reply ->
+            val typed = code.text.toString().filter { it.isLetterOrDigit() }.uppercase()
+            if (typed.length != 8) {
+                notice(tr("Tarbiyachilar kodi 8 ta belgidan iborat. Ota-onalar kodi (6 ta belgi) bu yerda ishlamaydi."), error = true)
+                return@button
+            }
+            call("POST", "kinder/groups/join/", JSONObject().put("code", typed)) { reply ->
                 if (failed(reply)) return@call
                 Teacher.setGroup(this, reply.obj?.optString("id").orEmpty())
                 load()

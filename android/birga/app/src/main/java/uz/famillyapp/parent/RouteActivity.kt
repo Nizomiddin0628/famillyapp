@@ -78,7 +78,7 @@ class RouteActivity : Screen() {
         gap(14)
 
         if (reply.code == "plan_limit") {
-            val card = Ui.card(this, R.color.brand, 28)
+            val card = Ui.card(this, R.color.brand, 20)
             card.addView(Ui.label(this, tr("Oila Premium bilan"), 20f, R.color.on_brand, heading = true))
             card.addView(Ui.gap(this, 6))
             card.addView(Ui.label(this, tr("Bola kun davomida qayerlarda boʻlgani 30 kun saqlanadi. Bepul tarifda faqat oxirgi joylashuv koʻrinadi."), 15f, R.color.on_brand))
@@ -123,7 +123,7 @@ class RouteActivity : Screen() {
             add(tr("xaritada koʻrish"))
         }
         card.addView(text(extra.joinToString(" · "), 13f, R.color.text_second))
-        Ui.tap(card, 22) {
+        Ui.tap(card, 16) {
             map?.focus(uz.famillyapp.health.RoutePoint(lat, lon, 0))
             (page.parent as? android.widget.ScrollView)?.smoothScrollTo(0, 0)
         }
@@ -148,7 +148,7 @@ class RouteActivity : Screen() {
         surface.marks(sos)
         surface.show(if (trail.isEmpty()) listOf(listOf(sos.firstOrNull() ?: uz.famillyapp.health.RoutePoint(points.getJSONObject(0).optDouble("latitude"), points.getJSONObject(0).optDouble("longitude"), 0))) else listOf(trail), live = false)
         return android.widget.FrameLayout(this).apply {
-            background = Ui.rounded(this@RouteActivity, R.color.map_ground, 22)
+            background = Ui.rounded(this@RouteActivity, R.color.map_ground, 16)
             clipToOutline = true
             addView(surface.view, android.widget.FrameLayout.LayoutParams(android.widget.FrameLayout.LayoutParams.MATCH_PARENT, Ui.dp(this@RouteActivity, 320)))
         }

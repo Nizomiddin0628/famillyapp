@@ -69,7 +69,7 @@ class WriteActivity : Screen() {
             draw()
         })
         gap(14)
-        form = Ui.card(this, radiusDp = 28)
+        form = Ui.card(this, radiusDp = 20)
         page.addView(form)
         when (kind) {
             Kinder.FOOD -> food()

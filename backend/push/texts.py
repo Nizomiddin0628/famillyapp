@@ -41,6 +41,21 @@ TEXTS = {
         "ru": ("{child} пытался(ась) удалить приложение", "Проверьте телефон."),
         "en": ("{child} tried to remove the app", "Check the phone."),
     },
+    "zone_enter": {
+        "uz": ("{child}: {zone}", "{child} shu yerga yetib keldi."),
+        "ru": ("{child}: {zone}", "{child} уже здесь."),
+        "en": ("{child}: {zone}", "{child} has arrived here."),
+    },
+    "zone_exit": {
+        "uz": ("{child} {zone}dan chiqdi", "Joylashuvni oching."),
+        "ru": ("{child}: выход из зоны «{zone}»", "Откройте местоположение."),
+        "en": ("{child} left {zone}", "Open the location."),
+    },
+    "pickup": {
+        "uz": ("{child}: meni olib keting", "{child} olib ketishingizni so'rayapti. Joylashuvni oching."),
+        "ru": ("{child}: заберите меня", "{child} просит забрать. Откройте местоположение."),
+        "en": ("{child}: pick me up", "{child} is asking to be picked up. Open the location."),
+    },
     "member_joined": {
         "uz": ("{name} oilaga qo'shildi", ""),
         "ru": ("{name} присоединился(ась) к семье", ""),
@@ -97,6 +112,11 @@ TEXTS.update({
         "ru": ("{group}: объявление", "{text}"),
         "en": ("{group}: announcement", "{text}"),
     },
+    "kinder_homework": {
+        "uz": ("{group}: {subject} boʻyicha vazifa", "{text}"),
+        "ru": ("{group}: задание по предмету {subject}", "{text}"),
+        "en": ("{group}: {subject} homework", "{text}"),
+    },
 })
 
 
@@ -105,3 +125,33 @@ def render(kind: str, language: str, params: dict) -> tuple[str, str]:
     title, body = variants.get(language) or variants["uz"]
     safe = {k: str(v) for k, v in params.items()}
     return title.format(**safe), body.format(**safe)
+
+
+# Dori, shifokor va emlash (care). To the parents:
+TEXTS.update({
+    "dose_late": {
+        "uz": ("{child} dorini ichmadi", "{medicine}, soat {time}. Bola telefonida hali belgilanmagan."),
+        "ru": ("{child} не принял(а) лекарство", "{medicine}, в {time}. На телефоне ребёнка ещё не отмечено."),
+        "en": ("{child} has not taken a medicine", "{medicine} at {time}. Not marked on the child's phone yet."),
+    },
+    "visit_day": {
+        "uz": ("Eslatma: {title}", "{child}, {day} soat {time}."),
+        "ru": ("Напоминание: {title}", "{child}, {day} в {time}."),
+        "en": ("Reminder: {title}", "{child}, {day} at {time}."),
+    },
+    "visit_hour": {
+        "uz": ("Bir soatdan keyin: {title}", "{child}, soat {time}."),
+        "ru": ("Через час: {title}", "{child}, в {time}."),
+        "en": ("In an hour: {title}", "{child} at {time}."),
+    },
+})
+
+
+# Kundalik (0.13.0). To the family, when the child adds a mark from school:
+TEXTS.update({
+    "grade_new": {
+        "uz": ("{child}: yangi baho", "{subject} fanidan {value}"),
+        "ru": ("{child}: новая оценка", "{subject}: {value}"),
+        "en": ("{child}: a new mark", "{subject}: {value}"),
+    },
+})

@@ -19,7 +19,8 @@ import org.json.JSONObject
 /**
  * The teacher's «Guruh»: the code for the parents (to share, or to change if it got to someone it
  * should not), the requests to join (approve or decline), the children with their parents' names
- * and numbers (a tap calls) and standing notes, an announcement to every family, and the group
+ * and numbers (a tap calls) and standing notes, announcements (with yes/no answers) and homework
+ * for the whole class, and the group
  * itself: its name, a new group, closing it.
  */
 class GroupActivity : Screen() {
@@ -65,7 +66,7 @@ class GroupActivity : Screen() {
 
         // The code.
         val code = group.optString("code")
-        val card = Ui.card(this, R.color.brand, 28)
+        val card = Ui.card(this, R.color.brand, 20)
         card.addView(Ui.label(this, tr("Ota-onalar uchun guruh kodi"), 14f, R.color.on_brand_soft, weight = 600))
         card.addView(Ui.label(this, code.chunked(3).joinToString(" "), 36f, R.color.on_brand, heading = true).apply { letterSpacing = 0.1f })
         card.addView(Ui.label(this, tr("Ota-ona: Birga → bola → «Bogʻcha va maktab» → «Guruh kodi bilan». Soʻrovni siz tasdiqlaysiz."), 13f, R.color.on_brand_soft))
@@ -87,13 +88,13 @@ class GroupActivity : Screen() {
         }
         card.addView(Ui.gap(this, 12))
         val buttons = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        buttons.addView(Ui.label(this, tr("Ulashish"), 15f, R.color.brand, weight = 700).apply {
+        buttons.addView(Ui.label(this, tr("Ulashish"), 15f, R.color.brand_text, weight = 700).apply {
             gravity = Gravity.CENTER
             minHeight = Ui.dp(this@GroupActivity, 48)
             background = Ui.rounded(this@GroupActivity, R.color.card, 14)
             Ui.tap(this, 14) { share(group) }
         }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        buttons.addView(Ui.label(this, tr("Yangi kod"), 15f, R.color.on_brand, weight = 700).apply {
+        buttons.addView(Ui.label(this, tr("Yangi kod"), 15f, R.color.on_teal, weight = 700).apply {
             gravity = Gravity.CENTER
             minHeight = Ui.dp(this@GroupActivity, 48)
             background = Ui.rounded(this@GroupActivity, R.color.teal, 14)
@@ -128,15 +129,16 @@ class GroupActivity : Screen() {
             }
         }
 
-        // An announcement to every family.
-        gap(12)
-        page.addView(Ui.button(this, tr("Eʼlon yozish")) {
-            ask(tr("Hamma ota-onalarga eʼlon"), tr("Masalan: Dushanba kuni tibbiy koʻrik"), tr("Yuborish")) { value ->
-                call("POST", "kinder/groups/$id/announcements/", JSONObject().put("text", value.take(1000))) { reply ->
-                    if (!failed(reply)) notice(tr("Eʼlon yuborildi"))
-                }
-            }
+        // Announcements (with yes/no answers) and homework for the whole class.
+        section(tr("Ota-onalar bilan"))
+        val reach = group()
+        reach.addView(line(R.drawable.ic_bell, R.color.saffron_tint, tr("Eʼlonlar"), tr("Hamma ota-onaga, «Ha / Yoʻq» javobi bilan")) {
+            open(NewsActivity::class.java, "group" to id)
         })
+        reach.addView(line(R.drawable.ic_book, R.color.teal_tint, tr("Sinf vazifasi"), tr("Har bir bolaning Kundaligiga tushadi"), last = true) {
+            open(ClassHomeworkActivity::class.java, "group" to id)
+        })
+        page.addView(reach)
 
         // The children.
         section(tr("Bolalar"))
@@ -149,7 +151,7 @@ class GroupActivity : Screen() {
             for (note in Kinder.list(child.optJSONArray("standing"))) box.addView(text("• " + note.optString("text"), 14f, R.color.saffron_text))
             for (parent in Kinder.list(child.optJSONArray("parents"))) {
                 val phone = parent.optString("phone")
-                box.addView(text(listOf(parent.optString("name"), phone).filter { it.isNotBlank() }.joinToString(" · "), 14f, R.color.brand, 600).apply {
+                box.addView(text(listOf(parent.optString("name"), phone).filter { it.isNotBlank() }.joinToString(" · "), 14f, R.color.brand_text, 600).apply {
                     minHeight = Ui.dp(this@GroupActivity, 40)
                     gravity = Gravity.CENTER_VERTICAL
                     contentDescription = tr("Qoʻngʻiroq qilish: {0}", phone)
@@ -193,7 +195,23 @@ class GroupActivity : Screen() {
                 }
             }
         })
-        settings.addView(line(R.drawable.ic_family, R.color.bg, tr("Ikkinchi tarbiyachi"), tr("U «Ikkinchi tarbiyachimisiz?» orqali shu kod bilan qoʻshiladi"), chevron = false))
+        // A second teacher joins with the teachers' own code, never with the parents' one: whoever
+        // is a teacher here sees every child, the parents' phone numbers and who takes a child home.
+        val staff = group.optString("staff_code")
+        if (staff.isNotEmpty()) {
+            val shown = staff.chunked(4).joinToString(" ")
+            settings.addView(line(R.drawable.ic_family, R.color.bg, tr("Ikkinchi tarbiyachi"),
+                tr("Tarbiyachilar kodi: {0}. Faqat hamkasbingizga bering, ota-onalarga emas: bu kod bilan kirgan odam hamma bolani koʻradi.", shown)) {
+                val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,
+                    tr("«{0}» guruhining tarbiyachilar kodi: {1}. Birga ilovasida «Tarbiyachi yoki oʻqituvchiniki» → «Ikkinchi tarbiyachimisiz?» ga yozing. Kodni ota-onalarga bermang.", group.optString("name"), shown))
+                startActivity(Intent.createChooser(send, tr("Tarbiyachilar kodi")))
+            })
+            settings.addView(line(R.drawable.ic_lock, R.color.bg, tr("Tarbiyachilar kodini almashtirish"), tr("Kod begona odamga oʻtib qolgan boʻlsa")) {
+                confirm(tr("Tarbiyachilar kodi almashtirilsinmi? Eski kod ishlamay qoladi; qoʻshilgan tarbiyachilar guruhda qoladi."), tr("Yangi kod")) {
+                    call("POST", "kinder/groups/$id/code/", JSONObject().put("staff", true)) { reply -> if (!failed(reply)) load() }
+                }
+            })
+        }
         settings.addView(line(R.drawable.ic_lock, R.color.bg, tr("Guruhni yopish"), tr("Ota-onalar endi yoza olmaydi"), last = true) {
             confirm(tr("«{0}» yopilsinmi? Bu qaytarilmaydi.", group.optString("name")), tr("Yopish")) {
                 call("DELETE", "kinder/groups/$id/") { reply ->

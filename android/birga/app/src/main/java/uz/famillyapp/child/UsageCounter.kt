@@ -37,7 +37,48 @@ class UsageCounter(private val context: Context) {
     /** Seconds per app for the parents, without the apps in [skip] (home screens, this app, system screens). */
     fun perAppSeconds(skip: Set<String>): Map<String, Int> = toSeconds(millis, skip)
 
+    /** Seconds in one app today. */
+    fun secondsOf(app: String): Int = ((millis[app] ?: 0L) / 1000).toInt()
+
     companion object {
+        /** Birga's safe browser and video player count as their own app, [Decider.WEB_APP]. */
+        private val WEB_SCREENS = setOf(
+            "uz.famillyapp.child.WebActivity",
+            "uz.famillyapp.child.PageActivity",
+            "uz.famillyapp.child.PlayerActivity",
+        )
+
+        /** The brain games count as [Decider.GAMES_APP]. */
+        private val GAME_SCREENS = setOf(
+            "uz.famillyapp.child.GamesActivity",
+            "uz.famillyapp.child.GameActivity",
+            "uz.famillyapp.child.MoveGameActivity",
+            "uz.famillyapp.child.VoiceGameActivity",
+            "uz.famillyapp.child.PuzzleActivity",
+            "uz.famillyapp.child.RunnerActivity",
+        )
+
+        /** Learning words counts as [Decider.WORDS_APP]. */
+        private val WORD_SCREENS = setOf(
+            "uz.famillyapp.child.WordsActivity",
+            "uz.famillyapp.child.WordActivity",
+        )
+
+        /** Language lessons count as [Decider.LANGUAGES_APP]. */
+        private val LANGUAGE_SCREENS = setOf(
+            "uz.famillyapp.child.LanguagesActivity",
+            "uz.famillyapp.child.LessonActivity",
+        )
+
+        fun appOf(app: String, screen: String?, own: String): String = when {
+            app != own -> app
+            screen in WEB_SCREENS -> Decider.WEB_APP
+            screen in GAME_SCREENS -> Decider.GAMES_APP
+            screen in WORD_SCREENS -> Decider.WORDS_APP
+            screen in LANGUAGE_SCREENS -> Decider.LANGUAGES_APP
+            else -> app
+        }
+
         fun toSeconds(millis: Map<String, Long>, skip: Set<String>): Map<String, Int> {
             val result = HashMap<String, Int>()
             for ((app, value) in millis) {
@@ -71,7 +112,7 @@ class UsageCounter(private val context: Context) {
             val event = UsageEvents.Event()
             while (events.hasNextEvent()) {
                 events.getNextEvent(event)
-                val app = event.packageName ?: continue
+                val app = appOf(event.packageName ?: continue, event.className, context.packageName)
                 record.add(AppEvent(event.eventType, app, event.className ?: "", event.timeStamp))
             }
         } catch (e: Exception) {

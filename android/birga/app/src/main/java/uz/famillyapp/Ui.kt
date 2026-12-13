@@ -21,8 +21,10 @@ import android.widget.ScrollView
 import android.widget.TextView
 
 /**
- * The look of the app, from design v2: Unbounded for headings and big numbers, Onest for text,
- * the colours in res/values/colors.xml, cards with 22 dp corners and buttons with 16 dp corners.
+ * The look of the app, design v3 (dizayn tozalash): one font, Onest, for headings, numbers and
+ * text; the colours in res/values/colors.xml; cards with 16 dp corners (20 for the main card of a
+ * screen) and buttons with 12 dp corners. v2 had Unbounded for headings and rounder corners
+ * everywhere, which made the app look like every generated template.
  * Screens are built in code, without layouts or libraries.
  */
 object Ui {
@@ -30,10 +32,13 @@ object Ui {
 
     fun dp(context: Context, value: Int): Int = (value * context.resources.displayMetrics.density).toInt()
 
-    /** Both fonts are variable: one file holds every weight. [heading] = Unbounded, otherwise Onest. */
+    /**
+     * Onest is variable: one file holds every weight. [heading] no longer picks another font
+     * (Unbounded until v2); a heading is Onest at a heavier weight, so the screens read as one voice.
+     */
     @Synchronized
     fun typeface(context: Context, heading: Boolean, weight: Int): Typeface {
-        val file = if (heading) "unbounded.ttf" else "onest.ttf"
+        val file = "onest.ttf"
         val key = "$file:$weight"
         fonts[key]?.let { return it }
         val made = try {
@@ -45,7 +50,7 @@ object Ui {
         return made
     }
 
-    /** A piece of text. [heading] = Unbounded (weight 700 unless given), otherwise Onest. */
+    /** A piece of text. [heading] = weight 700 unless given, with slightly tighter letters. */
     fun label(
         context: Context,
         value: CharSequence,
@@ -58,7 +63,39 @@ object Ui {
         setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
         setTextColor(context.getColor(color))
         typeface = typeface(context, heading, if (weight != 0) weight else if (heading) 700 else 400)
+        if (heading) letterSpacing = -0.01f
         setLineSpacing(0f, 1.15f)
+    }
+
+    /** The arrow at the end of a row or card that opens something: the icon, never a "›" in text. */
+    fun chevron(context: Context, color: Int = R.color.text_second, sizeDp: Int = 20): ImageView = ImageView(context).apply {
+        setImageResource(R.drawable.ic_chevron)
+        imageTintList = ColorStateList.valueOf(context.getColor(color))
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        layoutParams = LinearLayout.LayoutParams(dp(context, sizeDp), dp(context, sizeDp))
+    }
+
+    /**
+     * The top of a screen opened over another one: a back button and the screen's name, the same
+     * as on the parents' screens (Screen.title). The child's screens had the name only, and the
+     * phone's own Back (a swipe from the edge on new phones) was the one way out of them.
+     */
+    fun header(activity: Activity, title: CharSequence, size: Float = 24f): LinearLayout {
+        val row = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val back = ImageView(activity).apply {
+            setImageResource(R.drawable.ic_back)
+            scaleType = ImageView.ScaleType.CENTER
+            background = rounded(activity, R.color.card, 16)
+            contentDescription = tr("Orqaga")
+        }
+        tap(back, 16) { activity.finish() }
+        row.addView(back, LinearLayout.LayoutParams(dp(activity, 44), dp(activity, 44)))
+        row.addView(View(activity), LinearLayout.LayoutParams(dp(activity, 12), 1))
+        row.addView(label(activity, title, size, heading = true), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        return row
     }
 
     fun rounded(context: Context, color: Int, radiusDp: Int): GradientDrawable = GradientDrawable().apply {
@@ -92,8 +129,8 @@ object Ui {
         view.setOnClickListener { onClick() }
     }
 
-    /** A card: white (or its dark twin), 22 dp corners. [radiusDp] 28 for the main card of a screen. */
-    fun card(context: Context, color: Int = R.color.card, radiusDp: Int = 22): LinearLayout =
+    /** A card: white (or its dark twin), 16 dp corners. [radiusDp] 20 for the main card of a screen. */
+    fun card(context: Context, color: Int = R.color.card, radiusDp: Int = 16): LinearLayout =
         LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             background = rounded(context, color, radiusDp)
@@ -102,12 +139,12 @@ object Ui {
 
     /** The main button of a screen. At least 52 dp tall (the design asks for 44 or more). */
     fun button(context: Context, value: CharSequence, primary: Boolean = true, onClick: () -> Unit): TextView =
-        label(context, value, 16f, if (primary) R.color.on_brand else R.color.brand, weight = 600).apply {
+        label(context, value, 16f, if (primary) R.color.on_brand else R.color.brand_text, weight = 600).apply {
             gravity = Gravity.CENTER
             minHeight = dp(context, 52)
             setPadding(dp(context, 20), dp(context, 8), dp(context, 20), dp(context, 8))
-            background = rounded(context, if (primary) R.color.brand else R.color.brand_tint, 16)
-            tap(this, 16, onDark = primary, onClick = onClick)
+            background = rounded(context, if (primary) R.color.brand else R.color.brand_tint, 12)
+            tap(this, 12, onDark = primary, onClick = onClick)
         }
 
     /** A button that is waiting for the server: dimmed and not tappable, with [text] on it. */
@@ -144,7 +181,7 @@ object Ui {
             setPadding(dp(activity, 8), 0, dp(activity, 8), 0)
         }
         for (place in places) {
-            val ink = if (place.current) R.color.brand else R.color.text_second
+            val ink = if (place.current) R.color.brand_text else R.color.text_second
             val item = LinearLayout(activity).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER

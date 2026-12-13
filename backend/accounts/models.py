@@ -66,6 +66,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     notify_pairing = models.BooleanField(default=True, help_text="A new phone waits for approval.")
     notify_members = models.BooleanField(default=True, help_text="An adult joined the family.")
     notify_kinder = models.BooleanField(default=True, help_text="Bog'cha va maktab: the teacher's answers, arrived, picked up.")
+    notify_health = models.BooleanField(default=True, help_text="Medicine not taken, a doctor's visit or vaccine soon.")
     quiet_hours = models.BooleanField(default=False, help_text="22:00 to 07:00, family time: only SOS comes.")
     date_joined = models.DateTimeField(default=timezone.now)
     updated_at = models.DateTimeField(auto_now=True)

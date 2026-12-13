@@ -2,8 +2,12 @@
 
 The ask goes by push at once. A phone that push cannot reach (no Firebase yet, or its token is
 gone) still learns of it: for three minutes every answer to its rules check (about every two
-minutes) and heartbeat carries the X-Locate header with the ask's number; the phone answers each
-number once.
+minutes), heartbeat and upload of locations carries the X-Locate header with the ask's number; the
+phone answers each number once.
+
+Since 0.12.2 the answer is not one place but about a minute of them, one every ten seconds, and
+the parents' app asks again every 35 seconds while the child's page is open: the adult sees the
+child move, and the phone does this only while somebody is looking.
 """
 import time
 

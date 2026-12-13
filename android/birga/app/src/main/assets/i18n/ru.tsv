@@ -125,7 +125,10 @@ Rasmga olish	Сфотографировать
 Ruxsat oʻchirilgan: {0} marta	Разрешение выключалось: {0} {0|раз|раза|раз}
 Ruxsatlar	Разрешения
 SOS	SOS
-SOS yuborildi. Ota-onang xabarni oldi.	SOS отправлен. Родители получили сообщение.
+SOS yuborildi. Ota-onangga xabar ketdi.	SOS отправлен. Сообщение ушло родителям.
+Ekrandagi maʼlumot eskirgan boʻlishi mumkin.	Данные на экране могли устареть.
+Kuni oʻtgan, bajarilmagan	День прошёл, не сделано
+Bugundan yana necha kun? Boʻsh qolsa, muddat oʻzgarmaydi	Ещё сколько дней с сегодняшнего? Пусто: срок не меняется
 SOS yuborilgan: {0} marta	SOS отправлено: {0} {0|раз|раза|раз}
 SOS yuborilsinmi?	Отправить SOS?
 SOS {0}. Joylashuv ruxsati: 	SOS {0}. Разрешение на местоположение: 
@@ -140,7 +143,6 @@ Topshirilgan vazifalar: {0}	Сданные задания: {0}
 Vaqt tugashi yoki qulf boʻyicha bloklash: {0} marta	Блокировок по времени или замку: {0} {0|раз|раза|раз}
 Vazifalar uchun qoʻshimcha: +{0} daqiqa	Дополнительно за задания: +{0} мин
 Xatolar: {0} (jurnalda ERROR qatorlari)	Ошибки: {0} (строки ERROR в журнале)
-Xavf boʻlsa yoki yordam kerak boʻlsa bos	Нажми, если опасно или нужна помощь
 Xizmat qayta ishga tushgan: {0} marta	Служба перезапускалась: {0} {0|раз|раза|раз}
 Xizmat toʻxtab qolgan vaqt: yoʻq	Служба не останавливалась
 Xizmat toʻxtab qolgan vaqtlar:	Когда служба останавливалась:
@@ -563,15 +565,12 @@ Natija saqlandi.	Результат сохранён.
 Ota-onangga yuborildi: tasdiqlasa	Отправлено родителям: если подтвердят,
 Assalomu alaykum! «{0}» guruhi Birga ilovasida. Bolangiz haqida (ovqat, dori, kim olib ketadi) shu yerga yozing: ilovada bolani tanlab «Bogʻcha va maktab» → «Guruh kodi bilan» ga {1} kodini kiriting.	Здравствуйте! Группа «{0}» в приложении Birga. Пишите сюда о своём ребёнке (питание, лекарства, кто заберёт): в приложении выберите ребёнка → «Детсад и школа» → «По коду группы» и введите код {1}.
 Bir nechta guruhingiz boʻlsa	Если у вас несколько групп
-Eʼlon yozish	Написать объявление
 Eʼlon yuborildi	Объявление отправлено
 Guruh	Группа
 Guruh nomi	Название группы
 Guruhni yopish	Закрыть группу
 Hali hech kim qoʻshilmagan. Kodni ota-onalarga yuboring.	Пока никто не присоединился. Отправьте код родителям.
-Hamma ota-onalarga eʼlon	Объявление всем родителям
 Ikkinchi tarbiyachi	Второй воспитатель
-Masalan: Dushanba kuni tibbiy koʻrik	Например: в понедельник медосмотр
 Masalan: Quyoshcha	Например: Солнышко
 Ota-ona: Birga → bola → «Bogʻcha va maktab» → «Guruh kodi bilan». Soʻrovni siz tasdiqlaysiz.	Родитель: Birga → ребёнок → «Детсад и школа» → «По коду группы». Заявку подтверждаете вы.
 Ota-onalar endi yoza olmaydi	Родители больше не смогут писать
@@ -579,7 +578,12 @@ Ota-onalar uchun guruh kodi	Код группы для родителей
 Qoʻngʻiroq ilovasi topilmadi	Приложение для звонков не найдено
 Qoʻngʻiroq qilish: {0}	Позвонить: {0}
 Qoʻshilish soʻrovlari	Заявки на вступление
-U «Ikkinchi tarbiyachimisiz?» orqali shu kod bilan qoʻshiladi	Он(а) присоединится с этим кодом через «Вы второй воспитатель?»
+Tarbiyachilar kodi: {0}. Faqat hamkasbingizga bering, ota-onalarga emas: bu kod bilan kirgan odam hamma bolani koʻradi.	Код воспитателей: {0}. Давайте его только коллеге, не родителям: с этим кодом человек видит всех детей.
+«{0}» guruhining tarbiyachilar kodi: {1}. Birga ilovasida «Tarbiyachi yoki oʻqituvchiniki» → «Ikkinchi tarbiyachimisiz?» ga yozing. Kodni ota-onalarga bermang.	Код воспитателей группы «{0}»: {1}. В приложении Birga: «Воспитателя или учителя» → «Вы второй воспитатель?». Не давайте код родителям.
+Tarbiyachilar kodi	Код воспитателей
+Tarbiyachilar kodini almashtirish	Сменить код воспитателей
+Kod begona odamga oʻtib qolgan boʻlsa	Если код попал к постороннему
+Tarbiyachilar kodi almashtirilsinmi? Eski kod ishlamay qoladi; qoʻshilgan tarbiyachilar guruhda qoladi.	Сменить код воспитателей? Старый код перестанет работать; воспитатели, которые уже в группе, останутся.
 Ulashish	Поделиться
 Yana bir guruh ochish	Открыть ещё одну группу
 Yangi guruh nomi	Название новой группы
@@ -678,7 +682,8 @@ Doimiy eslatmalar	Постоянные напоминания
 Guruh nomi, masalan: Quyoshcha yoki 3-«A»	Название группы, например: Солнышко или 3 «А»
 Guruh nomini yozing	Напишите название группы
 Guruh yarating	Создайте группу
-Guruhning kodini birinchi tarbiyachidan oling.	Код группы возьмите у первого воспитателя.
+Tarbiyachilar kodini birinchi tarbiyachidan oling: 8 ta belgi. Ota-onalar kodi bu yerda ishlamaydi.	Код воспитателей возьмите у первого воспитателя: 8 знаков. Код для родителей здесь не подходит.
+Tarbiyachilar kodi 8 ta belgidan iborat. Ota-onalar kodi (6 ta belgi) bu yerda ishlamaydi.	В коде воспитателей 8 знаков. Код для родителей (6 знаков) здесь не подходит.
 Har bir ovqat yangi qatorda yoki vergul bilan	Каждое блюдо с новой строки или через запятую
 Ikkinchi tarbiyachimisiz?	Вы второй воспитатель?
 Keldi	Пришёл
@@ -784,13 +789,12 @@ Oila uchun ilova: vazifa, ragʻbat va ishonch orqali bolaning telefondagi vaqtin
 Qanday maʼlumot yigʻiladi va saqlanadi	Какие данные собираются и хранятся
 Shriftlar	Шрифты
 Telefon	Телефон
-Unbounded va Onest: SIL Open Font License 1.1	Unbounded и Onest: SIL Open Font License 1.1
+Onest: SIL Open Font License 1.1	Onest: SIL Open Font License 1.1
 Versiya {0}	Версия {0}
 {0} {1} · Android {2}	{0} {1} · Android {2}
 Doim ochiq	Всегда открыто
 Ilovalar	Приложения
 Oddiy	Обычное
-Oddiy: limitga kiradi	Обычное: входит в лимит
 Roʻyxat hali kelmagan. Bola telefoni ulangach, bir necha daqiqada chiqadi.	Списка ещё нет. Он появится через несколько минут после подключения телефона ребёнка.
 Saqlandi. Bola telefoniga 2 daqiqa ichida yetadi.	Сохранено. Дойдёт до телефона ребёнка в течение 2 минут.
 Yopiq	Закрыто
@@ -807,8 +811,6 @@ Yopiq	Закрыто
 Android	Android
 Bajarilmagan	Не выполнено
 Ball va sovgʻalar · {0} ball	Баллы и подарки · {0} балл.
-Bola telefoni javob bermadi: u oʻchgan, internetsiz yoki joylashuv oʻchirilgan boʻlishi mumkin. Keyinroq yana urinib koʻring.	Телефон ребёнка не ответил: возможно, он выключен, без интернета или с выключенным местоположением. Попробуйте позже.
-Bola telefonida joylashuvga ruxsat berilsa, har 10 daqiqada keladi.	Если на телефоне ребёнка разрешено местоположение, оно приходит каждые 10 минут.
 Bola telefonida kod yozilgan. Tasdiqlamaguningizcha u oila haqida hech narsa koʻrmaydi.	На телефоне ребёнка введён код. Пока вы не подтвердите, он ничего не видит о семье.
 Bola telefoniga Birga ilovasini oʻrnating, «Bolaniki»ni tanlang va shu yerda kod oling.	Установите Birga на телефон ребёнка, выберите «Ребёнка» и получите код здесь.
 Bolani oʻchirish	Удалить ребёнка
@@ -823,11 +825,8 @@ Bugungi yoʻl	Путь сегодня
 Cheklovsiz	Без ограничений
 Ertalabki mashqlar	Утренние упражнения
 Hozir qulflash	Заблокировать сейчас
-Hozir yangilash	Обновить сейчас
-Ilovalar: yopiq va doim ochiq	Приложения: закрытые и всегда открытые
 Ismini oʻzgartirish	Изменить имя
 Joylashuv hali kelmagan	Местоположение ещё не пришло
-Joylashuv yangilandi	Местоположение обновлено
 Keyingisi	Далее
 Koʻrish va tasdiqlash	Посмотреть и подтвердить
 Kun davomidagi yoʻl	Путь за день
@@ -852,8 +851,6 @@ Qulfni ochish	Разблокировать
 SOS paytidagi joy	Место при SOS
 Shu hafta qadamlar	Шаги за эту неделю
 Sogʻlom hayot: bugun	Здоровая жизнь: сегодня
-Soʻraldi. Bola telefoni joylashuvni odatda bir necha soniyada yuboradi; internet yoki push boʻlmasa, 2 daqiqagacha.	Запрошено. Телефон ребёнка обычно присылает местоположение за несколько секунд; без интернета или push — до 2 минут.
-Soʻraldi. Bola telefonining javobi kutilmoqda…	Запрошено. Ждём ответа телефона ребёнка…
 Tarbiyachiga yozish: ovqat, dori, kim olib ketadi	Написать воспитателю: питание, лекарства, кто заберёт
 Tasdiqlangan vazifaning bonus daqiqalari oʻsha kunning limitiga qoʻshiladi.	Бонусные минуты за подтверждённое задание добавляются к лимиту этого дня.
 Tasdiqlangan · +{0} ball	Подтверждено · +{0} балл.
@@ -908,7 +905,6 @@ Oilaning yangi nomi	Новое название семьи
 Ota-ona qilish	Сделать родителем
 Taklif kodini yuborish	Отправить код приглашения
 Taklif qilish	Пригласить
-Tariflarni koʻrish  ›	Посмотреть тарифы  ›
 Telegram hisobot, chiqish va hisob sozlamalari «Profil» boʻlimida.	Отчёт в Telegram, выход и настройки аккаунта — в разделе «Профиль».
 Yuborish	Отправить
 cheksiz	без ограничений
@@ -962,20 +958,17 @@ Bola telefoni ulandi	Телефон ребёнка подключён
 Bola telefonini ulang	Подключите телефон ребёнка
 Bola yigʻgan ballini shunga almashtiradi	Ребёнок меняет на это накопленные баллы
 Bolalar	Дети
-Bolalar topshirgan vazifalar. Tasdiqlasangiz ball va bonus daqiqa beriladi  ›	Задания, сданные детьми. Если подтвердите, начисляются баллы и бонусные минуты  ›
-Bolalar topshirgan vazifalar: ota-ona tekshiradi  ›	Задания, сданные детьми: проверяют родители  ›
+Bolalar topshirgan vazifalar. Tasdiqlasangiz ball va bonus daqiqa beriladi	Задания, сданные детьми. Если подтвердите, начисляются баллы и бонусные минуты
+Bolalar topshirgan vazifalar: ota-ona tekshiradi	Задания, сданные детьми: проверяют родители
 Bolani qoʻshing va uning telefonini ulang: shunda vazifa, ekran vaqti va joylashuv shu yerda koʻrinadi.	Добавьте ребёнка и подключите его телефон: тогда задания, экранное время и местоположение будут видны здесь.
 Boshlash	Начать
 Bugun vazifa yoʻq	Сегодня заданий нет
 Bugun {0} ekran vaqti	Сегодня {0} экранного времени
 Ekran vaqti	Экранное время
-Emlash, shifokor qabuli, dori jadvali	Прививки, приём у врача, график лекарств
-Eslatmalar	Напоминания
 Faqat ismi kerak	Нужно только имя
 Hali bola qoʻshilmagan	Ребёнок ещё не добавлен
 Hozir qayerda, kun davomidagi yoʻl	Где сейчас, путь за день
 Joylashuv	Местоположение
-Keyingi bosqich	Следующий шаг
 Kod 8 ta belgidan iborat	Код состоит из 8 символов
 Kunlik limit va qulf	Дневной лимит и блокировка
 Limitsiz	Без лимита
@@ -991,11 +984,10 @@ Ota-onalar uchun darslar	Уроки для родителей
 QR kod yoki 6 raqamli kod bilan	По QR-коду или 6-значному коду
 Qadam, mashq, yugurish: butun oila	Шаги, упражнения, бег: вся семья
 Qaysi bola?	Какой ребёнок?
-Qisqa darslar: tarbiya va ekran vaqti	Короткие уроки: воспитание и экранное время
 Qoʻshilish	Присоединиться
 Qoʻshish	Добавить
 Qulflangan: {0} gacha	Заблокирован: до {0}
-SOS, jim qolgan telefon yoki oʻchirilgan himoya  ›	SOS, замолчавший телефон или выключенная защита  ›
+SOS, jim qolgan telefon yoki oʻchirilgan himoya	SOS, замолчавший телефон или выключенная защита
 Salom!	Здравствуйте!
 Salom, {0}!	Здравствуйте, {0}!
 Sinov rejimi: hozir {0}. Almashtirish	Тестовый режим: сейчас {0}. Сменить
@@ -1025,7 +1017,6 @@ tugadi	закончилось
 {0} qadamdan {1} tasi bajarildi	Выполнено {1} из {0} шагов
 {0} qoʻshildi. Endi uning telefonini ulang.	{0} добавлен(а). Теперь подключите его (её) телефон.
 {0}, bajarildi	{0}, выполнено
-{0}. {1}. Tez orada	{0}. {1}. Скоро
 22:00 dan 07:00 gacha faqat SOS keladi	С 22:00 до 07:00 приходит только SOS
 30 daqiqa aloqa boʻlmasa va qaytganda	Если нет связи 30 минут и когда она вернулась
 Bildirishnomalar	Уведомления
@@ -1072,7 +1063,6 @@ Yangi kod olish	Получить новый код
 {0} ulanmoqchi	{0} хочет подключиться
 Bepul	Бесплатно
 Faqat oxirgi joylashuv	Только последнее местоположение
-Geozona: bola maktabga yetib borganda xabar	Геозона: уведомление, когда ребёнок дошёл до школы
 Har bir ilovaga alohida limit	Отдельный лимит для каждого приложения
 Hozirgi tarif	Текущий тариф
 Kun davomidagi yoʻl: {0} kun saqlanadi	Путь за день: хранится {0} {0|день|дня|дней}
@@ -1213,7 +1203,6 @@ Dushanbadan yakshanbagacha: nechta vazifa bajarildi.	С понедельника
 Haftalik maqsad	Цель на неделю
 Hali vazifa berilmagan.	Заданий ещё не дано.
 Mening vazifalarim	Мои задания
-Oʻzgartirish  ›	Изменить  ›
 rasm bilan	с фото
 vazifa yoʻq	нет заданий
 {0} (siz)	{0} (вы)
@@ -1346,3 +1335,675 @@ Qaysi bolani shu guruhga ulaysiz?	Какого ребёнка подключит
 Shu guruhga ikkinchi tarbiyachi boʻlib qoʻshilasizmi?	Присоединиться к этой группе вторым воспитателем?
 QR kodni skanerlash	Сканировать QR-код
 Skaner ochilmadi. Kodni qoʻlda yozing.	Сканер не открылся. Введите код вручную.
+Matn oʻlchami	Размер текста
+Katta	Крупный
+Hamma yozuv va tugma kattaroq: koʻzga qulay	Весь текст и кнопки крупнее, легче для глаз
+Telefon sozlamasidagi oʻlcham	Размер из настроек телефона
+Matn oʻlchami shu telefonda saqlanadi.	Размер текста сохраняется на этом телефоне.
+Bu QR kod ulash kodi emas	Этот QR-код не код подключения
+Limit: ilovaga kuniga alohida vaqt. Yopiq: umuman ochilmaydi. Doim ochiq: hisoblanmaydi.	Лимит: своё время в день для приложения. Закрыто: не открывается вовсе. Всегда открыто: не считается.
+Limit	Лимит
+Dars ilovasi deb belgilash	Отметить как учебное
+Dars: {0} · oʻzgartirish	Урок: {0} · изменить
+Bugun {0}	Сегодня {0}
+limit {0}	лимит {0}
+Dars: {0}	Урок: {0}
+{0}: kuniga necha daqiqa?	{0}: сколько минут в день?
+Masalan, 30	Например, 30
+1 dan 1440 gacha daqiqa yozing.	Укажите от 1 до 1440 минут.
+{0} qaysi dars uchun? Dars vaqtida faqat shu darsning ilovalari ochiladi. Boʻsh qoldirsangiz, belgi olinadi.	Для какого урока {0}? Во время урока открываются только приложения этого урока. Оставьте пустым, чтобы снять отметку.
+Masalan, Ingliz tili	Например, Английский
+Birga: saytlar va videolar	Birga: сайты и видео
+Dars vaqti: {0}, {1} gacha	Время урока: {0}, до {1}
+barcha darslar	все уроки
+Saytlar, YouTube va dars	Сайты, YouTube и уроки
+{0} telefonida nima ochilishini shu yerda tanlaysiz.	Здесь вы выбираете, что открывается на телефоне {0}.
+Dars vaqti	Время урока
+Hozir dars: {0}	Сейчас урок: {0}
+{0} gacha faqat shu darsning ilovalari, saytlari va videolari ochiq.	До {0} открыты только приложения, сайты и видео этого урока.
+Dars vaqtini tugatish	Закончить время урока
+Dars vaqti oʻchiq	Время урока выключено
+Yoqsangiz, belgilangan vaqtgacha faqat bitta darsning ilovalari, saytlari va videolari ochiladi. Qoʻngʻiroqlar va doim ochiq ilovalar ishlaydi.	Если включить, до заданного времени откроются только приложения, сайты и видео одного урока. Звонки и всегда открытые приложения работают.
+Dars vaqtini boshlash	Начать время урока
+Hali hech bir ilova, sayt yoki video darsga belgilanmagan. Dars vaqtida faqat qoʻngʻiroq va doim ochiq ilovalar ishlaydi. Baribir boshlansinmi?	Ни одно приложение, сайт или видео ещё не отмечено для урока. Во время урока будут работать только звонки и всегда открытые приложения. Всё равно начать?
+Hamma darslar	Все уроки
+Qaysi dars?	Какой урок?
+Qancha vaqt?	На сколько?
+Brauzer va saytlar	Браузер и сайты
+Faqat ruxsat berilgan saytlar	Только разрешённые сайты
+Chrome va boshqa brauzerlar yopiladi. Quyidagi saytlar Birga ichida ochiladi.	Chrome и другие браузеры закрываются. Сайты ниже открываются внутри Birga.
+Sayt qoʻshish	Добавить сайт
+Sayt manzili. Uning barcha sahifalari ochiladi.	Адрес сайта. Откроются все его страницы.
+Masalan, kitob.uz	Например, kitob.uz
+Bu sayt manziliga oʻxshamaydi. Masalan: kitob.uz	Это не похоже на адрес сайта. Например: kitob.uz
+YouTube	YouTube
+YouTube faqat tanlangan videolar	YouTube только выбранные видео
+YouTube ilovasi yopiladi. Siz tanlagan video, pleylist va kanallar Birga ichida, boshqa videolarsiz ochiladi.	Приложение YouTube закрывается. Выбранные вами видео, плейлисты и каналы открываются внутри Birga, без других видео.
+Video, pleylist yoki kanal qoʻshish	Добавить видео, плейлист или канал
+Oila Premium tarifida	В тарифе Семья Premium
+YouTube brauzerda ham ochilmasligi uchun brauzer filtrini ham yoqing.	Чтобы YouTube не открывался и в браузере, включите и фильтр браузера.
+Pleylist	Плейлист
+Kanal	Канал
+Sayt	Сайт
+Video	Видео
+{0} · Dars: {1}	{0} · Урок: {1}
+YouTube havolasini qoʻying: video, pleylist yoki kanal. YouTube ilovasida Ulashish, keyin Nusxa olish.	Вставьте ссылку YouTube: видео, плейлист или канал. В приложении YouTube: Поделиться, затем Копировать.
+youtube.com/…	youtube.com/…
+Bu YouTube havolasiga oʻxshamaydi.	Это не похоже на ссылку YouTube.
+Nomini olyapman…	Получаю название…
+Kanal topilmadi. Internetni tekshirib, qayta urinib koʻring.	Канал не найден. Проверьте интернет и попробуйте снова.
+Darsga belgilash	Отметить для урока
+Qaysi dars uchun? Dars vaqtida faqat shu darsning narsalari ochiladi. Boʻsh qoldirsangiz, belgi olinadi.	Для какого урока? Во время урока открывается только то, что отмечено для него. Оставьте пустым, чтобы снять отметку.
+Masalan, Matematika	Например, Математика
+Bola koʻradigan nom	Название, которое видит ребёнок
+Nomi	Название
+Roʻyxatdan olib tashlansinmi?	Убрать из списка?
+Bu roʻyxatda bor.	Это уже есть в списке.
+Ilovaga alohida limit Oila Premium tarifida.	Отдельный лимит для приложения есть в тарифе Семья Premium.
+YouTube videolar roʻyxati Oila Premium tarifida.	Список видео YouTube есть в тарифе Семья Premium.
+Ruxsat berilgan sayt va videolar	Разрешённые сайты и видео
+Bu ilovaga bugungi vaqt tugadi	Время для этого приложения на сегодня закончилось
+Ota-onang bu ilovaga kuniga {0} daqiqa bergan. Ertaga yana ochiladi.	Родители дали этому приложению {0} мин в день. Завтра оно снова откроется.
+Brauzer yopiq	Браузер закрыт
+Ota-onang ruxsat bergan saytlar Birga ichida ochiladi.	Сайты, которые разрешили родители, открываются внутри Birga.
+YouTube yopiq	YouTube закрыт
+Ota-onang tanlagan videolar Birga ichida ochiladi.	Видео, которые выбрали родители, открываются внутри Birga.
+Hozir dars vaqti	Сейчас время урока
+{0} gacha faqat dars ilovalari va darslar ochiq.	До {0} открыты только учебные приложения и уроки.
+Saytlar va videolar	Сайты и видео
+Dars vaqti: {0} gacha	Время урока: до {0}
+Ota-onang hali qoʻshmagan	Родители пока ничего не добавили
+{0} ta ochiq	Открыто: {0}
+Yuklab olish yopiq	Скачивание закрыто
+Bu havola boshqa ilovani ochadi, u yopiq	Эта ссылка открывает другое приложение, это закрыто
+{0} ochiq emas. Ota-onangdan qoʻshib berishini soʻra.	{0} не открыт. Попроси родителей добавить его.
+YouTube saytiga oʻtish yopiq	Переход на YouTube закрыт
+Ota-onang ruxsat bergan saytlar va videolar shu yerda ochiladi.	Здесь открываются сайты и видео, которые разрешили родители.
+dars	урок
+Hozir dars vaqti: {0}	Сейчас время урока: {0}
+{0} gacha faqat shu darsning saytlari va videolari ochiq.	До {0} открыты только сайты и видео этого урока.
+Ota-onang hali sayt yoki video qoʻshmagan.	Родители пока не добавили ни сайтов, ни видео.
+Ota-onangdan Birga ilovasida qoʻshib berishini soʻra.	Попроси родителей добавить их в приложении Birga.
+Saytlar	Сайты
+Videolar	Видео
+Dori va shifokor	Лекарства и врач
+Bola dorini ichmadi, shifokor qabuli yoki emlash yaqinlashdi	Ребёнок не принял лекарство, скоро приём у врача или прививка
+Dori, shifokor va emlash	Лекарства, врач и прививки
+{0} telefoni har bir dori vaqtida eslatadi. Belgilanmasa, yarim soatdan keyin sizga xabar keladi.	Телефон {0} напоминает в каждое время приёма. Если не отмечено, через полчаса придёт уведомление вам.
+Bugun dori yoʻq.	Сегодня лекарств нет.
+Berildi, {0}	Дали, {0}
+Ichdi, {0} · telefonda belgiladi	Принял(а), {0} · отметил(а) на телефоне
+Hali ichilmagan. Bergan boʻlsangiz, bosib belgilang.	Ещё не принято. Если вы дали, нажмите, чтобы отметить.
+Vaqti kelmagan	Время ещё не пришло
+{0}, soat {1}: berildi deb belgilansinmi?	{0}, в {1}: отметить как данное?
+Berildi	Дали
+Belgilandi	Отмечено
+Dorilar	Лекарства
+Hali dori yoʻq	Лекарств пока нет
+Dori, uning miqdori va ichish vaqtlarini qoʻshing. Bola telefoni har vaqtda eslatadi.	Добавьте лекарство, дозу и время приёма. Телефон ребёнка напомнит в каждое время.
+toʻxtatilgan	остановлено
+tugagan	закончилось
+muddatsiz	без срока
+Dori qoʻshish	Добавить лекарство
+Yana boshlash	Возобновить
+Toʻxtatish	Остановить
+{0} va uning tarixi oʻchirilsinmi? Tarixni saqlash uchun «Toʻxtatish»ni tanlang.	Удалить {0} и его историю? Чтобы сохранить историю, выберите «Остановить».
+Dori nomi	Название лекарства
+Miqdori, masalan 1 tabletka yoki 5 ml	Доза, например 1 таблетка или 5 мл
+Necha kun? Boʻsh qolsa, toʻxtatguningizcha	Сколько дней? Пусто — пока не остановите
+Izoh, masalan ovqatdan keyin	Заметка, например после еды
+{0} ni olib tashlash	Убрать {0}
++ vaqt	+ время
+Ichish vaqtlari	Время приёма
+Yangi dori	Новое лекарство
+Dorini oʻzgartirish	Изменить лекарство
+Dori nomini yozing	Напишите название лекарства
+Dori qoʻshildi. {0} telefoniga bir necha daqiqada yetadi.	Лекарство добавлено. На телефон {0} оно придёт через несколько минут.
+Shifokor qabuli va emlash	Приём у врача и прививки
+Rejada qabul yoʻq	Приёмов не запланировано
+Qoʻshsangiz, bir kun va bir soat oldin sizga, kechqurun va bir soat oldin bolaga eslatiladi.	Если добавите, вам напомним за день и за час, ребёнку — накануне вечером и за час.
+Boʻldimi? Bosib belgilang.	Состоялось? Нажмите, чтобы отметить.
+Emlash: {0}	Прививка: {0}
+Shifokor qabulini qoʻshish	Добавить приём у врача
+Emlash qoʻshish	Добавить прививку
+{0}, soat {1}	{0}, в {1}
+Boʻldi deb belgilash	Отметить как состоявшееся
+Vaqtini oʻzgartirish	Изменить время
+Qanday emlash, masalan qizamiq	Какая прививка, например корь
+Qaysi shifokor, masalan tish shifokori	Какой врач, например стоматолог
+Qayerda, masalan 3-poliklinika	Где, например поликлиника №3
+Emlash	Прививка
+Shifokor qabuli	Приём у врача
+Kuni va vaqti	День и время
+Nomini yozing	Напишите название
+Qoʻshildi. Eslatmalar oʻz vaqtida keladi.	Добавлено. Напоминания придут вовремя.
+Tarix	История
+{0} tadan {1} tasi ichildi	Принято {1} из {0}
+Ichilmagan: {0}	Не принято: {0}
+Dori vaqtida ichilmadi, qabul yoki emlash yaqinlashdi	Лекарство не принято вовремя, скоро приём или прививка
+Dorilar juda koʻp. Tugaganlarini toʻxtating.	Слишком много лекарств. Остановите законченные.
+Qabullar juda koʻp. Boʻlganlarini belgilang.	Слишком много приёмов. Отметьте состоявшиеся.
+Bu dori shu vaqtda ichilmaydi.	Это лекарство не принимают в это время.
+Faqat bugungi va oxirgi ikki kungi dorilarni belgilash mumkin.	Отметить можно только сегодняшние и за последние два дня.
+Dori ichish vaqti, shifokor qabuli va emlash	Время лекарства, приём у врача и прививки
+Dorini ichishni unutmang	Не забудь выпить лекарство
+Dori ichish vaqti	Время лекарства
+Ichdim	Выпил(а)
+Shifokor: {0}	Врач: {0}
+Bir soatdan keyin, soat {0}	Через час, в {0}
+Ertaga soat {0}	Завтра в {0}
+Dorilar va shifokor	Лекарства и врач
+Ichildi	Принято
+Vaqti oʻtdi, ichib, belgilang	Время прошло: выпей и отметь
+Hali vaqti kelmadi	Время ещё не пришло
+Barakalla! Hammasi toʻgʻri.	Молодец! Всё верно.
+Boshqa oʻyin	Другая игра
+Bu yerda emas edi	Здесь не было
+Bugungi oʻyin ballari allaqachon yigʻilgan.	Баллы за игры на сегодня уже собраны.
+Daraja: {0}	Уровень: {0}
+Endi oʻsha {0} ta katakni bos	Теперь нажми на эти {0} клеток
+Harflar qaysi rangda yozilgan?	Каким цветом написаны буквы?
+Javobni top	Найди ответ
+Juda tez boʻldi: bu safar hisobga olinmadi.	Слишком быстро: в этот раз не засчитано.
+Katak {0}	Клетка {0}
+Keyingi safar biroz osonroq boʻladi.	В следующий раз будет немного легче.
+Keyingi son qaysi?	Какое число следующее?
+Qaysi biri katta? Teng boʻlsa, “=” ni bos.	Что больше? Если равны, нажми «=».
+Qaysi biri ortiqcha?	Что здесь лишнее?
+Toʻgʻri!	Верно!
+Yana oʻynash	Играть ещё
+Yana urinib koʻr, har safar yaxshiroq chiqadi.	Попробуй ещё раз, каждый раз будет лучше.
+Yangi daraja: {0}	Новый уровень: {0}
+Yonayotgan kataklarni yodda tut	Запомни горящие клетки
+Zoʻr natija!	Отличный результат!
+toʻgʻri javob	правильных ответов
+{0} / {1}	{0} / {1}
+{0} soʻzi, {1} rangda	слово «{0}», цвет: {1}
+{0}-daraja	Уровень {0}
+{0}-daraja · {1} / {2}	Уровень {0} · {1} / {2}
+Binafsha	Фиолетовый
+Davomini top	Найди продолжение
+Ikki tomonni solishtir	Сравни две стороны
+Koʻk	Синий
+Ortiqchasini top	Найди лишнее
+Qaysi biri katta	Что больше
+Qizil	Красный
+Qoʻshish, ayirish va karra jadvali	Сложение, вычитание и таблица умножения
+Rang va soʻz	Цвет и слово
+Sariq	Жёлтый
+Sonlar qatorida keyingisi qaysi	Какое число следующее в ряду
+Soʻzga emas, harf rangiga qara	Смотри на цвет букв, а не на слово
+Tez hisob	Быстрый счёт
+Toʻrttadan qaysi biri boshqacha	Какой из четырёх отличается
+Yashil	Зелёный
+Yodda tut	Запомни
+Yongan kataklarni eslab qol	Запомни горящие клетки
+doira	круг
+kvadrat	квадрат
+romb	ромб
+uchburchak	треугольник
+7 ta va undan koʻp toʻgʻri javob ball beradi.	7 и больше правильных ответов приносят баллы.
+Bugun oʻyinlardan	Сегодня за игры
+Bugungi ballar yigʻildi. Oʻynayversang boʻladi, ertaga yana ball beriladi.	Баллы на сегодня собраны. Можно играть дальше, завтра баллы снова будут.
+Har kuni bir-ikki oʻyin oʻyna: fikrlash tezlashadi, ball yigʻiladi.	Играй в одну-две игры каждый день: думать станет легче, а баллы будут копиться.
+Ota-onang oʻyinlarni hozircha oʻchirib qoʻygan.	Родители пока выключили игры.
+Ota-onang shunday tanlagan. Oʻynash baribir foydali.	Так решили родители. Играть всё равно полезно.
+Oʻyinlar uchun ball berilmaydi	За игры баллы не начисляются
+Oʻynamoqchi boʻlsang, ota-onangdan soʻra.	Если хочешь поиграть, спроси родителей.
+{0} / {1} ball	{0} / {1} баллов
+Bugun: {0} / {1} ball	Сегодня: {0} / {1} баллов
+Fikrlashni charxlaydigan oʻyinlar	Игры, которые тренируют мышление
+Aql oʻyinlari	Игры для ума
+Birga: aql oʻyinlari	Birga: игры для ума
+10 tadan 7 tasi toʻgʻri boʻlsa 2–4 ball beriladi. Oʻyinlar ekran vaqtiga kiradi: qulf, dars vaqti va kunlik limit ularni ham yopadi.	За 7 правильных ответов из 10 дают 2–4 балла. Игры входят в экранное время: блокировка, время учёбы и дневной лимит закрывают и их.
+Ball yoʻq	Без баллов
+Bola oʻyinlarni oʻz telefonida ochadi	Ребёнок открывает игры на своём телефоне
+Kuniga oʻyinlardan koʻpi bilan	Максимум баллов за игры в день
+Oxirgi 7 kun	Последние 7 дней
+Oʻyinlar	Игры
+Oʻyinlar bolaning telefonida koʻrinmaydi	Игры не видны на телефоне ребёнка
+Oʻyinlar yoqilgan	Игры включены
+Oʻynamagan	Не играл(а)
+{0} ta oʻyin · {1}/{2} toʻgʻri · {3} daq	Игр: {0} · верно {1}/{2} · {3} мин
+{0}-daraja · {1} ta oʻyin · {2}% toʻgʻri	Уровень {0} · игр: {1} · {2}% верно
+{0}-darajadan boshlaydi · hali oʻynamagan	Начнёт с уровня {0} · ещё не играл(а)
+Aql oʻyini: {0}	Игра для ума: {0}
+Bugun {0} ta soʻz	Сегодня слов: {0}
+Bugun {0} ta soʻz · {1} / {2} ball	Сегодня слов: {0} · {1} / {2} баллов
+Bugungi soʻzlar tugadi	Слова на сегодня закончились
+Barakalla! Ertaga yangi soʻzlar va takrorlash boʻladi.	Молодец! Завтра будут новые слова и повторение.
+Bilmayman	Не знаю
+Bu soʻz nimani anglatadi?	Что значит это слово?
+Bu soʻz qanday boʻladi?	Как будет это слово?
+Deyarli! Toʻgʻri yozilishi: {0}	Почти! Правильно пишется: {0}
+Eshit va qaysi soʻz ekanini top	Послушай и найди это слово
+Eshita olmadim. Yana bir bor bos va aniq ayt.	Не расслышал. Нажми ещё раз и скажи чётко.
+Eshitish	Послушать
+Eshityapman…	Слушаю…
+Gapirish	Сказать
+Hechqisi yoʻq: xato qilingan soʻzlar ertaga yana chiqadi.	Ничего страшного: слова с ошибками завтра будут снова.
+Shu yerga yoz	Напиши здесь
+Soʻzni ovoz chiqarib ayt	Скажи слово вслух
+Soʻzni ovoz chiqarib bir-ikki marta aytib koʻr.	Попробуй произнести слово вслух пару раз.
+Soʻzni yoz	Напиши слово
+Toʻgʻri javob: {0} ({1})	Правильный ответ: {0} ({1})
+Tushundim	Понятно
+Yana eshitish	Послушать ещё
+Yangi soʻz	Новое слово
+Yozib javob beraman	Отвечу письменно
+Zoʻr! Xato qilinganlari ertaga yana chiqadi.	Отлично! Слова с ошибками завтра будут снова.
+soʻz birinchi urinishda topildi	слов угадано с первого раза
+“{0}” deb eshitdim. Yana bir bor urinib koʻr.	Я услышал «{0}». Попробуй ещё раз.
+Bugun soʻzlardan	Сегодня за слова
+Bugun: {0} ta soʻz	Сегодня: слов {0}
+Bugungi ballar yigʻildi. Takrorlayversang boʻladi.	Баллы на сегодня собраны. Можно повторять дальше.
+Har bir toʻgʻri javob 1 ball beradi.	Каждый правильный ответ даёт 1 балл.
+Har kuni bir nechta yangi soʻz va oldingilarini takrorlash. Kam-kamdan, lekin har kuni.	Каждый день несколько новых слов и повторение прежних. Понемногу, но каждый день.
+Ota-onang shunday tanlagan. Soʻz bilish baribir foydali.	Так выбрали твои родители. Знать слова всё равно полезно.
+Ota-onang soʻz yodlashni hozircha oʻchirib qoʻygan.	Родители пока выключили изучение слов.
+Oʻrganilayotgan: {0}	Изучается: {0}
+Oʻrganmoqchi boʻlsang, ota-onangdan soʻra.	Если хочешь учить, попроси родителей.
+Soʻz 5 marta, har gal bir necha kun oraliq bilan, toʻgʻri topilsa yodlangan hisoblanadi.	Слово считается выученным, если его угадать 5 раз, каждый раз с перерывом в несколько дней.
+Soʻzlar uchun ball berilmaydi	За слова баллы не даются
+Yodlangan soʻzlar: {0}	Выучено слов: {0}
+{0} ta takrorlash	повторений: {0}
+{0} ta yangi	новых: {0}
+Birga: soʻz yodlash	Birga: изучение слов
+Soʻz yodlash	Изучение слов
+Soʻz takrorlash: {0}	Повторение слов: {0}
+Arab tili	Арабский
+Bir roʻyxatda koʻpi bilan 300 ta soʻz boʻladi	В одном списке не больше 300 слов
+Bu qatorlarni oʻqib boʻlmadi: {0}. Soʻz va maʼnosi orasiga chiziqcha qoʻying.	Не удалось прочитать строки: {0}. Поставьте дефис между словом и значением.
+Bu roʻyxat va undagi soʻzlardagi yutuqlar oʻchiriladi.	Список и успехи по его словам будут удалены.
+Fransuz tili	Французский
+Har qatorga bitta soʻz: avval soʻz, keyin chiziqcha va maʼnosi. Masalan: apple - olma	Одно слово в строке: сначала слово, потом дефис и значение. Например: apple - яблоко
+Ispan tili	Испанский
+Kamida bitta soʻz yozing	Напишите хотя бы одно слово
+Koreys tili	Корейский
+Masalan: Maktab, 3-dars	Например: Школа, урок 3
+Nemis tili	Немецкий
+Oʻzbek tili	Узбекский
+Roʻyxat oʻchirildi	Список удалён
+Roʻyxatga nom bering	Дайте списку название
+Roʻyxatni oʻchirish	Удалить список
+Roʻyxatni oʻzgartirish	Изменить список
+Soʻzlar	Слова
+Soʻzlar qaysi tilda	На каком языке слова
+Turk tili	Турецкий
+Xitoy tili	Китайский
+Yangi roʻyxat	Новый список
+Birga roʻyxatlari	Списки Birga
+Bola soʻzlarni oʻz telefonida oʻrganadi	Ребёнок учит слова на своём телефоне
+Bugun takrorlash kerak	Повторить сегодня
+Hali roʻyxat qoʻshilmagan	Списков пока нет
+Har bir toʻgʻri javob 1 ball. Soʻz yodlash ekran vaqtiga kiradi, lekin dars vaqtida ham ochiq qoladi.	Каждый правильный ответ: 1 балл. Изучение слов входит в экранное время, но открыто и во время уроков.
+Kuniga soʻzlardan koʻpi bilan	В день за слова не больше
+Kuniga yangi soʻz	Новых слов в день
+Maktabdagi soʻzlarni yozing: bola ularni birinchi oʻrganadi	Впишите слова из школы: ребёнок выучит их первыми
+Oʻrganilayotgan	Изучается
+Oʻzingiz qoʻshgan soʻzlar	Ваши списки слов
+Qiyin soʻzlar	Трудные слова
+Roʻyxat qoʻshish	Добавить список
+Soʻz yodlash yoqilgan	Изучение слов включено
+Soʻzlar bolaning telefonida koʻrinmaydi	Слова не видны на телефоне ребёнка
+Takrorlamagan	Не повторял
+Yodlangan soʻzlar	Выучено слов
+{0} har kuni bir nechta yangi soʻz oʻrganadi va oldingilarini takrorlaydi. Toʻgʻri javoblar ball beradi.	{0} каждый день учит несколько новых слов и повторяет прежние. Правильные ответы дают баллы.
+{0} marta xato	ошибок: {0}
+{0} ta	{0}
+{0} ta javob · {1} tasi toʻgʻri · {2} ta yangi soʻz	ответов: {0} · верно: {1} · новых слов: {2}
+{0} ta soʻz	слов: {0}
+{0} ta soʻz · {1} tasi yodlangan	слов: {0} · выучено: {1}
+{0} · {1} ta soʻz · {2} tasi yodlangan	{0} · слов: {1} · выучено: {2}
+Avval oldingi darsni oʻt	Сначала пройди предыдущий урок
+Bugun darslardan	Сегодня за уроки
+Bugungi ballar yigʻildi. Darslarni takrorlayversang boʻladi.	Баллы на сегодня собраны. Уроки можно повторять.
+Darslar uchun ball berilmaydi	За уроки баллы не начисляются
+Darsni birinchi marta oʻtsang {0} ball, takror oʻtsang {1} ball.	Первое прохождение урока: {0} балла, повторное: {1}.
+Ota-onang shunday tanlagan. Til bilish baribir foydali.	Так решили родители. Знать языки всё равно полезно.
+Ota-onang til darslarini hozircha oʻchirib qoʻygan.	Родители пока выключили уроки языков.
+Oʻtildi · eng yaxshisi {0} / {1}	Пройден · лучший результат {0} / {1}
+Qisqa darslar: qoida, misollar va mashqlar. Har bir dars bir oldingisini oʻtgandan keyin ochiladi.	Короткие уроки: правило, примеры и упражнения. Каждый урок открывается после предыдущего.
+Yana urinib koʻr · eng yaxshisi {0} / {1}	Попробуй ещё · лучший результат {0} / {1}
+Yangi dars	Новый урок
+Barakalla! Hammasi toʻgʻri. Keyingi dars ochildi.	Молодец! Всё верно. Следующий урок открыт.
+Boʻsh joyga mosini tanla	Выбери, что подходит в пропуск
+Darsni oʻtish uchun 10 tadan 8 tasi toʻgʻri boʻlishi kerak. Qoidani yana bir koʻrib, qayta urinib koʻr.	Чтобы пройти урок, нужно 8 верных ответов из 10. Посмотри правило ещё раз и попробуй снова.
+Eshit va soʻzlarni tartib bilan ter	Послушай и собери слова по порядку
+Gap oxirida «{0}» boʻladi	В конце предложения стоит «{0}»
+Gapni eshitish	Послушать предложение
+Juda tez boʻldi. Shoshilmay, oʻylab javob ber: shunda dars hisoblanadi.	Слишком быстро. Отвечай не спеша и подумав: тогда урок засчитается.
+Mashqlarni boshlash	Начать упражнения
+Misollar	Примеры
+Misolni bossang, telefon uni oʻqib beradi.	Нажми на пример, и телефон его прочитает.
+Qaysi gap toʻgʻri?	Какое предложение верное?
+Qaytadan	Заново
+Qoida	Правило
+Soʻzlarni tartib bilan ter	Собери слова по порядку
+Toʻgʻrisi:	Правильно так:
+Zoʻr! Dars oʻtildi, keyingi dars ochildi.	Отлично! Урок пройден, следующий открыт.
+{0} / {1} dars oʻtildi	Пройдено уроков: {0} / {1}
+{0} / {1} dars · bugun {2} / {3} ball	{0} / {1} уроков · сегодня {2} / {3} баллов
+Birga: til darslari	Birga: уроки языков
+Tillar	Языки
+Bola darslarni oʻz telefonida oʻtadi	Ребёнок проходит уроки на своём телефоне
+Dars qilmagan	Не занимался
+Darslar bolaning telefonida koʻrinmaydi	Уроки не видны на телефоне ребёнка
+Darsni birinchi marta oʻtsa 3 ball, takror oʻtsa 1 ball. Dars 10 tadan 8 tasi toʻgʻri boʻlsa oʻtilgan hisoblanadi. Til darslari ekran vaqtiga kiradi, lekin dars vaqtida ham ochiq qoladi.	Первое прохождение урока даёт 3 балла, повторное 1 балл. Урок пройден, если верно 8 ответов из 10. Уроки языков входят в экранное время, но открыты и во время учёбы.
+Hali boshlanmagan	Ещё не начат
+Hali oʻtilmagan · eng yaxshisi {0} / {1} · {2} marta	Ещё не пройден · лучший результат {0} / {1} · попыток: {2}
+Kamida bitta til yoqilgan boʻlishi kerak	Должен быть включён хотя бы один язык
+Kuniga darslardan koʻpi bilan	Максимум баллов за уроки в день
+Oʻtildi · eng yaxshisi {0} / {1} · {2} marta	Пройден · лучший результат {0} / {1} · попыток: {2}
+Til darslari yoqilgan	Уроки языков включены
+{0} ingliz va rus tilidan qisqa darslar oʻtadi: qoida, misollar va mashqlar. Oʻtilgan dars ball beradi.	{0} проходит короткие уроки английского и русского: правило, примеры и упражнения. За пройденный урок даются баллы.
+{0} ta dars	Уроков: {0}
+{0} ta dars · {1} tasi oʻtildi · {2} daqiqa	Уроков: {0} · пройдено: {1} · {2} мин
+{0}: {1} / {2} dars oʻtildi	{0}: пройдено уроков {1} / {2}
+Til darsi: {0}	Урок языка: {0}
+Baholar	Оценки
+Bu kunga dars kiritilmagan	На этот день уроков нет
+Darslar, uy vazifasi va baholar. Ota-onang ham koʻradi.	Уроки, домашка и оценки. Родители тоже видят.
+Hozircha uy vazifasi yoʻq. Maktabda berilsa, yozib qoʻy.	Домашки пока нет. Если зададут в школе, запиши.
+Internetni tekshirib, qayta oching.	Проверь интернет и открой снова.
+Kundalik hali boʻsh	Дневник пока пуст
+Kundalik hali yuklanmadi	Дневник ещё не загрузился
+Ota-onang fanlar va dars jadvalini kiritgach, shu yerda chiqadi.	Появится здесь, когда родители внесут предметы и расписание.
+Soʻnggi baholar	Последние оценки
+Uy vazifasini yozish	Записать домашку
+vazifa bor	есть домашка
+yuborilmoqda	отправляется
+{0} · bajarildi	{0} · сделано
+Bahoni tanla	Выбери оценку
+Fan	Предмет
+Fanni tanla	Выбери предмет
+Izoh	Комментарий
+Kunni tanla	Выбери день
+Maktabda berilgan vazifani yozib qoʻy, unutmaysan.	Запиши, что задали в школе, и не забудешь.
+Maktabda olgan bahoingni yoz. Ota-onang darhol koʻradi.	Запиши оценку из школы. Родители сразу увидят.
+Nima uchun (ixtiyoriy): nazorat ishi, uy vazifasi...	За что (необязательно): контрольная, домашка...
+Ota-onang hali fanlarni kiritmagan.	Родители ещё не внесли предметы.
+Qachon	Когда
+Qaysi kunga	На какой день
+Vazifani yoz	Напиши задание
+Bugun {0} ta dars	Сегодня уроков: {0}
+Dars jadvali, uy vazifasi va baholar	Расписание, домашка и оценки
+Dushanba {0} ta dars	В понедельник уроков: {0}
+{0} ta uy vazifasi bajarilmagan	Не сделано домашек: {0}
+Avval fan qoʻshing	Сначала добавьте предмет
+Avval maktabdagi fanlarni qoʻshing: Matematika, Ona tili...	Сначала добавьте школьные предметы: математика, родной язык...
+Baho	Оценка
+Baho qoʻshish	Добавить оценку
+Bajarildi deb belgilash	Отметить как сделанное
+Bajarilmagan deb belgilash	Отметить как не сделанное
+Bu Birga ichidagi kundalik. Kundalik.com saytidagi baholarni oʻzi olib kelishi keyingi bosqichda.	Это дневник внутри Birga. Получать оценки с сайта Kundalik.com он будет на следующем этапе.
+Bu bahoni oʻchirasizmi?	Удалить эту оценку?
+Bu uy vazifasini oʻchirasizmi?	Удалить это задание?
+Dars jadvali	Расписание
+Dars qoʻshish	Добавить урок
+Darsni olib tashlash	Убрать урок
+Ertaga	Завтра
+Fan nomi	Название предмета
+Fan qoʻshish	Добавить предмет
+Fanlar	Предметы
+Hali baho yoʻq	Оценок пока нет
+Hozircha uy vazifasi yoʻq	Домашки пока нет
+Kundalikni boshlash	Начать дневник
+Masalan: 45-betdagi 3-mashq	Например: упражнение 3 на стр. 45
+Masalan: Matematika	Например: Математика
+Ota-onasi hali fanlarni kiritmagan	Родители ещё не внесли предметы
+Oʻchirildi	Удалено
+Oʻrtacha baho (soʻnggi 90 kun)	Средний балл (последние 90 дней)
+Qachon?	Когда?
+Qaysi fandan?	По какому предмету?
+Qaysi kunga?	На какой день?
+Qoʻshildi	Добавлено
+Soʻnggi baholar (30 kun)	Последние оценки (30 дней)
+Uy vazifasi	Домашнее задание
+Uy vazifasi qoʻshish	Добавить домашнее задание
+Yangi fan	Новый предмет
+bajarildi	сделано
+bajarilmagan	не сделано
+bola qoʻshgan	добавил(а) ребёнок
+bola yozgan	записал(а) ребёнок
+{0} kuni dars kiritilmagan	{0}: уроков нет
+{0} oʻchirilsinmi? Uning darslari, uy vazifalari va baholari ham oʻchadi.	Удалить «{0}»? Его уроки, домашка и оценки тоже удалятся.
+{0} ta baho	Оценок: {0}
+{0}, {1}-dars	{0}, {1}-й урок
+{0}-dars	{0}-й урок
+{0}ning maktab kundaligi: fanlar, dars jadvali, uy vazifasi va baholar. Bola uy vazifasi va bahoni oʻz telefonidan ham yozadi, yangi baho sizga bildirishnoma boʻlib keladi.	Школьный дневник ребёнка {0}: предметы, расписание, домашка и оценки. Ребёнок тоже записывает домашку и оценки со своего телефона, о новой оценке вам придёт уведомление.
+Aytganimni qil	Делай, как я скажу
+Aytilgan harakatni bajar, aldanib qolma	Выполняй движения и не попадись на уловку
+Misolni eshit va javobni ovoz chiqarib ayt	Послушай пример и скажи ответ вслух
+Ogʻzaki hisob	Счёт вслух
+Qoʻl bilan javob	Ответ рукой
+Toʻgʻri javob tomonidagi qoʻlingni koʻtar	Подними руку со стороны правильного ответа
+Bu oʻyin uchun kamera ruxsati kerak	Для этой игры нужно разрешение на камеру
+Bu telefonda kamera yoʻq	На этом телефоне нет камеры
+Harakatli oʻyinlar	Игры с движением
+Telefonni tik qoʻyib, bir-ikki qadam orqaga tur: kamera seni koʻradi. Rasmlar hech qayerga yuborilmaydi.	Поставь телефон вертикально и отойди на пару шагов: камера тебя увидит. Снимки никуда не отправляются.
+Aytilgan harakatni bajar va biroz ushlab tur.	Сделай названное движение и немного задержись.
+Bajar!	Делай!
+Barakalla, aldanmading!	Отлично, уловка не сработала!
+Birga aytadi:	Birga говорит:
+Birga aytadi: {0}	Birga говорит: {0}
+Chap qoʻlingni koʻtar	Подними левую руку
+Choʻqqayib oʻtir	Присядь
+Ikkala qoʻlingni koʻtar	Подними обе руки
+Kamera bilan oʻyin bu telefonda ishlamadi.	Игра с камерой не работает на этом телефоне.
+Keyingi misol tayyorlanmoqda	Готовим следующий пример
+Men «Birga aytadi» demagandim!	Не было слов «Birga говорит»!
+Notoʻgʻri	Неверно
+Oʻng qoʻlingni koʻtar	Подними правую руку
+Qoʻllaringni tushir	Опусти руки
+Qoʻllaringni yonga yoy	Разведи руки в стороны
+Seni koʻrmayapman. Telefon oldiga qayt.	Я тебя не вижу. Вернись к телефону.
+Tayyor tur…	Приготовься…
+Telefondan 1,5–2 metr uzoqlikda tur: boshing, yelkalaring va qoʻllaring koʻrinsin.	Встань в 1,5–2 метрах от телефона: чтобы были видны голова, плечи и руки.
+Telefondan 2–3 metr uzoqlikda tur: butun gavdang koʻrinsin.	Встань в 2–3 метрах от телефона: чтобы было видно всё тело.
+Tik tur va keyingi buyruqni kut	Стой прямо и жди следующую команду
+Toʻgʻri javob qaysi tomonda boʻlsa, oʻsha tomondagi qoʻlingni koʻtarib tur.	Подними и держи руку с той стороны, где правильный ответ.
+Ushlab tur…	Держи…
+Vaqt tugadi	Время вышло
+{0} / {1} toʻgʻri	{0} / {1} верно
+{0} soniyadan keyin boshlaymiz	Начинаем через {0} {0|секунду|секунды|секунд}
+«Birga aytadi» deyilsa, bajar. Deyilmasa, qimirlama!	Если сказано «Birga говорит», выполняй. Если нет, не двигайся!
+Eshityapman… Javobni ayt	Слушаю… Скажи ответ
+Javobni yoz	Напиши ответ
+Ovozingni tushunmadim. Javobni yozib qoʻy.	Не получилось разобрать. Напиши ответ.
+Sen aytding: {0}. Toʻgʻri javob: {1}	Твой ответ: {0}. Правильный ответ: {1}
+Tushunmadim. Yana bir bor, aniqroq ayt.	Не разобрать. Скажи ещё раз, почётче.
+Yozib javob berish	Ответить письменно
+3–5 daqiqalik maslahatlar: ekran, uyqu, maqtov	Советы на 3–5 минут: экраны, сон, похвала
+Ota-onaga darslar	Уроки для родителей
+Asosiy fikrlar	Главное
+Bugun sinab koʻring	Попробуйте сегодня
+Dars	Урок
+Oʻqidim	Прочитано
+Siz bu darsni oʻqigansiz.	Вы уже прочитали этот урок.
+Yaxshi, dars oʻqildi	Отлично, урок прочитан
+{0} daqiqa · {1} yosh	{0} мин · {1} лет
+Bu dars Premium bilan ochiladi. Obunani ota-ona yoqadi.	Этот урок открывается с Premium. Подписку подключает родитель.
+Har biri 3–5 daqiqalik qisqa dars: asosiy fikrlar va bugun sinab koʻradigan bitta ish.	Каждый урок на 3–5 минут: главное и одно дело, которое можно попробовать сегодня.
+Oʻqildi	Прочитано
+Premium bilan ochiladi	Открывается с Premium
+Qolgan darslar Premium obunada ochiladi.	Остальные уроки открываются с подпиской Premium.
+{0} / {1} oʻqildi	Прочитано {0} из {1}
+Hammasi qancha soʻm?	Сколько всего сумов?
+Narxi {0} soʻm. Qancha qaytim beriladi?	Цена {0} сумов. Сколько сдачи?
+Oʻrtadagi strelka qayerga qarab turibdi?	Куда смотрит средняя стрелка?
+Soat	Часы
+Soat necha?	Который час?
+Strelkalar qatori	Ряд стрелок
+soʻm	сум
+{0} daqiqadan keyin soat necha boʻladi?	Который час будет через {0} мин.?
+{0} soʻm	{0} сум
+Chapga, oʻngga qadam qoʻy, sakra va engash	Шаг влево, шаг вправо, прыжок и наклон
+Faqat oʻrtadagi strelkaga qara	Смотри только на среднюю стрелку
+Har qator, ustun va qutida raqamlar takrorlanmasin	В каждой строке, столбце и блоке цифры не повторяются
+Ikki rang	Два цвета
+Ikki rang teng boʻlsin, bir xil uchtasi yonma-yon tushmasin	Цветов поровну, и три одинаковых подряд нельзя
+Juftini top	Найди пару
+Kartalarni ochib, bir xil juftlarni top	Открывай карточки и находи одинаковые пары
+Kichik sudoku	Мини-судоку
+Pul sanash	Считаем деньги
+Pullarni qoʻsh va qaytimni hisobla	Сложи деньги и посчитай сдачу
+Raqamlarni tartib bilan ulab, hamma katakdan oʻt	Соедини числа по порядку и пройди все клетки
+Raqamli yoʻl	Дорожка чисел
+Soatni oʻqi	Узнай время
+Strelkalar	Стрелки
+Strelkali soatdan vaqtni ayt	Скажи время по часам со стрелками
+Toʻxta-yur	Стоп-вперёд
+Yoʻlak poygasi	Бег по дорожкам
+«Yur» deganda harakat qil, «Toʻxta» deganda qotib qol	На «Вперёд!» двигайся, на «Стоп!» замри
+Jumboqlar	Головоломки
+Shoshilmasdan oʻylab yechiladigan mantiqiy jumboqlar. Har bir xato natijadan 1 ball kamaytiradi.	Логические головоломки, которые решаются не спеша. Каждая ошибка отнимает 1 балл от результата.
+Barakalla, qotib turding!	Молодец, получилось замереть!
+Harakat qil!	Двигайся!
+Harakat qilmading	Движения не было
+Qimirlab qolding!	Было движение!
+Qimirlama!	Не двигайся!
+Toʻxta!	Стоп!
+Yur!	Вперёд!
+«Yur» deganda joyingda yugur yoki raqs qil. «Toʻxta» deganda qotib qol.	На «Вперёд!» беги на месте или танцуй. На «Стоп!» замри.
+1 dan boshlab barmogʻingni yurgiz: raqamlarni tartib bilan ulab, hamma katakdan bir martadan oʻt. Eng katta raqam oxirida.	Веди пальцем от 1: соединяй числа по порядку и пройди каждую клетку по одному разу. Самое большое число в конце.
+1 raqamidan boshla.	Начни с числа 1.
+Avval boʻsh katakni tanla.	Сначала выбери пустую клетку.
+Boshidan boshlash	Начать заново
+Bu yerga boshqa rang kerak. Qatorlarni sanab koʻr.	Здесь нужен другой цвет. Посчитай цвета в строках.
+Bu yerga boshqa raqam kerak. Qator, ustun va qutini tekshir.	Здесь нужна другая цифра. Проверь строку, столбец и блок.
+Eng katta raqam oxirida: avval qolgan kataklardan oʻt.	Самое большое число в конце: сначала пройди остальные клетки.
+Har qator va ustunda ikki rang teng boʻlsin, bir xil rang uchtasi yonma-yon tushmasin. Katakni tanla, keyin rangni bos.	В каждой строке и столбце цветов поровну, и три одинаковых подряд нельзя. Выбери клетку, потом нажми цвет.
+Har qator, ustun va qalin chiziqli qutida har raqam bir marta boʻlsin. Katakni tanla, keyin raqamni bos.	В каждой строке, столбце и блоке с жирной рамкой каждая цифра встречается один раз. Выбери клетку, потом нажми цифру.
+Ikkita kartani och. Rasmi bir xil boʻlsa, ochiq qoladi.	Открой две карточки. Если картинки одинаковые, они останутся открытыми.
+Ortiqcha urinishlar: {0}	Лишние попытки: {0}
+Raqamlarni tartib bilan ula: avval {0}.	Соединяй числа по порядку: сначала {0}.
+Toʻgʻri! Barakalla.	Верно! Молодец.
+Xatolar: {0}	Ошибки: {0}
+Yopiq karta {0}	Закрытая карточка {0}
+bitta ham xato yoʻq	ни одной ошибки
+{0} ta xato	ошибок: {0}
+Joyingda yugur. Yashikni chetlab oʻtish uchun yonga qadam qoʻy, toʻsiqdan sakra, ustun tagidan engashib oʻt.	Беги на месте. Чтобы обойти ящик, шагни в сторону, через забор прыгай, под перекладиной пригнись.
+Seni koʻrmayapman. Telefon oldiga qayt: yoʻl kutib turadi.	Тебя не видно. Вернись к телефону: дорожка подождёт.
+Telefonni tik qoʻyib, 2–3 metr orqaga tur: butun gavdang koʻrinsin.	Поставь телефон вертикально и отойди на 2–3 метра, чтобы было видно всё тело.
+Toʻsiq: sakra!	Забор: прыгай!
+Urilib qolding	Столкновение
+Ustun: engash!	Перекладина: пригнись!
+Yashik: boʻsh yoʻlakka oʻt!	Ящик: переходи на свободную дорожку!
+Yugur!	Беги!
+{0} / {1} toʻsiqdan oʻtding	Пройдено препятствий: {0} из {1}
+{0} telefonida {1} ta oʻyin bor: aql oʻyinlari, jumboqlar va harakatli oʻyinlar. Yaxshi oʻynasa ball oladi, ballar sovgʻalarga yigʻiladi.	Игр на телефоне {0}: {1}. Это игры для ума, головоломки и игры с движением. За хорошую игру начисляются баллы, а баллы копятся на награды.
+Bonus olindi. Yana oʻynab, natijangni oshirishing mumkin.	Бонус получен. Можно сыграть ещё и улучшить результат.
+Bugun butun oila shu oʻyinni oʻynaydi. Birinchi yaxshi natija uchun +{0} ball.	Сегодня вся семья играет в эту игру. За первый хороший результат +{0} балл.
+Bugungi eng yaxshi natijang: {0}%	Твой лучший результат сегодня: {0}%
+Kunning oʻyini	Игра дня
+Oʻynash	Играть
+{0} (sen)	{0} (ты)
+{0} kun ketma-ket	Дней подряд: {0}
+{0} ta yaxshi oʻyin	Хороших игр: {0}
+{0}: {1}%	{0}: {1}%
+Kunning oʻyini bonusi ham qoʻshildi.	Бонус за игру дня тоже добавлен.
+Kunning oʻyini: {0}. Bugun hamma bolalar shu oʻyinni oʻynaydi, birinchi yaxshi natija uchun +{1} ball.	Игра дня: {0}. Сегодня все дети играют в неё, за первый хороший результат +{1} балл.
+Musobaqa	Соревнование
+Shu hafta oʻyinlardan yigʻilgan ballar. Har dushanba yangidan boshlanadi.	Баллы за игры на этой неделе. Каждый понедельник счёт начинается заново.
+Bugun butun oila shu oʻyinni oʻynaydi. Natijangiz oila reytingiga qoʻshiladi, bolalarning ballariga taʼsir qilmaydi.	Сегодня вся семья играет в эту игру. Ваш результат попадёт в семейный рейтинг и не влияет на баллы детей.
+Bugungi eng yaxshi natijangiz: {0}%	Ваш лучший результат сегодня: {0}%
+Oila reytingiga +{0} ball	+{0} балл. в семейный рейтинг
+Bolalaringiz bilan bir xil oʻyinni oʻynang: ular reytingda sizni koʻradi. Natijangiz bolalarning ballariga taʼsir qilmaydi.	Играйте в ту же игру, что и дети: они увидят вас в рейтинге. Ваш результат не влияет на баллы детей.
+Oila musobaqasi	Семейное соревнование
+Oʻzim ham oʻynayman	Тоже сыграть
+{0} · oʻqituvchidan	{0} · от учителя
+Bajardi: {0} / {1}	Выполнено: {0} / {1}
+Berilgan vazifalar	Заданные задания
+Boshqa kun	Другой день
+Fanni yozing.	Укажите предмет.
+Hali vazifa bermagansiz.	Заданий пока нет.
+Indinga	Послезавтра
+Masalan: 45-bet, 3-mashq	Например: стр. 45, упр. 3
+Qachonga	К какому дню
+Qaytarib olish	Отменить задание
+Sinf vazifasi	Задание классу
+Sinfga berish	Задать классу
+Vazifa har bir bolaning «Kundalik»iga tushadi, ota-onasiga xabar boradi. Bajarganlar sonini shu yerda koʻrasiz.	Задание попадёт в «Дневник» каждого ребёнка, родители получат уведомление. Здесь видно, сколько детей его выполнили.
+Vazifa qaytarib olinsinmi? U bolalarning Kundaligidan ham oʻchadi.	Отменить задание? Оно исчезнет и из дневников детей.
+Vazifani yozing.	Напишите задание.
+{0} ga	к {0}
+Hamma ota-onaga, «Ha / Yoʻq» javobi bilan	Всем родителям, с ответом «Да / Нет»
+Har bir bolaning Kundaligiga tushadi	Попадает в дневник каждого ребёнка
+Ota-onalar bilan	С родителями
+Ha	Да
+Javobingiz tarbiyachiga bordi	Ответ отправлен учителю
+Javobingiz: Ha	Ваш ответ: Да
+Javobingiz: Yoʻq	Ваш ответ: Нет
+Tarbiyachi javob kutyapti: buni ota-ona belgilaydi.	Учитель ждёт ответа: его даёт родитель.
+Yoʻq	Нет
+Eʼlon guruhdagi hamma ota-onaga boradi. Kim koʻrganini va nima javob berganini shu yerda koʻrasiz.	Объявление получат все родители группы. Здесь видно, кто его прочитал и что ответил.
+Eʼlon matnini yozing.	Напишите текст объявления.
+Ha: {0}	Да: {0}
+Hali eʼlon yubormagansiz.	Объявлений пока нет.
+Hali koʻrmagan: {0}	Ещё не прочитали: {0}
+Hamma javob berdi	Ответили все
+Hamma koʻrdi	Прочитали все
+Javob bermagan: {0}	Без ответа: {0}
+Javob kutilmoqda: {0}	Ждём ответа: {0}
+Koʻrdi: {0} / {1}	Прочитали: {0} / {1}
+Masalan: Juma kuni muzeyga sayohat. Bolangiz boradimi?	Например: В пятницу экскурсия в музей. Ребёнок поедет?
+Ota-onalardan «Ha» yoki «Yoʻq» javobini soʻrash	Попросить родителей ответить «Да» или «Нет»
+Yangi eʼlon	Новое объявление
+Yoʻq: {0}	Нет: {0}
+Yuborilganlar	Отправленные
+oʻqituvchidan: {0}	от учителя: {0}
+
+# Xavfsiz zonalar, «Meni olib keting», the regrouped home screens (2026-12-13)
+«Meni olib keting» deb soʻradi	Просьба: «Заберите меня»
+{0}: yetib keldi	{0}: уже здесь
+{0}: chiqib ketdi	{0}: выход из зоны
+Saytlar va YouTube	Сайты и YouTube
+Xavfsiz zonalar	Безопасные зоны
+Nazorat	Контроль
+Ruxsat etilgan saytlar, videolar va dars vaqti	Разрешённые сайты, видео и время уроков
+Uyga yoki maktabga yetganda xabar	Сообщение, когда ребёнок дома или в школе
+Vazifa va ragʻbat	Задания и поощрения
+Kunning oʻyinini oʻzingiz ham oʻynang: bitta reyting	Сыграйте в игру дня сами: общий рейтинг
+Oʻqish va oʻyin	Учёба и игры
+Soʻz roʻyxatlari va natijalar	Списки слов и результаты
+Ingliz va rus tili darslari	Уроки английского и русского
+Natijalar, ball va kunning oʻyini	Результаты, баллы и игра дня
+Sogʻliq, bogʻcha va maslahat	Здоровье, садик и советы
+Dori vaqti, shifokor va emlash kunlari	Время лекарств, врач и прививки
+Tarifingizda {0} ta zona. Koʻproq zona uchun Oila Premium kerak.	В вашем тарифе зон: {0}. Для большего числа нужен «Семейный Премиум».
+{0} m	{0} м
+Uy, maktab, toʻgarak: bola shu joyga yetib kelganda yoki undan chiqqanda sizga xabar keladi.	Дом, школа, кружок: вам приходит сообщение, когда ребёнок на месте и когда уходит оттуда.
+Hali zona yoʻq	Зон пока нет
+Zona qoʻshish	Добавить зону
+Bepul tarifda 2 ta zona. Koʻproq zona Oila Premium tarifida.	В бесплатном тарифе 2 зоны. Больше зон в тарифе «Семейный Премиум».
+Hozir bu yerda hech kim yoʻq	Сейчас здесь никого нет
+Hozir shu yerda: {0}	Сейчас здесь: {0}
+Kattaligi: markazdan {0}	Размер: {0} от центра
+Zona kattaligi (markazdan)	Размер зоны (от центра)
+{0} turgan joy ({1})	Где сейчас {0} ({1})
+Zona qayerda boʻlsin?	Где сделать зону?
+Bu joyning nomi	Название места
+Masalan: Uy, Maktab, Toʻgarak	Например: Дом, Школа, Кружок
+Zona qoʻshildi. Bola kelganda va ketganda xabar olasiz.	Зона добавлена. Вы получите сообщение, когда ребёнок придёт и уйдёт.
+Kattaligini oʻzgartirish	Изменить размер
+«{0}» zonasi oʻchirilsinmi? U haqda xabar kelmay qoladi.	Удалить зону «{0}»? Сообщения о ней больше не придут.
+SOS: xavf boʻlsa yoki yordam kerak boʻlsa bos	SOS: нажми, если опасно или нужна помощь
+Meni olib keting	Заберите меня
+Xavf boʻlsa SOS ni bos. Olib ketishlari kerak boʻlsa, ikkinchisini.	Если опасно, нажми SOS. Если нужно, чтобы тебя забрали, вторую кнопку.
+Ota-onangga «meni olib keting» degan xabar boradi. Joylashuvga ruxsat bergan boʻlsang, qayerdaliging ham.	Родителям уйдёт сообщение «заберите меня». Если геолокация разрешена, то и место, где ты сейчас.
+Xabar ketdi. Ota-onang qayerdaligingni koʻradi. Shu yerda kut.	Сообщение ушло. Родители видят, где ты. Жди на этом месте.
+Xabar yuborilmadi: internet yoʻq. Ota-onangga qoʻngʻiroq qil.	Сообщение не ушло: нет интернета. Позвони родителям.
+Xavfsiz zonalar: 20 tagacha joy	Безопасные зоны: до 20 мест
+Xavfsiz zonalar: 2 ta joy (uy va maktab)	Безопасные зоны: 2 места (дом и школа)
+Bola telefoni javob bermayapti: u oʻchgan, internetsiz yoki joylashuv oʻchirilgan boʻlishi mumkin. Oxirgi maʼlum joy koʻrsatilmoqda.	Телефон ребёнка не отвечает: он может быть выключен, без интернета или с отключённой геолокацией. Показано последнее известное место.
+Jonli: bola telefoni joyini har 10 soniyada yuboryapti.	В реальном времени: телефон ребёнка присылает место каждые 10 секунд.
+Bola telefonida joylashuvga «har doim» ruxsati berilsa, har 10 daqiqada keladi, siz shu sahifani ochganingizda esa har 10 soniyada.	Если на телефоне ребёнка геолокация разрешена «всегда», место приходит каждые 10 минут, а пока открыта эта страница, каждые 10 секунд.
+Bola telefonidan hozirgi joyi soʻraldi…	Запрошено текущее место у телефона ребёнка…
+Bu sahifa ochiq turganda bola telefoni joyini har 10 soniyada yuboradi, xaritada yurgan yoʻli chiziladi. Yopilgach, yana har 10 daqiqada.	Пока эта страница открыта, телефон ребёнка присылает место каждые 10 секунд, а на карте рисуется пройденный путь. После закрытия снова каждые 10 минут.
+«Zona qoʻshish»ni bosing va joyni xaritada tanlang yoki bola hozir turgan joyni oling.	Нажмите «Добавить зону» и выберите место на карте или возьмите место, где ребёнок сейчас.
+Xaritada tanlash	Выбрать на карте
+Xaritani surib, qizil belgini zona markaziga keltiring. Kattalashtirish uchun ikki barmoq bilan.	Двигайте карту, чтобы красная метка встала в центр зоны. Масштаб меняется двумя пальцами.
+Zona markazi	Центр зоны
+Shu yer	Здесь
+Xarita yuklanmadi. Internetni tekshiring yoki bola turgan joyni tanlang.	Карта не загрузилась. Проверьте интернет или выберите место, где ребёнок.

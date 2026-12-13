@@ -11,6 +11,7 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
@@ -20,6 +21,7 @@ import android.os.SystemClock
 import android.provider.MediaStore
 import android.view.Gravity
 import android.view.View
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
@@ -56,6 +58,13 @@ class MainActivity : BaseActivity() {
     private lateinit var sosButton: TextView
     private lateinit var stateView: TextView
     private lateinit var contactView: TextView
+    private lateinit var pickupButton: TextView
+    private lateinit var sectionsBox: LinearLayout
+    private var shownSections = ""
+    private lateinit var careCard: LinearLayout
+    private lateinit var careBox: LinearLayout
+    private lateinit var careGap: View
+    private var shownCare = ""
     private var shownLists = ""
     private var listsAskedAt = 0L
     private var sosBusy = false
@@ -75,10 +84,34 @@ class MainActivity : BaseActivity() {
 
         hello = Ui.label(this, "", 24f, heading = true)
         page.addView(hello)
-        page.addView(Ui.gap(this, 16))
+        page.addView(Ui.gap(this, 14))
+
+        // --- SOS and "Meni olib keting": the first thing on the screen, never under a scroll ---
+        sosButton = Ui.label(this, tr("SOS"), 26f, R.color.on_danger, heading = true, weight = 800).apply {
+            gravity = Gravity.CENTER
+            minHeight = Ui.dp(this@MainActivity, 64)
+            background = Ui.rounded(this@MainActivity, R.color.danger, 16)
+            contentDescription = tr("SOS: xavf boʻlsa yoki yordam kerak boʻlsa bos")
+            Ui.tap(this, 16, onDark = true) { askSos() }
+        }
+        pickupButton = Ui.label(this, tr("Meni olib keting"), 16f, R.color.brand_text, weight = 700).apply {
+            gravity = Gravity.CENTER
+            minHeight = Ui.dp(this@MainActivity, 64)
+            setPadding(Ui.dp(this@MainActivity, 8), 0, Ui.dp(this@MainActivity, 8), 0)
+            background = Ui.rounded(this@MainActivity, R.color.brand_tint, 16)
+            Ui.tap(this, 16) { askPickup() }
+        }
+        page.addView(Ui.pair(this, sosButton, pickupButton, 10))
+        page.addView(
+            Ui.label(this, tr("Xavf boʻlsa SOS ni bos. Olib ketishlari kerak boʻlsa, ikkinchisini."), 13f, R.color.text_second).apply {
+                gravity = Gravity.CENTER
+                setPadding(0, Ui.dp(this@MainActivity, 6), 0, 0)
+            },
+        )
+        page.addView(Ui.gap(this, 14))
 
         // --- Screen time ---
-        val time = Ui.card(this, radiusDp = 28)
+        val time = Ui.card(this, radiusDp = 20)
         time.addView(Ui.label(this, tr("Bugungi ekran vaqti"), 14f, R.color.text_second, weight = 500))
         usedView = Ui.label(this, "", 34f, heading = true).apply { setPadding(0, Ui.dp(this@MainActivity, 6), 0, 0) }
         time.addView(usedView)
@@ -97,7 +130,38 @@ class MainActivity : BaseActivity() {
         bonusView = Ui.label(this, "", 14f, R.color.text_second)
         time.addView(bonusView)
         page.addView(time)
-        page.addView(Ui.gap(this, 20))
+        page.addView(Ui.gap(this, 12))
+
+        // --- Today's medicines and the next doctor's visits (Dori, shifokor va emlash) ---
+        careCard = Ui.card(this, radiusDp = 20)
+        val careHead = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        careHead.addView(ImageView(this).apply {
+            setImageResource(R.drawable.ic_pill)
+            imageTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.text))
+            val inset = Ui.dp(this@MainActivity, 9)
+            setPadding(inset, inset, inset, inset)
+            background = Ui.rounded(this@MainActivity, R.color.rose_tint, 12)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }, LinearLayout.LayoutParams(Ui.dp(this, 40), Ui.dp(this, 40)))
+        careHead.addView(Ui.label(this, tr("Dorilar va shifokor"), 17f, weight = 600), LinearLayout.LayoutParams(
+            0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f,
+        ).apply { leftMargin = Ui.dp(this@MainActivity, 12) })
+        careCard.addView(careHead)
+        careBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        careCard.addView(careBox)
+        page.addView(careCard)
+        careGap = Ui.gap(this, 12)
+        page.addView(careGap)
+
+        // --- The child's parts (sites and videos, games, words, languages, the diary): two tiles in a
+        // row, each with its line for today. Until 0.12.1 they were five wide cards one under another,
+        // and the tasks and the SOS button were two screens down. Filled in refresh(). ---
+        sectionsBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        page.addView(sectionsBox)
+        page.addView(Ui.gap(this, 10))
 
         // --- Today's tasks ---
         page.addView(Ui.label(this, tr("Bugungi vazifalar"), 19f, heading = true))
@@ -107,33 +171,17 @@ class MainActivity : BaseActivity() {
         page.addView(Ui.gap(this, 10))
 
         // --- Points ---
-        val points = Ui.card(this, R.color.saffron_tint, radiusDp = 28)
-        Ui.tap(points, 28) { startActivity(Intent(this@MainActivity, RewardsActivity::class.java)) }
+        val points = Ui.card(this, R.color.saffron_tint, radiusDp = 20)
+        Ui.tap(points, 20) { startActivity(Intent(this@MainActivity, RewardsActivity::class.java)) }
         points.addView(Ui.label(this, tr("Ballaring"), 14f, R.color.text_second, weight = 500))
         pointsView = Ui.label(this, "0", 34f, heading = true)
         points.addView(pointsView)
         nextRewardView = Ui.label(this, "", 15f)
         points.addView(nextRewardView)
         points.addView(Ui.gap(this, 6))
-        points.addView(Ui.label(this, tr("Sovgʻalarni koʻrish") + "  ›", 14f, R.color.brand, weight = 600))
+        points.addView(Ui.label(this, tr("Sovgʻalarni koʻrish"), 14f, R.color.brand_text, weight = 600))
         page.addView(points)
         page.addView(Ui.gap(this, 12))
-
-        // --- SOS ---
-        sosButton = Ui.label(this, tr("SOS"), 30f, R.color.on_brand, heading = true, weight = 800).apply {
-            gravity = Gravity.CENTER
-            minHeight = Ui.dp(this@MainActivity, 72)
-            background = Ui.rounded(this@MainActivity, R.color.danger, 22)
-            Ui.tap(this, 22, onDark = true) { askSos() }
-        }
-        page.addView(sosButton)
-        page.addView(
-            Ui.label(this, tr("Xavf boʻlsa yoki yordam kerak boʻlsa bos"), 13f, R.color.text_second).apply {
-                gravity = Gravity.CENTER
-                setPadding(0, Ui.dp(this@MainActivity, 6), 0, 0)
-            },
-        )
-        page.addView(Ui.gap(this, 16))
 
         // --- Protection ---
         val state = Ui.card(this, R.color.teal_tint)
@@ -153,13 +201,14 @@ class MainActivity : BaseActivity() {
         // The child's own language (0.12): the screens, the protection notice and the reminders.
         page.addView(Ui.button(this, tr("Til: {0}", uz.famillyapp.Lang.name(uz.famillyapp.Lang.chosen(this))), primary = false) { pickLanguage() })
 
-        // Until the pilot is over the journal is how we learn what each phone model does to the service.
         page.addView(Ui.gap(this, 24))
-        page.addView(Ui.label(this, tr("Sinov uchun"), 13f, R.color.text_second, weight = 600))
-        page.addView(Ui.gap(this, 6))
-        page.addView(Ui.button(this, tr("Jurnalni yuborish"), primary = false) { shareJournal() })
-        page.addView(Ui.gap(this, 10))
         if (uz.famillyapp.Dev.on(this)) {
+            // The journal is how we learn what each phone model does to the service. A developer's
+            // tool: on a test build (and for the team) only, a family's child never sees it.
+            page.addView(Ui.label(this, tr("Sinov uchun"), 13f, R.color.text_second, weight = 600))
+            page.addView(Ui.gap(this, 6))
+            page.addView(Ui.button(this, tr("Jurnalni yuborish"), primary = false) { shareJournal() })
+            page.addView(Ui.gap(this, 10))
             page.addView(Ui.button(this, tr("Sinov rejimi: kim boʻlib koʻrish"), primary = false) { uz.famillyapp.Dev.open(this) })
             page.addView(Ui.gap(this, 10))
         }
@@ -229,6 +278,57 @@ class MainActivity : BaseActivity() {
             leftView.text = if (left > 0) tr("{0} qoldi", duration(left)) else tr("Bugungi vaqt tugadi")
             leftView.setTextColor(getColor(if (left > 0) R.color.text else R.color.danger))
         }
+        val tiles = ArrayList<Section>()
+        val allowed = Store.allowed(this)
+        val lessons = allowed.open(allowed.sites, now).size + allowed.open(allowed.videos, now).size
+        if (lessons > 0 || allowed.webFilter || allowed.youtubeFilter || allowed.studying(now)) {
+            val line = when {
+                allowed.studying(now) -> tr("Dars vaqti: {0} gacha", clock(allowed.studyUntil ?: 0L, rules?.zone ?: ""))
+                lessons == 0 -> tr("Ota-onang hali qoʻshmagan")
+                else -> tr("{0} ta ochiq", lessons)
+            }
+            tiles.add(Section(R.drawable.ic_globe, R.color.brand_tint, tr("Saytlar va videolar"), line) { startActivity(Intent(this, WebActivity::class.java)) })
+        }
+        val games = Games.state(this)
+        if (games.enabled) {
+            val line = if (games.dailyPoints > 0) tr("Bugun: {0} / {1} ball", games.pointsToday, games.dailyPoints) else tr("Fikrlashni charxlaydigan oʻyinlar")
+            tiles.add(Section(R.drawable.ic_puzzle, R.color.violet_tint, tr("Aql oʻyinlari"), line) { startActivity(Intent(this, GamesActivity::class.java)) })
+        }
+        val words = WordBook.state(this)
+        if (words.enabled) {
+            val line = when {
+                words.words.isEmpty() -> tr("Bugungi soʻzlar tugadi")
+                words.dailyPoints > 0 -> tr("Bugun {0} ta soʻz · {1} / {2} ball", words.words.size, words.pointsToday, words.dailyPoints)
+                else -> tr("Bugun {0} ta soʻz", words.words.size)
+            }
+            tiles.add(Section(R.drawable.ic_book, R.color.teal_tint, tr("Soʻz yodlash"), line) { startActivity(Intent(this, WordsActivity::class.java)) })
+        }
+        val lang = LangBook.state(this)
+        if (lang.enabled) {
+            val lessonsDone = lang.passed.count { Course.lesson(it)?.lang in lang.languages }
+            val lessonsAll = lang.languages.sumOf { Course.lessons(it).size }
+            val line = if (lang.dailyPoints > 0) {
+                tr("{0} / {1} dars · bugun {2} / {3} ball", lessonsDone, lessonsAll, lang.pointsToday, lang.dailyPoints)
+            } else {
+                tr("{0} / {1} dars oʻtildi", lessonsDone, lessonsAll)
+            }
+            tiles.add(Section(R.drawable.ic_language, R.color.violet_tint, tr("Tillar"), line) { startActivity(Intent(this, LanguagesActivity::class.java)) })
+        }
+        val diary = DiaryBook.state(this)
+        // Shown once the parents have put in the school's subjects: an empty diary is theirs to fill.
+        if (diary.subjects.isNotEmpty()) {
+            val school = Diary.schoolDay(diary.today)
+            val lessonsThen = Diary.lessons(diary.timetable, Diary.weekday(school)).size
+            val homeworkLeft = Diary.open(diary.homework, diary.today).size
+            val line = when {
+                homeworkLeft > 0 -> tr("{0} ta uy vazifasi bajarilmagan", homeworkLeft)
+                lessonsThen > 0 && school == diary.today -> tr("Bugun {0} ta dars", lessonsThen)
+                lessonsThen > 0 -> tr("Dushanba {0} ta dars", lessonsThen)
+                else -> tr("Dars jadvali, uy vazifasi va baholar")
+            }
+            tiles.add(Section(R.drawable.ic_school, R.color.teal_tint, tr("Kundalik"), line) { startActivity(Intent(this, DiaryActivity::class.java)) })
+        }
+        showSections(tiles)
         val bonus = if (rules != null && rules.date == Decider.today(rules.zone, now)) rules.bonusMinutes else 0
         bonusView.text = if (bonus > 0) tr("Vazifalar uchun qoʻshimcha: +{0} daqiqa", bonus) else ""
 
@@ -249,8 +349,98 @@ class MainActivity : BaseActivity() {
         if (listsAskedAt == 0L || uptime - listsAskedAt >= Config.LISTS_EVERY_MS) {
             listsAskedAt = uptime
             Sync.lists(this) { runOnUiThread { showLists() } }
+            Sync.care(this)
+            Sync.games(this)
+            Sync.words(this)
+            Sync.languages(this)
+            Sync.diary(this)
         }
         showLists()
+        showCare()
+    }
+
+    /** One of the child's parts on the home screen: its icon, its name, a line for today and where a tap leads. */
+    private class Section(val icon: Int, val tint: Int, val name: String, val line: String, val open: () -> Unit)
+
+    /** The tiles, two in a row. Drawn again only when a part came or went or its line changed. */
+    private fun showSections(list: List<Section>) {
+        val key = list.joinToString("|") { it.name + ":" + it.line }
+        if (key == shownSections) return
+        shownSections = key
+        sectionsBox.removeAllViews()
+        for (pair in list.chunked(2)) {
+            sectionsBox.addView(Ui.pair(this, sectionTile(pair[0]), pair.getOrNull(1)?.let { sectionTile(it) }, 10))
+            sectionsBox.addView(Ui.gap(this, 10))
+        }
+    }
+
+    private fun sectionTile(section: Section): View {
+        val card = Ui.card(this)
+        card.setPadding(Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14))
+        card.minimumHeight = Ui.dp(this, 112)
+        card.addView(ImageView(this).apply {
+            setImageResource(section.icon)
+            imageTintList = ColorStateList.valueOf(getColor(R.color.text))
+            val inset = Ui.dp(this@MainActivity, 9)
+            setPadding(inset, inset, inset, inset)
+            background = Ui.rounded(this@MainActivity, section.tint, 12)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }, LinearLayout.LayoutParams(Ui.dp(this, 40), Ui.dp(this, 40)))
+        card.addView(Ui.gap(this, 8))
+        card.addView(Ui.label(this, section.name, 16f, weight = 600))
+        card.addView(Ui.label(this, section.line, 13f, R.color.text_second))
+        card.contentDescription = section.name + ". " + section.line
+        Ui.tap(card, 16) { section.open() }
+        return card
+    }
+
+    /** Today's doses with an "Ichdim" button, and the visits of the coming week. Drawn again only when something changed. */
+    private fun showCare() {
+        val now = CareReminders.now()
+        val zone = CareReminders.zone(this)
+        val doses = CareReminders.today(this)
+        val visits = Care.soon(CareReminders.visits(this), now)
+        // A dose can be marked from an hour before its time; the minute decides when that starts.
+        val key = doses.joinToString { "${it.key}${it.taken}${it.late}" } + visits.joinToString { "${it.id}${it.at}" } + (now / 60_000L)
+        if (key == shownCare) return
+        shownCare = key
+        val show = doses.isNotEmpty() || visits.isNotEmpty()
+        careCard.visibility = if (show) View.VISIBLE else View.GONE
+        careGap.visibility = careCard.visibility
+        careBox.removeAllViews()
+        for (dose in doses) {
+            careBox.addView(Ui.gap(this, 12))
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
+            val words = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+            val what = listOf(dose.medicine.name, dose.medicine.dose).filter { it.isNotBlank() }.joinToString(", ")
+            words.addView(Ui.label(this, "${dose.time}  $what", 16f, weight = 600))
+            val state = when {
+                dose.taken -> tr("Ichildi") to R.color.teal
+                dose.late -> tr("Vaqti oʻtdi, ichib, belgilang") to R.color.danger
+                else -> (dose.medicine.note.ifBlank { tr("Hali vaqti kelmadi") }) to R.color.text_second
+            }
+            words.addView(Ui.label(this, state.first, 14f, state.second))
+            row.addView(words, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            val time = java.time.ZonedDateTime.of(java.time.LocalDate.parse(dose.date), java.time.LocalTime.parse(dose.time), zone).toInstant().toEpochMilli()
+            if (!dose.taken && time - now <= Care.HOUR_MS) {
+                row.addView(Ui.button(this, tr("Ichdim")) {
+                    CareReminders.take(this, dose.medicine.id, dose.date, dose.time)
+                    shownCare = ""
+                    showCare()
+                })
+            }
+            careBox.addView(row)
+        }
+        val day = SimpleDateFormat("dd.MM HH:mm", Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone(zone) }
+        for (visit in visits) {
+            careBox.addView(Ui.gap(this, 12))
+            val title = if (visit.kind == "vaccine") tr("Emlash: {0}", visit.title) else tr("Shifokor: {0}", visit.title)
+            careBox.addView(Ui.label(this, title, 16f, weight = 600))
+            careBox.addView(Ui.label(this, listOf(day.format(Date(visit.at)), visit.place).filter { it.isNotBlank() }.joinToString(" · "), 14f, R.color.text_second))
+        }
     }
 
     // --- Tasks and points ------------------------------------------------------------------------
@@ -296,8 +486,15 @@ class MainActivity : BaseActivity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        val badge = Ui.label(this, symbol(task.category), 22f).apply {
-            gravity = Gravity.CENTER
+        // The task's kind as one of the app's own icons (emoji until design v3: they look
+        // different on every phone and made the list look like a template).
+        val badge = ImageView(this).apply {
+            setImageResource(icon(task.category))
+            imageTintList = ColorStateList.valueOf(getColor(R.color.text))
+            scaleType = ImageView.ScaleType.CENTER_INSIDE
+            val inset = Ui.dp(this@MainActivity, 12)
+            setPadding(inset, inset, inset, inset)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
                 setColor(getColor(tint(task.category)))
@@ -320,7 +517,7 @@ class MainActivity : BaseActivity() {
 
         val status: Pair<String, Int>? = when {
             sending -> tr("Yuborilmoqda…") to R.color.text_second
-            task.status == "pending" -> tr("Ota-onang tekshiryapti") to R.color.brand
+            task.status == "pending" -> tr("Ota-onang tekshiryapti") to R.color.brand_text
             task.status == "approved" -> tr("Tasdiqlandi: +{0} ball", task.pointsAwarded) to R.color.teal
             task.status == "rejected" && task.note.isNotEmpty() -> tr("Qaytarildi: {0}", task.note) to R.color.danger
             task.status == "rejected" -> tr("Qaytarildi. Yana bir bor bajarib koʻr.") to R.color.danger
@@ -361,12 +558,12 @@ class MainActivity : BaseActivity() {
         return card
     }
 
-    private fun symbol(category: String): String = when (category) {
-        "study" -> "📚" // books
-        "sport" -> "⚽" // ball
-        "hygiene" -> "🚿" // shower
-        "family" -> "❤️" // heart
-        else -> "🏠" // house
+    private fun icon(category: String): Int = when (category) {
+        "study" -> R.drawable.ic_book
+        "sport" -> R.drawable.ic_run
+        "hygiene" -> R.drawable.ic_drop
+        "family" -> R.drawable.ic_heart
+        else -> R.drawable.ic_home
     }
 
     private fun tint(category: String): Int = when (category) {
@@ -471,7 +668,7 @@ class MainActivity : BaseActivity() {
                     sosButton.text = tr("SOS")
                     if (isFinishing) return@runOnUiThread
                     if (sent) {
-                        Toast.makeText(this, tr("SOS yuborildi. Ota-onang xabarni oldi."), Toast.LENGTH_LONG).show()
+                        Toast.makeText(this, tr("SOS yuborildi. Ota-onangga xabar ketdi."), Toast.LENGTH_LONG).show()
                     } else {
                         AlertDialog.Builder(this)
                             .setMessage(tr("Internet yoʻq. SOS internet paydo boʻlishi bilan yuboriladi. Iloji boʻlsa, ota-onangga qoʻngʻiroq qil."))
@@ -479,6 +676,41 @@ class MainActivity : BaseActivity() {
                             .setNegativeButton(tr("Yaxshi"), null)
                             .show()
                     }
+                }
+            }
+        }.start()
+    }
+
+    // --- "Meni olib keting" --------------------------------------------------------------------------
+
+    private var pickupBusy = false
+
+    private fun askPickup() {
+        if (pickupBusy) return
+        AlertDialog.Builder(this)
+            .setTitle(tr("Meni olib keting"))
+            .setMessage(tr("Ota-onangga «meni olib keting» degan xabar boradi. Joylashuvga ruxsat bergan boʻlsang, qayerdaliging ham."))
+            .setPositiveButton(tr("Yuborish")) { _, _ -> sendPickup() }
+            .setNegativeButton(tr("Bekor qilish"), null)
+            .show()
+    }
+
+    private fun sendPickup() {
+        pickupBusy = true
+        pickupButton.text = tr("Yuborilmoqda…")
+        val app = applicationContext
+        Thread {
+            val location = Places.current(app, 6_000)
+            Sync.pickup(app, location) { sent ->
+                runOnUiThread {
+                    pickupBusy = false
+                    pickupButton.text = tr("Meni olib keting")
+                    if (isFinishing) return@runOnUiThread
+                    AlertDialog.Builder(this)
+                        .setMessage(if (sent) tr("Xabar ketdi. Ota-onang qayerdaligingni koʻradi. Shu yerda kut.") else tr("Xabar yuborilmadi: internet yoʻq. Ota-onangga qoʻngʻiroq qil."))
+                        .setPositiveButton(if (sent) tr("Yaxshi") else tr("Qoʻngʻiroq qilish")) { _, _ -> if (!sent) openDialer() }
+                        .apply { if (!sent) setNegativeButton(tr("Yaxshi"), null) }
+                        .show()
                 }
             }
         }.start()

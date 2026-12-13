@@ -38,11 +38,11 @@ class AlertsActivity : Screen() {
                 val (title, color) = words(alert)
                 val card = Ui.card(this, if (alert.isNull("seen_at")) R.color.brand_tint else R.color.card)
                 card.addView(text(title, 16f, color, 700))
-                card.addView(text("${alert.optString("child_name")} · ${Texts.time(alert.optString("created_at"))}  ›", 14f, R.color.text_second))
+                card.addView(text("${alert.optString("child_name")} · ${Texts.time(alert.optString("created_at"))}", 14f, R.color.text_second))
                 // To the child's screen: the place of an SOS, the phone's last contact, the lock.
                 val child = alert.optString("child")
                 if (child.isNotEmpty() && child != "null") {
-                    Ui.tap(card, 22) { open(ChildActivity::class.java, "child" to child, "family" to family, "parent" to role, "phones" to phones) }
+                    Ui.tap(card, 16) { open(ChildActivity::class.java, "child" to child, "family" to family, "parent" to role, "phones" to phones) }
                 }
                 page.addView(card)
                 gap(8)
@@ -57,6 +57,9 @@ class AlertsActivity : Screen() {
         "device_back" -> tr("Telefon yana aloqada") to R.color.teal
         "protection_off" -> tr("Himoya oʻchirildi: ") + permission(alert.optJSONObject("data")?.optString("detail").orEmpty()) to R.color.danger
         "uninstall_attempt" -> tr("Ilovani oʻchirishga urinildi") to R.color.danger
+        "pickup" -> tr("«Meni olib keting» deb soʻradi") to R.color.danger
+        "zone_enter" -> tr("{0}: yetib keldi", alert.optJSONObject("data")?.optString("zone_name").orEmpty()) to R.color.teal
+        "zone_exit" -> tr("{0}: chiqib ketdi", alert.optJSONObject("data")?.optString("zone_name").orEmpty()) to R.color.text
         else -> alert.optString("kind") to R.color.text
     }
 

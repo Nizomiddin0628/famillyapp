@@ -19,7 +19,19 @@ from families.models import Membership
 from push import services as push
 
 from . import texts
-from .models import Announcement, Attendance, Enrollment, Group, Menu, Note, Reply, StandingNote, Teacher
+from .models import (
+    Announcement,
+    AnnouncementAnswer,
+    Attendance,
+    Enrollment,
+    Group,
+    GroupHomework,
+    Menu,
+    Note,
+    Reply,
+    StandingNote,
+    Teacher,
+)
 
 log = logging.getLogger("kinder")
 ZONE = zoneinfo.ZoneInfo("Asia/Tashkent")
@@ -100,18 +112,33 @@ def new_code() -> str:
     raise ApiError("try_again", "Could not make a code; try again.", status.HTTP_503_SERVICE_UNAVAILABLE)
 
 
+def new_staff_code() -> str:
+    """The teachers' own code: eight letters, so it cannot be taken for the parents' six."""
+    for _ in range(20):
+        code = "".join(secrets.choice(CODE_LETTERS) for _ in range(8))
+        if not Group.objects.filter(staff_code=code).exists():
+            return code
+    raise ApiError("try_again", "Could not make a code; try again.", status.HTTP_503_SERVICE_UNAVAILABLE)
+
+
 def create_group(user, name: str, place: str, kind: str) -> Group:
     with transaction.atomic():
-        group = Group.objects.create(name=name, place=place, kind=kind, code=new_code(), created_by=user)
+        group = Group.objects.create(
+            name=name, place=place, kind=kind, code=new_code(), staff_code=new_staff_code(), created_by=user,
+        )
         Teacher.objects.create(group=group, user=user, is_lead=True)
     return group
 
 
 def join_as_teacher(user, code: str) -> Group:
-    """A second teacher (an assistant) joins a group with its code."""
-    group = Group.objects.filter(code=code.strip().upper(), is_active=True).first()
+    """A second teacher (an assistant) joins a group with the teachers' code.
+
+    Not with the parents' code: every parent of the group has that one, and a teacher sees every
+    child, the parents' names and phone numbers and who takes each child home.
+    """
+    group = Group.objects.filter(staff_code=code.strip().upper(), is_active=True).first()
     if group is None:
-        raise ApiError("invalid_code", "No group has this code.")
+        raise ApiError("invalid_code", "No group has this teachers' code. Ask the group's first teacher for it.")
     Teacher.objects.get_or_create(group=group, user=user)
     return group
 
@@ -396,8 +423,8 @@ def set_menu(group: Group, items: list) -> Menu:
     return menu
 
 
-def announce(user, group: Group, text: str) -> Announcement:
-    item = Announcement.objects.create(group=group, author=user, text=text)
+def announce(user, group: Group, text: str, ask: bool = False) -> Announcement:
+    item = Announcement.objects.create(group=group, author=user, text=text, ask=ask)
     users = set(
         Membership.objects.filter(family__children__enrollments__group=group, family__children__enrollments__status=Enrollment.Status.ACTIVE)
         .values_list("user_id", flat=True)
@@ -405,3 +432,129 @@ def announce(user, group: Group, text: str) -> Announcement:
     push.notify_users(users, "kinder_announcement", {"group": group.name, "text": text[:300]}, data={"group": str(group.pk)})
     return item
 
+
+# --- Answers to announcements ----------------------------------------------------------------------
+
+
+def answer_announcement(user, announcement_id, enrollment_id, answer: str) -> AnnouncementAnswer:
+    """A parent saw an announcement ("seen") or answered its question ("yes" / "no") for one child."""
+    enrollment, role = access(user, enrollment_id, write=answer != "seen")
+    if role != "parent":
+        raise NotFound()
+    item = Announcement.objects.filter(pk=announcement_id, group_id=enrollment.group_id).first()
+    if item is None or enrollment.status != Enrollment.Status.ACTIVE:
+        raise NotFound()
+    if answer != "seen" and not item.ask:
+        raise ApiError("no_question", "This announcement asks nothing.", status.HTTP_400_BAD_REQUEST)
+    now = timezone.now()
+    row, _ = AnnouncementAnswer.objects.get_or_create(announcement=item, enrollment=enrollment)
+    row.seen_at = row.seen_at or now
+    if answer != "seen":
+        row.answer, row.answered_at, row.answered_by = answer, now, user
+    row.save()
+    return row
+
+
+def announcement_for_family(item: Announcement, enrollment) -> dict:
+    row = item.answers.filter(enrollment=enrollment).first()
+    return {
+        "id": item.pk, "text": item.text, "author": item.author_name, "created_at": item.created_at, "ask": item.ask,
+        "seen": bool(row and row.seen_at), "answer": row.answer if row else "", "counts": None, "waiting": None,
+    }
+
+
+def announcement_for_teacher(item: Announcement, children: list) -> dict:
+    """With how the class answered: [children] are the group's active enrollments now."""
+    active = {e.pk for e in children}
+    rows = {r.enrollment_id: r for r in item.answers.all() if r.enrollment_id in active}
+    yes = sum(1 for r in rows.values() if r.answer == AnnouncementAnswer.Answer.YES)
+    no = sum(1 for r in rows.values() if r.answer == AnnouncementAnswer.Answer.NO)
+    seen = sum(1 for r in rows.values() if r.seen_at)
+    if item.ask:
+        waiting = [e.child.name for e in children if not (e.pk in rows and rows[e.pk].answer)]
+    else:
+        waiting = [e.child.name for e in children if not (e.pk in rows and rows[e.pk].seen_at)]
+    return {
+        "id": item.pk, "text": item.text, "author": item.author_name, "created_at": item.created_at, "ask": item.ask,
+        "seen": True, "answer": "", "counts": {"total": len(children), "seen": seen, "yes": yes, "no": no},
+        "waiting": sorted(waiting, key=str.lower),
+    }
+
+
+# --- Sinf vazifasi ------------------------------------------------------------------------------------
+
+HOMEWORK_AHEAD = 60  # days
+
+
+def active_children(group: Group) -> list:
+    return list(group.enrollments.filter(status=Enrollment.Status.ACTIVE).select_related("child").order_by("child__name"))
+
+
+def subject_key(name: str) -> str:
+    """A subject's name as it is compared: "Oʻzbek tili", "O'zbek  tili" and "o`zbek tili." are one subject.
+    The apostrophe of oʻ and gʻ is typed in half a dozen ways, and a teacher's spelling is not the family's."""
+    for mark in "ʻʼ‘’`´":
+        name = name.replace(mark, "'")
+    return " ".join(name.casefold().replace(".", " ").split())
+
+
+def subject_for(child, name: str):
+    """The child's own subject of this name, or a new one: class homework must not open a second
+    "Ona tili" beside the one the parents made."""
+    from diary.models import Subject
+
+    key = subject_key(name)
+    for subject in Subject.objects.filter(child=child).order_by("created_at"):
+        if subject_key(subject.name) == key:
+            return subject
+    return Subject.objects.create(child=child, name=name)
+
+
+@transaction.atomic
+def give_homework(user, group: Group, subject: str, text: str, due_date) -> GroupHomework:
+    """Homework for the whole class: a copy goes into each child's Kundalik, the families hear of it."""
+    from diary import services as diary
+    from diary.models import Homework
+
+    day = today()
+    if due_date < day or due_date > day + timedelta(days=HOMEWORK_AHEAD):
+        raise ApiError("bad_date", "The day it is due is in the past or too far ahead.", status.HTTP_400_BAD_REQUEST)
+    subject = " ".join(subject.split())
+    item = GroupHomework.objects.create(group=group, author=user, subject=subject, text=text.strip(), due_date=due_date)
+    children = active_children(group)
+    for enrollment in children:
+        child = enrollment.child
+        Homework.objects.create(child=child, subject=subject_for(child, subject), due_date=due_date, text=item.text, assigned=item)
+    users = set(
+        Membership.objects.filter(family__children__in=[e.child for e in children]).values_list("user_id", flat=True)
+    )
+
+    def tell():
+        for enrollment in children:
+            diary.changed(enrollment.child_id)
+        push.notify_users(users, "kinder_homework", {"group": group.name, "subject": subject, "text": item.text[:300]},
+                          data={"group": str(group.pk)})
+
+    transaction.on_commit(tell)
+    return item
+
+
+def homework_data(item: GroupHomework) -> dict:
+    copies = item.copies.all()
+    return {
+        "id": item.pk, "subject": item.subject, "text": item.text, "due_date": item.due_date,
+        "author": item.author_name, "created_at": item.created_at,
+        "total": copies.count(), "done": copies.filter(done=True).count(),
+    }
+
+
+def remove_homework(group: Group, homework_id) -> None:
+    from diary import services as diary
+
+    item = GroupHomework.objects.filter(pk=homework_id, group=group).first()
+    if item is None:
+        raise NotFound()
+    children = list(item.copies.values_list("child_id", flat=True))
+    item.delete()
+    for child_id in children:
+        transaction.on_commit(lambda c=child_id: diary.changed(c))

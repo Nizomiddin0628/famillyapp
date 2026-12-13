@@ -63,7 +63,7 @@ class PairActivity : BaseActivity() {
         codeBox.addView(Ui.gap(this, 10))
         codeBox.addView(Ui.label(this, tr("Ota-onaning telefonida Birga ilovasini oching, bolani tanlab «Telefon ulash»ni bosing. Chiqqan QR kodni shu telefonning kamerasi bilan oʻqing yoki 6 raqamli kodni shu yerga yozing."), 16f, R.color.text_second))
         codeBox.addView(Ui.gap(this, 20))
-        val card = Ui.card(this, radiusDp = 28)
+        val card = Ui.card(this, radiusDp = 20)
         codeField = EditText(this).apply {
             inputType = InputType.TYPE_CLASS_NUMBER
             filters = arrayOf(InputFilter.LengthFilter(6))
@@ -95,10 +95,26 @@ class PairActivity : BaseActivity() {
         codeBox.addView(Ui.gap(this, 12))
         connect = Ui.button(this, tr("Ulash")) { sendCode() }
         codeBox.addView(connect)
+        codeBox.addView(Ui.gap(this, 10))
+        // Or the parent's QR code read here, in the app: the code is written into the field, and
+        // sent only with «Ulash», as with a link.
+        codeBox.addView(Ui.button(this, tr("QR kodni skanerlash"), primary = false) {
+            uz.famillyapp.lib.Scan.qr(this, done = { text ->
+                val code = text.trim().trimEnd('/').substringAfterLast('/')
+                if (code.length == 6 && code.all { it in '0'..'9' }) {
+                    codeField.setText(code)
+                    codeField.setSelection(code.length)
+                    message.text = ""
+                    scanned.visibility = View.VISIBLE
+                } else {
+                    message.text = tr("Bu QR kod ulash kodi emas")
+                }
+            }, failed = { message.text = tr("Skaner ochilmadi. Kodni qoʻlda yozing.") })
+        })
         codeBox.addView(Ui.gap(this, 12))
         // Chosen "Bolaniki" by mistake on a parent's phone: back to the parent part. Only here,
         // before the phone is connected; a connected phone is let go by a parent only.
-        codeBox.addView(Ui.label(this, tr("Bu ota-onaning telefonimi? Ota-ona sifatida kirish"), 14f, R.color.brand, weight = 600).apply {
+        codeBox.addView(Ui.label(this, tr("Bu ota-onaning telefonimi? Ota-ona sifatida kirish"), 14f, R.color.brand_text, weight = 600).apply {
             gravity = Gravity.CENTER
             minHeight = Ui.dp(this@PairActivity, 44)
             Ui.tap(this, 12) { uz.famillyapp.Role.switchTo(this@PairActivity, uz.famillyapp.Role.PARENT) }
@@ -109,7 +125,7 @@ class PairActivity : BaseActivity() {
         waitBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         waitBox.addView(Ui.label(this, tr("Tasdiq kutilmoqda"), 24f, heading = true))
         waitBox.addView(Ui.gap(this, 10))
-        val waitCard = Ui.card(this, R.color.brand_tint, radiusDp = 28)
+        val waitCard = Ui.card(this, R.color.brand_tint, radiusDp = 20)
         waitCard.addView(Ui.label(this, tr("Ota-onaning telefonida «{0} ulanmoqchi» degan xabar chiqadi. Uni tasdiqlang, shunda bu telefon ulanadi.", deviceName()), 16f))
         waitCard.addView(Ui.gap(this, 8))
         waitCard.addView(Ui.label(this, tr("Tasdiqlash uchun 15 daqiqa vaqt bor."), 14f, R.color.text_second))

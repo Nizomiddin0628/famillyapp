@@ -46,6 +46,7 @@ class NotificationsSerializer(serializers.Serializer):
     pairing = serializers.BooleanField(source="notify_pairing", required=False, help_text="A new phone waits for approval.")
     members = serializers.BooleanField(source="notify_members", required=False, help_text="An adult joined the family.")
     kinder = serializers.BooleanField(source="notify_kinder", required=False, help_text="Bog'cha va maktab: answers, arrived, picked up.")
+    health = serializers.BooleanField(source="notify_health", required=False, help_text="Medicine not taken, a doctor's visit or vaccine soon.")
     quiet_hours = serializers.BooleanField(required=False, help_text="22:00 to 07:00 (family time): only SOS.")
 
 
@@ -73,6 +74,10 @@ class RefreshSerializer(serializers.Serializer):
 
 class AccessSerializer(serializers.Serializer):
     access = serializers.CharField()
+    refresh = serializers.CharField(
+        required=False,
+        help_text="Only when the refresh token sent is in the second half of its life: keep this one instead of it.",
+    )
 
 
 class SessionSerializer(serializers.Serializer):

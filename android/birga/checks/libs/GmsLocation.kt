@@ -2,7 +2,9 @@
 package com.google.android.gms.location
 
 import android.app.Activity
+import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import android.location.Location
 import android.os.Looper
 import com.google.android.gms.tasks.Task
@@ -46,9 +48,57 @@ interface SettingsClient {
     fun checkLocationSettings(request: LocationSettingsRequest): Task<LocationSettingsResponse>
 }
 
+interface Geofence {
+    val requestId: String
+
+    class Builder {
+        fun setRequestId(requestId: String): Builder = this
+        fun setCircularRegion(latitude: Double, longitude: Double, radius: Float): Builder = this
+        fun setExpirationDuration(durationMillis: Long): Builder = this
+        fun setTransitionTypes(transitionTypes: Int): Builder = this
+        fun setNotificationResponsiveness(notificationResponsivenessMs: Int): Builder = this
+        fun build(): Geofence = throw UnsupportedOperationException()
+    }
+
+    companion object {
+        const val GEOFENCE_TRANSITION_ENTER = 1
+        const val GEOFENCE_TRANSITION_EXIT = 2
+        const val NEVER_EXPIRE = -1L
+    }
+}
+
+class GeofencingRequest private constructor() {
+    class Builder {
+        fun setInitialTrigger(initialTrigger: Int): Builder = this
+        fun addGeofences(geofences: List<Geofence>): Builder = this
+        fun build(): GeofencingRequest = GeofencingRequest()
+    }
+}
+
+interface GeofencingClient {
+    fun addGeofences(request: GeofencingRequest, pendingIntent: PendingIntent): Task<Void>
+    fun removeGeofences(pendingIntent: PendingIntent): Task<Void>
+}
+
+class GeofencingEvent private constructor() {
+    fun hasError(): Boolean = false
+    val errorCode: Int = 0
+    val geofenceTransition: Int = -1
+    val triggeringGeofences: List<Geofence>? = null
+    val triggeringLocation: Location? = null
+
+    companion object {
+        @JvmStatic
+        fun fromIntent(intent: Intent): GeofencingEvent? = null
+    }
+}
+
 object LocationServices {
     @JvmStatic
     fun getFusedLocationProviderClient(context: Context): FusedLocationProviderClient = throw UnsupportedOperationException()
+
+    @JvmStatic
+    fun getGeofencingClient(context: Context): GeofencingClient = throw UnsupportedOperationException()
 
     @JvmStatic
     fun getSettingsClient(activity: Activity): SettingsClient = throw UnsupportedOperationException()

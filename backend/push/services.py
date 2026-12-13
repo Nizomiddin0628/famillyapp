@@ -30,8 +30,11 @@ ALL_ADULTS = ("parent", "guardian")
 # Android notification channel per kind; the parent app creates these channels.
 CHANNELS = {"sos": "sos", "submission_new": "tasks", "reward_reached": "tasks"}
 for _kind in ("kinder_join", "kinder_note", "kinder_parent_message", "kinder_approved", "kinder_reply", "kinder_given",
-              "kinder_arrived", "kinder_left", "kinder_announcement"):
+              "kinder_arrived", "kinder_left", "kinder_announcement", "kinder_homework"):
     CHANNELS[_kind] = "kinder"
+for _kind in ("dose_late", "visit_day", "visit_hour"):
+    CHANNELS[_kind] = "health"
+CHANNELS["grade_new"] = "kinder"  # Bog'cha va maktab
 
 # The adult's own switch for each kind (Profil, Bildirishnomalar). A kind that is not here, SOS
 # above all, has no switch and always comes.
@@ -49,7 +52,12 @@ SWITCHES = {
     "kinder_arrived": "notify_kinder",
     "kinder_left": "notify_kinder",
     "kinder_announcement": "notify_kinder",
+    "kinder_homework": "notify_kinder",
     "kinder_approved": "notify_kinder",
+    "dose_late": "notify_health",
+    "visit_day": "notify_health",
+    "visit_hour": "notify_health",
+    "grade_new": "notify_kinder",
 }
 QUIET_FROM, QUIET_UNTIL = 22, 7
 
@@ -68,7 +76,7 @@ def _quiet_now(family_id) -> bool:
 
 def _wanted(user, kind: str, quiet) -> bool:
     """Does this adult want a push of this kind now? [quiet] is asked only when someone uses quiet hours."""
-    if kind == "sos":
+    if kind in ("sos", "pickup"):  # a child asking for help or for a lift is never held back
         return True
     switch = SWITCHES.get(kind)
     if switch and not getattr(user, switch):
@@ -153,7 +161,7 @@ def notify_parents(family_id, kind: str, params: dict, *, roles=PARENTS, data=No
                 data={"kind": kind, "family": str(family_id), **(data or {})},
                 title=title,
                 body=body,
-                high_priority=kind == "sos",
+                high_priority=kind in ("sos", "pickup"),
                 channel=CHANNELS.get(kind, "alerts"),
             )
         )
@@ -205,5 +213,6 @@ def notify_device(device, kind: str, data=None) -> None:
 
 
 def sync_child(child_id, *what: str) -> None:
-    """Tell the child's phones to fetch fresh data: "tasks", "rules" and/or "rewards"."""
+    """Tell the child's phones to fetch fresh data: "tasks", "rules", "rewards", "care", "games", "words", "languages",
+    "diary" and/or "zones"."""
     notify_child(child_id, "sync", {"what": ",".join(what)})

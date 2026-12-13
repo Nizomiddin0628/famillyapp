@@ -53,7 +53,7 @@ class AccountActivity : Screen() {
         letter = me.optString("full_name").trim().ifEmpty { "?" }
 
         // --- The avatar and its colour ---
-        val look = Ui.card(this, radiusDp = 28)
+        val look = Ui.card(this, radiusDp = 20)
         look.gravity = Gravity.CENTER_HORIZONTAL
         picture = LinearLayout(this).apply { gravity = Gravity.CENTER }
         look.addView(picture)
@@ -175,7 +175,7 @@ class AccountActivity : Screen() {
     }
 
     private fun step(sign: String, what: String, onTap: () -> Unit): TextView =
-        Ui.label(this, sign, 24f, R.color.brand, 600).apply {
+        Ui.label(this, sign, 24f, R.color.brand_text, 600).apply {
             gravity = Gravity.CENTER
             background = Ui.rounded(this@AccountActivity, R.color.brand_tint, 14)
             contentDescription = what

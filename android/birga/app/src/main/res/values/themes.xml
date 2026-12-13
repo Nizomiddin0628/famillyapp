@@ -13,4 +13,12 @@
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
     </style>
+
+    <!--
+        The first screen's theme while the app starts: the brand blue with the logo instead of an
+        empty screen. StartActivity switches to AppTheme before it draws anything.
+    -->
+    <style name="StartTheme" parent="AppTheme">
+        <item name="android:windowBackground">@drawable/splash_window</item>
+    </style>
 </resources>

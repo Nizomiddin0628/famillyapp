@@ -91,21 +91,21 @@ abstract class Screen : BaseActivity() {
         }
     }
 
-    /** A change (anything but GET) is on its way to the server. */
-    private var changing = false
+    /** The changes (anything but GET) on their way to the server: the method, the address and the body of each. */
+    private val changing = HashSet<String>()
 
     /**
-     * One request, the answer back on the screen. While a change is on its way a second one is
-     * dropped: a double tap on "Vazifa berish" must not give the task twice.
+     * One request, the answer back on the screen. While a change is on its way the same change is
+     * dropped: a double tap on "Vazifa berish" must not give the task twice. Another change is
+     * sent after it (until 0.12.1 it was dropped too, without a word: a teacher marking two
+     * children one after the other lost the second mark).
      */
     protected fun call(method: String, path: String, body: Any? = null, done: (Reply) -> Unit) {
         val change = method != "GET"
-        if (change) {
-            if (changing) return
-            changing = true
-        }
+        val key = "$method $path $body"
+        if (change && !changing.add(key)) return
         work({ Api.call(this, method, path, body) }) { reply ->
-            if (change) changing = false
+            if (change) changing.remove(key)
             done(reply)
         }
     }
@@ -146,7 +146,7 @@ abstract class Screen : BaseActivity() {
         params.setMargins(side + (scroll?.paddingLeft ?: 0), 0, side + (scroll?.paddingRight ?: 0), side + lift + (scroll?.paddingBottom ?: 0))
         view.layoutParams = params
         view.text = text
-        view.setTextColor(getColor(if (error) R.color.on_brand else R.color.bg))
+        view.setTextColor(getColor(if (error) R.color.on_danger else R.color.bg))
         view.background = Ui.rounded(this, if (error) R.color.danger else R.color.text, 16)
         view.visibility = View.VISIBLE
         view.bringToFront()
@@ -255,10 +255,10 @@ abstract class Screen : BaseActivity() {
             val button = ImageView(this).apply {
                 setImageResource(R.drawable.ic_back)
                 scaleType = ImageView.ScaleType.CENTER
-                background = Ui.rounded(this@Screen, R.color.card, 22)
+                background = Ui.rounded(this@Screen, R.color.card, 16)
                 contentDescription = tr("Orqaga")
             }
-            Ui.tap(button, 22) { finish() }
+            Ui.tap(button, 16) { finish() }
             row.addView(button, LinearLayout.LayoutParams(Ui.dp(this, 44), Ui.dp(this, 44)))
             row.addView(View(this), LinearLayout.LayoutParams(Ui.dp(this, 12), 1))
         }
@@ -452,7 +452,7 @@ abstract class Screen : BaseActivity() {
         val row = uz.famillyapp.Flow(this, 6)
         for (option in options) {
             val picked = option.first == chosen
-            val button = Ui.label(this, option.second, 14f, if (picked) R.color.on_brand else R.color.brand, weight = 600).apply {
+            val button = Ui.label(this, option.second, 14f, if (picked) R.color.on_brand else R.color.brand_text, weight = 600).apply {
                 gravity = Gravity.CENTER
                 maxLines = 1
                 minHeight = Ui.dp(this@Screen, 44)

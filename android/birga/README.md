@@ -194,7 +194,7 @@ Buvi va bobo (kuzatuvchi) hamma narsani ko'radi, lekin o'zgartiradigan tugmalar 
 | `parent/` | Ota-ona qismi: `Api.kt`, `Session.kt`, `Screen.kt` (umumiy ekran qismlari), `Texts.kt` (xato matnlari, vaqt), `Qr.kt` (QR kutubxonasiz), har ekran o'z faylida |
 | `child/` | Bola qismi: `GuardService.kt` (fon xizmati), `Rules.kt` (qoidalar, Android'siz), `UsageCounter.kt`, `BlockOverlay.kt`, `Sync.kt`, `Receivers.kt`, `Photos.kt`, `Places.kt`, `Queues.kt`, `Store.kt` va ekranlar |
 | `res/` | Ranglar (dizayn v2; 0.7.1 da ikki yangi rang: `on_brand_soft` #DDE3FF, asosiy rang ustidagi ikkinchi darajali matn; `line` #DCE0F2, qorong'ida #262B52, ingichka chiziqlar; 0.8 da harf-belgi uchun yana ikki rang: `rose_tint` #FADADB → #4A2226, `violet_tint` #E4DCFA → #2E2552; 0.10 da `map_ground` #E9EDF7 → #1C2142, xaritasiz yo'l foni, va `saffron_text` #8A5A00 → #FFC24D, kaloriya matni), matnlar, ikonkalar (`ic_*`: `store/icons.py` yasaydi) |
-| `assets/fonts`, `licenses/` | Unbounded va Onest shriftlari va litsenziyalari |
+| `assets/fonts`, `licenses/` | Onest shrifti va litsenziyasi |
 | `store/icon.svg`, `store/icon-512.png` | Ikonkaning asl nusxasi va Google Play uchun 512×512 PNG |
 | `checks/` | `RulesTest.kt`, `QrTest.kt`, `ExerciseTest.kt`, `RowsTest.kt`, `PoseTest.kt`, `RouteTest.kt` (0.10), `LTest.kt` (tarjimalar, 0.12); `checks/libs/`: Firebase, ML Kit, MapLibre (`maplibre/`, Java va Kotlin) va Google joylashuvining bo'sh o'rinbosarlari, butun ilovani Gradle'siz `-Werror` bilan tekshirish uchun (ilovaga kirmaydi) |
 | `store/exercises.py` | Mashq rasmlarining yagona manbai |

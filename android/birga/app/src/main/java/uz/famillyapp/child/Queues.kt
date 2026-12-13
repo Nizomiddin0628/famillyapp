@@ -8,16 +8,28 @@ import java.io.File
 
 /**
  * What the phone still has to send, kept in files so nothing is lost when there is no internet,
- * the app is closed or the phone restarts: task hand-ins, locations, SOS presses and screen time.
+ * the app is closed or the phone restarts: task hand-ins, locations, SOS presses, doses taken and screen time.
  * Each queue is a JSON array in the app's private folder.
  */
 object Queues {
     const val SUBMISSIONS = "queue-submissions.json"
     const val LOCATIONS = "queue-locations.json"
     const val SOS = "queue-sos.json"
+    const val DOSES = "queue-doses.json" // "Ichdim" presses (CareReminders)
+    const val GAMES = "queue-games.json" // finished brain game rounds (GameActivity)
+    const val WORDS = "queue-words.json" // answers to word questions (WordActivity)
+    const val LANGUAGES = "queue-languages.json" // finished language lessons (LessonActivity)
+    const val DIARY = "queue-diary.json" // homework and marks written down, homework ticked off (Kundalik)
 
     /** At most this many locations wait (about a week of points every 10 minutes); the oldest go first. */
     private const val MAX_LOCATIONS = 1000
+
+    /**
+     * At most this many rounds, answers, lessons, diary notes or doses wait: they stay while the
+     * server cannot take them (Sync.refused), and a queue must not grow without an end.
+     */
+    private const val MAX_RESULTS = 500
+    private val RESULTS = setOf(DOSES, GAMES, WORDS, LANGUAGES, DIARY)
 
     private val lock = Any()
 
@@ -53,6 +65,7 @@ object Queues {
     fun add(context: Context, name: String, item: JSONObject) = synchronized(lock) {
         var list = items(context, name) + item
         if (name == LOCATIONS && list.size > MAX_LOCATIONS) list = list.takeLast(MAX_LOCATIONS)
+        if (name in RESULTS && list.size > MAX_RESULTS) list = list.takeLast(MAX_RESULTS)
         write(context, name, list)
     }
 
@@ -71,7 +84,7 @@ object Queues {
     fun size(context: Context, name: String): Int = items(context, name).size
 
     fun clearAll(context: Context) = synchronized(lock) {
-        for (name in listOf(SUBMISSIONS, LOCATIONS, SOS, uz.famillyapp.health.HealthSync.CHILD_QUEUE)) file(context, name).delete()
+        for (name in listOf(SUBMISSIONS, LOCATIONS, SOS, DOSES, GAMES, WORDS, LANGUAGES, DIARY, uz.famillyapp.health.HealthSync.CHILD_QUEUE)) file(context, name).delete()
         Photos.deleteAll(context)
     }
 

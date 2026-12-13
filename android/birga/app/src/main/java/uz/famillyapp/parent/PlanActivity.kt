@@ -42,12 +42,10 @@ class PlanActivity : Screen() {
             }
             section(tr("Tez orada"))
             val soon = Ui.card(this)
+            // Only what is not built yet. Own app limits, the YouTube list and the parents' lessons
+            // stood here long after they were ready; they are on the Premium card now.
             for (line in listOf(
-                tr("Har bir ilovaga alohida limit"),
-                tr("YouTube uchun ruxsat etilgan kanallar"),
-                tr("Geozona: bola maktabga yetib borganda xabar"),
                 tr("Vazifa rasmini sunʼiy intellekt tekshiradi"),
-                tr("Ota-onalar uchun darslar"),
             )) {
                 soon.addView(text("·  $line", 14f, R.color.text_second))
             }
@@ -59,7 +57,7 @@ class PlanActivity : Screen() {
         val code = plan.optString("code")
         val premium = code == "premium"
         val mine = code == current
-        val card = Ui.card(this, if (premium) R.color.brand else R.color.card, 28)
+        val card = Ui.card(this, if (premium) R.color.brand else R.color.card, 20)
         val ink = if (premium) R.color.on_brand else R.color.text
         val soft = if (premium) R.color.on_brand_soft else R.color.text_second
         card.addView(row(
@@ -82,8 +80,28 @@ class PlanActivity : Screen() {
             if (limits.isNull("devices_per_child")) tr("Har bolaga cheksiz telefon") else tr("Har bolaga {0} ta telefon", limits.optInt("devices_per_child")),
             if (history > 0) tr("Kun davomidagi yoʻl: {0} kun saqlanadi", history) else tr("Faqat oxirgi joylashuv"),
             tr("Vazifa, ball va sovgʻalar, ekran vaqti, ilovalarni yopish, SOS"),
-        )) {
-            card.addView(Ui.label(this, "✓  $line", 14f, ink))
+            // Xavfsiz zonalar: activity/zones.py on the server keeps these two numbers.
+            if (premium) tr("Xavfsiz zonalar: 20 tagacha joy") else tr("Xavfsiz zonalar: 2 ta joy (uy va maktab)"),
+        ) + if (premium) listOf(
+            // What only Premium has (the server refuses these on the free plan).
+            tr("Har bir ilovaga alohida limit"),
+            tr("YouTube uchun ruxsat etilgan kanallar"),
+            tr("Ota-onalar uchun darslar"),
+        ) else emptyList()) {
+            val item = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = android.view.Gravity.CENTER_VERTICAL
+                setPadding(0, Ui.dp(this@PlanActivity, 3), 0, Ui.dp(this@PlanActivity, 3))
+            }
+            item.addView(android.widget.ImageView(this).apply {
+                setImageResource(R.drawable.ic_check)
+                imageTintList = android.content.res.ColorStateList.valueOf(getColor(if (premium) R.color.on_brand else R.color.teal))
+                importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }, LinearLayout.LayoutParams(Ui.dp(this, 18), Ui.dp(this, 18)))
+            item.addView(Ui.label(this, line, 14f, ink), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                leftMargin = Ui.dp(this@PlanActivity, 10)
+            })
+            card.addView(item)
         }
         if (premium && !mine) {
             card.addView(Ui.gap(this, 14))

@@ -58,6 +58,9 @@ class Alert(BaseModel):
         DEVICE_BACK = "device_back", "Phone is back"
         PROTECTION_OFF = "protection_off", "A permission was removed"
         UNINSTALL_ATTEMPT = "uninstall_attempt", "Tried to remove the app"
+        ZONE_ENTER = "zone_enter", "Came to a place"
+        ZONE_EXIT = "zone_exit", "Left a place"
+        PICKUP = "pickup", "Asks to be picked up"
 
     family = models.ForeignKey("families.Family", on_delete=models.CASCADE, related_name="alerts")
     child = models.ForeignKey("families.Child", on_delete=models.CASCADE, related_name="alerts")
@@ -74,3 +77,33 @@ class Alert(BaseModel):
 
     def __str__(self):
         return f"{self.kind} for {self.child}"
+
+
+class Zone(BaseModel):
+    """Xavfsiz zona: a place of the family (home, school, grandmother's) as a circle on the map.
+    The adults hear when a child comes to it or leaves it (zones.py)."""
+
+    family = models.ForeignKey("families.Family", on_delete=models.CASCADE, related_name="zones")
+    name = models.CharField(max_length=60)
+    latitude = models.DecimalField(max_digits=9, decimal_places=6)
+    longitude = models.DecimalField(max_digits=9, decimal_places=6)
+    radius_m = models.PositiveIntegerField(default=200)
+    created_by = models.ForeignKey("accounts.User", on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+
+    class Meta:
+        ordering = ["created_at"]
+
+    def __str__(self):
+        return f"{self.name} ({self.radius_m} m)"
+
+
+class ZonePresence(BaseModel):
+    """Whether a child was inside a zone at their last location: a change of it is the news."""
+
+    zone = models.ForeignKey(Zone, on_delete=models.CASCADE, related_name="presences")
+    child = models.ForeignKey("families.Child", on_delete=models.CASCADE, related_name="+")
+    inside = models.BooleanField()
+    changed_at = models.DateTimeField()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["zone", "child"], name="one_presence_per_zone_and_child")]

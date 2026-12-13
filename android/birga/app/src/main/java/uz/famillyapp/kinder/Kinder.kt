@@ -100,7 +100,7 @@ object Kinder {
         val row = uz.famillyapp.Flow(activity, 6)
         for ((code, name) in options) {
             val on = code in picked
-            row.addView(Ui.label(activity, name, 14f, if (on) R.color.on_brand else R.color.brand, weight = 600).apply {
+            row.addView(Ui.label(activity, name, 14f, if (on) R.color.on_brand else R.color.brand_text, weight = 600).apply {
                 gravity = Gravity.CENTER
                 minHeight = Ui.dp(activity, 44)
                 setPadding(Ui.dp(activity, 14), 0, Ui.dp(activity, 14), 0)
@@ -149,11 +149,11 @@ object Kinder {
     fun bubble(activity: Activity, reply: JSONObject, mine: Boolean): View {
         val box = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
-            background = Ui.rounded(activity, if (mine) R.color.brand_tint else R.color.card, 18)
+            background = Ui.rounded(activity, if (mine) R.color.brand_tint else R.color.card, 14)
             setPadding(Ui.dp(activity, 14), Ui.dp(activity, 10), Ui.dp(activity, 14), Ui.dp(activity, 10))
         }
         val kind = reply.optString("kind")
-        if (kind != "text") box.addView(Ui.label(activity, markName(kind), 12f, R.color.brand, weight = 700))
+        if (kind != "text") box.addView(Ui.label(activity, markName(kind), 12f, R.color.brand_text, weight = 700))
         box.addView(Ui.label(activity, reply.optString("text"), 15f))
         val who = reply.optString("author")
         box.addView(Ui.label(activity, listOf(who, Texts.clock(reply.optString("created_at"))).filter { it.isNotBlank() }.joinToString(" · "), 12f, R.color.text_second))

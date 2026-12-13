@@ -71,7 +71,8 @@ class NotificationsActivity : Screen() {
         val urgent = group()
         urgent.addView(line(R.drawable.ic_bell, R.color.rose_tint, "SOS", tr("Har doim keladi, oʻchirib boʻlmaydi"), end = switch(true, locked = true)))
         urgent.addView(toggle(settings, "protection", R.drawable.ic_shield, R.color.saffron_tint, tr("Himoya oʻchirildi"), tr("Ruxsat olib tashlandi yoki ilovani oʻchirishga urinish")))
-        urgent.addView(toggle(settings, "silent", R.drawable.ic_time, R.color.saffron_tint, tr("Telefon jim qoldi"), tr("30 daqiqa aloqa boʻlmasa va qaytganda"), last = true))
+        urgent.addView(toggle(settings, "silent", R.drawable.ic_time, R.color.saffron_tint, tr("Telefon jim qoldi"), tr("30 daqiqa aloqa boʻlmasa va qaytganda")))
+        urgent.addView(toggle(settings, "health", R.drawable.ic_pill, R.color.rose_tint, tr("Dori va shifokor"), tr("Dori vaqtida ichilmadi, qabul yoki emlash yaqinlashdi"), last = true))
         page.addView(urgent)
 
         groupTitle(tr("Kundalik"))

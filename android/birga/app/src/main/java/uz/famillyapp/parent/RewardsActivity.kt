@@ -36,7 +36,7 @@ class RewardsActivity : Screen() {
             clear()
             title(tr("Ball va sovgʻalar"))
             val balance = rewards.obj?.optInt("points_balance") ?: 0
-            val top = Ui.card(this, R.color.saffron, 28)
+            val top = Ui.card(this, R.color.saffron, 20)
             top.addView(text(tr("{0} hisobida", name), 14f, R.color.on_saffron, 600))
             top.addView(Ui.label(this, tr("{0} ball", balance), 34f, R.color.on_saffron, heading = true))
             page.addView(top)
@@ -73,6 +73,9 @@ class RewardsActivity : Screen() {
                 val what = when (entry.optString("reason")) {
                     "task" -> entry.optString("task_title").ifEmpty { tr("Vazifa") }
                     "reward" -> tr("Sovgʻa: ") + entry.optString("reward_title")
+                    "game" -> tr("Aql oʻyini: {0}", uz.famillyapp.child.GameArt.name(entry.optString("note")))
+                    "words" -> tr("Soʻz takrorlash: {0}", entry.optString("note"))
+                    "lesson" -> tr("Til darsi: {0}", uz.famillyapp.child.Course.lesson(entry.optString("note"))?.title ?: entry.optString("note"))
                     else -> entry.optString("note").ifEmpty { tr("Ota-ona oʻzgartirdi") }
                 }
                 val line = Ui.card(this)

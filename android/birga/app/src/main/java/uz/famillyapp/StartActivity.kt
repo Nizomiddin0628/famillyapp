@@ -18,6 +18,8 @@ import android.widget.LinearLayout
  */
 class StartActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        // The opening screen (StartTheme: the brand blue and the logo) gives way to the app's own look.
+        setTheme(R.style.AppTheme)
         super.onCreate(savedInstanceState)
         // The channels before any push can come; the token for whichever part this phone is.
         PushInbox.channels(this)
@@ -63,7 +65,7 @@ class StartActivity : BaseActivity() {
         val now = Lang.chosen(this)
         for ((index, code) in L.ALL.withIndex()) {
             val on = code == now
-            languages.addView(Ui.label(this, Lang.name(code), 14f, if (on) R.color.on_brand else R.color.brand, weight = 600).apply {
+            languages.addView(Ui.label(this, Lang.name(code), 14f, if (on) R.color.on_brand else R.color.brand_text, weight = 600).apply {
                 gravity = Gravity.CENTER
                 minHeight = Ui.dp(this@StartActivity, 40)
                 setPadding(Ui.dp(this@StartActivity, 14), 0, Ui.dp(this@StartActivity, 14), 0)
@@ -83,7 +85,7 @@ class StartActivity : BaseActivity() {
             contentDescription = tr("Birga")
         }, LinearLayout.LayoutParams(Ui.dp(this, 96), Ui.dp(this, 96)))
         page.addView(Ui.gap(this, 14))
-        page.addView(Ui.label(this, tr("Birga"), 32f, R.color.brand, heading = true, weight = 700).apply { gravity = Gravity.CENTER })
+        page.addView(Ui.label(this, tr("Birga"), 32f, R.color.brand_text, heading = true, weight = 700).apply { gravity = Gravity.CENTER })
         page.addView(Ui.gap(this, 6))
         page.addView(Ui.label(this, tr("Butun oila uchun: vazifalar, sovgʻalar va meʼyorida ekran vaqti"), 16f, R.color.text_second).apply {
             gravity = Gravity.CENTER
@@ -109,7 +111,7 @@ class StartActivity : BaseActivity() {
             tr("Tarbiyachi yoki oʻqituvchiniki"),
             tr("Bogʻcha guruhi yoki maktab sinfi: ota-onalarning xabarlari, davomat va bugungi eslatmalar."),
             R.color.teal,
-            R.color.on_saffron,
+            R.color.on_teal,
         ) { go(Role.TEACHER) }, wide())
         page.addView(Ui.gap(this, 16))
         page.addView(Ui.label(this, tr("Telefon oilaga ulanmaguncha tanlovni oʻzgartirsa boʻladi."), 13f, R.color.text_second).apply {
@@ -126,19 +128,19 @@ class StartActivity : BaseActivity() {
 
     /** A big coloured card: who, and in one line what they get. */
     private fun choice(title: String, line: String, surface: Int, ink: Int, onPick: () -> Unit): LinearLayout {
-        val card = Ui.card(this, surface, 28)
+        val card = Ui.card(this, surface, 20)
         card.setPadding(Ui.dp(this, 22), Ui.dp(this, 20), Ui.dp(this, 22), Ui.dp(this, 20))
         val head = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
         head.addView(Ui.label(this, title, 20f, ink, heading = true, weight = 600), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        head.addView(Ui.label(this, "›", 28f, ink, weight = 600))
+        head.addView(Ui.chevron(this, ink, 24))
         card.addView(head)
         card.addView(Ui.gap(this, 4))
         card.addView(Ui.label(this, line, 15f, ink))
         card.contentDescription = "$title. $line"
-        Ui.tap(card, 28, onDark = surface == R.color.brand) { onPick() }
+        Ui.tap(card, 20, onDark = surface == R.color.brand) { onPick() }
         return card
     }
 

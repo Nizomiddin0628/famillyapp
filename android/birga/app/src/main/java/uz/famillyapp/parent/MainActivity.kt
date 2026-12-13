@@ -28,7 +28,8 @@ import org.json.JSONObject
  *
  * A new family's home screen has little to show, so it also says what to do and what there is:
  * "Boshlash" (the first steps, until all are done), "Nima qila olasiz" (the app's parts, one tap
- * away instead of inside the child's card) and "Tez orada" (what comes after the pilot).
+ * away instead of inside the child's card). The "Tez orada" card (parts not built yet) is gone in
+ * design v3: a home screen shows what the family can do now, not promises.
  */
 class MainActivity : Screen() {
     private val handler = Handler(Looper.getMainLooper())
@@ -41,6 +42,9 @@ class MainActivity : Screen() {
 
     private var shown = ""
     private var drawn = false
+
+    /** The last refresh failed and the screen shows what an earlier one brought. */
+    private var stale = false
 
     /** What the bottom menu hands on: set at every drawing. */
     private var familyId = ""
@@ -55,6 +59,20 @@ class MainActivity : Screen() {
         tabs(Tab.HOME) {
             listOf("family" to familyId, "parent" to role, "phones" to phones, "me" to me, "plan" to plan)
         }
+        // The last home screen at once, while the new answers come.
+        remembered()?.let { show(it) }
+    }
+
+    /** The home screen as it was last time (Session.home), or null. */
+    private fun remembered(): Home? = try {
+        val saved = Session.home(this).takeIf { it.isNotEmpty() }?.let { JSONObject(it) }
+        saved?.let {
+            val overview = it.optString("overview").takeIf { text -> text.startsWith("{") }?.let { text -> JSONObject(text) }
+            val me = it.optString("me").takeIf { text -> text.startsWith("{") }?.let { text -> JSONObject(text) }
+            if (overview == null) null else Home(me, JSONArray(it.optString("families", "[]")), overview, null, "saved")
+        }
+    } catch (e: Exception) {
+        null
     }
 
     override fun onResume() {
@@ -105,6 +123,9 @@ class MainActivity : Screen() {
             val family = pick(list)
             val overview = family?.let { Api.call(this, "GET", "families/${it.optString("id")}/overview/") }
             if (overview != null && !overview.ok) return@work Home(null, JSONArray(), null, overview)
+            if (me.ok && overview != null) {
+                Session.setHome(this, JSONObject().put("me", me.text).put("families", list.toString()).put("overview", overview.text).toString())
+            }
             Home(me.obj, list, overview?.obj, null, me.text + list.toString() + overview?.text)
         }) { home ->
             busy = false
@@ -131,10 +152,18 @@ class MainActivity : Screen() {
 
     private fun show(home: Home) {
         if (home.problem != null) {
-            // A failed refresh keeps what is on the screen; only an empty screen shows the reason.
-            if (!drawn) trouble(tr("Birga"), home.problem, back = false) { load() }
+            // A failed refresh keeps what is on the screen; an empty screen shows the reason. Over a
+            // drawn screen the reason is said once, until a refresh works again: without it the old
+            // place and screen time looked like the present ones.
+            if (!drawn) {
+                trouble(tr("Birga"), home.problem, back = false) { load() }
+            } else if (!stale) {
+                stale = true
+                notice(Texts.problem(home.problem) + "\n" + tr("Ekrandagi maʼlumot eskirgan boʻlishi mumkin."), error = true)
+            }
             return
         }
+        stale = false
         if (home.fingerprint == shown) return
         shown = home.fingerprint
         drawn = true
@@ -200,18 +229,18 @@ class MainActivity : Screen() {
         val pending = overview.optInt("pending_reviews")
         if (pending > 0) {
             val card = Ui.card(this, R.color.saffron_tint)
-            Ui.tap(card, 22) { open(ReviewActivity::class.java, "family" to id, "parent" to role) }
+            Ui.tap(card, 16) { open(ReviewActivity::class.java, "family" to id, "parent" to role) }
             card.addView(text(tr("Tekshirish kutmoqda: {0}", pending), 17f, R.color.text, 700))
-            card.addView(text(if (parent) tr("Bolalar topshirgan vazifalar. Tasdiqlasangiz ball va bonus daqiqa beriladi  ›") else tr("Bolalar topshirgan vazifalar: ota-ona tekshiradi  ›"), 14f, R.color.text_second))
+            card.addView(text(if (parent) tr("Bolalar topshirgan vazifalar. Tasdiqlasangiz ball va bonus daqiqa beriladi") else tr("Bolalar topshirgan vazifalar: ota-ona tekshiradi"), 14f, R.color.text_second))
             page.addView(card)
             gap(12)
         }
         val unseen = overview.optInt("unseen_alerts")
         if (unseen > 0) {
             val card = Ui.card(this, R.color.card)
-            Ui.tap(card, 22) { open(AlertsActivity::class.java, "family" to id, "parent" to role, "phones" to phones) }
+            Ui.tap(card, 16) { open(AlertsActivity::class.java, "family" to id, "parent" to role, "phones" to phones) }
             card.addView(text(tr("Yangi ogohlantirish: {0}", unseen), 17f, R.color.danger, 700))
-            card.addView(text(tr("SOS, jim qolgan telefon yoki oʻchirilgan himoya  ›"), 14f, R.color.text_second))
+            card.addView(text(tr("SOS, jim qolgan telefon yoki oʻchirilgan himoya"), 14f, R.color.text_second))
             page.addView(card)
             gap(12)
         }
@@ -231,7 +260,7 @@ class MainActivity : Screen() {
             gap(12)
         }
         if (children.length() == 0) {
-            val empty = Ui.card(this, radiusDp = 28)
+            val empty = Ui.card(this, radiusDp = 20)
             empty.addView(text(tr("Hali bola qoʻshilmagan"), 17f, weight = 700))
             empty.addView(text(tr("Bolani qoʻshing va uning telefonini ulang: shunda vazifa, ekran vaqti va joylashuv shu yerda koʻrinadi."), 14f, R.color.text_second))
             page.addView(empty)
@@ -243,8 +272,6 @@ class MainActivity : Screen() {
             section(tr("Nima qila olasiz"))
             parts(children, id, parent)
         }
-        gap(12)
-        page.addView(soon())
         devEntry()
     }
 
@@ -278,7 +305,7 @@ class MainActivity : Screen() {
         val done = steps.count { it.isDone }
         if (done == steps.size) return null
 
-        val card = Ui.card(this, radiusDp = 28)
+        val card = Ui.card(this, radiusDp = 20)
         val head = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -340,7 +367,7 @@ class MainActivity : Screen() {
         row.addView(words, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         if (next) {
             // The next step is the one to see first: a tinted row with an arrow.
-            row.addView(Ui.label(this, "›", 24f, R.color.brand, weight = 600))
+            row.addView(Ui.chevron(this, R.color.brand_text, 22))
             row.background = Ui.rounded(this, R.color.brand_tint, 16)
             row.setPadding(Ui.dp(this, 12), Ui.dp(this, 8), Ui.dp(this, 12), Ui.dp(this, 8))
             row.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
@@ -372,43 +399,70 @@ class MainActivity : Screen() {
             ChildActivity::class.java,
             "child" to child.optString("id"), "family" to family, role, "phones" to phones, "plan" to plan, "show" to show,
         )
-        val tiles = ArrayList<View>()
+        // A part that belongs to one child: with one child straight to it, with more the question "which one?".
+        fun forChild(screen: Class<*>) = pickChild(children) { open(screen, "child" to it.optString("id"), "name" to it.optString("name"), role) }
+        // Two in a row, both as tall as the taller one.
+        fun grid(tiles: List<View>) {
+            for (pair in tiles.chunked(2)) {
+                page.addView(Ui.pair(this, pair[0], pair.getOrNull(1), 10))
+                gap(10)
+            }
+        }
+
+        // Every part of the app, one tap from the home screen, in four groups. Until 0.12.1 the
+        // newer ones (sites, medicine, games, words, languages, the diary) were eight buttons at the
+        // very bottom of a child's page, and the family game four screens deep.
+        groupTitle(tr("Nazorat"))
+        grid(listOf(
+            tile(tr("Ekran vaqti"), tr("Kunlik limit va qulf"), R.drawable.ic_time) { pickChild(children) { childPage(it, "time") } },
+            tile(tr("Ilovalar"), tr("Yopish yoki doim ochiq qoldirish"), R.drawable.ic_apps) { forChild(AppsActivity::class.java) },
+            tile(tr("Saytlar va YouTube"), tr("Ruxsat etilgan saytlar, videolar va dars vaqti"), R.drawable.ic_globe) { forChild(InternetActivity::class.java) },
+            tile(tr("Joylashuv"), tr("Hozir qayerda, kun davomidagi yoʻl"), R.drawable.ic_place) { pickChild(children) { childPage(it, "place") } },
+            tile(tr("Xavfsiz zonalar"), tr("Uyga yoki maktabga yetganda xabar"), R.drawable.ic_shield) {
+                open(ZonesActivity::class.java, "family" to family, role, "plan" to plan)
+            },
+        ))
+
+        groupTitle(tr("Vazifa va ragʻbat"))
+        val rewards = ArrayList<View>()
         if (parent) {
-            tiles.add(tile(tr("Vazifa berish"), tr("Tayyor vazifalar, rasm bilan topshirish"), R.drawable.ic_tasks, R.color.brand_tint, R.color.brand) {
+            rewards.add(tile(tr("Vazifa berish"), tr("Tayyor vazifalar, rasm bilan topshirish"), R.drawable.ic_tasks) {
                 pickChild(children) { open(TaskActivity::class.java, "child" to it.optString("id"), "family" to family, "name" to it.optString("name")) }
             })
-        }
-        tiles.add(tile(tr("Ekran vaqti"), tr("Kunlik limit va qulf"), R.drawable.ic_time, R.color.teal_tint, R.color.text) {
-            pickChild(children) { childPage(it, "time") }
-        })
-        tiles.add(tile(tr("Ilovalar"), tr("Yopish yoki doim ochiq qoldirish"), R.drawable.ic_apps, R.color.brand_tint, R.color.brand) {
-            pickChild(children) { open(AppsActivity::class.java, "child" to it.optString("id"), "name" to it.optString("name"), role) }
-        })
-        tiles.add(tile(tr("Joylashuv"), tr("Hozir qayerda, kun davomidagi yoʻl"), R.drawable.ic_place, R.color.teal_tint, R.color.text) {
-            pickChild(children) { childPage(it, "place") }
-        })
-        tiles.add(tile(tr("Ball va sovgʻalar"), tr("Ball yigʻadi, sovgʻaga almashtiradi"), R.drawable.ic_gift, R.color.saffron_tint, R.color.text) {
-            pickChild(children) { open(RewardsActivity::class.java, "child" to it.optString("id"), "name" to it.optString("name"), role) }
-        })
-        tiles.add(tile(tr("Sogʻlom hayot"), tr("Qadam, mashq, yugurish: butun oila"), R.drawable.ic_heart, R.color.teal_tint, R.color.text) {
-            open(uz.famillyapp.health.HealthActivity::class.java, "who" to uz.famillyapp.health.HealthSync.ADULT, "family" to family, "me" to me)
-        })
-        tiles.add(tile(tr("Bogʻcha va maktab"), tr("Tarbiyachiga yozish: ovqat, dori, kim olib ketadi"), R.drawable.ic_school, R.color.violet_tint, R.color.text) {
-            pickChild(children) { open(uz.famillyapp.kinder.KinderActivity::class.java, "child" to it.optString("id"), "name" to it.optString("name"), role) }
-        })
-        if (parent) {
-            tiles.add(tile(tr("Tekshirish"), tr("Topshirilgan vazifalarni tasdiqlash"), R.drawable.ic_review, R.color.saffron_tint, R.color.text) {
+            rewards.add(tile(tr("Tekshirish"), tr("Topshirilgan vazifalarni tasdiqlash"), R.drawable.ic_review) {
                 open(ReviewActivity::class.java, "family" to family)
             })
         }
-        // Two in a row, both as tall as the taller one.
-        for (pair in tiles.chunked(2)) {
-            page.addView(Ui.pair(this, pair[0], pair.getOrNull(1), 10))
-            gap(10)
-        }
+        rewards.add(tile(tr("Ball va sovgʻalar"), tr("Ball yigʻadi, sovgʻaga almashtiradi"), R.drawable.ic_gift) { forChild(RewardsActivity::class.java) })
+        rewards.add(tile(tr("Oila musobaqasi"), tr("Kunning oʻyinini oʻzingiz ham oʻynang: bitta reyting"), R.drawable.ic_star) {
+            open(FamilyGamesActivity::class.java)
+        })
+        grid(rewards)
+
+        groupTitle(tr("Oʻqish va oʻyin"))
+        grid(listOf(
+            tile(tr("Kundalik"), tr("Dars jadvali, uy vazifasi va baholar"), R.drawable.ic_doc) { forChild(DiaryReportActivity::class.java) },
+            tile(tr("Soʻz yodlash"), tr("Soʻz roʻyxatlari va natijalar"), R.drawable.ic_book) { forChild(WordsReportActivity::class.java) },
+            tile(tr("Tillar"), tr("Ingliz va rus tili darslari"), R.drawable.ic_language) { forChild(LanguagesReportActivity::class.java) },
+            tile(tr("Aql oʻyinlari"), tr("Natijalar, ball va kunning oʻyini"), R.drawable.ic_puzzle) { forChild(GamesReportActivity::class.java) },
+        ))
+
+        groupTitle(tr("Sogʻliq, bogʻcha va maslahat"))
+        grid(listOf(
+            tile(tr("Sogʻlom hayot"), tr("Qadam, mashq, yugurish: butun oila"), R.drawable.ic_heart) {
+                open(uz.famillyapp.health.HealthActivity::class.java, "who" to uz.famillyapp.health.HealthSync.ADULT, "family" to family, "me" to me)
+            },
+            tile(tr("Dori va shifokor"), tr("Dori vaqti, shifokor va emlash kunlari"), R.drawable.ic_pill) { forChild(CareActivity::class.java) },
+            tile(tr("Bogʻcha va maktab"), tr("Tarbiyachiga yozish: ovqat, dori, kim olib ketadi"), R.drawable.ic_school) {
+                forChild(uz.famillyapp.kinder.KinderActivity::class.java)
+            },
+            tile(tr("Ota-onaga darslar"), tr("3–5 daqiqalik maslahatlar: ekran, uyqu, maqtov"), R.drawable.ic_book) {
+                open(ParentLessonsActivity::class.java, "family" to family, "plan" to plan, role)
+            },
+        ))
     }
 
-    /** An icon in a tinted, rounded square: the same on the tiles and in "Tez orada". */
+    /** An icon in a tinted, rounded square, on the tiles of "Nima qila olasiz". */
     private fun iconBox(icon: Int, tint: Int, ink: Int, sizeDp: Int): ImageView = ImageView(this).apply {
         setImageResource(icon)
         imageTintList = ColorStateList.valueOf(getColor(ink))
@@ -418,53 +472,16 @@ class MainActivity : Screen() {
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
     }
 
-    private fun tile(name: String, hint: String, icon: Int, tint: Int, ink: Int, onTap: () -> Unit): View {
+    private fun tile(name: String, hint: String, icon: Int, onTap: () -> Unit): View {
         val card = Ui.card(this)
         card.setPadding(Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14))
         card.minimumHeight = Ui.dp(this, 104)
-        card.addView(iconBox(icon, tint, ink, 40), LinearLayout.LayoutParams(Ui.dp(this, 40), Ui.dp(this, 40)))
+        card.addView(iconBox(icon, R.color.brand_tint, R.color.brand_text, 40), LinearLayout.LayoutParams(Ui.dp(this, 40), Ui.dp(this, 40)))
         card.addView(Ui.gap(this, 8))
         card.addView(text(name, 15f, weight = 700))
         card.addView(text(hint, 13f, R.color.text_second))
         card.contentDescription = "$name. $hint"
-        Ui.tap(card, 22) { onTap() }
-        return card
-    }
-
-    // --- "Tez orada": what comes after the pilot -------------------------------------------------
-
-    /** The parts of the big idea that are not built yet: named, so a family sees where the app is going. */
-    private fun soon(): View {
-        val card = Ui.card(this)
-        val head = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        head.addView(text(tr("Tez orada"), 15f, weight = 700), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        head.addView(chip(tr("Keyingi bosqich"), getColor(R.color.bg), getColor(R.color.text_second)))
-        card.addView(head)
-        card.addView(Ui.gap(this, 4))
-        val coming = listOf(
-            Triple(tr("Ota-onalar uchun darslar"), tr("Qisqa darslar: tarbiya va ekran vaqti"), R.drawable.ic_book),
-            Triple(tr("Eslatmalar"), tr("Emlash, shifokor qabuli, dori jadvali"), R.drawable.ic_bell),
-        )
-        for ((name, hint, icon) in coming) {
-            val row = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                minimumHeight = Ui.dp(this@MainActivity, 52)
-                contentDescription = tr("{0}. {1}. Tez orada", name, hint)
-            }
-            row.addView(iconBox(icon, R.color.bg, R.color.text_second, 36), LinearLayout.LayoutParams(Ui.dp(this, 36), Ui.dp(this, 36)))
-            val words = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                setPadding(Ui.dp(this@MainActivity, 12), 0, 0, 0)
-            }
-            words.addView(text(name, 15f, weight = 600))
-            words.addView(text(hint, 13f, R.color.text_second))
-            row.addView(words, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-            card.addView(row)
-        }
+        Ui.tap(card, 16) { onTap() }
         return card
     }
 
@@ -479,16 +496,16 @@ class MainActivity : Screen() {
             "guardian" -> tr("buvi-bobo (faqat koʻradi)")
             else -> tr("oilasiz hisob")
         }
-        val bar = Ui.card(this, R.color.violet_tint, 18)
+        val bar = Ui.card(this, R.color.violet_tint, 14)
         bar.setPadding(Ui.dp(this, 16), Ui.dp(this, 12), Ui.dp(this, 16), Ui.dp(this, 12))
         val line = row(
             text(tr("Sinov rejimi: hozir {0}. Almashtirish", who), 14f, R.color.text, 600).also {
                 it.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             },
-            text("›", 22f, R.color.text, 600),
+            Ui.chevron(this, R.color.text),
         )
         bar.addView(line)
-        Ui.tap(bar, 18) { open(uz.famillyapp.DevActivity::class.java) }
+        Ui.tap(bar, 14) { open(uz.famillyapp.DevActivity::class.java) }
         page.addView(bar)
         gap(12)
     }
@@ -511,17 +528,15 @@ class MainActivity : Screen() {
         }
 
     /**
-     * One child: the card's colour by turn (brand blue, teal, saffron, as in design v2), the
-     * screen time on the ring, today's tasks, points, the phone and the lock.
+     * One child: a plain card (design v3: the same for every child, no colour by turn), the
+     * child's letter on their own tint, the screen time on the ring, today's tasks, points, the
+     * phone and the lock.
      */
     private fun childCard(child: JSONObject, index: Int, family: String): View {
-        val colors = listOf(R.color.brand, R.color.teal, R.color.saffron)
-        val surface = colors[index % colors.size]
-        // White on the blue card; the dark ink on teal and saffron, where white cannot be read.
-        val ink = getColor(if (surface == R.color.brand) R.color.on_brand else R.color.on_saffron)
-        val faint = (ink and 0x00FFFFFF) or 0x2E000000
-        val card = Ui.card(this, surface, 28)
-        Ui.tap(card, 28, onDark = surface == R.color.brand) {
+        val ink = getColor(R.color.text)
+        val faint = getColor(R.color.bg)
+        val card = Ui.card(this, R.color.card, 20)
+        Ui.tap(card, 20) {
             open(ChildActivity::class.java, "child" to child.optString("id"), "family" to family, "parent" to role, "phones" to phones, "plan" to plan)
         }
 
@@ -531,7 +546,7 @@ class MainActivity : Screen() {
             gravity = Gravity.CENTER
             background = android.graphics.drawable.GradientDrawable().apply {
                 shape = android.graphics.drawable.GradientDrawable.OVAL
-                setColor(faint)
+                setColor(getColor(Ui.avatarColor(index % Ui.AVATAR_COLORS.size)))
             }
         }
         val words = LinearLayout(this).apply {
@@ -545,15 +560,15 @@ class MainActivity : Screen() {
             child.optBoolean("is_paired") -> tr("Telefon: {0}", Texts.ago(child.optString("last_seen_at")))
             else -> tr("Telefon ulanmagan")
         }
-        words.addView(Ui.label(this, status, 14f, weight = 500).apply { setTextColor(ink) })
+        words.addView(Ui.label(this, status, 14f, if (locked != null) R.color.danger else R.color.text_second, weight = 500))
 
         // The ring: today's screen time against today's limit (with the bonus for tasks).
         val used = child.optInt("used_seconds")
         val limit = if (child.isNull("limit_minutes")) null else child.optInt("limit_minutes")
         val ringBox = FrameLayout(this)
         val ring = Ring(this).apply {
-            trackColor = faint
-            arcColor = ink
+            trackColor = getColor(R.color.line)
+            arcColor = getColor(if (limit != null && used >= limit * 60) R.color.danger else R.color.brand)
             fraction = if (limit == null || limit == 0) (if (limit == 0) 1f else 0f) else used / (limit * 60f)
         }
         ringBox.addView(ring, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
@@ -570,8 +585,7 @@ class MainActivity : Screen() {
             used >= limit * 60 -> tr("tugadi")
             else -> "/ ${Texts.minutes(limit * 60)}"
         }
-        inside.addView(Ui.label(this, under, 10f, weight = 600).apply {
-            setTextColor(ink)
+        inside.addView(Ui.label(this, under, 10f, R.color.text_second, weight = 600).apply {
             gravity = Gravity.CENTER
         })
         ringBox.addView(inside, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
@@ -615,7 +629,7 @@ class MainActivity : Screen() {
 
     /** First start: make a family (with the first child), or join one with an invite code. */
     private fun noFamily() {
-        val card = Ui.card(this, radiusDp = 28)
+        val card = Ui.card(this, radiusDp = 20)
         card.addView(Ui.label(this, tr("Oila yarating"), 20f, heading = true))
         card.addView(Ui.gap(this, 4))
         card.addView(text(tr("Vazifa, sovgʻa va qoidalar oilaga tegishli. Ikkinchi ota-ona va buvi-bobo keyin taklif kodi bilan qoʻshiladi."), 14f, R.color.text_second))
@@ -650,7 +664,7 @@ class MainActivity : Screen() {
         })
         page.addView(card)
         gap(14)
-        val join = Ui.card(this, R.color.brand_tint, 28)
+        val join = Ui.card(this, R.color.brand_tint, 20)
         join.addView(text(tr("Taklif kodingiz bormi?"), 17f, weight = 700))
         join.addView(text(tr("Oilangizdagi ota-ona bergan 8 belgili kod."), 14f, R.color.text_second))
         join.addView(Ui.gap(this, 10))

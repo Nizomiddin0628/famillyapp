@@ -21,6 +21,7 @@ object Config {
     const val USAGE_SAVE_MS = 30_000L
     const val USAGE_REBUILD_MS = 5 * 60_000L
     const val ALIVE_MS = 60_000L
+    const val CARE_EVERY_MS = 30_000L // medicine and visit reminders (CareReminders)
     const val WARN_LEFT_SECONDS = 5 * 60
     const val APPROVAL_POLL_MS = 3_000L
 

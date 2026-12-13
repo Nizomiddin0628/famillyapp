@@ -55,10 +55,17 @@ class ChildActivity : Screen() {
         super.onResume()
         maps.resume()
         load()
+        // Jonli kuzatuv: the child's phone is asked now and again every 35 seconds while this page
+        // is in front; its places come about every 10 seconds and are read every 10.
+        liveSince = android.os.SystemClock.elapsedRealtime()
+        liveFrom = ""
+        waiter.post(liveAsk)
+        waiter.postDelayed(watchPlace, WATCH_MS)
     }
 
     override fun onPause() {
-        waiter.removeCallbacks(checkPlace)
+        waiter.removeCallbacks(liveAsk)
+        waiter.removeCallbacks(watchPlace)
         maps.pause()
         super.onPause()
     }
@@ -71,63 +78,137 @@ class ChildActivity : Screen() {
     /** The child's last place on the map of streets (0.12.1). */
     private val maps by lazy { uz.famillyapp.health.MapSlot(this) }
 
-    // --- "Hozir yangilash": the child's phone is asked where it is; the card waits for the answer ---
+    // --- Jonli kuzatuv: while this page is open, the child's place every 10 seconds ---------------
 
     private val waiter = android.os.Handler(android.os.Looper.getMainLooper())
 
-    /** When the ask was made (elapsedRealtime); 0 = not waiting. */
-    private var askedAt = 0L
+    private companion object {
+        /** The child's phone is asked this often; each ask keeps its GPS on for 90 seconds more (child/Live). */
+        const val ASK_MS = 35_000L
 
-    /** The time of the location on the card when the ask was made: a newer one is the answer. */
-    private var askedOver = ""
+        /** The server is read this often for a newer place. */
+        const val WATCH_MS = 10_000L
+
+        /** Asked for this long with nothing newer: the phone is off, offline or without location. */
+        const val SILENT_MS = 90_000L
+    }
+
+    /** When this page came to the front (elapsedRealtime). */
+    private var liveSince = 0L
+
+    /** The time of the place on the card when the page came to the front: a newer one is the phone answering. */
+    private var liveFrom = ""
+
+    /** The time of the place on the card. */
+    private var placeShownAt = ""
+
+    /** The map and the line under the place's title, changed in place as new places come. */
+    private var placeSurface: uz.famillyapp.health.RouteSurface? = null
+    private var placeLine: android.widget.TextView? = null
     private var placeStatus: android.widget.TextView? = null
-    private val checkPlace = Runnable { pollPlace() }
 
-    private fun locateNow(shownAt: String) {
-        if (askedAt != 0L) return
-        askedAt = android.os.SystemClock.elapsedRealtime()
-        askedOver = shownAt
-        placeStatus?.text = tr("Soʻraldi. Bola telefoni joylashuvni odatda bir necha soniyada yuboradi; internet yoki push boʻlmasa, 2 daqiqagacha.")
-        call("POST", "children/$child/locate/") { reply ->
-            if (failed(reply)) {
-                askedAt = 0L
-                placeStatus?.text = ""
-                return@call
-            }
-            waiter.postDelayed(checkPlace, 5_000L)
+    /** The places that came while this page was open, oldest first: the way the child went. */
+    private val trail = ArrayList<uz.famillyapp.health.RoutePoint>()
+    private val trailTimes = HashSet<String>()
+
+    private val liveAsk = object : Runnable {
+        override fun run() {
+            work({ Api.call(this@ChildActivity, "POST", "children/$child/locate/") }) { }
+            waiter.postDelayed(this, ASK_MS)
         }
     }
 
-    private fun pollPlace() {
-        if (askedAt == 0L) return
-        work({ Api.call(this, "GET", "children/$child/location/").obj?.optJSONObject("location") }) { location ->
-            val at = location?.optString("recorded_at").orEmpty()
-            if (at.isNotEmpty() && at != askedOver) {
-                askedAt = 0L
-                notice(tr("Joylashuv yangilandi"))
-                load()
-                return@work
+    private val watchPlace = object : Runnable {
+        override fun run() {
+            if (drawn) {
+                work({ Api.call(this@ChildActivity, "GET", "children/$child/location/") }) { reply ->
+                    val location = reply.obj?.optJSONObject("location")
+                    val at = location?.optString("recorded_at").orEmpty()
+                    when {
+                        !reply.ok -> {}
+                        at.isNotEmpty() && at != placeShownAt -> if (placeSurface != null) moved(location!!) else load()
+                        android.os.SystemClock.elapsedRealtime() - liveSince > SILENT_MS && placeShownAt.ifEmpty { "-" } == liveFrom ->
+                            placeStatus?.text = tr("Bola telefoni javob bermayapti: u oʻchgan, internetsiz yoki joylashuv oʻchirilgan boʻlishi mumkin. Oxirgi maʼlum joy koʻrsatilmoqda.")
+                    }
+                }
             }
-            if (android.os.SystemClock.elapsedRealtime() - askedAt > 3 * 60_000L) {
-                askedAt = 0L
-                placeStatus?.text = tr("Bola telefoni javob bermadi: u oʻchgan, internetsiz yoki joylashuv oʻchirilgan boʻlishi mumkin. Keyinroq yana urinib koʻring.")
-                return@work
-            }
-            waiter.postDelayed(checkPlace, 5_000L)
+            waiter.postDelayed(this, WATCH_MS)
         }
+    }
+
+    private fun accuracyOf(location: JSONObject): Double = if (location.isNull("accuracy_m")) 0.0 else location.optDouble("accuracy_m")
+
+    /** A place joins the way the child went (a rough one, over 300 m off, would only zigzag it). */
+    private fun addToTrail(location: JSONObject) {
+        val at = location.optString("recorded_at")
+        if (!trailTimes.add(at)) return
+        if (location.isNull("accuracy_m") || location.optInt("accuracy_m") <= 300) {
+            trail.add(uz.famillyapp.health.RoutePoint(location.optDouble("latitude"), location.optDouble("longitude"), 0))
+        }
+    }
+
+    /** The last place with its ring, or the way since the page opened, the map following its end. */
+    private fun drawPlace(surface: uz.famillyapp.health.RouteSurface, location: JSONObject) {
+        if (trail.size >= 2) {
+            surface.show(listOf(trail.toList()), live = true)
+        } else {
+            surface.place(uz.famillyapp.health.RoutePoint(location.optDouble("latitude"), location.optDouble("longitude"), 0), accuracyOf(location))
+        }
+    }
+
+    private fun placeWords(location: JSONObject): String = buildString {
+        append(Texts.ago(location.optString("recorded_at")))
+        if (!location.isNull("accuracy_m")) append(tr(" · aniqlik {0} m", location.optInt("accuracy_m")))
+        if (!location.isNull("battery_percent")) append(tr(" · batareya {0}%", location.optInt("battery_percent")))
+    }
+
+    /** A newer place: the map and its line change, the rest of the page stays as it is. */
+    private fun moved(location: JSONObject) {
+        placeShownAt = location.optString("recorded_at")
+        addToTrail(location)
+        placeSurface?.let { drawPlace(it, location) }
+        placeLine?.text = placeWords(location)
+        placeStatus?.text = tr("Jonli: bola telefoni joyini har 10 soniyada yuboryapti.")
+    }
+
+    /** One of this child's parts: an icon and a name, two in a row under the phones. */
+    private fun partTile(icon: Int, tint: Int, name: String, onTap: () -> Unit): android.view.View {
+        val row = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = Ui.dp(this@ChildActivity, 60)
+            background = Ui.rounded(this@ChildActivity, R.color.card, 16)
+            setPadding(Ui.dp(this@ChildActivity, 12), Ui.dp(this@ChildActivity, 8), Ui.dp(this@ChildActivity, 10), Ui.dp(this@ChildActivity, 8))
+            contentDescription = name
+        }
+        row.addView(iconBox(icon, tint, 36))
+        row.addView(text(name, 14f, weight = 600), android.widget.LinearLayout.LayoutParams(0, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+            leftMargin = Ui.dp(this@ChildActivity, 10)
+        })
+        Ui.tap(row, 16) { onTap() }
+        return row
     }
 
     private fun load() {
         work({
             val info = Api.call(this, "GET", "children/$child/")
             if (!info.ok) return@work Data(null, JSONArray(), null, null, null, null, info)
+            // Every part or none. With one answer missing the page used to say what is not true:
+            // "Kunlik limit: cheklovsiz" without the rule (and its button then set 2 hours over the
+            // real limit), "Telefon ulanmagan" without the phones.
+            val parts = ArrayList<Reply>()
+            for (path in listOf("devices", "screen-rule", "usage", "location", "day")) {
+                val reply = Api.call(this, "GET", "children/$child/$path/")
+                if (!reply.ok) return@work Data(null, JSONArray(), null, null, null, null, reply)
+                parts.add(reply)
+            }
             Data(
                 info.obj,
-                Api.call(this, "GET", "children/$child/devices/").arr,
-                Api.call(this, "GET", "children/$child/screen-rule/").obj,
-                Api.call(this, "GET", "children/$child/usage/").obj,
-                Api.call(this, "GET", "children/$child/location/").obj?.optJSONObject("location"),
-                Api.call(this, "GET", "children/$child/day/").obj,
+                parts[0].arr,
+                parts[1].obj,
+                parts[2].obj,
+                parts[3].obj?.optJSONObject("location"),
+                parts[4].obj,
                 null,
                 Api.call(this, "GET", "families/$family/health/").obj?.optJSONArray("people")?.let { people ->
                     (0 until people.length()).map { people.getJSONObject(it) }.firstOrNull { it.optString("kind") == "child" && it.optString("id") == child }
@@ -142,12 +223,12 @@ class ChildActivity : Screen() {
      * map (0.10), and what the parent sets: goals, weight and height (for the calories).
      */
     private fun health(person: JSONObject?, tasks: JSONArray, name: String, info: JSONObject?): android.view.View {
-        val card = Ui.card(this, radiusDp = 28)
+        val card = Ui.card(this, radiusDp = 20)
         card.addView(Ui.label(this, tr("Sogʻlom hayot: bugun"), 18f, heading = true))
         card.addView(Ui.gap(this, 10))
         val tiles = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.HORIZONTAL }
         fun tile(label: String, value: String, under: String): android.view.View {
-            val box = Ui.card(this, R.color.teal_tint, 18)
+            val box = Ui.card(this, R.color.teal_tint, 14)
             box.setPadding(Ui.dp(this, 14), Ui.dp(this, 12), Ui.dp(this, 14), Ui.dp(this, 12))
             box.addView(text(label, 13f, R.color.text, 600))
             box.addView(Ui.label(this, value, 20f, heading = true))
@@ -166,7 +247,7 @@ class ChildActivity : Screen() {
         card.addView(tiles)
         if (person != null) {
             card.addView(Ui.gap(this, 10))
-            val burnt = Ui.card(this, R.color.saffron_tint, 18)
+            val burnt = Ui.card(this, R.color.saffron_tint, 14)
             burnt.setPadding(Ui.dp(this, 14), Ui.dp(this, 12), Ui.dp(this, 14), Ui.dp(this, 12))
             burnt.addView(text(tr("Bugun sarfladi: {0} kkal", uz.famillyapp.health.Format.number(person.optInt("kcal_today"))), 16f, R.color.saffron_text, 700))
             burnt.addView(text(
@@ -290,7 +371,7 @@ class ChildActivity : Screen() {
         title(name)
         drawn = true
         if (parent) {
-            page.addView(text(tr("Ismini oʻzgartirish"), 14f, R.color.brand, 600).apply {
+            page.addView(text(tr("Ismini oʻzgartirish"), 14f, R.color.brand_text, 600).apply {
                 minHeight = Ui.dp(this@ChildActivity, 40)
                 gravity = Gravity.CENTER_VERTICAL
                 Ui.tap(this, 8) {
@@ -352,16 +433,47 @@ class ChildActivity : Screen() {
         }
         gap(2)
 
+        // --- This child's parts: all of them, two in a row, before the long cards. Until 0.12.1 they
+        // were eight look-alike buttons at the very bottom of this page. ---
+        val role = "parent" to if (parent) "1" else "0"
+        fun part(screen: Class<*>) = open(screen, "child" to child, "name" to name, role)
+        val parts = listOf(
+            partTile(R.drawable.ic_gift, R.color.saffron_tint, tr("Ball va sovgʻalar · {0} ball", info.optInt("points_balance"))) { part(RewardsActivity::class.java) },
+            partTile(R.drawable.ic_apps, R.color.brand_tint, tr("Ilovalar")) { part(AppsActivity::class.java) },
+            partTile(R.drawable.ic_globe, R.color.teal_tint, tr("Saytlar va YouTube")) { part(InternetActivity::class.java) },
+            partTile(R.drawable.ic_shield, R.color.teal_tint, tr("Xavfsiz zonalar")) {
+                open(ZonesActivity::class.java, "family" to family, role, "plan" to intent.getStringExtra("plan").orEmpty())
+            },
+            partTile(R.drawable.ic_pill, R.color.rose_tint, tr("Dori va shifokor")) { part(CareActivity::class.java) },
+            partTile(R.drawable.ic_school, R.color.violet_tint, tr("Bogʻcha va maktab")) { part(uz.famillyapp.kinder.KinderActivity::class.java) },
+            partTile(R.drawable.ic_doc, R.color.teal_tint, tr("Kundalik")) { part(DiaryReportActivity::class.java) },
+            partTile(R.drawable.ic_book, R.color.brand_tint, tr("Soʻz yodlash")) { part(WordsReportActivity::class.java) },
+            partTile(R.drawable.ic_language, R.color.violet_tint, tr("Tillar")) { part(LanguagesReportActivity::class.java) },
+            partTile(R.drawable.ic_puzzle, R.color.violet_tint, tr("Aql oʻyinlari")) { part(GamesReportActivity::class.java) },
+        )
+        for (pair in parts.chunked(2)) {
+            page.addView(Ui.pair(this, pair[0], pair.getOrNull(1), 10))
+            gap(10)
+        }
+        gap(4)
+
         // --- Screen time, limit and lock ---
         val rule = view.rule
         val usage = view.usage
-        val time = Ui.card(this, radiusDp = 28)
+        val time = Ui.card(this, radiusDp = 20)
         time.addView(text(tr("Bugungi ekran vaqti"), 14f, R.color.text_second, 600))
         time.addView(Ui.label(this, Texts.minutes(usage?.optInt("total_seconds") ?: 0), 30f, heading = true))
         val apps = usage?.optJSONArray("apps") ?: JSONArray()
         for (i in 0 until minOf(apps.length(), 4)) {
             val app = apps.getJSONObject(i)
-            time.addView(text("${Texts.minutes(app.optInt("seconds"))}  ${app.optString("label")}", 14f, R.color.text_second))
+            val label = when (app.optString("package_name")) {
+                "birga.web" -> tr("Birga: saytlar va videolar")
+                "birga.games" -> tr("Birga: aql oʻyinlari")
+                "birga.words" -> tr("Birga: soʻz yodlash")
+                "birga.languages" -> tr("Birga: til darslari")
+                else -> app.optString("label")
+            }
+            time.addView(text("${Texts.minutes(app.optInt("seconds"))}  $label", 14f, R.color.text_second))
         }
         time.addView(Ui.gap(this, 12))
         val limit = if (rule == null || rule.isNull("daily_limit_minutes")) null else rule.optInt("daily_limit_minutes")
@@ -371,6 +483,12 @@ class ChildActivity : Screen() {
         if (locked) {
             time.addView(Ui.gap(this, 6))
             time.addView(text(tr("Telefon {0} gacha qulflangan", Texts.time(lockedUntil)), 15f, R.color.danger, 700))
+        }
+        val studyUntil = rule?.optString("study_until").orEmpty()
+        if (studyUntil.isNotEmpty() && studyUntil != "null" && isFuture(studyUntil)) {
+            val subject = rule?.optString("study_subject").orEmpty().takeIf { it != "null" }.orEmpty()
+            time.addView(Ui.gap(this, 6))
+            time.addView(text(tr("Dars vaqti: {0}, {1} gacha", subject.ifEmpty { tr("barcha darslar") }, Texts.time(studyUntil)), 15f, R.color.brand_text, 700))
         }
         if (parent) {
             time.addView(Ui.gap(this, 8))
@@ -438,21 +556,20 @@ class ChildActivity : Screen() {
         if (location == null) {
             maps.destroy()
             place.addView(text(tr("Joylashuv hali kelmagan"), 16f, weight = 700))
-            place.addView(text(tr("Bola telefonida joylashuvga ruxsat berilsa, har 10 daqiqada keladi."), 14f, R.color.text_second))
+            place.addView(text(tr("Bola telefonida joylashuvga «har doim» ruxsati berilsa, har 10 daqiqada keladi, siz shu sahifani ochganingizda esa har 10 soniyada."), 14f, R.color.text_second))
         } else {
             val lat = location.optDouble("latitude")
             val lon = location.optDouble("longitude")
             place.addView(text(if (location.optBoolean("is_sos")) tr("SOS paytidagi joy") else tr("Oxirgi joylashuv"), 16f, weight = 700))
-            val extra = buildString {
-                append(Texts.ago(location.optString("recorded_at")))
-                if (!location.isNull("accuracy_m")) append(tr(" · aniqlik {0} m", location.optInt("accuracy_m")))
-                if (!location.isNull("battery_percent")) append(tr(" · batareya {0}%", location.optInt("battery_percent")))
-            }
-            place.addView(text(extra, 14f, R.color.text_second))
+            placeLine = text(placeWords(location), 14f, R.color.text_second)
+            place.addView(placeLine)
             place.addView(Ui.gap(this, 10))
-            // The place itself, with a ring for how far off it may be; a tap opens the day's route.
+            // The place with a ring for how far off it may be, or the way the child went since the
+            // page opened; a tap opens the day's route.
             val surface = maps.make(lite = true)
-            surface.place(uz.famillyapp.health.RoutePoint(lat, lon, 0), if (location.isNull("accuracy_m")) 0.0 else location.optDouble("accuracy_m"))
+            placeSurface = surface
+            addToTrail(location)
+            drawPlace(surface, location)
             val holder = android.widget.FrameLayout(this).apply {
                 background = Ui.rounded(this@ChildActivity, R.color.map_ground, 20)
                 clipToOutline = true
@@ -466,19 +583,21 @@ class ChildActivity : Screen() {
         }
         place.addView(Ui.gap(this, 8))
         val shownAt = location?.optString("recorded_at").orEmpty()
-        place.addView(Ui.button(this, tr("Hozir yangilash"), primary = false) { locateNow(shownAt) })
-        placeStatus = text(if (askedAt != 0L) tr("Soʻraldi. Bola telefonining javobi kutilmoqda…") else "", 13f, R.color.text_second)
+        placeShownAt = shownAt
+        if (location == null) {
+            placeSurface = null
+            placeLine = null
+        }
+        if (liveFrom.isEmpty()) liveFrom = shownAt.ifEmpty { "-" }
+        placeStatus = text(tr("Bola telefonidan hozirgi joyi soʻraldi…"), 13f, R.color.brand_text, 600)
         place.addView(placeStatus)
         place.addView(Ui.gap(this, 8))
         place.addView(Ui.button(this, tr("Kun davomidagi yoʻl"), primary = false) {
             open(RouteActivity::class.java, "child" to child, "name" to name, "family" to family)
         })
+        place.addView(Ui.gap(this, 8))
+        place.addView(text(tr("Bu sahifa ochiq turganda bola telefoni joyini har 10 soniyada yuboradi, xaritada yurgan yoʻli chiziladi. Yopilgach, yana har 10 daqiqada."), 13f, R.color.text_second))
         page.addView(place)
-        gap(12)
-        // Bogʻcha va maktab (0.12): the teacher's notes and answers have their own screen.
-        page.addView(line(R.drawable.ic_school, R.color.violet_tint, tr("Bogʻcha va maktab"), tr("Tarbiyachiga yozish: ovqat, dori, kim olib ketadi"), last = true) {
-            open(uz.famillyapp.kinder.KinderActivity::class.java, "child" to child, "name" to name, "parent" to if (parent) "1" else "0")
-        }.let { row -> Ui.card(this).apply { addView(row) } })
         gap(12)
         if (show == "place") {
             show = ""
@@ -499,7 +618,7 @@ class ChildActivity : Screen() {
             val task = tasks.getJSONObject(i)
             val submission = task.optJSONObject("submission")
             val (state, color) = when (submission?.optString("status")) {
-                "pending" -> tr("Tekshirish kutmoqda") to R.color.brand
+                "pending" -> tr("Tekshirish kutmoqda") to R.color.brand_text
                 "approved" -> tr("Tasdiqlangan · +{0} ball", submission.optInt("points_awarded")) to R.color.text_second
                 "rejected" -> tr("Qaytarilgan") to R.color.danger
                 else -> tr("Bajarilmagan") to R.color.text_second
@@ -511,18 +630,9 @@ class ChildActivity : Screen() {
             gap(8)
         }
         gap(4)
-        val role = "parent" to if (parent) "1" else "0"
         if (parent) {
             page.addView(Ui.button(this, tr("Vazifa berish")) { open(TaskActivity::class.java, "child" to child, "family" to family, "name" to name) })
-            gap(10)
         }
-        page.addView(Ui.button(this, tr("Ball va sovgʻalar · {0} ball", info.optInt("points_balance")), primary = false) {
-            open(RewardsActivity::class.java, "child" to child, "name" to name, role)
-        })
-        gap(10)
-        page.addView(Ui.button(this, tr("Ilovalar: yopiq va doim ochiq"), primary = false) {
-            open(AppsActivity::class.java, "child" to child, "name" to name, role)
-        })
         if (!parent) return
         gap(20)
         page.addView(text(tr("Bolani oʻchirish"), 15f, R.color.danger, 600).apply {

@@ -60,6 +60,9 @@ class RunService : Service() {
         /** Faster than this between two fixes (m/s, 43 km/h) is GPS jumping, not running. */
         private const val FASTEST_MPS = 12f
 
+        /** Longer than this (seconds) between two good fixes: GPS was lost, the steps tell the distance. */
+        private const val GAP_S = 20f
+
         @Volatile
         var running = false
             private set
@@ -159,6 +162,11 @@ class RunService : Service() {
     private var who = HealthSync.CHILD
     private var startedAt = ""
     private var last: Location? = null
+
+    /** The calmed position of [last], where the line goes on from; the steps counted by then. */
+    private var lastPoint: RoutePoint? = null
+    private var stepsAtLast = 0
+    private var smoother = Smoother(4.0)
     private var lastCounter = -1L
     private var kilometres = 0
     private var tones: ToneGenerator? = null
@@ -235,6 +243,9 @@ class RunService : Service() {
         finishedProblem = null
         finishedSent = false
         last = null
+        lastPoint = null
+        stepsAtLast = 0
+        smoother = Smoother(if (kind == WALK) 2.0 else 4.0)
         route = emptyList()
         lastCounter = -1L
         kilometres = 0
@@ -267,8 +278,10 @@ class RunService : Service() {
         val before = last
         if (before == null) {
             // The first fix, or the first after a pause: where the line (re)starts.
+            smoother.reset()
             last = fix
             keep(fix)
+            stepsAtLast = steps
             return
         }
         val metres = before.distanceTo(fix)
@@ -277,9 +290,15 @@ class RunService : Service() {
         // Small moves are mostly GPS noise while standing: they add up only once they are real,
         // the rougher the fix the more is needed.
         if (metres < maxOf(3f, accuracyM * 0.4f)) return
-        distanceM += metres
+        val from = lastPoint
         last = fix
-        keep(fix)
+        val point = keep(fix)
+        // The distance is measured along the calmed line, not between the raw jumps. Where GPS was
+        // lost for a while and the steps say more was walked than the straight line, the steps win.
+        val alongLine = if (from == null) metres.toDouble() else Route.metres(from, point)
+        val bySteps = Stride.metres(steps - stepsAtLast, kind == WALK, who == HealthSync.CHILD)
+        distanceM += if (seconds > GAP_S && bySteps > alongLine * 1.3) bySteps else alongLine
+        stepsAtLast = steps
         val km = (distanceM / 1000).toInt()
         if (km > kilometres) {
             kilometres = km
@@ -287,9 +306,14 @@ class RunService : Service() {
         }
     }
 
-    private fun keep(fix: Location) {
+    /** The fix through the filter, kept as the route's next point. */
+    private fun keep(fix: Location): RoutePoint {
+        val calm = smoother.add(fix.latitude, fix.longitude, if (fix.hasAccuracy()) fix.accuracy.toDouble() else 10.0, fix.time)
+        val point = RoutePoint(calm[0], calm[1], seconds())
         if (route.size >= Route.MAX_POINTS * 2) route = Route.thin(route, Route.MAX_POINTS)
-        route = route + RoutePoint(fix.latitude, fix.longitude, seconds())
+        route = route + point
+        lastPoint = point
+        return point
     }
 
     private fun stop() {

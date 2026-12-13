@@ -15,6 +15,7 @@ from families.models import Membership
 from . import services
 from .models import Attendance, Enrollment, Group, Note, StandingNote, Teacher
 from .serializers import (
+    AnnouncementAnswerInputSerializer,
     AnnouncementInputSerializer,
     AnnouncementSerializer,
     AttendanceInputSerializer,
@@ -22,10 +23,13 @@ from .serializers import (
     ContactInputSerializer,
     EnrollmentSerializer,
     GroupChildSerializer,
+    GroupHomeworkInputSerializer,
+    GroupHomeworkSerializer,
     GroupInputSerializer,
     GroupSerializer,
     InboxItemSerializer,
     MenuSerializer,
+    NewCodeSerializer,
     NoteInputSerializer,
     NoteSerializer,
     ReplyInputSerializer,
@@ -43,7 +47,7 @@ def group_data(group: Group) -> dict:
         pending=Count("id", filter=Q(status=Enrollment.Status.PENDING)),
     )
     names = [t.user.full_name or t.user.phone for t in group.teachers.select_related("user").order_by("-is_lead", "created_at")]
-    return {"id": group.pk, "name": group.name, "place": group.place, "kind": group.kind, "code": group.code, "teachers": names, **counts}
+    return {"id": group.pk, "name": group.name, "place": group.place, "kind": group.kind, "code": group.code, "staff_code": group.staff_code, "teachers": names, **counts}
 
 
 def attendance_data(row) -> dict | None:
@@ -65,7 +69,10 @@ def enrollment_data(enrollment: Enrollment) -> dict:
     items = [item for item in services.thread(enrollment, "parent", days=1, mark_seen=False) if item[1].astimezone(services.ZONE).date() == day]
     attendance = Attendance.objects.filter(group=group, child=enrollment.child, date=day).first() if group else None
     menu = group.menus.filter(date=day).first() if group else None
-    news = list(group.announcements.select_related("author").order_by("-created_at")[:3]) if group else []
+    news = [
+        services.announcement_for_family(item, enrollment)
+        for item in (group.announcements.select_related("author").order_by("-created_at")[:3] if group else [])
+    ]
     return {
         "id": enrollment.pk,
         "status": enrollment.status,
@@ -95,6 +102,9 @@ class ChildKinderView(APIView):
 
 
 class ChildJoinView(APIView):
+    # A code is tried here: the same cap on tries as pairing a phone.
+    throttle_scope = "pair"
+
     @extend_schema(request=CodeSerializer, responses={201: EnrollmentSerializer}, tags=["kinder"])
     def post(self, request, child_id):
         """Join a group with the teacher's 6-letter code; the teacher approves (status pending until then)."""
@@ -232,9 +242,12 @@ class GroupsView(APIView):
 
 
 class GroupJoinView(APIView):
+    # A code is tried here: the same cap on tries as pairing a phone.
+    throttle_scope = "pair"
+
     @extend_schema(request=CodeSerializer, responses={201: GroupSerializer}, tags=["kinder"])
     def post(self, request):
-        """A second teacher (an assistant) joins a group with its code."""
+        """A second teacher (an assistant) joins a group with its teachers' code (not the parents' one)."""
         serializer = CodeSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         group = services.join_as_teacher(request.user, serializer.validated_data["code"])
@@ -263,12 +276,19 @@ class GroupView(APIView):
 
 
 class GroupCodeView(APIView):
-    @extend_schema(request=None, responses={201: GroupSerializer}, tags=["kinder"])
+    @extend_schema(request=NewCodeSerializer, responses={201: GroupSerializer}, tags=["kinder"])
     def post(self, request, group_id):
-        """A new code: the old one stops working (someone who should not have it got it)."""
+        """A new code: the old one stops working (someone who should not have it got it).
+        With staff = true it is the teachers' code that changes, else the parents'."""
         group = services.teacher_group(request.user, group_id)
-        group.code = services.new_code()
-        group.save(update_fields=["code", "updated_at"])
+        serializer = NewCodeSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        if serializer.validated_data["staff"]:
+            group.staff_code = services.new_staff_code()
+            group.save(update_fields=["staff_code", "updated_at"])
+        else:
+            group.code = services.new_code()
+            group.save(update_fields=["code", "updated_at"])
         return Response(GroupSerializer(group_data(group)).data, status=status.HTTP_201_CREATED)
 
 
@@ -404,15 +424,59 @@ class MenuView(APIView):
 class AnnouncementsView(APIView):
     @extend_schema(responses=AnnouncementSerializer(many=True), tags=["kinder"])
     def get(self, request, group_id):
+        """The group's announcements, with who has seen each and how the families answered."""
         group = services.teacher_group(request.user, group_id)
-        return Response(AnnouncementSerializer(group.announcements.select_related("author").order_by("-created_at")[:30], many=True).data)
+        children = services.active_children(group)
+        items = group.announcements.select_related("author").prefetch_related("answers").order_by("-created_at")[:30]
+        return Response(AnnouncementSerializer([services.announcement_for_teacher(i, children) for i in items], many=True).data)
 
     @extend_schema(request=AnnouncementInputSerializer, responses={201: AnnouncementSerializer}, tags=["kinder"])
     def post(self, request, group_id):
-        """To every family of the group: a push and the parents' Bog'cha card."""
+        """To every family of the group: a push and the parents' Bog'cha card. With ask, the parents answer yes or no."""
         group = services.teacher_group(request.user, group_id)
         serializer = AnnouncementInputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        item = services.announce(request.user, group, serializer.validated_data["text"])
-        return Response(AnnouncementSerializer(item).data, status=status.HTTP_201_CREATED)
+        data = serializer.validated_data
+        item = services.announce(request.user, group, data["text"], ask=data["ask"])
+        children = services.active_children(group)
+        return Response(AnnouncementSerializer(services.announcement_for_teacher(item, children)).data, status=status.HTTP_201_CREATED)
+
+
+class AnnouncementAnswerView(APIView):
+    @extend_schema(request=AnnouncementAnswerInputSerializer, responses=AnnouncementSerializer, tags=["kinder"])
+    def post(self, request, announcement_id):
+        """A parent saw the announcement ("seen") or answered its question ("yes" / "no") for one child."""
+        serializer = AnnouncementAnswerInputSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        row = services.answer_announcement(request.user, announcement_id, data["enrollment"], data["answer"])
+        return Response(AnnouncementSerializer(services.announcement_for_family(row.announcement, row.enrollment)).data)
+
+
+class GroupHomeworkView(APIView):
+    @extend_schema(responses=GroupHomeworkSerializer(many=True), tags=["kinder"])
+    def get(self, request, group_id):
+        """The class homework the group's teachers gave, newest first, with how many children have done it."""
+        group = services.teacher_group(request.user, group_id)
+        items = group.homework.select_related("author")[:40]
+        return Response(GroupHomeworkSerializer([services.homework_data(i) for i in items], many=True).data)
+
+    @extend_schema(request=GroupHomeworkInputSerializer, responses={201: GroupHomeworkSerializer}, tags=["kinder"])
+    def post(self, request, group_id):
+        """Homework for the whole class: it lands in every child's Kundalik and the families hear of it."""
+        group = services.teacher_group(request.user, group_id)
+        serializer = GroupHomeworkInputSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        item = services.give_homework(request.user, group, data["subject"], data["text"], data["due_date"])
+        return Response(GroupHomeworkSerializer(services.homework_data(item)).data, status=status.HTTP_201_CREATED)
+
+
+class GroupHomeworkItemView(APIView):
+    @extend_schema(responses={204: None}, tags=["kinder"])
+    def delete(self, request, group_id, homework_id):
+        """Takes the homework back, from every child's Kundalik too."""
+        group = services.teacher_group(request.user, group_id)
+        services.remove_homework(group, homework_id)
+        return Response(status=status.HTTP_204_NO_CONTENT)
 

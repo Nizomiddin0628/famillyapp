@@ -112,7 +112,12 @@ class PushTests(PushTestCase):
         from . import services
         from .texts import TEXTS
 
-        self.assertEqual(set(TEXTS) - set(services.SWITCHES), {"sos", "kinder_join", "kinder_note", "kinder_parent_message"})
+        # "pickup" is the child asking, like the SOS. The zone news has no switch of its own: a family
+        # that made a place wants to hear of it, and taking the place away ends it.
+        self.assertEqual(
+            set(TEXTS) - set(services.SWITCHES),
+            {"sos", "pickup", "zone_enter", "zone_exit", "kinder_join", "kinder_note", "kinder_parent_message"},
+        )
 
     def test_child_phone_is_told_to_refresh(self):
         self.phone_token()

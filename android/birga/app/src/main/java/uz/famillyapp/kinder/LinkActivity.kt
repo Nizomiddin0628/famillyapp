@@ -85,7 +85,7 @@ class LinkActivity : Screen() {
     private fun head() {
         clear()
         title(tr("Guruhga ulash"))
-        val card = Ui.card(this, R.color.brand, 28)
+        val card = Ui.card(this, R.color.brand, 20)
         card.addView(Ui.label(this, tr("Guruh kodi"), 14f, R.color.on_brand_soft, weight = 600))
         card.addView(Ui.label(this, code.chunked(3).joinToString(" "), 36f, R.color.on_brand, heading = true).apply { letterSpacing = 0.1f })
         page.addView(card)

@@ -5,19 +5,20 @@ from django.utils import timezone
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import serializers, status
+from rest_framework.exceptions import NotFound
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from billing import services as billing
 from common.dates import day_bounds, family_today
 from config.errors import ApiError
-from families.access import get_child, get_membership
+from families.access import get_child, get_membership, require_parent
 from families.authentication import DeviceAuthentication, IsApprovedDevice
 from families.models import Device
 from push import services as push
 
-from . import alerts, locate
-from .models import Alert, DeviceDailyUsage, LocationPoint
+from . import alerts, locate, zones
+from .models import Alert, DeviceDailyUsage, LocationPoint, Zone
 from .serializers import (
     AlertPageSerializer,
     ChildUsageSerializer,
@@ -28,6 +29,8 @@ from .serializers import (
     LocationUploadSerializer,
     SosSerializer,
     UsageUploadSerializer,
+    ZoneSerializer,
+    DeviceZoneSerializer,
 )
 
 
@@ -109,7 +112,13 @@ class DeviceLocationView(DeviceView):
                 rows.append(LocationPoint(device=device, child_id=device.child_id, **point))
         # Sending again after a lost answer is safe: points already stored are skipped.
         LocationPoint.objects.bulk_create(rows, ignore_conflicts=True)
-        return Response(status=status.HTTP_204_NO_CONTENT)
+        # Xavfsiz zonalar: where the child is now (the newest point) against the family's places.
+        if rows:
+            last = max(rows, key=lambda row: row.recorded_at)
+            zones.check(device.child, last.latitude, last.longitude, last.accuracy_m, last.recorded_at, device=device)
+        # While an adult keeps the child's page open the ask is renewed, and a phone that is sending
+        # its place every few seconds learns of it here, with or without push.
+        return locate.mark(Response(status=status.HTTP_204_NO_CONTENT), device.child_id)
 
 
 class DeviceSosView(DeviceView):
@@ -131,6 +140,25 @@ class DeviceSosView(DeviceView):
             from tgbot import services as telegram  # tgbot's report reads this app's models
 
             telegram.sos(child, data.get("latitude"), data.get("longitude"))
+        return Response(status=status.HTTP_201_CREATED)
+
+
+class DevicePickupView(DeviceView):
+    @extend_schema(request=SosSerializer, responses={201: None}, tags=["device"])
+    def post(self, request):
+        """ "Meni olib keting": the child asks to be picked up. Every adult of the family gets a push
+        with the child's place; not an alarm like the SOS, but it comes through quiet hours too."""
+        serializer = SosSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        device: Device = request.auth
+        child = device.child
+        if "latitude" in data:
+            point = LocationPoint(device=device, child=child, recorded_at=timezone.now(), **data)
+            LocationPoint.objects.bulk_create([point], ignore_conflicts=True)
+        # Pressed again within a minute: one request.
+        if alerts.first_in(f"pickup:{child.pk}", 60):
+            alerts.raise_alert(child, Alert.Kind.PICKUP, device=device, data={"has_location": "latitude" in data})
         return Response(status=status.HTTP_201_CREATED)
 
 
@@ -191,8 +219,9 @@ class ChildLocationDayView(APIView):
 class ChildLocateView(APIView):
     @extend_schema(request=None, responses={202: LocateResponseSerializer}, tags=["location"])
     def post(self, request, child_id):
-        """ "Update now": the child's phones are asked to send a fresh location within seconds (by push),
-        or at their next check of the rules (about 2 minutes) when push does not reach them."""
+        """Jonli kuzatuv: the child's phones send their place from GPS about every 10 seconds for the
+        next 90 seconds (by push at once, or with the answers to their checks when push does not reach
+        them). The parents' app asks again every 35 seconds while the child's place is on its screen."""
         child = get_child(request.user, child_id)
         requested = alerts.first_in(f"locate:{child.pk}", 30)
         if requested:
@@ -238,3 +267,71 @@ class FamilyAlertSeenView(APIView):
         membership = get_membership(request.user, family_id)
         Alert.objects.filter(family=membership.family, seen_at__isnull=True).update(seen_at=timezone.now())
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+def _zone_limit(family_id) -> int:
+    return zones.FREE_ZONES if billing.current_plan(family_id).code == "free" else zones.MAX_ZONES
+
+
+class FamilyZonesView(APIView):
+    @extend_schema(responses=ZoneSerializer(many=True), tags=["location"])
+    def get(self, request, family_id):
+        """Xavfsiz zonalar: the family's places, each with the children who are there now."""
+        get_membership(request.user, family_id)
+        return Response(ZoneSerializer(zones.of_family(family_id), many=True).data)
+
+    @extend_schema(request=ZoneSerializer, responses={201: ZoneSerializer}, tags=["location"])
+    def post(self, request, family_id):
+        """A new place. Parents only. The free plan keeps two (home and school); more is 403 plan_limit."""
+        membership = get_membership(request.user, family_id)
+        require_parent(membership)
+        serializer = ZoneSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        allowed = _zone_limit(family_id)
+        if Zone.objects.filter(family_id=family_id).count() >= allowed:
+            raise ApiError(
+                "plan_limit", "The family's plan has no room for another place.", status.HTTP_403_FORBIDDEN,
+                limit="zones", allowed=allowed, plan=billing.current_plan(family_id).code,
+            )
+        zone = Zone.objects.create(family_id=family_id, created_by=request.user, **serializer.validated_data)
+        zones.changed(family_id)
+        return Response(ZoneSerializer(zones.data(zone)).data, status=status.HTTP_201_CREATED)
+
+
+class FamilyZoneView(APIView):
+    def zone(self, request, family_id, zone_id) -> Zone:
+        require_parent(get_membership(request.user, family_id))
+        zone = Zone.objects.filter(pk=zone_id, family_id=family_id).first()
+        if zone is None:
+            raise NotFound()
+        return zone
+
+    @extend_schema(request=ZoneSerializer, responses=ZoneSerializer, tags=["location"])
+    def patch(self, request, family_id, zone_id):
+        """Another name, centre or radius. Who is inside is worked out again from the next locations."""
+        zone = self.zone(request, family_id, zone_id)
+        serializer = ZoneSerializer(data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        moved = any(key in serializer.validated_data for key in ("latitude", "longitude", "radius_m"))
+        for key, value in serializer.validated_data.items():
+            setattr(zone, key, value)
+        zone.save()
+        if moved:
+            zone.presences.all().delete()  # another circle: nobody "left" the old one
+            zones.changed(family_id)
+        return Response(ZoneSerializer(zones.data(zone)).data)
+
+    @extend_schema(responses={204: None}, tags=["location"])
+    def delete(self, request, family_id, zone_id):
+        self.zone(request, family_id, zone_id).delete()
+        zones.changed(family_id)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class DeviceZonesView(DeviceView):
+    @extend_schema(responses=DeviceZoneSerializer(many=True), tags=["device"])
+    def get(self, request):
+        """The family's places, for the phone to have Android watch their edges: on coming in or
+        going out the phone sends its place at once (device/locations/), and the server says who came or left."""
+        device: Device = request.auth
+        return Response(DeviceZoneSerializer(zones.for_phone(device.child.family_id), many=True).data)

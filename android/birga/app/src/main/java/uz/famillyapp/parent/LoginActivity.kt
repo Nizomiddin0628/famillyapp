@@ -98,7 +98,7 @@ class LoginActivity : Screen() {
         gap(24)
 
         // --- Step 1: the phone number ---
-        phoneCard = Ui.card(this, radiusDp = 28)
+        phoneCard = Ui.card(this, radiusDp = 20)
         phoneCard.addView(text(tr("Telefon raqami"), 14f, R.color.text_second, 600))
         phoneCard.addView(Ui.gap(this, 6))
         // +998 stands beside the field, not inside it: nothing to delete by mistake or to type in front of.
@@ -124,7 +124,7 @@ class LoginActivity : Screen() {
         phoneCard.addView(send)
         phoneCard.addView(Ui.gap(this, 8))
         // Chosen "Ota-onaniki" on the child's phone by mistake: to the child part.
-        phoneCard.addView(text(tr("Bu bolaning telefonimi? Bola sifatida ulash"), 14f, R.color.brand, 600).apply {
+        phoneCard.addView(text(tr("Bu bolaning telefonimi? Bola sifatida ulash"), 14f, R.color.brand_text, 600).apply {
             gravity = Gravity.CENTER
             minHeight = Ui.dp(this@LoginActivity, 44)
             Ui.tap(this, 12) { uz.famillyapp.Role.switchTo(this@LoginActivity, uz.famillyapp.Role.CHILD) }
@@ -133,13 +133,13 @@ class LoginActivity : Screen() {
         gap(14)
 
         // --- Step 2: the code ---
-        codeCard = Ui.card(this, radiusDp = 28).apply { visibility = View.GONE }
+        codeCard = Ui.card(this, radiusDp = 20).apply { visibility = View.GONE }
         codeCard.addView(Ui.label(this, tr("Kodni yozing"), 20f, heading = true))
         codeCard.addView(Ui.gap(this, 4))
         sentLine = text("", 14f, R.color.text_second)
         codeCard.addView(sentLine)
         codeCard.addView(Ui.gap(this, 4))
-        codeCard.addView(text(tr("Raqamni oʻzgartirish"), 14f, R.color.brand, 600).apply {
+        codeCard.addView(text(tr("Raqamni oʻzgartirish"), 14f, R.color.brand_text, 600).apply {
             minHeight = Ui.dp(this@LoginActivity, 40)
             gravity = Gravity.CENTER_VERTICAL
             Ui.tap(this, 8) { backToPhone() }
@@ -169,7 +169,7 @@ class LoginActivity : Screen() {
         enter = Ui.button(this, tr("Kirish")) { verify() }
         codeCard.addView(enter)
         codeCard.addView(Ui.gap(this, 8))
-        resend = text("", 15f, R.color.brand, 600).apply {
+        resend = text("", 15f, R.color.brand_text, 600).apply {
             gravity = Gravity.CENTER
             minHeight = Ui.dp(this@LoginActivity, 44)
             Ui.tap(this, 12) { requestCode() }
@@ -186,7 +186,7 @@ class LoginActivity : Screen() {
         page.addView(codeCard)
 
         // --- Step 3: the name, for a new account ---
-        nameCard = Ui.card(this, radiusDp = 28).apply { visibility = View.GONE }
+        nameCard = Ui.card(this, radiusDp = 20).apply { visibility = View.GONE }
         nameCard.addView(Ui.label(this, tr("Sizni qanday chaqiraylik?"), 20f, heading = true))
         nameCard.addView(Ui.gap(this, 4))
         nameCard.addView(text(tr("Ismingizni oilangizdagi boshqa kattalar va bolangiz koʻradi."), 14f, R.color.text_second))
@@ -200,7 +200,7 @@ class LoginActivity : Screen() {
         nameCard.addView(Ui.gap(this, 16))
         save = Ui.button(this, tr("Davom etish")) { saveName() }
         nameCard.addView(save)
-        nameCard.addView(text(tr("Keyinroq"), 15f, R.color.brand, 600).apply {
+        nameCard.addView(text(tr("Keyinroq"), 15f, R.color.brand_text, 600).apply {
             gravity = Gravity.CENTER
             minHeight = Ui.dp(this@LoginActivity, 44)
             Ui.tap(this, 12) { home() }
@@ -341,7 +341,7 @@ class LoginActivity : Screen() {
             resend.isEnabled = false
         } else {
             resend.text = tr("Kodni qayta olish")
-            resend.setTextColor(getColor(R.color.brand))
+            resend.setTextColor(getColor(R.color.brand_text))
             resend.isEnabled = true
         }
     }
@@ -358,7 +358,9 @@ class LoginActivity : Screen() {
         busy = true
         codeProblem.hide()
         Ui.busy(enter, true, tr("Tekshirilmoqda…"))
-        val body = JSONObject().put("phone", sentTo).put("code", digits).put("language", "uz")
+        // A new account is made in the language of this phone (push, SMS and Telegram come in it).
+        val language = uz.famillyapp.Lang.chosen(this)
+        val body = JSONObject().put("phone", sentTo).put("code", digits).put("language", language)
         work({ Api.call(this, "POST", "auth/verify/", body, auth = false) }) { reply ->
             busy = false
             Ui.busy(enter, false, tr("Kirish"))
@@ -375,6 +377,13 @@ class LoginActivity : Screen() {
             val json = reply.obj ?: return@work
             Session.signIn(this, json.optString("access"), json.optString("refresh"))
             Session.setStaff(this, json.optJSONObject("user")?.optBoolean("is_staff") == true)
+            // An account that already exists keeps its own language, unless another one was chosen
+            // on this phone's first screen: then the account follows the phone.
+            val theirs = json.optJSONObject("user")?.optString("language").orEmpty()
+            if (uz.famillyapp.Lang.picked(this) && theirs.isNotEmpty() && theirs != language) {
+                val app = applicationContext
+                Thread { Api.call(app, "PATCH", "me/", JSONObject().put("language", language)) }.start()
+            }
             val known = json.optJSONObject("user")?.optString("full_name").orEmpty()
             if (known.isBlank()) showNameStep() else home()
         }

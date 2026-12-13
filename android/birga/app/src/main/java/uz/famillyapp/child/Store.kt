@@ -75,9 +75,46 @@ object Store {
                 lockedUntil = if (json.isNull("locked_until")) null else Decider.parseTime(json.getString("locked_until")),
                 blocked = strings(json.optJSONArray("blocked_apps")),
                 alwaysAllowed = strings(json.optJSONArray("always_allowed_apps")),
+                appLimits = minutes(json.optJSONObject("app_limits")),
+                webFilter = json.optBoolean("web_filter"),
+                youtubeFilter = json.optBoolean("youtube_filter"),
+                studyUntil = if (json.isNull("study_until")) null else Decider.parseTime(json.optString("study_until")),
+                studyApps = strings(json.optJSONArray("study_apps")),
             )
         } catch (e: JSONException) {
             null
+        }
+    }
+
+    private fun minutes(json: JSONObject?): Map<String, Int> {
+        val result = HashMap<String, Int>()
+        if (json != null) {
+            for (key in json.keys()) result[key] = json.optInt(key)
+        }
+        return result
+    }
+
+    /** The sites and videos the parent allows, with the subject of study time, as the server sent them. */
+    fun allowed(context: Context): Allowed {
+        val text = prefs(context).getString("rules", null) ?: return Allowed()
+        return try {
+            val json = JSONObject(text)
+            fun items(name: String): List<WebItem> {
+                val array = json.optJSONArray(name) ?: return emptyList()
+                return (0 until array.length()).mapNotNull { array.optJSONObject(it) }.map {
+                    WebItem(it.optString("kind"), it.optString("ref"), it.optString("title"), it.optString("subject"))
+                }
+            }
+            Allowed(
+                sites = items("allowed_sites"),
+                videos = items("allowed_videos"),
+                webFilter = json.optBoolean("web_filter"),
+                youtubeFilter = json.optBoolean("youtube_filter"),
+                studySubject = json.optString("study_subject"),
+                studyUntil = if (json.isNull("study_until")) null else Decider.parseTime(json.optString("study_until")),
+            )
+        } catch (e: JSONException) {
+            Allowed()
         }
     }
 
@@ -148,9 +185,20 @@ object Store {
     const val PROTECTION_LOST = "protection_lost"
     const val SETUP_VERSION = "setup_version"
     const val TASKS = "tasks"
+    const val CARE = "care" // GET device/care/: medicines, taken doses, visits
+    const val CARE_TAKEN = "care_taken" // doses marked here, "medicine|date|time" a line, until the server has them
+    const val CARE_SHOWN = "care_shown" // reminders already shown, an id a line
     const val REWARDS = "rewards"
+    const val GAMES = "games" // GET device/games/: on or off, today's points from games, the levels
+    const val GAME_LEVELS = "game_levels" // this phone's own level in each game, JSON {"count": 4}
+    const val WORDS = "words" // GET device/words/: on or off, today's points and today's words
+    const val WORDS_DONE = "words_done" // words answered here today, until the server has the answers: {"day": "...", "ids": [...]}
+    const val LANGUAGES = "languages" // GET device/languages/: on or off, the languages, today's points, the lessons done
+    const val DIARY = "diary" // GET device/diary/: subjects, the week, homework and marks
     const val USAGE_WAITING = "usage_waiting"
     const val LAST_PLACE_AT = "last_place_at"
+    const val ZONES = "zones" // GET device/zones/: the family's places, watched by Android (Fences)
+    const val ZONES_AT = "zones_at" // when they were last handed to Android
     const val LAST_PLACE_TIME = "last_place_time"
     const val LAST_LOCATE = "last_locate" // the parent's last "Hozir yangilash" this phone answered
     const val CAPTURE = "capture" // the task a photo is being taken for, while the camera is open

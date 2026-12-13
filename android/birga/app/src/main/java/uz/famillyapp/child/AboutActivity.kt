@@ -19,7 +19,7 @@ class AboutActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val page = Ui.page(this)
-        page.addView(Ui.label(this, tr("Ota-onam nimani koʻradi"), 24f, heading = true))
+        page.addView(Ui.header(this, tr("Ota-onam nimani koʻradi"), 24f))
         page.addView(Ui.gap(this, 10))
         page.addView(Ui.label(this, tr("Bu ilova yashirin ishlamaydi. Ota-onang nimani koʻrishi va nimani koʻrmasligi shu yerda yozilgan."), 16f, R.color.text_second))
         page.addView(Ui.gap(this, 16))

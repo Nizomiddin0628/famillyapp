@@ -1,5 +1,6 @@
 # Alerts parents about children's phones that went silent, and SMSes teachers the notes they did not
-# see in 15 minutes when a parent asked for it (Bog'cha va maktab). Started by family-watch.timer.
+# see in 15 minutes when a parent asked for it (Bog'cha va maktab), and tells parents about a medicine
+# not taken or a doctor's visit coming up (care). Started by family-watch.timer.
 [Unit]
 Description=Family app: silent phone watch
 After=network.target postgresql.service
@@ -11,3 +12,4 @@ Group=www-data
 WorkingDirectory=/opt/famillyapp/backend
 ExecStart=/opt/famillyapp/backend/.venv/bin/python manage.py watch_devices
 ExecStart=/opt/famillyapp/backend/.venv/bin/python manage.py kinder_remind
+ExecStart=/opt/famillyapp/backend/.venv/bin/python manage.py care_remind

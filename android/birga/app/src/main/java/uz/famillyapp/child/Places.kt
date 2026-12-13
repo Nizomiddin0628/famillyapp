@@ -6,7 +6,10 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.location.Location
 import android.location.LocationManager
+import android.location.LocationListener
 import android.os.Build
+import android.os.Looper
+import android.os.Bundle
 import android.os.CancellationSignal
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executor
@@ -83,5 +86,57 @@ object Places {
             }
         }.maxByOrNull { it.time } ?: return null
         return if (System.currentTimeMillis() - known.time <= MAX_AGE_MS) known else null
+    }
+
+    /** Fixes of other apps are taken this often at most, and only after the phone has gone this far. */
+    private const val MOVE_EVERY_MS = 60_000L
+    private const val MOVE_METRES = 40f
+
+    /**
+     * Places the phone finds for other apps (a map, a taxi app): Android's passive provider, which
+     * costs this app nothing, since it never turns the GPS or the radio on itself. The child's place
+     * is taken every 10 minutes (HeartbeatReceiver), and every 10 seconds while an adult looks (Live);
+     * these come in between for free. 0.12.2 asked the network for a place every minute on the way;
+     * that was dropped to spare the battery (decided 2026-12-13).
+     */
+    class Watch(context: Context, private val onMove: (Location) -> Unit) {
+        private val context = context.applicationContext
+        private var manager: LocationManager? = null
+        private val listener = object : LocationListener {
+            override fun onLocationChanged(location: Location) = onMove(location)
+            // Before Android 11 these are not optional: a phone turning location off would crash the app.
+            override fun onProviderEnabled(provider: String) {}
+            override fun onProviderDisabled(provider: String) {}
+            @Deprecated("Called by Android 10 and older only.")
+            override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
+        }
+
+        val running: Boolean get() = manager != null
+
+        /** False when location is not allowed "all the time" or the phone has no provider for it. */
+        @SuppressLint("MissingPermission")
+        fun start(): Boolean {
+            stop()
+            if (!allowedAlways(context)) return false
+            val phone = context.getSystemService(LocationManager::class.java) ?: return false
+            try {
+                phone.requestLocationUpdates(LocationManager.PASSIVE_PROVIDER, MOVE_EVERY_MS, MOVE_METRES, listener, Looper.getMainLooper())
+            } catch (e: SecurityException) {
+                return false
+            } catch (e: Exception) {
+                return false
+            }
+            manager = phone
+            return true
+        }
+
+        fun stop() {
+            try {
+                manager?.removeUpdates(listener)
+            } catch (e: Exception) {
+                // Never started.
+            }
+            manager = null
+        }
     }
 }

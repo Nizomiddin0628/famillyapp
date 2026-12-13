@@ -19,6 +19,11 @@ object Session {
         prefs(context).edit().putString("access", access).apply()
     }
 
+    /** The server exchanged the refresh token for a newer one (Api.renew): this sign-in goes on. */
+    fun setRefresh(context: Context, refresh: String) {
+        prefs(context).edit().putString("refresh", refresh).apply()
+    }
+
     fun family(context: Context): String = prefs(context).getString("family", "") ?: ""
 
     fun setFamily(context: Context, id: String) {
@@ -37,6 +42,17 @@ object Session {
 
     fun setPushSent(context: Context, token: String) {
         prefs(context).edit().putString("push_sent", token).apply()
+    }
+
+    /**
+     * The home screen's last answers (me, families, overview) as one text, so the app opens on
+     * them at once and refreshes after: no empty "Yuklanmoqda…" at every start. Kept with the
+     * session, so signing out forgets it too.
+     */
+    fun home(context: Context): String = prefs(context).getString("home", "") ?: ""
+
+    fun setHome(context: Context, text: String) {
+        prefs(context).edit().putString("home", text).apply()
     }
 
     fun signOut(context: Context) {

@@ -47,7 +47,7 @@ class PairActivity : Screen() {
         title(tr("Telefon ulash"))
         page.addView(text(tr("{0} uchun", name), 15f, R.color.text_second))
         gap(12)
-        val card = Ui.card(this, R.color.brand, 28)
+        val card = Ui.card(this, R.color.brand, 20)
         card.addView(Ui.label(this, tr("Ulash kodi"), 14f, R.color.on_brand_soft, weight = 600))
         codeView = Ui.label(this, "······", 44f, R.color.on_brand, heading = true).apply { letterSpacing = 0.12f }
         card.addView(codeView)
@@ -150,7 +150,7 @@ class PairActivity : Screen() {
 
     private fun pendingCard(device: JSONObject): View {
         val model = "${device.optString("manufacturer")} ${device.optString("model")}".trim().ifEmpty { tr("Android telefon") }
-        val card = Ui.card(this, R.color.saffron_tint, 22)
+        val card = Ui.card(this, R.color.saffron_tint, 16)
         card.addView(text(tr("{0} ulanmoqchi", model), 18f, weight = 700))
         card.addView(text(tr("Android {0} · {1}", device.optString("os_version"), Texts.ago(device.optString("created_at"))), 14f, R.color.text_second))
         card.addView(text(tr("Bu {0} ning telefonimi? Tasdiqlamaguningizcha telefon oila haqida hech narsa koʻrmaydi.", name), 14f))

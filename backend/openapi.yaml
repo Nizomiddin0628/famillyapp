@@ -144,10 +144,69 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/children/{child_id}/allowed/:
+    get:
+      operationId: v1_children_allowed_list
+      description: Sites and YouTube videos, playlists and channels the child may
+        open inside Birga.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - rules
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AllowedItem'
+          description: ''
+    put:
+      operationId: v1_children_allowed_update
+      description: |-
+        Replace the whole list. Parents only. A new video, playlist or channel needs Premium
+        (403 plan_limit, limit youtube_whitelist); sites are free.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - rules
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/AllowedItemRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AllowedItem'
+          description: ''
   /api/v1/children/{child_id}/app-rules/:
     get:
       operationId: v1_children_app_rules_list
-      description: 'Apps with their own rule: blocked or always allowed.'
+      description: 'Apps with their own rule: blocked, always allowed, a daily limit
+        of their own, or a subject.'
       parameters:
       - in: path
         name: child_id
@@ -170,8 +229,10 @@ paths:
           description: ''
     put:
       operationId: v1_children_app_rules_update
-      description: Replace the whole list. An app left out goes back to the normal
-        daily limit. Parents only.
+      description: |-
+        Replace the whole list. An app left out goes back to the normal daily limit. Parents only.
+
+        A new or changed limited app needs Premium (403 plan_limit, limit per_app_limits).
       parameters:
       - in: path
         name: child_id
@@ -200,6 +261,91 @@ paths:
                 items:
                   $ref: '#/components/schemas/AppRule'
           description: ''
+  /api/v1/children/{child_id}/appointments/:
+    post:
+      operationId: v1_children_appointments_create
+      description: A new doctor's visit or vaccine. Parents only.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - care
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AppointmentRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Appointment'
+          description: ''
+  /api/v1/children/{child_id}/appointments/{appointment_id}/:
+    patch:
+      operationId: v1_children_appointments_partial_update
+      description: 'Change a visit, or mark it done ("done": true). A new time sends
+        its reminders again. Parents only.'
+      parameters:
+      - in: path
+        name: appointment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - care
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAppointmentRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Appointment'
+          description: ''
+    delete:
+      operationId: v1_children_appointments_destroy
+      description: Delete a visit or a vaccine. Parents only.
+      parameters:
+      - in: path
+        name: appointment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - care
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/children/{child_id}/apps/:
     get:
       operationId: v1_children_apps_retrieve
@@ -222,6 +368,29 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ChildApps'
+          description: ''
+  /api/v1/children/{child_id}/care/:
+    get:
+      operationId: v1_children_care_retrieve
+      description: The child's medicines with today's doses, visits and vaccines,
+        and the last two weeks.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - care
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Care'
           description: ''
   /api/v1/children/{child_id}/day/:
     get:
@@ -279,6 +448,356 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/ParentDevice'
+          description: ''
+  /api/v1/children/{child_id}/diary/:
+    get:
+      operationId: v1_children_diary_retrieve
+      description: 'The child''s school diary: subjects with averages, the week, homework
+        and the latest marks.'
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - diary
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Diary'
+          description: ''
+  /api/v1/children/{child_id}/diary/grades/:
+    post:
+      operationId: v1_children_diary_grades_create
+      description: Add a mark. Parents only.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - diary
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewGradeRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Diary'
+          description: ''
+  /api/v1/children/{child_id}/diary/grades/{grade_id}/:
+    delete:
+      operationId: v1_children_diary_grades_destroy
+      description: Remove a mark. Parents only.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: grade_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - diary
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/children/{child_id}/diary/homework/:
+    post:
+      operationId: v1_children_diary_homework_create
+      description: Add homework. Parents only.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - diary
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewHomeworkRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Diary'
+          description: ''
+  /api/v1/children/{child_id}/diary/homework/{homework_id}/:
+    patch:
+      operationId: v1_children_diary_homework_partial_update
+      description: Tick homework off, or change its text or day. Parents only.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: homework_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - diary
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedHomeworkChangeRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Diary'
+          description: ''
+    delete:
+      operationId: v1_children_diary_homework_destroy
+      description: Remove homework. Parents only.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: homework_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - diary
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/children/{child_id}/diary/subjects/:
+    post:
+      operationId: v1_children_diary_subjects_create
+      description: Add a subject. Parents only.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - diary
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewSubjectRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Diary'
+          description: ''
+  /api/v1/children/{child_id}/diary/subjects/{subject_id}/:
+    patch:
+      operationId: v1_children_diary_subjects_partial_update
+      description: Rename a subject. Parents only.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: subject_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - diary
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedNewSubjectRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Diary'
+          description: ''
+    delete:
+      operationId: v1_children_diary_subjects_destroy
+      description: Remove a subject with its lessons, homework and marks. Parents
+        only.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: subject_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - diary
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/children/{child_id}/diary/timetable/:
+    put:
+      operationId: v1_children_diary_timetable_update
+      description: The whole week's timetable at once. Parents only.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - diary
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TimetableRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Diary'
+          description: ''
+  /api/v1/children/{child_id}/doses/:
+    post:
+      operationId: v1_children_doses_create
+      description: An adult gave this dose (or saw it taken). Any adult of the family.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - care
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MarkDoseRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dose'
+          description: ''
+  /api/v1/children/{child_id}/games/:
+    get:
+      operationId: v1_children_games_retrieve
+      description: 'The child''s brain games: the parents'' settings, each game''s
+        level and the last week.'
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - games
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Games'
+          description: ''
+    patch:
+      operationId: v1_children_games_partial_update
+      description: Turn the games on or off, or change the most points a day they
+        give. Parents only.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - games
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedGameSettingsRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Games'
           description: ''
   /api/v1/children/{child_id}/health/day/:
     get:
@@ -418,12 +937,63 @@ paths:
               schema:
                 $ref: '#/components/schemas/Enrollment'
           description: ''
+  /api/v1/children/{child_id}/languages/:
+    get:
+      operationId: v1_children_languages_retrieve
+      description: 'The child''s language lessons: the parents'' settings, the lessons
+        done and the last week.'
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - languages
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Languages'
+          description: ''
+    patch:
+      operationId: v1_children_languages_partial_update
+      description: Turn the lessons on or off, pick the languages, change the most
+        points a day. Parents only.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - languages
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedLanguageSettingsRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Languages'
+          description: ''
   /api/v1/children/{child_id}/locate/:
     post:
       operationId: v1_children_locate_create
       description: |-
-        "Update now": the child's phones are asked to send a fresh location within seconds (by push),
-        or at their next check of the rules (about 2 minutes) when push does not reach them.
+        Jonli kuzatuv: the child's phones send their place from GPS about every 10 seconds for the
+        next 90 seconds (by push at once, or with the answers to their checks when push does not reach
+        them). The parents' app asks again every 35 seconds while the child's place is on its screen.
       parameters:
       - in: path
         name: child_id
@@ -493,6 +1063,91 @@ paths:
               schema:
                 $ref: '#/components/schemas/LocationDay'
           description: ''
+  /api/v1/children/{child_id}/medicines/:
+    post:
+      operationId: v1_children_medicines_create
+      description: A new medicine. start_date defaults to today. Parents only.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - care
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MedicineRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Medicine'
+          description: ''
+  /api/v1/children/{child_id}/medicines/{medicine_id}/:
+    patch:
+      operationId: v1_children_medicines_partial_update
+      description: 'Change a medicine, or stop it ("stopped": true). Parents only.'
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: medicine_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - care
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedMedicineRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Medicine'
+          description: ''
+    delete:
+      operationId: v1_children_medicines_destroy
+      description: Delete a medicine and its history (to keep the history, stop it
+        instead). Parents only.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: medicine_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - care
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/children/{child_id}/pairing-code/:
     post:
       operationId: v1_children_pairing_code_create
@@ -701,6 +1356,142 @@ paths:
               schema:
                 $ref: '#/components/schemas/ChildUsage'
           description: ''
+  /api/v1/children/{child_id}/words/:
+    get:
+      operationId: v1_children_words_retrieve
+      description: 'The child''s words: the parents'' settings, every list with the
+        child''s progress, the last week.'
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - words
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Words'
+          description: ''
+    patch:
+      operationId: v1_children_words_partial_update
+      description: Turn words on or off, change the new words and the most points
+        a day, pick Birga's lists. Parents only.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - words
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedWordSettingsRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Words'
+          description: ''
+  /api/v1/children/{child_id}/words/lists/:
+    post:
+      operationId: v1_children_words_lists_create
+      description: A list of the parents' own words for this child. Parents only.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - words
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewListRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Words'
+          description: ''
+  /api/v1/children/{child_id}/words/lists/{list_id}/:
+    patch:
+      operationId: v1_children_words_lists_partial_update
+      description: Change a list's title, language or words. The words sent replace
+        the old ones. Parents only.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: list_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - words
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedChangeListRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Words'
+          description: ''
+    delete:
+      operationId: v1_children_words_lists_destroy
+      description: Remove one of the parents' lists, with the child's progress in
+        it. Parents only.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: list_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - words
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/device/alerts/:
     post:
       operationId: v1_device_alerts_create
@@ -739,6 +1530,158 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/device/care/:
+    get:
+      operationId: v1_device_care_retrieve
+      description: Medicines, taken doses and visits for the phone's own reminders.
+        Fetch after a "care" push and on start.
+      tags:
+      - device
+      security:
+      - deviceToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceCare'
+          description: ''
+  /api/v1/device/diary/:
+    get:
+      operationId: v1_device_diary_retrieve
+      description: The child's diary on the phone.
+      tags:
+      - device
+      security:
+      - deviceToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Diary'
+          description: ''
+  /api/v1/device/diary/grades/:
+    post:
+      operationId: v1_device_diary_grades_create
+      description: A mark the child got at school. The parents are told. Sent again
+        later, it is saved once.
+      tags:
+      - device
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceGradeRequest'
+        required: true
+      security:
+      - deviceToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Grade'
+          description: ''
+  /api/v1/device/diary/homework/:
+    post:
+      operationId: v1_device_diary_homework_create
+      description: Homework the child wrote down. Sent again later if the phone was
+        offline; saved once.
+      tags:
+      - device
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceHomeworkRequest'
+        required: true
+      security:
+      - deviceToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Homework'
+          description: ''
+  /api/v1/device/diary/homework/done/:
+    post:
+      operationId: v1_device_diary_homework_done_create
+      description: The child ticked homework off, or took the tick back.
+      tags:
+      - device
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceDoneRequest'
+        required: true
+      security:
+      - deviceToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Homework'
+          description: ''
+  /api/v1/device/doses/:
+    post:
+      operationId: v1_device_doses_create
+      description: The child pressed "Ichdim" (I took it). Sent again later if the
+        phone was offline.
+      tags:
+      - device
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MarkDoseRequest'
+        required: true
+      security:
+      - deviceToken: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/device/games/:
+    get:
+      operationId: v1_device_games_retrieve
+      description: Whether the child may play, today's points from games and the level
+        in each game.
+      tags:
+      - device
+      security:
+      - deviceToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceGames'
+          description: ''
+  /api/v1/device/games/rounds/:
+    post:
+      operationId: v1_device_games_rounds_create
+      description: A finished round. Sent again later if the phone was offline; the
+        same id counts once.
+      tags:
+      - device
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewRoundRequest'
+        required: true
+      security:
+      - deviceToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoundResult'
+          description: ''
   /api/v1/device/health/:
     get:
       operationId: v1_device_health_retrieve
@@ -820,6 +1763,44 @@ paths:
               schema:
                 $ref: '#/components/schemas/HeartbeatResponse'
           description: ''
+  /api/v1/device/languages/:
+    get:
+      operationId: v1_device_languages_retrieve
+      description: Whether the child may learn, which languages, today's points and
+        the lessons done.
+      tags:
+      - device
+      security:
+      - deviceToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceLanguages'
+          description: ''
+  /api/v1/device/languages/results/:
+    post:
+      operationId: v1_device_languages_results_create
+      description: A finished lesson. Sent again later if the phone was offline; the
+        same id counts once.
+      tags:
+      - device
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewResultRequest'
+        required: true
+      security:
+      - deviceToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result'
+          description: ''
   /api/v1/device/locations/:
     post:
       operationId: v1_device_locations_create
@@ -876,6 +1857,24 @@ paths:
               schema:
                 $ref: '#/components/schemas/PhotoKey'
           description: ''
+  /api/v1/device/pickup/:
+    post:
+      operationId: v1_device_pickup_create
+      description: |-
+        "Meni olib keting": the child asks to be picked up. Every adult of the family gets a push
+        with the child's place; not an alarm like the SOS, but it comes through quiet hours too.
+      tags:
+      - device
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SosRequest'
+      security:
+      - deviceToken: []
+      responses:
+        '201':
+          description: No response body
   /api/v1/device/rewards/:
     get:
       operationId: v1_device_rewards_retrieve
@@ -1042,6 +2041,43 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/device/words/:
+    get:
+      operationId: v1_device_words_retrieve
+      description: Today's words and whether the child may learn them.
+      tags:
+      - device
+      security:
+      - deviceToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceWords'
+          description: ''
+  /api/v1/device/words/reviews/:
+    post:
+      operationId: v1_device_words_reviews_create
+      description: One answer. Sent again later if the phone was offline; the same
+        id counts once.
+      tags:
+      - device
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewReviewRequest'
+        required: true
+      security:
+      - deviceToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewResult'
+          description: ''
   /api/v1/device/workouts/:
     post:
       operationId: v1_device_workouts_create
@@ -1070,6 +2106,25 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/WorkoutResult'
+          description: ''
+  /api/v1/device/zones/:
+    get:
+      operationId: v1_device_zones_list
+      description: |-
+        The family's places, for the phone to have Android watch their edges: on coming in or
+        going out the phone sends its place at once (device/locations/), and the server says who came or left.
+      tags:
+      - device
+      security:
+      - deviceToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DeviceZone'
           description: ''
   /api/v1/devices/{device_id}/:
     delete:
@@ -1284,6 +2339,58 @@ paths:
               schema:
                 $ref: '#/components/schemas/Child'
           description: ''
+  /api/v1/families/{family_id}/games/:
+    get:
+      operationId: v1_families_games_retrieve
+      description: 'Kunning oʻyini for the adults: today''s family game, the family
+        board and the adult''s levels.'
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - games
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdultGames'
+          description: ''
+  /api/v1/families/{family_id}/games/rounds/:
+    post:
+      operationId: v1_families_games_rounds_create
+      description: A round a parent or grandparent played. It counts on the family
+        board only; the same id counts once.
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - games
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewRoundRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdultRoundResult'
+          description: ''
   /api/v1/families/{family_id}/health/:
     get:
       operationId: v1_families_health_retrieve
@@ -1358,6 +2465,110 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Invite'
+          description: ''
+  /api/v1/families/{family_id}/lessons/:
+    get:
+      operationId: v1_families_lessons_retrieve
+      description: Every parent lesson with this adult's progress; the locked ones
+        need Premium.
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - en
+          - ru
+          - uz
+        description: 'Default: uz.'
+      tags:
+      - parenting
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ParentLessons'
+          description: ''
+  /api/v1/families/{family_id}/lessons/{key}/:
+    get:
+      operationId: v1_families_lessons_retrieve_2
+      description: One lesson in full; plan_limit when it needs Premium.
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: key
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - en
+          - ru
+          - uz
+        description: 'Default: uz.'
+      tags:
+      - parenting
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ParentLesson'
+          description: ''
+  /api/v1/families/{family_id}/lessons/{key}/read/:
+    post:
+      operationId: v1_families_lessons_read_create
+      description: Mark the lesson read by this adult.
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: key
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - en
+          - ru
+          - uz
+        description: 'Default: uz.'
+      tags:
+      - parenting
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ParentLesson'
           description: ''
   /api/v1/families/{family_id}/members/{user_id}/:
     patch:
@@ -1609,6 +2820,115 @@ paths:
               schema:
                 $ref: '#/components/schemas/Week'
           description: ''
+  /api/v1/families/{family_id}/zones/:
+    get:
+      operationId: v1_families_zones_list
+      description: 'Xavfsiz zonalar: the family''s places, each with the children
+        who are there now.'
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - location
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Zone'
+          description: ''
+    post:
+      operationId: v1_families_zones_create
+      description: A new place. Parents only. The free plan keeps two (home and school);
+        more is 403 plan_limit.
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - location
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ZoneRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Zone'
+          description: ''
+  /api/v1/families/{family_id}/zones/{zone_id}/:
+    patch:
+      operationId: v1_families_zones_partial_update
+      description: Another name, centre or radius. Who is inside is worked out again
+        from the next locations.
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: zone_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - location
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedZoneRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Zone'
+          description: ''
+    delete:
+      operationId: v1_families_zones_destroy
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: zone_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - location
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/invites/{invite_id}/:
     delete:
       operationId: v1_invites_destroy
@@ -1648,6 +2968,35 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/InviteAcceptResponse'
+          description: ''
+  /api/v1/kinder/announcements/{announcement_id}/answer/:
+    post:
+      operationId: v1_kinder_announcements_answer_create
+      description: A parent saw the announcement ("seen") or answered its question
+        ("yes" / "no") for one child.
+      parameters:
+      - in: path
+        name: announcement_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - kinder
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnnouncementAnswerInputRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Announcement'
           description: ''
   /api/v1/kinder/enrollments/{enrollment_id}/:
     delete:
@@ -1957,6 +3306,8 @@ paths:
   /api/v1/kinder/groups/{group_id}/announcements/:
     get:
       operationId: v1_kinder_groups_announcements_list
+      description: The group's announcements, with who has seen each and how the families
+        answered.
       parameters:
       - in: path
         name: group_id
@@ -1980,7 +3331,7 @@ paths:
     post:
       operationId: v1_kinder_groups_announcements_create
       description: 'To every family of the group: a push and the parents'' Bog''cha
-        card.'
+        card. With ask, the parents answer yes or no.'
       parameters:
       - in: path
         name: group_id
@@ -2058,8 +3409,37 @@ paths:
   /api/v1/kinder/groups/{group_id}/code/:
     post:
       operationId: v1_kinder_groups_code_create
-      description: 'A new code: the old one stops working (someone who should not
-        have it got it).'
+      description: |-
+        A new code: the old one stops working (someone who should not have it got it).
+        With staff = true it is the teachers' code that changes, else the parents'.
+      parameters:
+      - in: path
+        name: group_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - kinder
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewCodeRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Group'
+          description: ''
+  /api/v1/kinder/groups/{group_id}/homework/:
+    get:
+      operationId: v1_kinder_groups_homework_list
+      description: The class homework the group's teachers gave, newest first, with
+        how many children have done it.
       parameters:
       - in: path
         name: group_id
@@ -2072,12 +3452,66 @@ paths:
       security:
       - jwtAuth: []
       responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GroupHomework'
+          description: ''
+    post:
+      operationId: v1_kinder_groups_homework_create
+      description: 'Homework for the whole class: it lands in every child''s Kundalik
+        and the families hear of it.'
+      parameters:
+      - in: path
+        name: group_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - kinder
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GroupHomeworkInputRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
         '201':
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Group'
+                $ref: '#/components/schemas/GroupHomework'
           description: ''
+  /api/v1/kinder/groups/{group_id}/homework/{homework_id}/:
+    delete:
+      operationId: v1_kinder_groups_homework_destroy
+      description: Takes the homework back, from every child's Kundalik too.
+      parameters:
+      - in: path
+        name: group_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: homework_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - kinder
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/kinder/groups/{group_id}/inbox/:
     get:
       operationId: v1_kinder_groups_inbox_list
@@ -2158,7 +3592,8 @@ paths:
   /api/v1/kinder/groups/join/:
     post:
       operationId: v1_kinder_groups_join_create
-      description: A second teacher (an assistant) joins a group with its code.
+      description: A second teacher (an assistant) joins a group with its teachers'
+        code (not the parents' one).
       tags:
       - kinder
       requestBody:
@@ -2798,8 +4233,63 @@ components:
       properties:
         access:
           type: string
+        refresh:
+          type: string
+          description: 'Only when the refresh token sent is in the second half of
+            its life: keep this one instead of it.'
       required:
       - access
+    AdultGames:
+      type: object
+      properties:
+        challenge:
+          $ref: '#/components/schemas/Challenge'
+        family:
+          type: array
+          items:
+            $ref: '#/components/schemas/FamilyPlace'
+          description: 'Oila reytingi: children and adults, best first.'
+        levels:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdultLevel'
+          description: The adult's level in each game of the family game.
+        points_today:
+          type: integer
+          description: The adult's board points today (at most 20).
+      required:
+      - challenge
+      - family
+      - levels
+      - points_today
+    AdultLevel:
+      type: object
+      properties:
+        game:
+          $ref: '#/components/schemas/GameEnum'
+        level:
+          type: integer
+      required:
+      - game
+      - level
+    AdultRoundResult:
+      type: object
+      properties:
+        points:
+          type: integer
+          description: Board points this round earned, the bonus included.
+        bonus:
+          type: integer
+        points_today:
+          type: integer
+        level:
+          type: integer
+          description: The adult's level in this game now.
+      required:
+      - bonus
+      - level
+      - points
+      - points_today
     Alert:
       type: object
       properties:
@@ -2854,6 +4344,63 @@ components:
       - alerts
       - next_before
       - unseen_count
+    AllowedItem:
+      type: object
+      description: |-
+        kind site: ref is the site (kitob.uz; its pages and subdomains open too). kind video,
+        playlist or channel: ref is YouTube's id (Premium).
+      properties:
+        kind:
+          $ref: '#/components/schemas/AllowedItemKindEnum'
+        ref:
+          type: string
+          description: 'site: kitob.uz; video: the 11-letter id; playlist: PL...;
+            channel: UC...'
+          maxLength: 120
+        title:
+          type: string
+          maxLength: 120
+        subject:
+          type: string
+          maxLength: 40
+      required:
+      - kind
+      - ref
+    AllowedItemKindEnum:
+      enum:
+      - site
+      - video
+      - playlist
+      - channel
+      type: string
+      description: |-
+        * `site` - Website
+        * `video` - YouTube video
+        * `playlist` - YouTube playlist
+        * `channel` - YouTube channel
+    AllowedItemRequest:
+      type: object
+      description: |-
+        kind site: ref is the site (kitob.uz; its pages and subdomains open too). kind video,
+        playlist or channel: ref is YouTube's id (Premium).
+      properties:
+        kind:
+          $ref: '#/components/schemas/AllowedItemKindEnum'
+        ref:
+          type: string
+          minLength: 1
+          description: 'site: kitob.uz; video: the 11-letter id; playlist: PL...;
+            channel: UC...'
+          maxLength: 120
+        title:
+          type: string
+          maxLength: 120
+        subject:
+          type: string
+          maxLength: 40
+      required:
+      - kind
+      - ref
     Announcement:
       type: object
       properties:
@@ -2867,11 +4414,48 @@ components:
         created_at:
           type: string
           format: date-time
+        ask:
+          type: boolean
+          description: The teacher asks the parents to answer yes or no.
+        seen:
+          type: boolean
+          description: 'For a family: they have seen it.'
+        answer:
+          type: string
+          description: 'For a family: yes, no or empty.'
+        counts:
+          allOf:
+          - $ref: '#/components/schemas/AnswerCounts'
+          nullable: true
+          description: 'For the teacher: how the class answered.'
+        waiting:
+          type: array
+          items:
+            type: string
+          nullable: true
+          description: 'For the teacher: the children whose family has not answered
+            (or not seen it, with no question).'
       required:
+      - answer
+      - ask
       - author
+      - counts
       - created_at
       - id
+      - seen
       - text
+      - waiting
+    AnnouncementAnswerInputRequest:
+      type: object
+      properties:
+        enrollment:
+          type: string
+          format: uuid
+        answer:
+          $ref: '#/components/schemas/AnswerEnum'
+      required:
+      - answer
+      - enrollment
     AnnouncementInputRequest:
       type: object
       properties:
@@ -2879,12 +4463,44 @@ components:
           type: string
           minLength: 1
           maxLength: 1000
+        ask:
+          type: boolean
+          default: false
       required:
       - text
+    AnswerCounts:
+      type: object
+      properties:
+        total:
+          type: integer
+          description: Children in the group now.
+        seen:
+          type: integer
+        'yes':
+          type: integer
+        'no':
+          type: integer
+      required:
+      - 'no'
+      - seen
+      - total
+      - 'yes'
+    AnswerEnum:
+      enum:
+      - seen
+      - 'yes'
+      - 'no'
+      type: string
+      description: |-
+        * `seen` - seen
+        * `yes` - yes
+        * `no` - no
     AppRule:
       type: object
-      description: 'mode: blocked = never allowed, always = allowed and not counted
-        against the limit.'
+      description: |-
+        mode: normal = counts toward the daily limit (kept only for its subject), blocked = never
+        allowed, always = allowed and not counted, limited = daily_minutes a day (Premium), also counted.
+        subject: the app opens during study time of that subject.
       properties:
         package_name:
           type: string
@@ -2894,13 +4510,25 @@ components:
           maxLength: 80
         mode:
           $ref: '#/components/schemas/ModeEnum'
+        daily_minutes:
+          type: integer
+          maximum: 1440
+          minimum: 1
+          nullable: true
+          description: 'Limited apps: minutes a day.'
+        subject:
+          type: string
+          description: Opens during study time of this subject.
+          maxLength: 40
       required:
       - mode
       - package_name
     AppRuleRequest:
       type: object
-      description: 'mode: blocked = never allowed, always = allowed and not counted
-        against the limit.'
+      description: |-
+        mode: normal = counts toward the daily limit (kept only for its subject), blocked = never
+        allowed, always = allowed and not counted, limited = daily_minutes a day (Premium), also counted.
+        subject: the app opens during study time of that subject.
       properties:
         package_name:
           type: string
@@ -2911,6 +4539,16 @@ components:
           maxLength: 80
         mode:
           $ref: '#/components/schemas/ModeEnum'
+        daily_minutes:
+          type: integer
+          maximum: 1440
+          minimum: 1
+          nullable: true
+          description: 'Limited apps: minutes a day.'
+        subject:
+          type: string
+          description: Opens during study time of this subject.
+          maxLength: 40
       required:
       - mode
       - package_name
@@ -2927,6 +4565,69 @@ components:
       - label
       - package_name
       - seconds
+    Appointment:
+      type: object
+      description: A doctor's visit or a vaccine. `done` true marks it done (false
+        undoes it).
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/Kind62eEnum'
+        title:
+          type: string
+          description: Pediatr, Qizamiqqa qarshi emlash...
+          maxLength: 100
+        place:
+          type: string
+          maxLength: 120
+        at:
+          type: string
+          format: date-time
+        note:
+          type: string
+          maxLength: 300
+        done_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          description: 'It happened: a vaccine is now on the record.'
+      required:
+      - at
+      - done_at
+      - id
+      - title
+    AppointmentRequest:
+      type: object
+      description: A doctor's visit or a vaccine. `done` true marks it done (false
+        undoes it).
+      properties:
+        kind:
+          $ref: '#/components/schemas/Kind62eEnum'
+        title:
+          type: string
+          minLength: 1
+          description: Pediatr, Qizamiqqa qarshi emlash...
+          maxLength: 100
+        place:
+          type: string
+          maxLength: 120
+        at:
+          type: string
+          format: date-time
+        note:
+          type: string
+          maxLength: 300
+        done:
+          type: boolean
+          writeOnly: true
+          description: true = it happened, false = not yet.
+      required:
+      - at
+      - title
     Attendance:
       type: object
       properties:
@@ -2983,6 +4684,51 @@ components:
     BlankEnum:
       enum:
       - ''
+    ByEnum:
+      enum:
+      - child
+      - parent
+      type: string
+      description: "* `` - \n* `child` - child\n* `parent` - parent"
+    Care:
+      type: object
+      properties:
+        today:
+          type: string
+          format: date
+          description: Today in the family's time zone.
+        doses:
+          type: array
+          items:
+            $ref: '#/components/schemas/Dose'
+          description: Today's doses in time order.
+        medicines:
+          type: array
+          items:
+            $ref: '#/components/schemas/Medicine'
+          description: Every medicine, the stopped and finished ones last.
+        appointments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Appointment'
+          description: Visits and vaccines not done yet, the soonest first.
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/Dose'
+          description: Doses of the last 14 days before today, newest first.
+        done:
+          type: array
+          items:
+            $ref: '#/components/schemas/Appointment'
+          description: Visits and vaccines already done, newest first (up to 50).
+      required:
+      - appointments
+      - done
+      - doses
+      - history
+      - medicines
+      - today
     CategoryEnum:
       enum:
       - home
@@ -2997,6 +4743,47 @@ components:
         * `sport` - Sport
         * `hygiene` - Hygiene
         * `family` - Family time
+    Challenge:
+      type: object
+      properties:
+        game:
+          allOf:
+          - $ref: '#/components/schemas/GameEnum'
+          description: |-
+            Kunning oʻyini: the same game for the whole family today.
+
+            * `count` - Tez hisob
+            * `next` - Davomini top
+            * `odd` - Ortiqchasini top
+            * `memory` - Yodda tut
+            * `colors` - Rang va soʻz
+            * `compare` - Qaysi biri katta
+            * `hands` - Qoʻl bilan javob
+            * `simon` - Aytganimni qil
+            * `voice` - Ogʻzaki hisob
+            * `clock` - Soatni oʻqi
+            * `money` - Pul sanash
+            * `arrows` - Strelkalar
+            * `sudoku` - Kichik sudoku
+            * `binary` - Ikki rang
+            * `path` - Raqamli yoʻl
+            * `pairs` - Juftini top
+            * `runner` - Yoʻlak poygasi
+            * `freeze` - Toʻxta-yur
+        date:
+          type: string
+          format: date
+        bonus:
+          type: integer
+          description: Extra points for the first good round of it today.
+        done:
+          type: boolean
+          description: This child already had a good round of it today.
+      required:
+      - bonus
+      - date
+      - done
+      - game
     Child:
       type: object
       properties:
@@ -3072,10 +4859,21 @@ components:
           oneOf:
           - $ref: '#/components/schemas/ModeEnum'
           - $ref: '#/components/schemas/NullEnum'
+        daily_minutes:
+          type: integer
+          nullable: true
+        subject:
+          type: string
+        seconds_today:
+          type: integer
+          description: Time in the app today, on all the child's phones.
       required:
+      - daily_minutes
       - label
       - mode
       - package_name
+      - seconds_today
+      - subject
     ChildApps:
       type: object
       properties:
@@ -3319,56 +5117,23 @@ components:
         date:
           type: string
           format: date
-        steps:
+        rounds:
           type: integer
-        walk_m:
+        correct:
           type: integer
-          description: 'Walked: the steps less the runs'' steps, times the stride
-            (from the height); or the GPS walks if more.'
-        walk_gps_m:
+        total:
           type: integer
-          description: The day's walks with GPS (Yurish), on the map.
-        run_m:
+        points:
           type: integer
-        kcal:
+        minutes:
           type: integer
-          description: Walking, runs and exercises, estimated from the weight.
-        runs:
-          type: integer
-        walks:
-          type: integer
-        exercises:
-          type: integer
-        weight_kg:
-          type: integer
-          description: 'The weight the estimates used: typed in, else the usual for
-            the age.'
-        height_cm:
-          type: integer
-        body_known:
-          type: boolean
-          description: 'False: weight or height not typed in yet; the app asks for
-            them.'
-        workouts:
-          type: array
-          items:
-            $ref: '#/components/schemas/WorkoutRoute'
-          description: Walks and runs (with their route) and exercises, in the order
-            done.
       required:
-      - body_known
+      - correct
       - date
-      - exercises
-      - height_cm
-      - kcal
-      - run_m
-      - runs
-      - steps
-      - walk_gps_m
-      - walk_m
-      - walks
-      - weight_kg
-      - workouts
+      - minutes
+      - points
+      - rounds
+      - total
     DayList:
       type: object
       properties:
@@ -3543,6 +5308,60 @@ components:
           maxLength: 200
       required:
       - kind
+    DeviceAppointment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/Kind62eEnum'
+        title:
+          type: string
+          description: Pediatr, Qizamiqqa qarshi emlash...
+          maxLength: 100
+        place:
+          type: string
+          maxLength: 120
+        at:
+          type: string
+          format: date-time
+      required:
+      - at
+      - id
+      - title
+    DeviceCare:
+      type: object
+      description: What the child's phone needs to remind the child, even with no
+        internet.
+      properties:
+        server_time:
+          type: string
+          format: date-time
+        today:
+          type: string
+          format: date
+        medicines:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeviceMedicine'
+        taken:
+          type: array
+          items:
+            $ref: '#/components/schemas/Taken'
+          description: Doses already taken today and yesterday.
+        appointments:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeviceAppointment'
+          description: Visits and vaccines of the next 60 days.
+      required:
+      - appointments
+      - medicines
+      - server_time
+      - taken
+      - today
     DeviceChild:
       type: object
       properties:
@@ -3560,6 +5379,17 @@ components:
       required:
       - id
       - name
+    DeviceDoneRequest:
+      type: object
+      properties:
+        homework:
+          type: string
+          format: uuid
+        done:
+          type: boolean
+      required:
+      - done
+      - homework
     DeviceFamily:
       type: object
       properties:
@@ -3576,6 +5406,65 @@ components:
       required:
       - id
       - name
+    DeviceGames:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+          description: false = the parents turned the games off.
+        daily_points:
+          type: integer
+          description: Most points a day from games.
+        points_today:
+          type: integer
+        age:
+          type: integer
+          nullable: true
+        progress:
+          type: array
+          items:
+            $ref: '#/components/schemas/Progress'
+        challenge:
+          $ref: '#/components/schemas/Challenge'
+        family:
+          type: array
+          items:
+            $ref: '#/components/schemas/FamilyPlace'
+          description: 'Oila reytingi: the family''s children, best first.'
+      required:
+      - age
+      - challenge
+      - daily_points
+      - enabled
+      - family
+      - points_today
+      - progress
+    DeviceGradeRequest:
+      type: object
+      properties:
+        subject:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+        value:
+          type: integer
+          maximum: 5
+          minimum: 1
+        note:
+          type: string
+          default: ''
+          maxLength: 200
+        id:
+          type: string
+          format: uuid
+          description: Made by the phone; sent again, it is saved once.
+      required:
+      - date
+      - id
+      - subject
+      - value
     DeviceHealth:
       type: object
       properties:
@@ -3596,6 +5485,54 @@ components:
       - date
       - me
       - people
+    DeviceHomeworkRequest:
+      type: object
+      properties:
+        subject:
+          type: string
+          format: uuid
+        due_date:
+          type: string
+          format: date
+        text:
+          type: string
+          minLength: 1
+          maxLength: 500
+        id:
+          type: string
+          format: uuid
+          description: Made by the phone; sent again, it is saved once.
+      required:
+      - due_date
+      - id
+      - subject
+      - text
+    DeviceLanguages:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+          description: false = the parents turned the lessons off.
+        daily_points:
+          type: integer
+          description: Most points a day from lessons.
+        languages:
+          type: array
+          items:
+            $ref: '#/components/schemas/LanguagesEnum'
+        points_today:
+          type: integer
+        lessons:
+          type: array
+          items:
+            $ref: '#/components/schemas/Lesson'
+          description: The lessons the child has done.
+      required:
+      - daily_points
+      - enabled
+      - languages
+      - lessons
+      - points_today
     DeviceMe:
       type: object
       description: What the child app knows about itself. Child and family stay hidden
@@ -3624,6 +5561,38 @@ components:
       - family
       - server_time
       - status
+    DeviceMedicine:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 80
+        dose:
+          type: string
+          description: 'How much at a time: 1 tabletka, 5 ml.'
+          maxLength: 60
+        times:
+          description: 'Times of the day, family time: ["08:00", "20:00"].'
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+          nullable: true
+          description: The last day. Empty = until stopped.
+        note:
+          type: string
+          description: After a meal, with water...
+          maxLength: 200
+      required:
+      - id
+      - name
+      - start_date
     DeviceRules:
       type: object
       description: |-
@@ -3660,11 +5629,47 @@ components:
           type: array
           items:
             type: string
+        app_limits:
+          type: object
+          additionalProperties:
+            type: integer
+          description: 'Minutes a day per app: {"com.roblox.client": 30}. Empty without
+            Premium.'
+        web_filter:
+          type: boolean
+          description: Close the browsers; open only allowed_sites inside Birga.
+        youtube_filter:
+          type: boolean
+          description: Close the YouTube app; play only allowed_videos inside Birga.
+        allowed_sites:
+          type: array
+          items:
+            $ref: '#/components/schemas/AllowedItem'
+        allowed_videos:
+          type: array
+          items:
+            $ref: '#/components/schemas/AllowedItem'
+          description: Videos, playlists and channels. Empty without Premium.
+        study_until:
+          type: string
+          format: date-time
+          nullable: true
+          description: Until then only study_apps, and the sites and videos of study_subject,
+            open.
+        study_subject:
+          type: string
+        study_apps:
+          type: array
+          items:
+            type: string
         server_time:
           type: string
           format: date-time
       required:
+      - allowed_sites
+      - allowed_videos
       - always_allowed_apps
+      - app_limits
       - blocked_apps
       - bonus_minutes_today
       - daily_limit_minutes
@@ -3672,8 +5677,13 @@ components:
       - limit_today_minutes
       - locked_until
       - server_time
+      - study_apps
+      - study_subject
+      - study_until
       - timezone
       - version
+      - web_filter
+      - youtube_filter
     DeviceStatusEnum:
       enum:
       - pending
@@ -3684,6 +5694,41 @@ components:
         * `pending` - Waiting for a parent
         * `active` - Connected
         * `revoked` - Disconnected
+    DeviceWords:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+          description: false = the parents turned words off.
+        daily_points:
+          type: integer
+        new_per_day:
+          type: integer
+        points_today:
+          type: integer
+        learned:
+          type: integer
+        learning:
+          type: integer
+        words:
+          type: array
+          items:
+            $ref: '#/components/schemas/Word'
+          description: 'Today''s words: the ones due, then the new ones.'
+        extra:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExtraWord'
+          description: Other words of the same lists, for the wrong choices.
+      required:
+      - daily_points
+      - enabled
+      - extra
+      - learned
+      - learning
+      - new_per_day
+      - points_today
+      - words
     DeviceWorkoutUploadRequest:
       type: object
       properties:
@@ -3744,6 +5789,60 @@ components:
       - date
       - kind
       - started_at
+    DeviceZone:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+        radius_m:
+          type: integer
+        exit_m:
+          type: integer
+          description: The phone wakes when it goes farther than this from the centre.
+      required:
+      - exit_m
+      - id
+      - latitude
+      - longitude
+      - radius_m
+    Diary:
+      type: object
+      properties:
+        today:
+          type: string
+          format: date
+          description: The family's today.
+        subjects:
+          type: array
+          items:
+            $ref: '#/components/schemas/Subject'
+        timetable:
+          type: array
+          items:
+            $ref: '#/components/schemas/TimetableLesson'
+        homework:
+          type: array
+          items:
+            $ref: '#/components/schemas/Homework'
+          description: Due from a week ago on, the soonest first.
+        grades:
+          type: array
+          items:
+            $ref: '#/components/schemas/Grade'
+          description: The last 30 days, the newest first.
+      required:
+      - grades
+      - homework
+      - subjects
+      - timetable
+      - today
     DoneRequest:
       type: object
       properties:
@@ -3753,6 +5852,50 @@ components:
           description: The day it was done (this week), in the family's time zone.
       required:
       - for_date
+    Dose:
+      type: object
+      properties:
+        medicine:
+          type: string
+          format: uuid
+        name:
+          type: string
+        dose:
+          type: string
+        date:
+          type: string
+          format: date
+        time:
+          type: string
+        state:
+          allOf:
+          - $ref: '#/components/schemas/StateEnum'
+          description: |-
+            taken; waiting = its time has not come; late = today, its time passed; missed = an earlier day, not taken.
+
+            * `taken` - taken
+            * `waiting` - waiting
+            * `late` - late
+            * `missed` - missed
+        taken_at:
+          type: string
+          format: date-time
+          nullable: true
+        by:
+          description: "Who marked it: the child on the phone or an adult.\n\n* ``
+            - \n* `child` - child\n* `parent` - parent"
+          oneOf:
+          - $ref: '#/components/schemas/ByEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+      required:
+      - by
+      - date
+      - dose
+      - medicine
+      - name
+      - state
+      - taken_at
+      - time
     Enrollment:
       type: object
       description: A child's group (or teacher by SMS), as the family sees it.
@@ -3850,6 +5993,28 @@ components:
         * `wall_sit` - Wall sit (seconds)
         * `jump_rope` - Rope jumps
         * `one_leg` - Standing on one leg (seconds)
+    ExtraWord:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        text:
+          type: string
+        meaning:
+          type: string
+        meanings:
+          type: object
+          additionalProperties:
+            type: string
+        lang:
+          type: string
+      required:
+      - id
+      - lang
+      - meaning
+      - meanings
+      - text
     Family:
       type: object
       properties:
@@ -3903,6 +6068,60 @@ components:
       required:
       - date
       - people
+    FamilyPlace:
+      type: object
+      properties:
+        child_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: Empty for an adult.
+        user_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: The adult, for a parent or grandparent who played.
+        adult:
+          type: boolean
+        name:
+          type: string
+        avatar:
+          type: string
+        me:
+          type: boolean
+          description: The child (or adult) this answer is for.
+        rank:
+          type: integer
+          description: 1 is first; equal results share a place.
+        week_points:
+          type: integer
+          description: Points from games since Monday.
+        week_rounds:
+          type: integer
+          description: Good rounds since Monday.
+        streak:
+          type: integer
+          description: Days in a row with a good round.
+        challenge_percent:
+          type: integer
+          nullable: true
+          description: Best share right in today's family game.
+        challenge_seconds:
+          type: integer
+          nullable: true
+      required:
+      - adult
+      - avatar
+      - challenge_percent
+      - challenge_seconds
+      - child_id
+      - me
+      - name
+      - rank
+      - streak
+      - user_id
+      - week_points
+      - week_rounds
     FamilyPlan:
       type: object
       description: The plan the family has now. The app shows or hides features by
@@ -3961,6 +6180,122 @@ components:
       - geofences
       - per_app_limits
       - youtube_whitelist
+    GameEnum:
+      enum:
+      - count
+      - next
+      - odd
+      - memory
+      - colors
+      - compare
+      - hands
+      - simon
+      - voice
+      - clock
+      - money
+      - arrows
+      - sudoku
+      - binary
+      - path
+      - pairs
+      - runner
+      - freeze
+      type: string
+      description: |-
+        * `count` - Tez hisob
+        * `next` - Davomini top
+        * `odd` - Ortiqchasini top
+        * `memory` - Yodda tut
+        * `colors` - Rang va soʻz
+        * `compare` - Qaysi biri katta
+        * `hands` - Qoʻl bilan javob
+        * `simon` - Aytganimni qil
+        * `voice` - Ogʻzaki hisob
+        * `clock` - Soatni oʻqi
+        * `money` - Pul sanash
+        * `arrows` - Strelkalar
+        * `sudoku` - Kichik sudoku
+        * `binary` - Ikki rang
+        * `path` - Raqamli yoʻl
+        * `pairs` - Juftini top
+        * `runner` - Yoʻlak poygasi
+        * `freeze` - Toʻxta-yur
+    Games:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+          description: false = the parents turned the games off.
+        daily_points:
+          type: integer
+          description: Most points a day from games.
+        points_today:
+          type: integer
+        age:
+          type: integer
+          nullable: true
+        progress:
+          type: array
+          items:
+            $ref: '#/components/schemas/Progress'
+        challenge:
+          $ref: '#/components/schemas/Challenge'
+        family:
+          type: array
+          items:
+            $ref: '#/components/schemas/FamilyPlace'
+          description: 'Oila reytingi: the family''s children, best first.'
+        days:
+          type: array
+          items:
+            $ref: '#/components/schemas/Day'
+          description: The last 7 days, today first.
+        recent:
+          type: array
+          items:
+            $ref: '#/components/schemas/Round'
+          description: The last 20 rounds.
+      required:
+      - age
+      - challenge
+      - daily_points
+      - days
+      - enabled
+      - family
+      - points_today
+      - progress
+      - recent
+    Grade:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        subject:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+        value:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          description: 1 to 5.
+        note:
+          type: string
+          description: 'What it was for: a test, homework...'
+          maxLength: 200
+        by_child:
+          type: boolean
+          description: The child added it.
+      required:
+      - date
+      - id
+      - subject
+      - value
     Group:
       type: object
       properties:
@@ -3976,6 +6311,9 @@ components:
         code:
           type: string
           description: 'Teachers only: parents join with it.'
+        staff_code:
+          type: string
+          description: 'Teachers only: a second teacher joins with it.'
         children:
           type: integer
         pending:
@@ -3992,6 +6330,7 @@ components:
       - name
       - pending
       - place
+      - staff_code
       - teachers
     GroupChild:
       type: object
@@ -4030,6 +6369,57 @@ components:
       - parents
       - standing
       - status
+    GroupHomework:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        subject:
+          type: string
+        text:
+          type: string
+        due_date:
+          type: string
+          format: date
+        author:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        total:
+          type: integer
+          description: Children who got it.
+        done:
+          type: integer
+          description: Of them, how many marked it done.
+      required:
+      - author
+      - created_at
+      - done
+      - due_date
+      - id
+      - subject
+      - text
+      - total
+    GroupHomeworkInputRequest:
+      type: object
+      properties:
+        subject:
+          type: string
+          minLength: 1
+          maxLength: 60
+        text:
+          type: string
+          minLength: 1
+          maxLength: 500
+        due_date:
+          type: string
+          format: date
+      required:
+      - due_date
+      - subject
+      - text
     GroupInputKindEnum:
       enum:
       - kindergarten
@@ -4055,6 +6445,25 @@ components:
           default: kindergarten
       required:
       - name
+    HardWord:
+      type: object
+      properties:
+        text:
+          type: string
+        meaning:
+          type: string
+        wrong:
+          type: integer
+        right:
+          type: integer
+        box:
+          type: integer
+      required:
+      - box
+      - meaning
+      - right
+      - text
+      - wrong
     HeartbeatRequest:
       type: object
       properties:
@@ -4086,6 +6495,42 @@ components:
           format: date-time
       required:
       - server_time
+    Homework:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        subject:
+          type: string
+          format: uuid
+        due_date:
+          type: string
+          format: date
+          description: The day it is due at school.
+        text:
+          type: string
+          maxLength: 500
+        done:
+          type: boolean
+        done_at:
+          type: string
+          format: date-time
+          nullable: true
+        by_child:
+          type: boolean
+          description: The child wrote it down.
+        from_class:
+          type: string
+          readOnly: true
+          description: The group's name when the teacher gave it to the class.
+      required:
+      - due_date
+      - from_class
+      - id
+      - subject
+      - text
     InboxItem:
       type: object
       properties:
@@ -4172,6 +6617,22 @@ components:
           allOf:
           - $ref: '#/components/schemas/RoleEnum'
           default: parent
+    Kind62eEnum:
+      enum:
+      - doctor
+      - vaccine
+      type: string
+      description: |-
+        * `doctor` - Doctor's visit
+        * `vaccine` - Vaccine
+    LangEnum:
+      enum:
+      - en
+      - ru
+      type: string
+      description: |-
+        * `en` - Ingliz tili
+        * `ru` - Rus tili
     LanguageEnum:
       enum:
       - uz
@@ -4182,6 +6643,46 @@ components:
         * `uz` - O'zbekcha
         * `ru` - Русский
         * `en` - English
+    Languages:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+          description: false = the parents turned the lessons off.
+        daily_points:
+          type: integer
+          description: Most points a day from lessons.
+        languages:
+          type: array
+          items:
+            $ref: '#/components/schemas/LanguagesEnum'
+        points_today:
+          type: integer
+        lessons:
+          type: array
+          items:
+            $ref: '#/components/schemas/Lesson'
+          description: The lessons the child has done.
+        days:
+          type: array
+          items:
+            $ref: '#/components/schemas/Day'
+          description: The last 7 days, today first.
+      required:
+      - daily_points
+      - days
+      - enabled
+      - languages
+      - lessons
+      - points_today
+    LanguagesEnum:
+      enum:
+      - en
+      - ru
+      type: string
+      description: |-
+        * `en` - Ingliz tili
+        * `ru` - Rus tili
     LastLocation:
       type: object
       properties:
@@ -4192,6 +6693,36 @@ components:
           description: null = the phone has not sent a location yet.
       required:
       - location
+    Lesson:
+      type: object
+      properties:
+        lang:
+          $ref: '#/components/schemas/LangEnum'
+        lesson:
+          type: string
+          description: The lesson's key in the app.
+        tries:
+          type: integer
+        best:
+          type: integer
+          description: The most right answers in one try.
+        total:
+          type: integer
+          description: Questions in the lesson.
+        passed:
+          type: boolean
+          description: Passed at least once (8 of 10 or more right).
+        last_at:
+          type: string
+          format: date-time
+      required:
+      - best
+      - lang
+      - last_at
+      - lesson
+      - passed
+      - total
+      - tries
     Limits:
       type: object
       description: Numbers the family may use. null = no limit.
@@ -4212,6 +6743,77 @@ components:
       - children
       - devices_per_child
       - location_history_days
+    List:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        lang:
+          type: string
+        own:
+          type: boolean
+          description: true = the parents made it.
+        'on':
+          type: boolean
+          description: Whether the child learns it.
+        min_age:
+          type: integer
+          nullable: true
+        max_age:
+          type: integer
+          nullable: true
+        words_count:
+          type: integer
+        learned:
+          type: integer
+        started:
+          type: integer
+          description: Words of this list the child has met.
+      required:
+      - id
+      - lang
+      - learned
+      - max_age
+      - min_age
+      - 'on'
+      - own
+      - started
+      - title
+      - words_count
+    ListWord:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        text:
+          type: string
+          maxLength: 80
+        meaning:
+          type: string
+          maxLength: 160
+      required:
+      - id
+      - meaning
+      - text
+    ListWordRequest:
+      type: object
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 80
+        meaning:
+          type: string
+          minLength: 1
+          maxLength: 160
+      required:
+      - meaning
+      - text
     LocateResponse:
       type: object
       properties:
@@ -4305,6 +6907,108 @@ components:
             $ref: '#/components/schemas/LocationInRequest'
       required:
       - points
+    MarkDoseRequest:
+      type: object
+      properties:
+        medicine:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+        time:
+          type: string
+          minLength: 1
+          maxLength: 5
+        taken_at:
+          type: string
+          format: date-time
+          description: 'When it was taken (the phone may send it later). Default:
+            now.'
+      required:
+      - date
+      - medicine
+      - time
+    Medicine:
+      type: object
+      description: |-
+        A medicine the child takes at the same times every day, from start_date to end_date (null =
+        with no end). `stopped` true takes it off the schedule; its history stays.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 80
+        dose:
+          type: string
+          description: 'How much at a time: 1 tabletka, 5 ml.'
+          maxLength: 60
+        times:
+          description: Times of the day, "HH:MM" in the family's time zone, 1 to 8.
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+          nullable: true
+          description: The last day. Empty = until stopped.
+        note:
+          type: string
+          description: After a meal, with water...
+          maxLength: 200
+        stopped_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          description: 'Stopped by a parent: no more reminders.'
+        active:
+          type: boolean
+          readOnly: true
+          description: Not stopped and not past its last day.
+      required:
+      - active
+      - id
+      - name
+      - stopped_at
+    MedicineRequest:
+      type: object
+      description: |-
+        A medicine the child takes at the same times every day, from start_date to end_date (null =
+        with no end). `stopped` true takes it off the schedule; its history stays.
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        dose:
+          type: string
+          description: 'How much at a time: 1 tabletka, 5 ml.'
+          maxLength: 60
+        times:
+          description: Times of the day, "HH:MM" in the family's time zone, 1 to 8.
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+          nullable: true
+          description: The last day. Empty = until stopped.
+        note:
+          type: string
+          description: After a meal, with water...
+          maxLength: 200
+        stopped:
+          type: boolean
+          writeOnly: true
+          description: true = no more doses (kept in the history).
+      required:
+      - name
     Member:
       type: object
       properties:
@@ -4389,12 +7093,188 @@ components:
         * `manual` - Typed in
     ModeEnum:
       enum:
+      - normal
       - blocked
       - always
+      - limited
       type: string
       description: |-
+        * `normal` - Counts toward the daily limit
         * `blocked` - Never allowed
         * `always` - Always allowed, not counted
+        * `limited` - Its own daily limit, also counted
+    NewCodeRequest:
+      type: object
+      properties:
+        staff:
+          type: boolean
+          default: false
+          description: 'true: a new teachers'' code instead of a new parents'' code.'
+    NewGradeRequest:
+      type: object
+      properties:
+        subject:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+        value:
+          type: integer
+          maximum: 5
+          minimum: 1
+        note:
+          type: string
+          default: ''
+          maxLength: 200
+      required:
+      - date
+      - subject
+      - value
+    NewHomeworkRequest:
+      type: object
+      properties:
+        subject:
+          type: string
+          format: uuid
+        due_date:
+          type: string
+          format: date
+        text:
+          type: string
+          minLength: 1
+          maxLength: 500
+      required:
+      - due_date
+      - subject
+      - text
+    NewListRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 80
+        lang:
+          type: string
+          minLength: 1
+          description: 'The language of the words: en, ru, de...'
+          maxLength: 8
+          pattern: ^[a-z]{2,3}$
+        words:
+          type: array
+          items:
+            $ref: '#/components/schemas/ListWordRequest'
+      required:
+      - lang
+      - title
+      - words
+    NewResultRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Made by the phone; the same lesson sent again counts once.
+        lang:
+          $ref: '#/components/schemas/LangEnum'
+        lesson:
+          type: string
+          minLength: 1
+          maxLength: 40
+          pattern: ^[a-z]{2}-[a-z0-9-]{1,37}$
+        correct:
+          type: integer
+          minimum: 0
+        total:
+          type: integer
+          maximum: 30
+          minimum: 1
+        seconds:
+          type: integer
+          maximum: 7200
+          minimum: 0
+        done_at:
+          type: string
+          format: date-time
+          description: When the lesson ended.
+      required:
+      - correct
+      - done_at
+      - id
+      - lang
+      - lesson
+      - seconds
+      - total
+    NewReviewRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Made by the phone; the same answer sent again counts once.
+        word:
+          type: string
+          format: uuid
+        right:
+          type: boolean
+        way:
+          $ref: '#/components/schemas/WayEnum'
+        at:
+          type: string
+          format: date-time
+          description: When the child answered.
+      required:
+      - at
+      - id
+      - right
+      - way
+      - word
+    NewRoundRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Made by the phone; the same round sent again counts once.
+        game:
+          $ref: '#/components/schemas/GameEnum'
+        level:
+          type: integer
+          maximum: 10
+          minimum: 1
+        correct:
+          type: integer
+          minimum: 0
+        total:
+          type: integer
+          maximum: 20
+          minimum: 1
+        seconds:
+          type: integer
+          maximum: 3600
+          minimum: 0
+        played_at:
+          type: string
+          format: date-time
+          description: When the round ended.
+      required:
+      - correct
+      - game
+      - id
+      - level
+      - played_at
+      - seconds
+      - total
+    NewSubjectRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+      required:
+      - name
     Note:
       type: object
       properties:
@@ -4560,6 +7440,9 @@ components:
         kinder:
           type: boolean
           description: 'Bog''cha va maktab: answers, arrived, picked up.'
+        health:
+          type: boolean
+          description: Medicine not taken, a doctor's visit or vaccine soon.
         quiet_hours:
           type: boolean
           description: '22:00 to 07:00 (family time): only SOS.'
@@ -4589,6 +7472,9 @@ components:
         kinder:
           type: boolean
           description: 'Bog''cha va maktab: answers, arrived, picked up.'
+        health:
+          type: boolean
+          description: Medicine not taken, a doctor's visit or vaccine soon.
         quiet_hours:
           type: boolean
           description: '22:00 to 07:00 (family time): only SOS.'
@@ -4625,6 +7511,51 @@ components:
       - has_tasks
       - pending_reviews
       - unseen_alerts
+    OwnList:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        lang:
+          type: string
+        own:
+          type: boolean
+          description: true = the parents made it.
+        'on':
+          type: boolean
+          description: Whether the child learns it.
+        min_age:
+          type: integer
+          nullable: true
+        max_age:
+          type: integer
+          nullable: true
+        words_count:
+          type: integer
+        learned:
+          type: integer
+        started:
+          type: integer
+          description: Words of this list the child has met.
+        words:
+          type: array
+          items:
+            $ref: '#/components/schemas/ListWord'
+      required:
+      - id
+      - lang
+      - learned
+      - max_age
+      - min_age
+      - 'on'
+      - own
+      - started
+      - title
+      - words
+      - words_count
     PairRequestRequest:
       type: object
       properties:
@@ -4744,6 +7675,142 @@ components:
       required:
       - created_at
       - id
+    ParentLesson:
+      type: object
+      properties:
+        key:
+          type: string
+        title:
+          type: string
+        intro:
+          type: string
+        minutes:
+          type: integer
+          description: About how long it takes to read.
+        ages:
+          type: string
+          description: Child ages the lesson is for, like 6-14.
+        free:
+          type: boolean
+          description: Open on every plan.
+        locked:
+          type: boolean
+          description: Needs Premium to open.
+        read:
+          type: boolean
+          description: This adult has marked it read.
+        points:
+          type: array
+          items:
+            type: string
+        try_today:
+          type: string
+          description: One small thing to try today.
+      required:
+      - ages
+      - free
+      - intro
+      - key
+      - locked
+      - minutes
+      - points
+      - read
+      - title
+      - try_today
+    ParentLessonSummary:
+      type: object
+      properties:
+        key:
+          type: string
+        title:
+          type: string
+        intro:
+          type: string
+        minutes:
+          type: integer
+          description: About how long it takes to read.
+        ages:
+          type: string
+          description: Child ages the lesson is for, like 6-14.
+        free:
+          type: boolean
+          description: Open on every plan.
+        locked:
+          type: boolean
+          description: Needs Premium to open.
+        read:
+          type: boolean
+          description: This adult has marked it read.
+      required:
+      - ages
+      - free
+      - intro
+      - key
+      - locked
+      - minutes
+      - read
+      - title
+    ParentLessons:
+      type: object
+      properties:
+        lessons:
+          type: array
+          items:
+            $ref: '#/components/schemas/ParentLessonSummary'
+        read:
+          type: integer
+          description: Lessons this adult has read.
+        total:
+          type: integer
+        all_open:
+          type: boolean
+          description: The family's plan opens every lesson.
+      required:
+      - all_open
+      - lessons
+      - read
+      - total
+    PatchedAppointmentRequest:
+      type: object
+      description: A doctor's visit or a vaccine. `done` true marks it done (false
+        undoes it).
+      properties:
+        kind:
+          $ref: '#/components/schemas/Kind62eEnum'
+        title:
+          type: string
+          minLength: 1
+          description: Pediatr, Qizamiqqa qarshi emlash...
+          maxLength: 100
+        place:
+          type: string
+          maxLength: 120
+        at:
+          type: string
+          format: date-time
+        note:
+          type: string
+          maxLength: 300
+        done:
+          type: boolean
+          writeOnly: true
+          description: true = it happened, false = not yet.
+    PatchedChangeListRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 80
+        lang:
+          type: string
+          minLength: 1
+          maxLength: 8
+          pattern: ^[a-z]{2,3}$
+        words:
+          type: array
+          items:
+            $ref: '#/components/schemas/ListWordRequest'
     PatchedChildRequest:
       type: object
       properties:
@@ -4796,6 +7863,16 @@ components:
           type: string
           minLength: 1
           maxLength: 64
+    PatchedGameSettingsRequest:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        daily_points:
+          type: integer
+          maximum: 100
+          minimum: 0
+          description: Most points a day from games. 0 = games give none.
     PatchedGroupInputRequest:
       type: object
       properties:
@@ -4811,11 +7888,78 @@ components:
           allOf:
           - $ref: '#/components/schemas/GroupInputKindEnum'
           default: kindergarten
+    PatchedHomeworkChangeRequest:
+      type: object
+      properties:
+        done:
+          type: boolean
+        text:
+          type: string
+          minLength: 1
+          maxLength: 500
+        due_date:
+          type: string
+          format: date
+    PatchedLanguageSettingsRequest:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        daily_points:
+          type: integer
+          maximum: 100
+          minimum: 0
+          description: Most points a day from lessons. 0 = lessons give none.
+        languages:
+          type: array
+          items:
+            $ref: '#/components/schemas/LanguagesEnum'
+          maxItems: 2
+          minItems: 1
+    PatchedMedicineRequest:
+      type: object
+      description: |-
+        A medicine the child takes at the same times every day, from start_date to end_date (null =
+        with no end). `stopped` true takes it off the schedule; its history stays.
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        dose:
+          type: string
+          description: 'How much at a time: 1 tabletka, 5 ml.'
+          maxLength: 60
+        times:
+          description: Times of the day, "HH:MM" in the family's time zone, 1 to 8.
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+          nullable: true
+          description: The last day. Empty = until stopped.
+        note:
+          type: string
+          description: After a meal, with water...
+          maxLength: 200
+        stopped:
+          type: boolean
+          writeOnly: true
+          description: true = no more doses (kept in the history).
     PatchedMemberRoleRequest:
       type: object
       properties:
         role:
           $ref: '#/components/schemas/RoleEnum'
+    PatchedNewSubjectRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
     PatchedRewardRequest:
       type: object
       description: 'status: active = collecting, reached = enough points now, given
@@ -4856,6 +8000,25 @@ components:
           nullable: true
           description: 'The "lock now" button: no apps until this moment. null = not
             locked.'
+        web_filter:
+          type: boolean
+          description: Browsers are closed; the child opens only the allowed sites,
+            inside Birga.
+        youtube_filter:
+          type: boolean
+          description: The YouTube app is closed; the child watches only the allowed
+            videos, inside Birga.
+        study_subject:
+          type: string
+          description: 'Study time: only the apps, sites and videos of this subject
+            open.'
+          maxLength: 40
+        study_until:
+          type: string
+          format: date-time
+          nullable: true
+          description: 'Study time: until this moment only the study_subject apps,
+            sites and videos open.'
     PatchedStandingInputRequest:
       type: object
       properties:
@@ -4964,6 +8127,51 @@ components:
           minimum: 100
           nullable: true
           description: For the walking distance only; null = an adult's usual.
+    PatchedWordSettingsRequest:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        daily_points:
+          type: integer
+          maximum: 100
+          minimum: 0
+          description: Most points a day from words. 0 = words give none.
+        new_per_day:
+          type: integer
+          maximum: 30
+          minimum: 1
+          description: New words a day.
+        lists:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: Birga's lists the child learns.
+    PatchedZoneRequest:
+      type: object
+      description: A place of the family as a circle on the map, with the children
+        who are there now.
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        latitude:
+          type: number
+          format: double
+          maximum: 90
+          minimum: -90
+        longitude:
+          type: number
+          format: double
+          maximum: 180
+          minimum: -180
+        radius_m:
+          type: integer
+          maximum: 5000
+          minimum: 50
+          description: 50 to 5000; 200 when left out.
     Person:
       type: object
       properties:
@@ -5129,6 +8337,8 @@ components:
           $ref: '#/components/schemas/ReasonEnum'
         note:
           type: string
+          description: 'For a game round: the game''s code (count, memory...). For
+            word practice: the word. For a lesson: its key.'
           maxLength: 120
         task_title:
           type: string
@@ -5167,6 +8377,35 @@ components:
       - entries
       - next_before
       - points_balance
+    Progress:
+      type: object
+      properties:
+        game:
+          $ref: '#/components/schemas/GameEnum'
+        level:
+          type: integer
+          description: 1 to 10.
+        rounds:
+          type: integer
+        passed:
+          type: integer
+          description: Rounds with 7 of 10 or more right.
+        correct:
+          type: integer
+        answered:
+          type: integer
+        last_played_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - answered
+      - correct
+      - game
+      - last_played_at
+      - level
+      - passed
+      - rounds
     PushTokenRequest:
       type: object
       properties:
@@ -5181,11 +8420,17 @@ components:
       - task
       - reward
       - adjustment
+      - game
+      - words
+      - lesson
       type: string
       description: |-
         * `task` - Task approved
         * `reward` - Spent on a reward
         * `adjustment` - Changed by a parent
+        * `game` - Brain game round
+        * `words` - Word practice
+        * `lesson` - Language lesson
     RefreshRequest:
       type: object
       properties:
@@ -5300,6 +8545,24 @@ components:
       required:
       - expires_in
       - resend_in
+    Result:
+      type: object
+      properties:
+        points:
+          type: integer
+          description: Points this lesson earned.
+        points_today:
+          type: integer
+        passed:
+          type: boolean
+        balance:
+          type: integer
+          description: The child's points now.
+      required:
+      - balance
+      - passed
+      - points
+      - points_today
     ReviewRequest:
       type: object
       properties:
@@ -5307,6 +8570,30 @@ components:
           type: string
           default: ''
           maxLength: 200
+    ReviewResult:
+      type: object
+      properties:
+        points:
+          type: integer
+          description: Points this answer earned.
+        points_today:
+          type: integer
+        counted:
+          type: boolean
+          description: false = the word was answered already today, or is not due.
+        box:
+          type: integer
+        learned:
+          type: boolean
+        balance:
+          type: integer
+      required:
+      - balance
+      - box
+      - counted
+      - learned
+      - points
+      - points_today
     Reward:
       type: object
       description: 'status: active = collecting, reached = enough points now, given
@@ -5388,6 +8675,82 @@ components:
       description: |-
         * `parent` - Parent
         * `guardian` - Guardian (view only)
+    Round:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        game:
+          $ref: '#/components/schemas/GameEnum'
+        level:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        correct:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        total:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        seconds:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        played_at:
+          type: string
+          format: date-time
+        for_date:
+          type: string
+          format: date
+          description: The family's day the round was played.
+        points:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        too_fast:
+          type: boolean
+          description: 'Finished faster than a person can: no points, no level change.'
+      required:
+      - correct
+      - for_date
+      - game
+      - id
+      - level
+      - played_at
+      - seconds
+      - total
+    RoundResult:
+      type: object
+      properties:
+        points:
+          type: integer
+          description: Points this round earned, the bonus included.
+        bonus:
+          type: integer
+          description: Of those, the bonus for today's family game.
+        points_today:
+          type: integer
+        level:
+          type: integer
+          description: The child's level in this game now.
+        balance:
+          type: integer
+          description: The child's points now.
+      required:
+      - balance
+      - bonus
+      - level
+      - points
+      - points_today
     ScreenRule:
       type: object
       description: Daily screen time. Every change raises `version`, which tells the
@@ -5415,6 +8778,25 @@ components:
           nullable: true
           description: 'The "lock now" button: no apps until this moment. null = not
             locked.'
+        web_filter:
+          type: boolean
+          description: Browsers are closed; the child opens only the allowed sites,
+            inside Birga.
+        youtube_filter:
+          type: boolean
+          description: The YouTube app is closed; the child watches only the allowed
+            videos, inside Birga.
+        study_subject:
+          type: string
+          description: 'Study time: only the apps, sites and videos of this subject
+            open.'
+          maxLength: 40
+        study_until:
+          type: string
+          format: date-time
+          nullable: true
+          description: 'Study time: until this moment only the study_subject apps,
+            sites and videos open.'
         version:
           type: integer
           readOnly: true
@@ -5516,6 +8898,18 @@ components:
         * `food` - Food
         * `medicine` - Medicine
         * `other` - Other
+    StateEnum:
+      enum:
+      - taken
+      - waiting
+      - late
+      - missed
+      type: string
+      description: |-
+        * `taken` - taken
+        * `waiting` - waiting
+        * `late` - late
+        * `missed` - missed
     StepsRequest:
       type: object
       properties:
@@ -5531,6 +8925,27 @@ components:
       required:
       - date
       - steps
+    Subject:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        average:
+          type: number
+          format: double
+          nullable: true
+          description: Average mark of the last 90 days; null without marks.
+        grades:
+          type: integer
+          description: Marks in the last 90 days.
+      required:
+      - average
+      - grades
+      - id
+      - name
     Submission:
       type: object
       description: A hand-in as the parent reviews it.
@@ -5747,6 +9162,21 @@ components:
         * `new` - New
         * `answered` - Answered
         * `closed` - Closed
+    Taken:
+      type: object
+      properties:
+        medicine:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+        time:
+          type: string
+      required:
+      - date
+      - medicine
+      - time
     Task:
       type: object
       description: A task as the parent sees and edits it. Either child (a child's
@@ -6043,6 +9473,55 @@ components:
       - note
       - reply
       - type
+    TimetableLesson:
+      type: object
+      properties:
+        weekday:
+          type: integer
+          maximum: 6
+          minimum: 1
+          description: 1 Monday ... 6 Saturday.
+        position:
+          type: integer
+          maximum: 10
+          minimum: 1
+          description: Which lesson of the day, from 1.
+        subject:
+          type: string
+          format: uuid
+      required:
+      - position
+      - subject
+      - weekday
+    TimetableLessonRequest:
+      type: object
+      properties:
+        weekday:
+          type: integer
+          maximum: 6
+          minimum: 1
+          description: 1 Monday ... 6 Saturday.
+        position:
+          type: integer
+          maximum: 10
+          minimum: 1
+          description: Which lesson of the day, from 1.
+        subject:
+          type: string
+          format: uuid
+      required:
+      - position
+      - subject
+      - weekday
+    TimetableRequest:
+      type: object
+      properties:
+        lessons:
+          type: array
+          items:
+            $ref: '#/components/schemas/TimetableLessonRequest'
+      required:
+      - lessons
     TypeEnum:
       enum:
       - note
@@ -6142,6 +9621,20 @@ components:
       required:
       - code
       - phone
+    WayEnum:
+      enum:
+      - choose
+      - listen
+      - pick
+      - write
+      - say
+      type: string
+      description: |-
+        * `choose` - Picked the meaning
+        * `listen` - Heard the word and picked it
+        * `pick` - Picked the word for a meaning
+        * `write` - Wrote the word
+        * `say` - Said the word aloud
     Week:
       type: object
       description: 'The family''s week (Monday to Sunday): the weekly goal of every
@@ -6162,6 +9655,98 @@ components:
       - adults
       - children
       - week_start
+    Word:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        text:
+          type: string
+        meaning:
+          type: string
+          description: In Uzbek for Birga's lists; as typed for the parents' lists.
+        meanings:
+          type: object
+          additionalProperties:
+            type: string
+          description: 'Other languages: {"ru": "...", "en": "..."}.'
+        lang:
+          type: string
+          description: 'The language of the word: en, ru...'
+        list:
+          type: string
+          description: The list's title.
+        box:
+          type: integer
+          description: 0 = new, 1 to 5 = the box it is in.
+        new:
+          type: boolean
+        learned:
+          type: boolean
+      required:
+      - box
+      - id
+      - lang
+      - learned
+      - list
+      - meaning
+      - meanings
+      - new
+      - text
+    Words:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        daily_points:
+          type: integer
+        new_per_day:
+          type: integer
+        points_today:
+          type: integer
+        age:
+          type: integer
+          nullable: true
+        learned:
+          type: integer
+        learning:
+          type: integer
+        due_today:
+          type: integer
+        builtin:
+          type: array
+          items:
+            $ref: '#/components/schemas/List'
+          description: Birga's own lists.
+        own:
+          type: array
+          items:
+            $ref: '#/components/schemas/OwnList'
+          description: The lists the parents made for this child.
+        days:
+          type: array
+          items:
+            $ref: '#/components/schemas/Day'
+          description: The last 7 days, today first.
+        hard:
+          type: array
+          items:
+            $ref: '#/components/schemas/HardWord'
+          description: Up to 5 words the child gets wrong most.
+      required:
+      - age
+      - builtin
+      - daily_points
+      - days
+      - due_today
+      - enabled
+      - hard
+      - learned
+      - learning
+      - new_per_day
+      - own
+      - points_today
     Workout:
       type: object
       properties:
@@ -6303,82 +9888,6 @@ components:
       required:
       - task_problem
       - workout
-    WorkoutRoute:
-      type: object
-      description: 'With the walk''s or run''s route: one day''s screen (lists leave
-        it out).'
-      properties:
-        id:
-          type: string
-          format: uuid
-          readOnly: true
-        client_id:
-          type: string
-          format: uuid
-          description: Made by the phone, so a retry after a lost answer saves nothing
-            twice.
-        kind:
-          $ref: '#/components/schemas/WorkoutKindEnum'
-        method:
-          $ref: '#/components/schemas/MethodEnum'
-        date:
-          type: string
-          format: date
-          description: The day it was done, on the phone.
-        started_at:
-          type: string
-          format: date-time
-        count:
-          type: integer
-          maximum: 9223372036854775807
-          minimum: 0
-          format: int64
-          description: Times (exercises).
-        seconds:
-          type: integer
-          maximum: 9223372036854775807
-          minimum: 0
-          format: int64
-          description: How long; for the plank, the hold.
-        distance_m:
-          type: integer
-          maximum: 9223372036854775807
-          minimum: 0
-          format: int64
-          description: Walks and runs.
-        steps:
-          type: integer
-          maximum: 9223372036854775807
-          minimum: 0
-          format: int64
-          description: Steps taken during a walk or run.
-        kcal:
-          type: integer
-          maximum: 9223372036854775807
-          minimum: 0
-          format: int64
-          description: Estimated when saved, from the weight of that day.
-        task:
-          type: string
-          format: uuid
-          readOnly: true
-          nullable: true
-        submission:
-          type: string
-          format: uuid
-          readOnly: true
-          nullable: true
-        route:
-          description: 'Walks and runs: [[latitude, longitude, seconds from the start],
-            ...] as the phone''s GPS gave them.'
-      required:
-      - client_id
-      - date
-      - id
-      - kind
-      - started_at
-      - submission
-      - task
     WorkoutUploadRequest:
       type: object
       properties:
@@ -6435,6 +9944,103 @@ components:
       - date
       - kind
       - started_at
+    Zone:
+      type: object
+      description: A place of the family as a circle on the map, with the children
+        who are there now.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 60
+        latitude:
+          type: number
+          format: double
+          maximum: 90
+          minimum: -90
+        longitude:
+          type: number
+          format: double
+          maximum: 180
+          minimum: -180
+        radius_m:
+          type: integer
+          maximum: 5000
+          minimum: 50
+          description: 50 to 5000; 200 when left out.
+        children:
+          type: array
+          items:
+            $ref: '#/components/schemas/ZoneChild'
+          readOnly: true
+      required:
+      - children
+      - id
+      - latitude
+      - longitude
+      - name
+    ZoneChild:
+      type: object
+      properties:
+        child:
+          type: string
+          format: uuid
+        name:
+          type: string
+        since:
+          type: string
+          format: date-time
+      required:
+      - child
+      - name
+      - since
+    ZoneChildRequest:
+      type: object
+      properties:
+        child:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+        since:
+          type: string
+          format: date-time
+      required:
+      - child
+      - name
+      - since
+    ZoneRequest:
+      type: object
+      description: A place of the family as a circle on the map, with the children
+        who are there now.
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        latitude:
+          type: number
+          format: double
+          maximum: 90
+          minimum: -90
+        longitude:
+          type: number
+          format: double
+          maximum: 180
+          minimum: -180
+        radius_m:
+          type: integer
+          maximum: 5000
+          minimum: 50
+          description: 50 to 5000; 200 when left out.
+      required:
+      - latitude
+      - longitude
+      - name
   securitySchemes:
     deviceToken:
       type: apiKey

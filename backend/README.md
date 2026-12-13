@@ -105,7 +105,7 @@ python manage.py test
 |---|---|---|
 | `POST auth/code/` | Ota-ona ilovasi | Telefon raqamga SMS kod yuboradi |
 | `POST auth/verify/` | Ota-ona ilovasi | Kodni tokenga almashtiradi; birinchi kirishda hisob yaratadi |
-| `POST auth/refresh/` | Ota-ona ilovasi | Yangi access token beradi; chiqilgan bo'lsa `401 session_ended` |
+| `POST auth/refresh/` | Ota-ona ilovasi | Yangi access token beradi; chiqilgan bo'lsa `401 session_ended`. Refresh token umrining ikkinchi yarmida bo'lsa (90 kunning 45 kunidan keyin), javobda yangi `refresh` ham keladi: ishlatilayotgan telefon kirishdan chiqib qolmaydi |
 | `POST auth/logout/` | Ota-ona ilovasi | Shu telefondagi kirishni tugatadi |
 | `GET, PATCH me/` | Ota-ona ilovasi | O'z profili: ism, qadam maqsadi, `avatar` (harf-belgi rangi, 0–4), `language` (`uz`, `ru`, `en`: push, Telegram va SMS shu tilda), `notifications` (`protection`, `silent`, `tasks`, `rewards`, `pairing`, `members`, `kinder` (0.10), `quiet_hours`; PATCH'da istalgan birini yuborish mumkin, qolganlari o'zgarmaydi). `is_staff` (faqat o'qiladi): jamoa a'zosi, ilova unga sinov rejimini ko'rsatadi |
 | `GET families/{id}/overview/` | Ota-ona ilovasi | Bosh ekran bitta so'rovda: har bola bugun (vazifalar, ekran vaqti va bugungi limit, ball, telefon, qulf), tekshirish kutayotganlar, ko'rilmagan ogohlantirishlar, birinchi qadamlar uchun `has_tasks` va `has_rewards` |
@@ -145,7 +145,8 @@ python manage.py test
 | `GET families/{id}/week/` | Ota-ona ilovasi | Haftalik maqsad: har katta va har bola nechta vazifa bajargani |
 | `GET children/{id}/location/` | Ota-ona ilovasi | Oxirgi joylashuv |
 | `GET children/{id}/locations/` | Ota-ona ilovasi | Kunlik yo'l (Premium) |
-| `POST children/{id}/locate/` | Ota-ona ilovasi | "Hozir yangilash": telefon darhol joylashuv yuboradi (push bilan). 0.9.1: push yetmasa ham, 3 daqiqa davomida telefonning `device/rules/` (har 2 daqiqa) va `device/heartbeat/` javoblarida `X-Locate` sarlavhasi bo'ladi; telefon har so'rovga bir marta javob beradi |
+| `POST children/{id}/locate/` | Ota-ona ilovasi | Jonli kuzatuv: bola telefoni 90 soniya davomida GPS bilan har 10 soniyada joy yuboradi (push bilan, push bo'lmasa `X-Locate` sarlavhasi bilan). Ilova bola sahifasi ochiq turganda buni har 35 soniyada so'raydi; boshqa paytda joy har 10 daqiqada keladi |
+| `GET, POST families/{id}/zones/`, `PATCH, DELETE families/{id}/zones/{zid}/` | Ota-ona ilovasi | Xavfsiz zonalar: oilaning joylari (nom, markaz, radius 50–5000 m) va hozir kim o'sha yerda. Yaratish va o'zgartirish faqat ota-onaga. Bepul tarifda 2 ta, Premium'da 20 ta (`403 plan_limit`, `limit: zones`). Bola zonaga kirsa yoki chiqsa, kattalarga `zone_enter` / `zone_exit` ogohlantirishi va push boradi (chetda turgan bola uchun 60 m zaxira, 300 m dan yomon aniqlik hisobga olinmaydi, 20 daqiqadan eski joy push bermaydi) |
 | `GET families/{id}/alerts/` | Ota-ona ilovasi | SOS, jim telefon, himoya ogohlantirishlari (`?unseen=true`) |
 | `POST families/{id}/alerts/seen/` | Ota-ona ilovasi | Hammasini ko'rildi deb belgilash |
 | `POST pair/` | Bola ilovasi | Kod bilan ulanadi, token oladi va tasdiq kutadi |
@@ -160,6 +161,8 @@ python manage.py test
 | `PUT device/usage/` | Bola ilovasi | Kunlik foydalanish vaqti (7 kun orqagacha) |
 | `POST device/locations/` | Bola ilovasi | Joylashuvlar (bir yuborishda 100 tagacha). Qayta yuborish xavfsiz: bir telefonning bir vaqtdagi nuqtasi bir marta saqlanadi |
 | `POST device/sos/` | Bola ilovasi | SOS tugmasi: hamma kattalarga shoshilinch xabar |
+| `POST device/pickup/` | Bola ilovasi | "Meni olib keting": hamma kattalarga joylashuv bilan push (tinch vaqtda ham); bir daqiqa ichida qayta bosilsa, bitta xabar |
+| `GET device/zones/` | Bola ilovasi | Oilaning zonalari (markaz, `radius_m`, `exit_m`): telefon ularni Android'ga (Google geofencing) beradi, chegaradan o'tganda joyini darhol yuboradi. Zona o'zgarsa, bola telefonlariga `sync` (`zones`) push boradi |
 | `PUT device/steps/` | Bola ilovasi | Bugungi (yoki 7 kun ichidagi) qadamlar jami. Faqat oshadi |
 | `POST device/workouts/` | Bola ilovasi | Yurish (`walk`, 0.9.1), yugurish (`run`) yoki mashq (13 tur, `tasks.models.Exercise`) (`client_id` bilan, qayta yuborish xavfsiz). `task` bilan: maqsadga yetgan mashq vazifani topshiradi; `task_problem` nima uchun topshirilmaganini aytadi. Yurish va yugurishda `route`: `[[kenglik, uzunlik, boshidan soniya], ...]`, 6000 nuqtagacha (0.9). Javobda `kcal` |
 | `GET device/health/days/` | Bola ilovasi | Kunlar tarixi: `?days=` 1–366 (standart 30), eskisi birinchi; har kun qadam, `walk_m`, `walk_gps_m` (0.9.1), `run_m`, `kcal`, yurish, yugurish va mashqlar soni; `weight_kg`, `height_cm`, `body_known` |
@@ -185,8 +188,8 @@ python manage.py test
 | `POST kinder/enrollments/{id}/notes/` | Ota-ona | Xabar: `kind` (`food`, `medicine`, `pickup`, `absent`, `other`), `span` (`today`, `days` + `until`, `always` = doimiy eslatma), `items` (menyudan), `medicine`, `dose`, `at_time`, `person`, `sms_wanted` |
 | `GET kinder/enrollments/{id}/thread/`, `POST .../replies/` | Ikkalasi | Oxirgi 7 kunlik yozishma; javob (tarbiyachi: `kind` `text`, `meal`, `sleep`, `mood`) |
 | `POST kinder/enrollments/{id}/standing/`, `PATCH, DELETE .../standing/{sid}/` | Ota-ona | Doimiy eslatmalar (allergiya va boshqalar): qo'shish, o'zgartirish, olib tashlash |
-| `GET, POST kinder/groups/`, `POST kinder/groups/join/` | Tarbiyachi | O'z guruhlari, yangi guruh; ikkinchi tarbiyachi kod bilan qo'shiladi |
-| `PATCH, DELETE kinder/groups/{gid}/`, `POST .../code/` | Tarbiyachi | Nomini o'zgartirish, yopish, yangi kod |
+| `GET, POST kinder/groups/`, `POST kinder/groups/join/` | Tarbiyachi | O'z guruhlari, yangi guruh; ikkinchi tarbiyachi alohida 8 belgili tarbiyachilar kodi (`staff_code`) bilan qo'shiladi. Ota-onalarning 6 belgili kodi bu yerda ishlamaydi: tarbiyachi guruhdagi hamma bolani va ota-onalarning raqamini ko'radi |
+| `PATCH, DELETE kinder/groups/{gid}/`, `POST .../code/` | Tarbiyachi | Nomini o'zgartirish, yopish, yangi kod (ota-onalar kodi; `{"staff": true}` bilan tarbiyachilar kodi) |
 | `GET kinder/groups/{gid}/children/` | Tarbiyachi | Bolalar va ota-onalari, kutayotgan so'rovlar |
 | `GET kinder/groups/{gid}/today/` | Tarbiyachi | Bugun: davomat soni, e'tibor kerak xabarlar (dori vaqti bilan), doimiy eslatmalar, menyu |
 | `POST kinder/groups/{gid}/attendance/` | Tarbiyachi | `present`, `absent`, `left` (+ `picked_by`); ota-onaga push |

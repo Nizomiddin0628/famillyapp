@@ -32,6 +32,8 @@ class BlockOverlay(private val context: Context) {
     private val windows = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
     private val titleView: TextView
     private val bodyView: TextView
+    private val extraButton: TextView
+    private var extraAction: (() -> Unit)? = null
     private val root: FrameLayout
     // An OnBackInvokedCallback; typed loosely because that class does not exist before Android 13.
     private var backCallback: Any? = null
@@ -111,6 +113,25 @@ class BlockOverlay(private val context: Context) {
             button,
             LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT),
         )
+        // A second way out, when there is one: the sites and videos the parent allows, inside Birga.
+        extraButton = Ui.label(context, "", 16f, R.color.block_text, weight = 600).apply {
+            gravity = Gravity.CENTER
+            minHeight = Ui.dp(context, 52)
+            setPadding(Ui.dp(context, 28), 0, Ui.dp(context, 28), 0)
+            visibility = View.GONE
+            Ui.tap(this, 16, onDark = true) {
+                val action = extraAction
+                leftAt = SystemClock.elapsedRealtime()
+                hide()
+                action?.invoke()
+            }
+        }
+        column.addView(
+            extraButton,
+            LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                topMargin = Ui.dp(context, 8)
+            },
+        )
         root.addView(
             column,
             FrameLayout.LayoutParams(
@@ -121,10 +142,16 @@ class BlockOverlay(private val context: Context) {
         )
     }
 
-    /** Cover the screen. Returns false when the window could not be shown (no overlay permission). */
-    fun show(title: String, body: String): Boolean {
+    /**
+     * Cover the screen. Returns false when the window could not be shown (no overlay permission).
+     * [extra] is a second button (its words and what it does), or null.
+     */
+    fun show(title: String, body: String, extra: Pair<String, () -> Unit>? = null): Boolean {
         titleView.text = title
         bodyView.text = body
+        extraButton.text = extra?.first.orEmpty()
+        extraAction = extra?.second
+        extraButton.visibility = if (extra == null) View.GONE else View.VISIBLE
         if (isShowing) return true
         if (!Permissions.hasOverlay(context)) return false
         val params = WindowManager.LayoutParams(

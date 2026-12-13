@@ -22,10 +22,17 @@
     <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <!--
-        CAMERA only for counting exercises with the camera (0.9, health/CameraCountActivity): the
-        pictures stay on the phone. Task photos are still taken by the phone's own camera app.
+        CAMERA only for counting exercises with the camera (0.9, health/CameraCountActivity) and the
+        moving games (child/MoveGameActivity): the pictures stay on the phone. Task photos are still
+        taken by the phone's own camera app.
     -->
     <uses-permission android:name="android.permission.CAMERA" />
+    <!--
+        RECORD_AUDIO only for Soʻz yodlash (child/WordActivity) and Ogʻzaki hisob
+        (child/VoiceGameActivity): the child says a word or a number aloud and
+        the phone's own speech recognition checks it. Asked when the first such question comes.
+    -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-feature
         android:name="android.hardware.location"
         android:required="false" />
@@ -40,6 +47,10 @@
         android:name="android.hardware.camera.autofocus"
         android:required="false" />
     <!-- Counting exercises and steps: a phone without these counts by hand. -->
+    <!-- Saying words aloud: a phone without a microphone writes them instead. -->
+    <uses-feature
+        android:name="android.hardware.microphone"
+        android:required="false" />
     <uses-feature
         android:name="android.hardware.sensor.stepcounter"
         android:required="false" />
@@ -74,6 +85,13 @@
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="https" />
         </intent>
+        <!-- Soʻz yodlash: the phone's voice (text-to-speech) and its speech recognition. -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
         <!-- Phone makers' own "autostart" screens (see Permissions.kt). -->
         <package android:name="com.miui.securitycenter" />
         <package android:name="com.transsion.phonemaster" />
@@ -103,6 +121,7 @@
         <activity
             android:name=".StartActivity"
             android:exported="true"
+            android:theme="@style/StartTheme"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -161,6 +180,77 @@
         <activity
             android:name=".child.RewardsActivity"
             android:exported="false" />
+        <!-- Aql oʻyinlari: the list of brain games and one round. A turned screen keeps the round. -->
+        <activity
+            android:name=".child.GamesActivity"
+            android:exported="false" />
+        <activity
+            android:name=".child.GameActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
+        <!-- Jumboqlar: sudoku, two colours, the numbered path and pairs. A turned screen keeps the board. -->
+        <activity
+            android:name=".child.PuzzleActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
+        <!-- Harakatli oʻyinlar: with the camera (a phone standing up, so portrait) and with the voice. -->
+        <activity
+            android:name=".child.MoveGameActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
+        <activity
+            android:name=".child.RunnerActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
+        <activity
+            android:name=".child.VoiceGameActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
+        <!-- Soʻz yodlash: today's words and one practice session. -->
+        <activity
+            android:name=".child.WordsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".child.WordActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
+        <!-- Tillar: the lessons and one lesson. -->
+        <activity
+            android:name=".child.LanguagesActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
+        <activity
+            android:name=".child.LessonActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
+        <activity
+            android:name=".child.DiaryActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
+        <activity
+            android:name=".child.DiaryAddActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
+        <!-- Birga's safe internet: the allowed sites and videos, inside the app (WebActivity). -->
+        <activity
+            android:name=".child.WebActivity"
+            android:exported="false" />
+        <activity
+            android:name=".child.PageActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
+        <activity
+            android:name=".child.PlayerActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
 
         <!-- The camera app writes the task photo into this app's private folder through it. -->
         <provider
@@ -190,6 +280,13 @@
         <receiver
             android:name=".child.HeartbeatReceiver"
             android:exported="false" />
+        <receiver
+            android:name=".child.CareReceiver"
+            android:exported="false" />
+        <!-- Xavfsiz zonalar: Android wakes the app here when the phone crosses a place's edge (child/Fences.kt). -->
+        <receiver
+            android:name=".child.FenceReceiver"
+            android:exported="false" />
 
         <!-- ===== Sogʻlom hayot: both parts (health/) ===== -->
         <activity android:name=".health.HealthActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
@@ -216,6 +313,8 @@
         <activity android:name=".kinder.ThreadActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".kinder.TeacherActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".kinder.GroupActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
+        <activity android:name=".kinder.NewsActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".kinder.ClassHomeworkActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".kinder.InboxActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
         <activity android:name=".kinder.TeacherProfileActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
         <!--
@@ -255,6 +354,18 @@
         <activity android:name=".parent.ReviewActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
         <activity android:name=".parent.RewardsActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".parent.AppsActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
+        <activity android:name=".parent.ZonesActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
+        <activity android:name=".parent.InternetActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
+        <activity android:name=".parent.GamesReportActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
+        <!-- Oila musobaqasi: a parent plays the family game; the game screens are the child's, with AdultPlay. -->
+        <activity android:name=".parent.FamilyGamesActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
+        <activity android:name=".parent.ParentLessonsActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
+        <activity android:name=".parent.ParentLessonActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
+        <activity android:name=".parent.WordsReportActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
+        <activity android:name=".parent.WordListActivity" android:exported="false" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
+        <activity android:name=".parent.LanguagesReportActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
+        <activity android:name=".parent.DiaryReportActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
+        <activity android:name=".parent.CareActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
         <activity android:name=".parent.AlertsActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
         <activity android:name=".parent.TasksActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
         <activity android:name=".parent.PlanActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />

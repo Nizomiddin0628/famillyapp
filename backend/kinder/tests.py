@@ -85,9 +85,28 @@ class JoiningTests(KinderTestCase):
         new = self.teacher.post(f"/api/v1/kinder/groups/{self.group['id']}/code/").data["code"]
         self.assertNotEqual(old, new)
         self.assertEqual(self.client.post(f"/api/v1/children/{self.child_id}/kinder/join/", {"code": old}, format="json").data["code"], "invalid_code")
+        # The parents' code never makes a teacher: every parent has it, and a teacher sees every child.
         assistant = self.adult_client("+998935553333", "Yordamchi")
-        self.assertEqual(assistant.post("/api/v1/kinder/groups/join/", {"code": new}, format="json").status_code, 201)
+        refused = assistant.post("/api/v1/kinder/groups/join/", {"code": new}, format="json")
+        self.assertEqual((refused.status_code, refused.data["code"]), (400, "invalid_code"))
+        self.assertEqual(assistant.get("/api/v1/kinder/groups/").data, [])
+        self.assertEqual(assistant.get(f"/api/v1/kinder/groups/{self.group['id']}/children/").status_code, 404)
+        staff = self.teacher.get("/api/v1/kinder/groups/").data[0]["staff_code"]
+        self.assertEqual(len(staff), 8)
+        self.assertEqual(assistant.post("/api/v1/kinder/groups/join/", {"code": staff.lower()}, format="json").status_code, 201)
         self.assertEqual(len(assistant.get("/api/v1/kinder/groups/").data), 1)
+        # A new teachers' code: the old one stops working, the parents' code stays as it was.
+        changed = self.teacher.post(f"/api/v1/kinder/groups/{self.group['id']}/code/", {"staff": True}, format="json").data
+        self.assertNotEqual(changed["staff_code"], staff)
+        self.assertEqual(changed["code"], new)
+        late = self.adult_client("+998935554444", "Kechikkan")
+        self.assertEqual(late.post("/api/v1/kinder/groups/join/", {"code": staff}, format="json").data["code"], "invalid_code")
+
+    def test_a_parent_never_sees_the_teachers_code(self):
+        enrollment = self.joined()
+        card = self.client.get(f"/api/v1/children/{self.child_id}/kinder/")
+        self.assertNotIn(self.group["staff_code"], str(card.data))
+        self.assertNotIn("staff_code", str(self.client.get(f"/api/v1/kinder/enrollments/{enrollment}/thread/").data))
 
 
 class NotesTests(KinderTestCase):
@@ -250,7 +269,7 @@ class KeepingTests(KinderTestCase):
         Menu.objects.create(group_id=self.group["id"], date=long_ago, items=["Mastava"])
         Announcement.objects.create(group_id=self.group["id"], text="Eski eʼlon")
         Announcement.objects.update(created_at=timezone.now() - timedelta(days=100))
-        closed = Group.objects.create(name="Eski", code="ESKI01", is_active=False)
+        closed = Group.objects.create(name="Eski", code="ESKI01", staff_code="ESKI0001", is_active=False)
         Group.objects.filter(pk=closed.pk).update(updated_at=timezone.now() - timedelta(days=40))
 
         out = StringIO()
@@ -273,3 +292,100 @@ class KeepingTests(KinderTestCase):
         call_command("cleanup", stdout=StringIO())
         self.assertFalse(Enrollment.objects.filter(pk=enrollment).exists())
         self.assertFalse(StandingNote.objects.exists())
+
+
+class AnnouncementAnswerTests(KinderTestCase):
+    def post_news(self, text, ask):
+        with self.captureOnCommitCallbacks(execute=True):
+            answer = self.teacher.post(f"/api/v1/kinder/groups/{self.group['id']}/announcements/", {"text": text, "ask": ask}, format="json")
+        self.assertEqual(answer.status_code, 201, answer.data)
+        return answer.data
+
+    def news_for_teacher(self):
+        return self.teacher.get(f"/api/v1/kinder/groups/{self.group['id']}/announcements/").data
+
+    def test_the_teacher_sees_who_answered(self):
+        enrollment = self.joined()
+        item = self.post_news("Juma kuni sayohatga boradimi?", True)
+        self.assertEqual((item["counts"]["total"], item["waiting"]), (1, ["Amir"]))
+        [mine] = self.client.get(f"/api/v1/children/{self.child_id}/kinder/").data[0]["announcements"]
+        self.assertEqual((mine["ask"], mine["seen"], mine["answer"]), (True, False, ""))
+        url = f"/api/v1/kinder/announcements/{item['id']}/answer/"
+        self.assertEqual(self.client.post(url, {"enrollment": enrollment, "answer": "seen"}, format="json").status_code, 200)
+        answer = self.client.post(url, {"enrollment": enrollment, "answer": "yes"}, format="json")
+        self.assertEqual((answer.status_code, answer.data["answer"], answer.data["seen"]), (200, "yes", True))
+        [row] = self.news_for_teacher()
+        self.assertEqual(row["counts"], {"total": 1, "seen": 1, "yes": 1, "no": 0})
+        self.assertEqual(row["waiting"], [])
+        # Changing the mind is fine.
+        self.client.post(url, {"enrollment": enrollment, "answer": "no"}, format="json")
+        self.assertEqual(self.news_for_teacher()[0]["counts"]["no"], 1)
+
+    def test_no_question_means_only_seen(self):
+        enrollment = self.joined()
+        item = self.post_news("Ertaga dars soat 9 da", False)
+        url = f"/api/v1/kinder/announcements/{item['id']}/answer/"
+        self.assertEqual(self.client.post(url, {"enrollment": enrollment, "answer": "yes"}, format="json").status_code, 400)
+        self.client.post(url, {"enrollment": enrollment, "answer": "seen"}, format="json")
+        self.assertEqual(self.news_for_teacher()[0]["waiting"], [])
+
+    def test_strangers_and_teachers_cannot_answer(self):
+        enrollment = self.joined()
+        item = self.post_news("Savol", True)
+        url = f"/api/v1/kinder/announcements/{item['id']}/answer/"
+        stranger = self.adult_client("+998935553333", "Begona")
+        self.assertEqual(stranger.post(url, {"enrollment": enrollment, "answer": "yes"}, format="json").status_code, 404)
+        self.assertEqual(self.teacher.post(url, {"enrollment": enrollment, "answer": "yes"}, format="json").status_code, 404)
+
+
+class ClassHomeworkTests(KinderTestCase):
+    def give(self, **fields):
+        body = {"subject": "Matematika", "text": "45-bet, 3-mashq", "due_date": str(services.today() + timedelta(days=1))}
+        body.update(fields)
+        with self.captureOnCommitCallbacks(execute=True):
+            return self.teacher.post(f"/api/v1/kinder/groups/{self.group['id']}/homework/", body, format="json")
+
+    def test_the_teachers_spelling_finds_the_childs_subject(self):
+        # The apostrophe of oʻ is typed in many ways, and a teacher's spelling is not the family's.
+        self.joined()
+        self.give(subject="Oʻzbek tili", text="12-bet")
+        self.give(subject="O'zbek  tili.", text="13-bet")
+        self.give(subject="o`zbek tili", text="14-bet")
+        names = [s["name"] for s in self.client.get(f"/api/v1/children/{self.child_id}/diary/").data["subjects"]]
+        self.assertEqual(names.count("Oʻzbek tili"), 1, names)
+        self.assertEqual(len([n for n in names if "zbek" in n]), 1, names)
+
+    def test_homework_lands_in_every_childs_diary(self):
+        self.joined()
+        answer = self.give()
+        self.assertEqual(answer.status_code, 201, answer.data)
+        self.assertEqual((answer.data["total"], answer.data["done"]), (1, 0))
+        [push] = self.pushes("kinder_homework")
+        self.assertEqual((push.token, push.title), ("parent-token", "Quyoshcha: Matematika boʻyicha vazifa"))
+        diary = self.client.get(f"/api/v1/children/{self.child_id}/diary/").data
+        [work] = diary["homework"]
+        self.assertEqual((work["text"], work["from_class"]), ("45-bet, 3-mashq", "Quyoshcha"))
+        [subject] = [s for s in diary["subjects"] if s["id"] == work["subject"]]
+        self.assertEqual(subject["name"], "Matematika")
+        # A second homework in the same subject (other letter case) reuses the child's subject.
+        self.give(subject="matematika", text="46-bet")
+        self.assertEqual(len([s for s in self.client.get(f"/api/v1/children/{self.child_id}/diary/").data["subjects"]]), len(diary["subjects"]))
+        # Done in the diary shows to the teacher.
+        self.client.patch(f"/api/v1/children/{self.child_id}/diary/homework/{work['id']}/", {"done": True}, format="json")
+        rows = self.teacher.get(f"/api/v1/kinder/groups/{self.group['id']}/homework/").data
+        self.assertEqual(sorted((r["text"], r["done"]) for r in rows), [("45-bet, 3-mashq", 1), ("46-bet", 0)])
+
+    def test_taking_it_back_removes_the_copies(self):
+        self.joined()
+        item = self.give().data
+        url = f"/api/v1/kinder/groups/{self.group['id']}/homework/{item['id']}/"
+        with self.captureOnCommitCallbacks(execute=True):
+            self.assertEqual(self.teacher.delete(url).status_code, 204)
+        self.assertEqual(self.client.get(f"/api/v1/children/{self.child_id}/diary/").data["homework"], [])
+
+    def test_dates_and_who_may_give(self):
+        self.joined()
+        self.assertEqual(self.give(due_date=str(services.today() - timedelta(days=1))).status_code, 400)
+        url = f"/api/v1/kinder/groups/{self.group['id']}/homework/"
+        body = {"subject": "Ona tili", "text": "Sheʼr yodlash", "due_date": str(services.today())}
+        self.assertEqual(self.client.post(url, body, format="json").status_code, 404)

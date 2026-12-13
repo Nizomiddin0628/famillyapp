@@ -25,6 +25,55 @@ jobs:
       - name: Every text is translated (ru, en)
         run: python tools/i18n/check.py . --check
 
+  # The parts with no Android in them, on made-up data: camera counting (PoseRules), the exercise
+  # counters, a run's route (GPS smoothing, steps where GPS was lost), screen-time rules, QR, texts.
+  # Each check stops with an error when one of its answers is wrong.
+  checks:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android/birga
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Kotlin compiler of the runner image
+        run: |
+          command -v kotlinc || { echo "The runner image has no kotlinc"; exit 1; }
+          kotlinc -version
+      - name: Camera counting (PoseTest)
+        run: kotlinc app/src/main/java/uz/famillyapp/L.kt app/src/main/java/uz/famillyapp/health/PoseRules.kt checks/PoseTest.kt -d out/pose && kotlin -cp out/pose PoseTestKt
+      - name: Exercise counters (ExerciseTest)
+        run: kotlinc app/src/main/java/uz/famillyapp/L.kt app/src/main/java/uz/famillyapp/health/Exercises.kt checks/ExerciseTest.kt -d out/exercise && kotlin -cp out/exercise ExerciseTestKt
+      - name: Route, GPS smoothing, steps (RouteTest)
+        run: kotlinc app/src/main/java/uz/famillyapp/health/Route.kt checks/RouteTest.kt -d out/route && kotlin -cp out/route RouteTestKt
+      - name: Screen-time rules (RulesTest)
+        run: kotlinc app/src/main/java/uz/famillyapp/child/Rules.kt checks/RulesTest.kt -d out/rules && kotlin -cp out/rules RulesTestKt
+      - name: Safe internet and pasted links (WebTest)
+        run: kotlinc app/src/main/java/uz/famillyapp/child/Web.kt app/src/main/java/uz/famillyapp/lib/Links.kt checks/WebTest.kt -d out/web && kotlin -cp out/web WebTestKt
+      - name: Medicine and visit reminders (CareTest)
+        run: kotlinc app/src/main/java/uz/famillyapp/child/Care.kt checks/CareTest.kt -d out/care && kotlin -cp out/care CareTestKt
+      - name: Brain games (BrainTest)
+        run: kotlinc app/src/main/java/uz/famillyapp/child/Brain.kt checks/BrainTest.kt -d out/brain && kotlin -cp out/brain BrainTestKt
+      - name: Puzzles (PuzzlesTest)
+        run: kotlinc app/src/main/java/uz/famillyapp/child/Brain.kt app/src/main/java/uz/famillyapp/child/Puzzles.kt checks/PuzzlesTest.kt -d out/puzzles && kotlin -cp out/puzzles PuzzlesTestKt
+      - name: Moving games (MovesTest)
+        run: kotlinc app/src/main/java/uz/famillyapp/L.kt app/src/main/java/uz/famillyapp/health/PoseRules.kt app/src/main/java/uz/famillyapp/child/Brain.kt app/src/main/java/uz/famillyapp/child/Moves.kt app/src/main/java/uz/famillyapp/child/Runner.kt checks/MovesTest.kt -d out/moves && kotlin -cp out/moves MovesTestKt
+      - name: Words (WordsTest)
+        run: kotlinc app/src/main/java/uz/famillyapp/child/Words.kt checks/WordsTest.kt -d out/words && kotlin -cp out/words WordsTestKt
+      - name: Course (CourseTest)
+        run: kotlinc app/src/main/java/uz/famillyapp/child/Course.kt checks/CourseTest.kt -d out/course && kotlin -cp out/course CourseTestKt
+      - name: Diary (DiaryTest)
+        run: kotlinc app/src/main/java/uz/famillyapp/child/Diary.kt checks/DiaryTest.kt -d out/diary && kotlin -cp out/diary DiaryTestKt
+      - name: QR codes (QrTest)
+        run: kotlinc app/src/main/java/uz/famillyapp/parent/Qr.kt checks/QrTest.kt -d out/qr && kotlin -cp out/qr QrTestKt
+      - name: Languages (LTest)
+        run: kotlinc app/src/main/java/uz/famillyapp/L.kt checks/LTest.kt -d out/l && kotlin -cp out/l LTestKt
+      - name: Rows (RowsTest)
+        run: kotlinc app/src/main/java/uz/famillyapp/Rows.kt checks/RowsTest.kt -d out/rows && kotlin -cp out/rows RowsTestKt
+
   # A test APK (debug) to try a change on a phone: download it from the run's «Artifacts».
   # It is signed with the runner's own debug key, not the laptop's: a phone with the laptop's
   # build installs it only after that build is removed.
@@ -39,6 +88,33 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+      # Push needs the app's Firebase settings. The file stays out of git (the repository is public):
+      # put its text in the repository secret GOOGLE_SERVICES_JSON and the test APK gets push too.
+      - name: Firebase settings for push (from the repository secret, when there is one)
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+            echo "push: on"
+          else
+            echo "push: off (no GOOGLE_SERVICES_JSON secret)"
+          fi
+      # Android installs an APK over an older one only when both are signed with the same key, and
+      # a runner has no key of its own: without this secret every run signs with a new one and the
+      # phone answers "App not installed as package conflicts with an existing package". Put the
+      # laptop's ~/.android/debug.keystore, as base64 text, in the repository secret
+      # DEBUG_KEYSTORE_B64: then the test APKs of every run and of the laptop install over each other.
+      - name: One signing key for every test APK (from the repository secret, when there is one)
+        env:
+          DEBUG_KEYSTORE_B64: ${{ secrets.DEBUG_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$DEBUG_KEYSTORE_B64" ]; then
+            printf '%s' "$DEBUG_KEYSTORE_B64" | tr -d '[:space:]' | base64 -d > app/debug.keystore
+            echo "signing: the shared debug key"
+          else
+            echo "::warning::No DEBUG_KEYSTORE_B64 secret: this APK is signed with a key of this run only and will not install over an older Birga."
+          fi
       - name: Build the debug APK
         run: |
           chmod +x gradlew

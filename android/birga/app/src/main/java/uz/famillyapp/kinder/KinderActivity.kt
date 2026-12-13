@@ -75,8 +75,8 @@ class KinderActivity : Screen() {
         val bySms = enrollment.optBoolean("by_sms")
         val group = enrollment.optJSONObject("group")
         val pending = enrollment.optString("status") == "pending"
-        val head = Ui.card(this, R.color.brand_tint, 28)
-        head.addView(text(if (group != null) "$name · ${Kinder.groupKind(group.optString("kind"))}" else name, 13f, R.color.brand, 700))
+        val head = Ui.card(this, R.color.brand_tint, 20)
+        head.addView(text(if (group != null) "$name · ${Kinder.groupKind(group.optString("kind"))}" else name, 13f, R.color.brand_text, 700))
         head.addView(Ui.label(this, group?.let { listOf(it.optString("place"), "«${it.optString("name")}»").filter { p -> p.isNotBlank() && p != "«»" }.joinToString(", ") }
             ?: tr("Oʻqituvchi (SMS orqali)"), 18f, heading = true))
         head.addView(Ui.gap(this, 10))
@@ -188,10 +188,51 @@ class KinderActivity : Screen() {
                 box.addView(Ui.gap(this, 6))
                 box.addView(text(item.optString("text"), 15f))
                 box.addView(text(uz.famillyapp.parent.Texts.ago(item.optString("created_at")), 12f, R.color.text_second))
+                if (item.optBoolean("ask")) box.addView(answer(id, item))
             }
             page.addView(box)
+            // The teacher sees who has read it: opening this card is reading it.
+            val unseen = news.filter { !it.optBoolean("seen") }.map { it.optString("id") }
+            if (unseen.isNotEmpty() && !pending) {
+                work({
+                    for (item in unseen) Api.call(this, "POST", "kinder/announcements/$item/answer/", JSONObject().put("enrollment", id).put("answer", "seen"))
+                }) { }
+            }
         }
         if (canWrite) leave(id, if (bySms) tr("Oʻqituvchini olib tashlash") else tr("Guruhdan chiqish"))
+    }
+
+    /** The teacher's yes/no question: the answer given (it can be changed), or the two buttons. */
+    private fun answer(id: String, item: JSONObject): View {
+        val given = item.optString("answer")
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, Ui.dp(this@KinderActivity, 8), 0, 0)
+        }
+        if (given.isNotEmpty()) {
+            box.addView(text(if (given == "yes") tr("Javobingiz: Ha") else tr("Javobingiz: Yoʻq"), 14f, R.color.brand_text, 700))
+        }
+        if (!canWrite) {
+            if (given.isEmpty()) box.addView(text(tr("Tarbiyachi javob kutyapti: buni ota-ona belgilaydi."), 13f, R.color.text_second))
+            return box
+        }
+        val buttons = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        for ((code, label) in listOf("yes" to tr("Ha"), "no" to tr("Yoʻq"))) {
+            val chosen = given == code
+            buttons.addView(Ui.button(this, label, primary = chosen) {
+                if (chosen) return@button
+                call("POST", "kinder/announcements/${item.optString("id")}/answer/", JSONObject().put("enrollment", id).put("answer", code)) { reply ->
+                    if (failed(reply)) return@call
+                    notice(tr("Javobingiz tarbiyachiga bordi"))
+                    load()
+                }
+            }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                if (code == "no") leftMargin = Ui.dp(this@KinderActivity, 8)
+            })
+        }
+        box.addView(Ui.gap(this, 6))
+        box.addView(buttons)
+        return box
     }
 
     private fun leave(id: String, label: String) {
@@ -229,7 +270,7 @@ class KinderActivity : Screen() {
         section(tr("Ulash"))
         page.addView(text(tr("{0} uchun tarbiyachi yoki oʻqituvchi", name), 14f, R.color.text_second))
         gap(10)
-        val byCode = Ui.card(this, radiusDp = 28)
+        val byCode = Ui.card(this, radiusDp = 20)
         byCode.addView(text(tr("Guruh kodi bilan"), 17f, weight = 700))
         byCode.addView(text(tr("Tarbiyachi ilovadan beradi: 6 belgi"), 14f, R.color.text_second))
         byCode.addView(Ui.gap(this, 10))
@@ -272,7 +313,7 @@ class KinderActivity : Screen() {
         gap(10)
         page.addView(text(tr("yoki"), 14f, R.color.text_second).apply { gravity = Gravity.CENTER })
         gap(10)
-        val bySms = Ui.card(this, radiusDp = 28)
+        val bySms = Ui.card(this, radiusDp = 20)
         bySms.addView(text(tr("Tarbiyachida ilova yoʻq"), 17f, weight = 700))
         bySms.addView(text(tr("Raqamini yozing: xabarlaringiz unga SMS boʻlib boradi"), 14f, R.color.text_second))
         bySms.addView(Ui.gap(this, 10))
