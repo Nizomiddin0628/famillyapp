@@ -10,7 +10,6 @@ import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
-import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.Toast
@@ -52,7 +51,7 @@ class GamesActivity : BaseActivity() {
 
     private fun show() {
         val state = Games.state(this)
-        val fingerprint = state.toString()
+        val fingerprint = state.toString() + Brain.ALL.joinToString { GameFrame.best(this, it).toString() }
         if (fingerprint == shown) return
         shown = fingerprint
         list.removeAllViews()
@@ -161,26 +160,5 @@ class GamesActivity : BaseActivity() {
         }
     }
 
-    private fun gameCard(game: String, level: Int): View {
-        val card = Ui.card(this, radiusDp = 20)
-        val row = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        row.addView(GameIcon(this, game).apply {
-            background = Ui.rounded(this@GamesActivity, GameArt.tint(game), 14)
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        }, LinearLayout.LayoutParams(Ui.dp(this, 52), Ui.dp(this, 52)))
-        val words = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        words.addView(Ui.label(this, GameArt.name(game), 17f, weight = 600))
-        words.addView(Ui.label(this, GameArt.about(game), 14f, R.color.text_second))
-        words.addView(Ui.label(this, tr("{0}-daraja", level), 13f, R.color.brand_text, weight = 600))
-        row.addView(words, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-            leftMargin = Ui.dp(this@GamesActivity, 14)
-        })
-        row.addView(Ui.chevron(this))
-        card.addView(row)
-        Ui.tap(card, 20) { startGame(game) }
-        return card
-    }
+    private fun gameCard(game: String, level: Int): View = GameFrame.card(this, game, level) { startGame(game) }
 }

@@ -1909,9 +1909,7 @@ Shu hafta oʻyinlardan yigʻilgan ballar. Har dushanba yangidan boshlanadi.	Ба
 Bugun butun oila shu oʻyinni oʻynaydi. Natijangiz oila reytingiga qoʻshiladi, bolalarning ballariga taʼsir qilmaydi.	Сегодня вся семья играет в эту игру. Ваш результат попадёт в семейный рейтинг и не влияет на баллы детей.
 Bugungi eng yaxshi natijangiz: {0}%	Ваш лучший результат сегодня: {0}%
 Oila reytingiga +{0} ball	+{0} балл. в семейный рейтинг
-Bolalaringiz bilan bir xil oʻyinni oʻynang: ular reytingda sizni koʻradi. Natijangiz bolalarning ballariga taʼsir qilmaydi.	Играйте в ту же игру, что и дети: они увидят вас в рейтинге. Ваш результат не влияет на баллы детей.
 Oila musobaqasi	Семейное соревнование
-Oʻzim ham oʻynayman	Тоже сыграть
 {0} · oʻqituvchidan	{0} · от учителя
 Bajardi: {0} / {1}	Выполнено: {0} / {1}
 Berilgan vazifalar	Заданные задания
@@ -1964,7 +1962,6 @@ Nazorat	Контроль
 Ruxsat etilgan saytlar, videolar va dars vaqti	Разрешённые сайты, видео и время уроков
 Uyga yoki maktabga yetganda xabar	Сообщение, когда ребёнок дома или в школе
 Vazifa va ragʻbat	Задания и поощрения
-Kunning oʻyinini oʻzingiz ham oʻynang: bitta reyting	Сыграйте в игру дня сами: общий рейтинг
 Oʻqish va oʻyin	Учёба и игры
 Soʻz roʻyxatlari va natijalar	Списки слов и результаты
 Ingliz va rus tili darslari	Уроки английского и русского
@@ -2007,3 +2004,21 @@ Xaritani surib, qizil belgini zona markaziga keltiring. Kattalashtirish uchun ik
 Zona markazi	Центр зоны
 Shu yer	Здесь
 Xarita yuklanmadi. Internetni tekshiring yoki bola turgan joyni tanlang.	Карта не загрузилась. Проверьте интернет или выберите место, где ребёнок.
+Bolalaringiz oʻynaydigan oʻyinlarni oʻzingiz ham oʻynang: ular reytingda sizni koʻradi. Natijangiz bolalarning ballariga taʼsir qilmaydi.	Играйте сами в те же игры, что и ваши дети: они увидят вас в рейтинге. Ваши результаты не влияют на баллы детей.
+Hamma oʻyinlar	Все игры
+Istaganini tanlang. Har oʻyinda 10 ta daraja bor: 10 tadan 8 tasi toʻgʻri boʻlsa, keyingisiga oʻtasiz.	Выберите любую. В каждой игре 10 уровней: 8 правильных из 10, и вы переходите на следующий.
+Kamera va ovoz bilan oʻynaladigan harakatli oʻyinlar faqat bolaning telefonida.	Подвижные игры с камерой и голосом есть только на телефоне ребёнка.
+Oʻyinlarni oʻzim oʻynab koʻraman	Сыграть в игры самому
+{0} ta oʻyinni oʻzingiz oʻynang: bolalar bilan bitta reyting	{0} {0|игру|игры|игр} для вас: общий рейтинг с детьми
+{0} ta toʻgʻri	верно: {0}
+ketma-ket {0}!	{0} подряд!
+Oʻyindan chiqasanmi? Bu raund hisobga olinmaydi.	Выйти из игры? Этот раунд не засчитается.
+Oʻynashda davom etish	Продолжить игру
+{0}-daraja, jami {1}	Уровень {0} из {1}
+{0}-daraja · {1}	Уровень {0} · {1}
+{0} ta yulduz	{0} {0|звезда|звезды|звёзд}
+Bu darajadagi eng yaxshi natijang!	Твой лучший результат на этом уровне!
+Yangi daraja ochildi: {0}	Открыт новый уровень: {0}
+Bu eng yuqori daraja. Hammasini toʻgʻri topishga harakat qil.	Это самый высокий уровень. Постарайся ответить на всё правильно.
+Keyingi darajaga oʻtish uchun {0} tadan {1} tasini toʻgʻri top.	Чтобы перейти на следующий уровень, ответь правильно на {1} из {0}.
+{0}-darajani boshlash	Начать уровень {0}

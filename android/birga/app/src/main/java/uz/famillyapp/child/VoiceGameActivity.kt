@@ -52,6 +52,8 @@ class VoiceGameActivity : BaseActivity() {
     private var startedAt = 0L
     /** An answer was given and the next sum is on its way: further taps do nothing. */
     private var waiting = false
+    /** The result card is on the screen. */
+    private var roundOver = false
 
     private lateinit var head: TextView
     private lateinit var bar: ProgressBar
@@ -61,7 +63,8 @@ class VoiceGameActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         voice = Voice(this) { runOnUiThread { if (!isFinishing && index == 0 && !waiting && questions.isNotEmpty()) say() } }
         val page = Ui.page(this)
-        page.addView(Ui.header(this, GameArt.name(Brain.VOICE), 22f))
+        page.addView(GameFrame.header(this, GameArt.name(Brain.VOICE)) { playing() })
+        GameFrame.catchBack(this) { playing() }
         head = Ui.label(this, "", 14f, R.color.text_second)
         page.addView(head)
         bar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
@@ -94,9 +97,16 @@ class VoiceGameActivity : BaseActivity() {
         questions = Moves.spokenRound(level, Random(System.nanoTime()))
         index = 0
         correct = 0
+        roundOver = false
         startedAt = SystemClock.elapsedRealtime()
         showNext()
     }
+
+    /** A round with answers already given: leaving asks first. */
+    private fun playing(): Boolean = !roundOver && index > 0
+
+    @Deprecated("Android 12 and older; newer ones use the callback in onCreate")
+    override fun onBackPressed() = GameFrame.leave(this) { playing() }
 
     private fun canSpeak(): Boolean = !noMic && voice.canHear()
 
@@ -266,46 +276,9 @@ class VoiceGameActivity : BaseActivity() {
     private fun finishRound() {
         val total = questions.size
         val seconds = ((SystemClock.elapsedRealtime() - startedAt) / 1000).toInt()
-        val before = level
-        val state = Games.state(this)
-        val worth = Games.finish(this, Brain.VOICE, level, correct, total, seconds)
-        val after = Games.state(this).level(Brain.VOICE)
         bar.progress = total
-        head.text = tr("{0}-daraja", before)
-        stage.removeAllViews()
-
-        val card = Ui.card(this, radiusDp = 20)
-        card.gravity = Gravity.CENTER_HORIZONTAL
-        card.addView(centered(Ui.label(this, tr("{0} / {1}", correct, total), 44f, heading = true)))
-        card.addView(centered(Ui.label(this, tr("toʻgʻri javob"), 14f, R.color.text_second)))
-        card.addView(Ui.gap(this, 12))
-        val praise = when {
-            correct == total -> tr("Barakalla! Hammasi toʻgʻri.")
-            Brain.passed(correct, total) -> tr("Zoʻr natija!")
-            else -> tr("Yana urinib koʻr, har safar yaxshiroq chiqadi.")
-        }
-        card.addView(centered(Ui.label(this, praise, 18f, weight = 600)))
-        val levelLine = when {
-            seconds < Brain.shortest(Brain.VOICE, total) -> tr("Juda tez boʻldi: bu safar hisobga olinmadi.")
-            after > before -> tr("Yangi daraja: {0}", after)
-            after < before -> tr("Keyingi safar biroz osonroq boʻladi.")
-            else -> tr("Daraja: {0}", after)
-        }
-        card.addView(centered(Ui.label(this, levelLine, 15f, R.color.text_second)))
-        val pointsLine = when {
-            worth > 0 -> tr("+{0} ball", worth)
-            Brain.passed(correct, total) && state.enabled && state.dailyPoints > 0 && state.pointsLeft == 0 ->
-                tr("Bugungi oʻyin ballari allaqachon yigʻilgan.")
-            else -> ""
-        }
-        if (pointsLine.isNotEmpty()) {
-            card.addView(Ui.gap(this, 10))
-            card.addView(centered(Ui.label(this, pointsLine, if (worth > 0) 22f else 14f, if (worth > 0) R.color.saffron_text else R.color.text_second, weight = 700)))
-        }
-        stage.addView(card)
-        stage.addView(Ui.gap(this, 16))
-        stage.addView(Ui.button(this, tr("Yana oʻynash")) { start() })
-        stage.addView(Ui.gap(this, 10))
-        stage.addView(Ui.button(this, tr("Boshqa oʻyin"), primary = false) { finish() })
+        head.text = tr("{0}-daraja", level)
+        roundOver = true
+        RoundEnd.show(this, stage, Brain.VOICE, level, correct, total, seconds) { start() }
     }
 }

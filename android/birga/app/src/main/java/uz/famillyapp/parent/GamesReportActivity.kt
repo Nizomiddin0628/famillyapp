@@ -99,8 +99,6 @@ class GamesReportActivity : Screen() {
             if (todayGame != null) {
                 page.addView(text(tr("Kunning oʻyini: {0}. Bugun hamma bolalar shu oʻyinni oʻynaydi, birinchi yaxshi natija uchun +{1} ball.",
                     GameArt.name(todayGame), today?.optInt("bonus") ?: 3), 14f, R.color.text_second))
-                gap(10)
-                page.addView(Ui.button(this, tr("Oʻzim ham oʻynayman"), primary = false) { open(FamilyGamesActivity::class.java) })
                 gap(12)
             }
             if (places.size > 1) {
@@ -113,6 +111,8 @@ class GamesReportActivity : Screen() {
 
         // --- Each game ---
         groupTitle(tr("Oʻyinlar"))
+        page.addView(Ui.button(this, tr("Oʻyinlarni oʻzim oʻynab koʻraman"), primary = false) { open(FamilyGamesActivity::class.java) })
+        gap(12)
         val progress = objects("progress").associateBy { it.optString("game") }
         val list = group()
         Brain.ALL.forEachIndexed { index, game ->

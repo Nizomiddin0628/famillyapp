@@ -434,7 +434,7 @@ class MainActivity : Screen() {
             })
         }
         rewards.add(tile(tr("Ball va sovgʻalar"), tr("Ball yigʻadi, sovgʻaga almashtiradi"), R.drawable.ic_gift) { forChild(RewardsActivity::class.java) })
-        rewards.add(tile(tr("Oila musobaqasi"), tr("Kunning oʻyinini oʻzingiz ham oʻynang: bitta reyting"), R.drawable.ic_star) {
+        rewards.add(tile(tr("Oila musobaqasi"), tr("{0} ta oʻyinni oʻzingiz oʻynang: bolalar bilan bitta reyting", uz.famillyapp.child.Brain.GAMES.size + uz.famillyapp.child.Brain.PUZZLES.size), R.drawable.ic_star) {
             open(FamilyGamesActivity::class.java)
         })
         grid(rewards)

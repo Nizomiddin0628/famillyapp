@@ -37,6 +37,8 @@ class GameActivity : BaseActivity() {
     private var boards: List<Board> = emptyList()
     private var index = 0
     private var correct = 0
+    /** Right answers in a row, shown from three on. */
+    private var streak = 0
     private var startedAt = 0L
     /** An answer was given and the next question is on its way: further taps do nothing. */
     private var waiting = false
@@ -52,7 +54,8 @@ class GameActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         game = intent.getStringExtra(GAME)?.takeIf { it in Brain.GAMES } ?: Brain.COUNT
         val page = Ui.page(this)
-        page.addView(Ui.header(this, GameArt.name(game), 22f))
+        page.addView(GameFrame.header(this, GameArt.name(game)) { playing() })
+        GameFrame.catchBack(this) { playing() }
         head = Ui.label(this, "", 14f, R.color.text_second)
         page.addView(head)
         bar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
@@ -108,6 +111,7 @@ class GameActivity : BaseActivity() {
         if (game == Brain.MEMORY) boards = Brain.boards(level, random) else questions = Brain.round(game, level, random)
         index = 0
         correct = 0
+        streak = 0
         roundOver = false
         startedAt = SystemClock.elapsedRealtime()
         bar.visibility = View.VISIBLE
@@ -121,14 +125,27 @@ class GameActivity : BaseActivity() {
             finishRound()
             return
         }
-        head.text = tr("{0}-daraja · {1} / {2}", level, index + 1, total)
+        head.text = progressLine(total)
         bar.progress = index
         stage.removeAllViews()
         if (game == Brain.MEMORY) showBoard(boards[index]) else showQuestion(questions[index])
     }
 
+    private fun progressLine(total: Int): String {
+        var line = tr("{0}-daraja · {1} / {2}", level, index + 1, total) + " · " + tr("{0} ta toʻgʻri", correct)
+        if (streak >= 3) line += " · " + tr("ketma-ket {0}!", streak)
+        return line
+    }
+
+    /** A round with answers already given: leaving asks first. */
+    private fun playing(): Boolean = !roundOver && index > 0
+
+    @Deprecated("Android 12 and older; newer ones use the callback in onCreate")
+    override fun onBackPressed() = GameFrame.leave(this) { playing() }
+
     private fun answered(right: Boolean) {
         if (right) correct++
+        streak = if (right) streak + 1 else 0
         index++
         handler.postDelayed({ if (!isFinishing) showNext() }, NEXT_AFTER_MS)
     }

@@ -8,6 +8,7 @@ import uz.famillyapp.child.Brain
 import uz.famillyapp.child.Contest
 import uz.famillyapp.child.GameActivity
 import uz.famillyapp.child.GameArt
+import uz.famillyapp.child.GameFrame
 import uz.famillyapp.child.Games
 import uz.famillyapp.child.PuzzleActivity
 
@@ -16,8 +17,8 @@ import android.os.Bundle
 import org.json.JSONObject
 
 /**
- * Oila musobaqasi for the adults: a parent or grandparent plays today's family game on their own
- * phone and stands on the family board with the children. Their rounds earn the children nothing;
+ * Oila musobaqasi for the adults: a parent or grandparent plays today's family game, or any brain
+ * game or puzzle, on their own phone and stands on the family board with the children. Their rounds earn the children nothing;
  * the round is sent by [AdultPlay].
  */
 class FamilyGamesActivity : Screen() {
@@ -53,7 +54,7 @@ class FamilyGamesActivity : Screen() {
     private fun draw(json: JSONObject) {
         clear()
         title(tr("Oila musobaqasi"))
-        page.addView(text(tr("Bolalaringiz bilan bir xil oʻyinni oʻynang: ular reytingda sizni koʻradi. Natijangiz bolalarning ballariga taʼsir qilmaydi."), 14f, R.color.text_second))
+        page.addView(text(tr("Bolalaringiz oʻynaydigan oʻyinlarni oʻzingiz ham oʻynang: ular reytingda sizni koʻradi. Natijangiz bolalarning ballariga taʼsir qilmaydi."), 14f, R.color.text_second))
         gap(16)
         val places = Games.places(json.optJSONArray("family"))
         val challenge = AdultPlay.challenge(this)
@@ -61,6 +62,15 @@ class FamilyGamesActivity : Screen() {
             page.addView(Contest.challengeCard(this, challenge, places.firstOrNull { it.me }, adult = true) { play(challenge.game) })
             gap(18)
         }
+        groupTitle(tr("Hamma oʻyinlar"))
+        page.addView(text(tr("Istaganini tanlang. Har oʻyinda 10 ta daraja bor: 10 tadan 8 tasi toʻgʻri boʻlsa, keyingisiga oʻtasiz."), 13f, R.color.text_second))
+        gap(10)
+        for (game in Brain.GAMES + Brain.PUZZLES) {
+            page.addView(GameFrame.card(this, game, AdultPlay.level(this, game), adult = true) { play(game) })
+            gap(10)
+        }
+        page.addView(text(tr("Kamera va ovoz bilan oʻynaladigan harakatli oʻyinlar faqat bolaning telefonida."), 13f, R.color.text_second))
+        gap(18)
         if (places.isNotEmpty()) {
             groupTitle(tr("Oila reytingi"))
             page.addView(Contest.board(this, places, challenge?.let { GameArt.name(it.game) }, Contest.Reader.ADULT))

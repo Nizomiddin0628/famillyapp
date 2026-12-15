@@ -43,6 +43,8 @@ class PuzzleActivity : BaseActivity() {
     private var mistakes = 0
     private var startedAt = 0L
     private var done = false
+    /** The result card is on the screen. */
+    private var roundOver = false
 
     private lateinit var head: TextView
     private lateinit var hint: TextView
@@ -66,7 +68,8 @@ class PuzzleActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         game = intent.getStringExtra(GAME)?.takeIf { it in Brain.PUZZLES } ?: Brain.SUDOKU
         val page = Ui.page(this)
-        page.addView(Ui.header(this, GameArt.name(game), 22f))
+        page.addView(GameFrame.header(this, GameArt.name(game)) { playing() })
+        GameFrame.catchBack(this) { playing() }
         head = Ui.label(this, "", 14f, R.color.text_second)
         page.addView(head)
         page.addView(Ui.gap(this, 10))
@@ -96,6 +99,7 @@ class PuzzleActivity : BaseActivity() {
         board = 0
         mistakes = 0
         done = false
+        roundOver = false
         startedAt = SystemClock.elapsedRealtime()
         newBoard()
     }
@@ -135,7 +139,14 @@ class PuzzleActivity : BaseActivity() {
         }, NEXT_BOARD_MS)
     }
 
+    /** A round some seconds in: leaving asks first. Just opened or on the result card: leaves at once. */
+    private fun playing(): Boolean = !roundOver && (board > 0 || mistakes > 0 || SystemClock.elapsedRealtime() - startedAt > 8_000)
+
+    @Deprecated("Android 12 and older; newer ones use the callback in onCreate")
+    override fun onBackPressed() = GameFrame.leave(this) { playing() }
+
     private fun finishRound() {
+        roundOver = true
         val seconds = ((SystemClock.elapsedRealtime() - startedAt) / 1000).toInt()
         val correct = Puzzles.score(mistakes)
         head.text = tr("{0}-daraja", level)

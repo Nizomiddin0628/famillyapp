@@ -1909,9 +1909,7 @@ Shu hafta oʻyinlardan yigʻilgan ballar. Har dushanba yangidan boshlanadi.	Poin
 Bugun butun oila shu oʻyinni oʻynaydi. Natijangiz oila reytingiga qoʻshiladi, bolalarning ballariga taʼsir qilmaydi.	The whole family plays this game today. Your result goes on the family board and does not change the children's points.
 Bugungi eng yaxshi natijangiz: {0}%	Your best today: {0}%
 Oila reytingiga +{0} ball	+{0} points on the family board
-Bolalaringiz bilan bir xil oʻyinni oʻynang: ular reytingda sizni koʻradi. Natijangiz bolalarning ballariga taʼsir qilmaydi.	Play the same game as your children: they will see you on the board. Your result does not change their points.
 Oila musobaqasi	Family competition
-Oʻzim ham oʻynayman	Play it myself
 {0} · oʻqituvchidan	{0} · from the teacher
 Bajardi: {0} / {1}	Done: {0} / {1}
 Berilgan vazifalar	Homework given
@@ -1964,7 +1962,6 @@ Nazorat	Control
 Ruxsat etilgan saytlar, videolar va dars vaqti	Allowed sites, videos and study time
 Uyga yoki maktabga yetganda xabar	A message on arriving home or at school
 Vazifa va ragʻbat	Tasks and rewards
-Kunning oʻyinini oʻzingiz ham oʻynang: bitta reyting	Play the day's game yourself: one board
 Oʻqish va oʻyin	Learning and games
 Soʻz roʻyxatlari va natijalar	Word lists and results
 Ingliz va rus tili darslari	English and Russian lessons
@@ -2007,3 +2004,21 @@ Xaritani surib, qizil belgini zona markaziga keltiring. Kattalashtirish uchun ik
 Zona markazi	Centre of the zone
 Shu yer	Here
 Xarita yuklanmadi. Internetni tekshiring yoki bola turgan joyni tanlang.	The map did not load. Check the internet or choose the place where the child is.
+Bolalaringiz oʻynaydigan oʻyinlarni oʻzingiz ham oʻynang: ular reytingda sizni koʻradi. Natijangiz bolalarning ballariga taʼsir qilmaydi.	Play the same games as your children: they will see you on the leaderboard. Your results don't affect the children's points.
+Hamma oʻyinlar	All games
+Istaganini tanlang. Har oʻyinda 10 ta daraja bor: 10 tadan 8 tasi toʻgʻri boʻlsa, keyingisiga oʻtasiz.	Pick any game. Each has 10 levels: get 8 out of 10 right to move up to the next one.
+Kamera va ovoz bilan oʻynaladigan harakatli oʻyinlar faqat bolaning telefonida.	Movement games played with the camera and voice are only on the child's phone.
+Oʻyinlarni oʻzim oʻynab koʻraman	Try the games myself
+{0} ta oʻyinni oʻzingiz oʻynang: bolalar bilan bitta reyting	Play {0} {0|game|games} yourself: one leaderboard with the children
+{0} ta toʻgʻri	{0} right
+ketma-ket {0}!	{0} in a row!
+Oʻyindan chiqasanmi? Bu raund hisobga olinmaydi.	Leave the game? This round won't count.
+Oʻynashda davom etish	Keep playing
+{0}-daraja, jami {1}	Level {0} of {1}
+{0}-daraja · {1}	Level {0} · {1}
+{0} ta yulduz	{0} {0|star|stars}
+Bu darajadagi eng yaxshi natijang!	Your best result at this level!
+Yangi daraja ochildi: {0}	New level unlocked: {0}
+Bu eng yuqori daraja. Hammasini toʻgʻri topishga harakat qil.	This is the top level. Try to get everything right.
+Keyingi darajaga oʻtish uchun {0} tadan {1} tasini toʻgʻri top.	To reach the next level, get {1} out of {0} right.
+{0}-darajani boshlash	Start level {0}
