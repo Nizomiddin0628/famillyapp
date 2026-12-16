@@ -1002,7 +1002,6 @@ Vazifalar {0}/{1}	Tasks {0}/{1}
 Yangi ogohlantirish: {0}	New alert: {0}
 Yaratish	Create
 Yopish yoki doim ochiq qoldirish	Block or keep always open
-daq	min
 tugadi	ended
 {0} ball	{0} {0|point|points}
 {0} dan {1} tasi	{1} of {0}
@@ -2076,3 +2075,4 @@ Joyingizdan qimirlamang	Stay where you are
 Bugungi maqsad: {0}	Today’s goal: {0}
 Yana {0} qadam	{0} steps to go
 Mashqni tanla: qanday qilinishini koʻrsatadi, kamera sanaydi.	Pick an exercise: it shows how it is done and the camera counts.
+limitsiz	no limit

@@ -151,6 +151,12 @@ object Texts {
         ""
     }
 
+    /** 9960 → "2:46": hours and minutes, short enough for a ring or a narrow column. */
+    fun hm(seconds: Int): String {
+        val m = seconds / 60
+        return "${m / 60}:${"%02d".format(m % 60)}"
+    }
+
     fun minutes(seconds: Int): String {
         val m = seconds / 60
         return when {

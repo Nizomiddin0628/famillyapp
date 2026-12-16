@@ -1002,7 +1002,6 @@ Vazifalar {0}/{1}	Задания {0}/{1}
 Yangi ogohlantirish: {0}	Новое предупреждение: {0}
 Yaratish	Создать
 Yopish yoki doim ochiq qoldirish	Закрыть или оставить всегда открытым
-daq	мин
 tugadi	закончилось
 {0} ball	{0} балл.
 {0} dan {1} tasi	{1} из {0}
@@ -2076,3 +2075,4 @@ Joyingizdan qimirlamang	Не сходите с места
 Bugungi maqsad: {0}	Цель на сегодня: {0}
 Yana {0} qadam	Ещё {0} шагов
 Mashqni tanla: qanday qilinishini koʻrsatadi, kamera sanaydi.	Выбери упражнение: покажем, как его делать, а камера посчитает.
+limitsiz	без лимита

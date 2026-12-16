@@ -315,7 +315,8 @@ class MainActivity : Screen() {
             Ui.tap(box, 12, onDark = true) { onTap() }
             row.addView(box, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         }
-        stat(Texts.minutes(used), tr("ekran vaqti")) {
+        // "2:46", not "2 soat 46 daq": the long form did not fit the column and was cut.
+        stat(Texts.hm(used), tr("ekran vaqti")) {
             pickChild(children) {
                 open(ChildActivity::class.java, "child" to it.optString("id"), "family" to family, "parent" to role, "phones" to phones, "plan" to plan, "show" to "time")
             }
@@ -424,7 +425,9 @@ class MainActivity : Screen() {
         card.addView(bar, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 8)))
         card.addView(Ui.gap(this, 10))
         val next = steps.first { !it.isDone }
-        for (step in steps) card.addView(stepRow(step, step === next))
+        // Only what is left: the bar and the count already say how many are done, and crossed-out
+        // rows made the card twice as long.
+        for (step in steps) if (!step.isDone) card.addView(stepRow(step, step === next))
         return card
     }
 
@@ -666,14 +669,15 @@ class MainActivity : Screen() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
         }
-        inside.addView(Ui.label(this, "${used / 60}", 18f, heading = true).apply {
+        // "1:05 / 2:00": until now "65 / 2 soat", minutes over hours, which read as a puzzle.
+        inside.addView(Ui.label(this, Texts.hm(used), 17f, heading = true).apply {
             setTextColor(ink)
             gravity = Gravity.CENTER
         })
         val under = when {
-            limit == null -> tr("daq")
+            limit == null -> tr("limitsiz")
             used >= limit * 60 -> tr("tugadi")
-            else -> "/ ${Texts.minutes(limit * 60)}"
+            else -> "/ ${Texts.hm(limit * 60)}"
         }
         inside.addView(Ui.label(this, under, 10f, R.color.text_second, weight = 600).apply {
             gravity = Gravity.CENTER

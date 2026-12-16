@@ -294,7 +294,12 @@ class MainActivity : BaseActivity() {
             limitView.text = tr("Bugun cheklov yoʻq")
             bar.progress = 0
             leftView.text = ""
+            // No limit: no empty bar and no blank lines under it.
+            bar.visibility = View.GONE
+            leftView.visibility = View.GONE
         } else {
+            bar.visibility = View.VISIBLE
+            leftView.visibility = View.VISIBLE
             limitView.text = tr("{0} dan", duration(limit))
             bar.progress = if (limit == 0) 1000 else (used.toLong() * 1000 / limit).toInt().coerceIn(0, 1000)
             val left = limit - used
@@ -354,6 +359,7 @@ class MainActivity : BaseActivity() {
         showSections(tiles)
         val bonus = if (rules != null && rules.date == Decider.today(rules.zone, now)) rules.bonusMinutes else 0
         bonusView.text = if (bonus > 0) tr("Vazifalar uchun qoʻshimcha: +{0} daqiqa", bonus) else ""
+        bonusView.visibility = if (bonus > 0) View.VISIBLE else View.GONE
 
         stateView.text = when {
             !GuardService.isRunning -> tr("Himoya ishlamayapti. Ilovani yopib, qayta oching.")
