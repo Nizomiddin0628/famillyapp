@@ -282,6 +282,13 @@ INVITE_TTL_SECONDS = env_int("INVITE_TTL_SECONDS", 7 * 24 * 3600)
 MAX_CHILDREN_PER_FAMILY = 10
 MAX_ADULTS_PER_FAMILY = 10
 MAX_DEVICES_PER_CHILD = 5
+# The team's own phone numbers, comma-separated (+998901234567 or 901234567): a family in which one
+# of them is a parent has every feature and no plan limits, and the test family (families/demo.py)
+# has the same. Kept only in .env, never in the code, because the repository is public;
+# deploy/set-unlimited.sh changes this one line. Such families still stop at TEAM_MAX_PER_FAMILY
+# children, adults and phones per child, so a mistake cannot fill the database.
+UNLIMITED_PHONES = env_list("UNLIMITED_PHONES", "")
+TEAM_MAX_PER_FAMILY = 50
 # An adult starts one family and may be invited into others (two sets of grandchildren, say).
 MAX_FAMILIES_PER_ADULT = 5
 

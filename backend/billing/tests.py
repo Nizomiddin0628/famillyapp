@@ -2,7 +2,7 @@ from datetime import timedelta
 from unittest import mock
 
 from django.core.cache import cache
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.utils import timezone
 
 from accounts.models import User
@@ -83,6 +83,46 @@ class PlanTests(TestCase):
 
         with self.assertRaises(IntegrityError):
             Plan.objects.filter(code="premium").update(is_default=True)
+
+
+class TeamNumberTests(TestCase):
+    """UNLIMITED_PHONES: the team's own families have every feature and no plan limits."""
+
+    def setUp(self):
+        cache.clear()
+
+    @override_settings(UNLIMITED_PHONES=["88 820 00 00"])
+    def test_a_team_number_lifts_every_limit(self):
+        owner = User.objects.create_user("+998888200000")
+        family = create_family(owner, "Jamoa")
+        plan = services.current_plan(family.pk)
+        self.assertTrue(plan.unlimited)
+        self.assertEqual(plan.code, "premium")
+        self.assertTrue(plan.geofences and plan.per_app_limits and plan.ai_photo_check)
+        self.assertEqual(plan.limit("max_devices_per_child"), 50)
+        self.assertEqual(plan.limit("max_children"), 50)
+
+    @override_settings(UNLIMITED_PHONES=["+998888200000", "not a number"])
+    def test_other_families_stay_on_their_plan(self):
+        other = create_family(User.objects.create_user("+998901112233"), "Boshqa")
+        plan = services.current_plan(other.pk)
+        self.assertEqual((plan.code, plan.unlimited, plan.limit("max_devices_per_child")), ("free", False, 1))
+
+    @override_settings(UNLIMITED_PHONES=["+998888200000"])
+    def test_a_team_number_as_guardian_does_not_lift_the_family(self):
+        from families.models import Membership
+
+        family = create_family(User.objects.create_user("+998901112233"), "Boshqa")
+        guest = User.objects.create_user("+998888200000")
+        Membership.objects.create(family=family, user=guest, role=Membership.Role.GUARDIAN)
+        self.assertFalse(services.current_plan(family.pk).unlimited)
+
+    @override_settings(UNLIMITED_PHONES=[])
+    def test_the_test_family_has_no_limits(self):
+        from families import demo
+
+        family = create_family(User.objects.create_user(demo.PARENT_PHONE), demo.FAMILY_NAME)
+        self.assertTrue(services.current_plan(family.pk).unlimited)
 
 
 class PlanApiTests(TestCase):

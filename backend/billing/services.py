@@ -45,6 +45,21 @@ FALLBACK_FREE = {
     "ai_photo_check": False,
     "all_parent_lessons": False,
 }
+# What a team family gets (settings.UNLIMITED_PHONES, the test family): every feature, no limits.
+# The app sees "premium", so every screen that switches on the code opens.
+UNLIMITED = {
+    "code": "premium",
+    "name": "Birga team (no limits)",
+    "max_children": None,
+    "max_adults": None,
+    "max_devices_per_child": None,
+    "location_history_days": 365,
+    "per_app_limits": True,
+    "youtube_whitelist": True,
+    "geofences": True,
+    "ai_photo_check": True,
+    "all_parent_lessons": True,
+}
 SAFETY_CAPS = {
     "max_children": "MAX_CHILDREN_PER_FAMILY",
     "max_adults": "MAX_ADULTS_PER_FAMILY",
@@ -66,10 +81,11 @@ class EffectivePlan:
     ai_photo_check: bool
     all_parent_lessons: bool
     ends_at: datetime | None = None
+    unlimited: bool = False
 
     def limit(self, name: str) -> int:
         """The number that is enforced: the plan's limit, never above the safety cap."""
-        cap = getattr(settings, SAFETY_CAPS[name])
+        cap = settings.TEAM_MAX_PER_FAMILY if self.unlimited else getattr(settings, SAFETY_CAPS[name])
         value = getattr(self, name)
         return cap if value is None else min(value, cap)
 
@@ -123,11 +139,40 @@ def live_subscriptions(family_id, now=None):
     ).filter(Q(ends_at__isnull=True) | Q(ends_at__gt=now))
 
 
+def team_numbers() -> set[str]:
+    """settings.UNLIMITED_PHONES in +998... form, and the test family's numbers. Wrong entries are left out."""
+    from accounts.phone import normalize_phone
+    from families import demo
+
+    numbers = set(demo.NUMBERS)
+    for raw in settings.UNLIMITED_PHONES:
+        try:
+            numbers.add(normalize_phone(raw))
+        except ValueError:
+            continue
+    return numbers
+
+
+def is_team_family(family_id) -> bool:
+    """True when a parent of the family signs in with one of team_numbers(). Only parents count:
+    a guardian invited into another family does not lift that family's limits."""
+    from families.models import Membership
+
+    return Membership.objects.filter(
+        family_id=family_id, role=Membership.Role.PARENT, user__phone__in=team_numbers()
+    ).exists()
+
+
 def current_plan(family_id) -> EffectivePlan:
     now = timezone.now()
     key = _family_key(family_id)
     data = cache.get(key)
     if data is not None and (data["ends_at"] is None or data["ends_at"] > now):
+        return EffectivePlan(**data)
+
+    if is_team_family(family_id):
+        data = dict(UNLIMITED, ends_at=None, unlimited=True)
+        cache.set(key, data, CACHE_SECONDS)
         return EffectivePlan(**data)
 
     subscription = (

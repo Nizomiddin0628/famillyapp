@@ -370,6 +370,8 @@ Paket nomi o'zgarsa (Google Play'ga birinchi yuklashdan oldin), `.env` ga `ANDRO
 
 `/privacy/` sahifasi va Google Play xizmatni kim yuritishini va qanday bog'lanishni ko'rsatadi (`OPERATOR_NAME`, `SUPPORT_CONTACT`). Qo'yish: `ssh -t famserver "bash /opt/famillyapp/backend/deploy/set-contact.sh"` (ikkalasi ham hammaga ko'rinadi, sir emas).
 
+Jamoaning o'z raqamlari tarif cheklovisiz (`UNLIMITED_PHONES`): shu raqam ota-ona bo'lgan oilada hamma imkoniyat ochiq, bolalar, kattalar va bolaga ulanadigan telefonlar soni 50 tagacha. Sinov oilasi ham shunday. Raqamlar faqat serverdagi `.env` da turadi (repozitoriy ochiq). Qo'shish: `ssh -t famserver "bash /opt/famillyapp/backend/deploy/set-unlimited.sh"`, ro'yxat: `--list`, olib tashlash: `--remove`.
+
 ## Telegram botni yoqish
 
 1. Telegram'da **@BotFather** ga `/newbot` yozing, nom va `_bot` bilan tugaydigan username bering. U token beradi.
