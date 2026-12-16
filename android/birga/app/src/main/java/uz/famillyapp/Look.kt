@@ -118,6 +118,7 @@ object Lang {
 class BirgaApp : Application() {
     override fun onCreate() {
         super.onCreate()
+        Crash.install(this)
         Lang.load(this)
     }
 }
@@ -153,6 +154,10 @@ open class BaseActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        if (look != Look.mode(this) || lang != Lang.chosen(this) || big != Look.big(this)) recreate()
+        if (look != Look.mode(this) || lang != Lang.chosen(this) || big != Look.big(this)) {
+            recreate()
+            return
+        }
+        Crash.showIfAny(this)
     }
 }

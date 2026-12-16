@@ -34,7 +34,13 @@ class ScreensTest {
     private val portrait = "w393dp-h852dp-port-xhdpi"
     private val landscape = "w852dp-h393dp-land-xhdpi"
 
-    private fun shot(name: String, screen: Class<out Activity>, qualifiers: String = portrait, extras: Intent.() -> Unit = {}) {
+    private fun shot(
+        name: String,
+        screen: Class<out Activity>,
+        qualifiers: String = portrait,
+        after: (Activity) -> Unit = {},
+        extras: Intent.() -> Unit = {},
+    ) {
         try {
             RuntimeEnvironment.setQualifiers(qualifiers)
             val app = RuntimeEnvironment.getApplication()
@@ -56,6 +62,8 @@ class ScreensTest {
                 activity.javaClass.getDeclaredMethod("refresh").apply { isAccessible = true }.invoke(activity)
                 shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(500))
             }
+            after(activity)
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(500))
             val root = activity.window.decorView
             save(root, File(out, "$name.png"))
             val scroll = find(root)
@@ -114,6 +122,28 @@ class ScreensTest {
             .put("families", org.json.JSONArray().put(family).toString()).put("overview", overview.toString()).toString())
     }
 
+    /** Calls the screen's own drawing function with a made-up server answer, as if it had come. */
+    private fun drawWith(activity: Activity, method: String, data: org.json.JSONObject) {
+        activity.javaClass.declaredMethods.first { it.name == method }.apply { isAccessible = true }.invoke(activity, data)
+    }
+
+    /** families/<id>/dashboard/ as the server answers: two children, seven days (games.0005 era). */
+    private fun dashboard(): org.json.JSONObject {
+        fun days(seed: Int) = org.json.JSONArray().apply {
+            for (i in 0 until 7) {
+                put(
+                    org.json.JSONObject().put("date", "2026-12-${10 + i}").put("screen_seconds", if (i == 2) 0 else (seed + i) * 600)
+                        .put("tasks_total", if (i % 3 == 0) 0 else 3).put("tasks_done", i % 3).put("game_rounds", i % 2)
+                        .put("game_correct", i).put("game_total", if (i % 2 == 0) 0 else 8),
+                )
+            }
+        }
+        val children = org.json.JSONArray()
+            .put(org.json.JSONObject().put("id", "c1").put("name", "Laylo").put("avatar", "avatar_2").put("days", days(4)))
+            .put(org.json.JSONObject().put("id", "c2").put("name", "Bobur").put("avatar", "avatar_1").put("days", days(9)))
+        return org.json.JSONObject().put("date", "2026-12-16").put("children", children)
+    }
+
     @Test
     fun screens() {
         seed()
@@ -135,6 +165,9 @@ class ScreensTest {
         shot("28-puzzle-sudoku", uz.famillyapp.child.PuzzleActivity::class.java) { putExtra("game", "sudoku") }
         shot("29-child-pair", uz.famillyapp.child.PairActivity::class.java)
         shot("30-parent-home", uz.famillyapp.parent.MainActivity::class.java)
+        shot("32-parent-dashboard", uz.famillyapp.parent.DashboardActivity::class.java, after = { drawWith(it, "draw", dashboard()) }) {
+            putExtra("family", "f1")
+        }
         shot("31-parent-login", uz.famillyapp.parent.LoginActivity::class.java)
         shot("40-dev", DevActivity::class.java)
     }
