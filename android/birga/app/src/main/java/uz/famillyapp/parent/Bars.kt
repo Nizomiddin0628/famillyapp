@@ -17,12 +17,13 @@ class Bars(
     context: Context,
     private val values: List<Float>,
     private val labels: List<String>,
-    private val color: Int,
+    colorRes: Int,
     private val tops: List<String> = emptyList(),
 ) : View(context) {
-    private val bar = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = context.getColor(color) }
+    // colorRes has its own name: inside Paint.apply a plain "color" is the Paint's own colour.
+    private val bar = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = context.getColor(colorRes) }
     private val soft = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        this.color = context.getColor(color)
+        color = context.getColor(colorRes)
         alpha = 110
     }
     private val track = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = context.getColor(R.color.line) }

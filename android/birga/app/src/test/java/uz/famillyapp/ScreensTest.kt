@@ -171,4 +171,35 @@ class ScreensTest {
         shot("31-parent-login", uz.famillyapp.parent.LoginActivity::class.java)
         shot("40-dev", DevActivity::class.java)
     }
+
+    /**
+     * Every screen of the app opened once, with no data and no network: a screen that closes the
+     * app here would close it on a phone too. Only the failures are printed ("sweep ... failed").
+     */
+    @Test
+    fun sweep() {
+        seed()
+        val app = RuntimeEnvironment.getApplication()
+        val info = app.packageManager.getPackageInfo(app.packageName, android.content.pm.PackageManager.GET_ACTIVITIES)
+        var opened = 0
+        for (activity in info.activities.orEmpty()) {
+            val type = try {
+                @Suppress("UNCHECKED_CAST")
+                Class.forName(activity.name) as Class<out Activity>
+            } catch (e: Throwable) {
+                continue
+            }
+            try {
+                RuntimeEnvironment.setQualifiers(portrait)
+                val controller = Robolectric.buildActivity(type, Intent(app, type).putExtra("family", "f1").putExtra("child", "c1")).setup()
+                shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(3000))
+                controller.pause().stop().destroy()
+                opened++
+            } catch (e: Throwable) {
+                println("sweep ${activity.name}: failed: $e")
+                e.printStackTrace()
+            }
+        }
+        println("sweep: $opened screens opened")
+    }
 }

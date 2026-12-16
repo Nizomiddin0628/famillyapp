@@ -148,7 +148,7 @@ jobs:
       - name: Draw the screens
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon testDebugUnitTest --tests uz.famillyapp.ScreensTest -i | grep -E "^screen |^e: |FAILED|What went wrong|Exception|at uz\.famillyapp" | head -200 || true
+          ./gradlew --no-daemon testDebugUnitTest --tests uz.famillyapp.ScreensTest -i | grep -E "screen |sweep|Caused by|^e: |FAILED|What went wrong|Exception|at uz\.famillyapp" | head -600 || true
       - name: Small copies in the log
         if: always()
         run: |
