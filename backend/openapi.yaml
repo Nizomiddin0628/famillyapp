@@ -2339,6 +2339,29 @@ paths:
               schema:
                 $ref: '#/components/schemas/Child'
           description: ''
+  /api/v1/families/{family_id}/dashboard/:
+    get:
+      operationId: v1_families_dashboard_retrieve
+      description: 'Hisobot: each child''s last seven days for the parents'' charts.
+        Any member.'
+      parameters:
+      - in: path
+        name: family_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - family
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dashboard'
+          description: ''
   /api/v1/families/{family_id}/games/:
     get:
       operationId: v1_families_games_retrieve
@@ -5111,6 +5134,70 @@ components:
       required:
       - name
       - phone
+    Dashboard:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+          description: Today in the family's time zone.
+        children:
+          type: array
+          items:
+            $ref: '#/components/schemas/DashboardChild'
+      required:
+      - children
+      - date
+    DashboardChild:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        avatar:
+          type: string
+        days:
+          type: array
+          items:
+            $ref: '#/components/schemas/DashboardDay'
+          description: The last 7 days, the oldest first (today last).
+      required:
+      - avatar
+      - days
+      - id
+      - name
+    DashboardDay:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        screen_seconds:
+          type: integer
+          description: Screen time, all the child's phones together.
+        tasks_total:
+          type: integer
+          description: Tasks due that day.
+        tasks_done:
+          type: integer
+          description: Of them approved by a parent.
+        game_rounds:
+          type: integer
+          description: Brain game rounds played (too fast ones left out).
+        game_correct:
+          type: integer
+        game_total:
+          type: integer
+      required:
+      - date
+      - game_correct
+      - game_rounds
+      - game_total
+      - screen_seconds
+      - tasks_done
+      - tasks_total
     Day:
       type: object
       properties:
@@ -5420,6 +5507,11 @@ components:
         age:
           type: integer
           nullable: true
+        hidden:
+          type: array
+          items:
+            $ref: '#/components/schemas/HiddenEnum'
+          description: Games the parents closed.
         progress:
           type: array
           items:
@@ -5437,6 +5529,7 @@ components:
       - daily_points
       - enabled
       - family
+      - hidden
       - points_today
       - progress
     DeviceGradeRequest:
@@ -6234,6 +6327,11 @@ components:
         age:
           type: integer
           nullable: true
+        hidden:
+          type: array
+          items:
+            $ref: '#/components/schemas/HiddenEnum'
+          description: Games the parents closed.
         progress:
           type: array
           items:
@@ -6262,6 +6360,7 @@ components:
       - days
       - enabled
       - family
+      - hidden
       - points_today
       - progress
       - recent
@@ -6495,6 +6594,46 @@ components:
           format: date-time
       required:
       - server_time
+    HiddenEnum:
+      enum:
+      - count
+      - next
+      - odd
+      - memory
+      - colors
+      - compare
+      - hands
+      - simon
+      - voice
+      - clock
+      - money
+      - arrows
+      - sudoku
+      - binary
+      - path
+      - pairs
+      - runner
+      - freeze
+      type: string
+      description: |-
+        * `count` - Tez hisob
+        * `next` - Davomini top
+        * `odd` - Ortiqchasini top
+        * `memory` - Yodda tut
+        * `colors` - Rang va soʻz
+        * `compare` - Qaysi biri katta
+        * `hands` - Qoʻl bilan javob
+        * `simon` - Aytganimni qil
+        * `voice` - Ogʻzaki hisob
+        * `clock` - Soatni oʻqi
+        * `money` - Pul sanash
+        * `arrows` - Strelkalar
+        * `sudoku` - Kichik sudoku
+        * `binary` - Ikki rang
+        * `path` - Raqamli yoʻl
+        * `pairs` - Juftini top
+        * `runner` - Yoʻlak poygasi
+        * `freeze` - Toʻxta-yur
     Homework:
       type: object
       properties:
@@ -7873,6 +8012,12 @@ components:
           maximum: 100
           minimum: 0
           description: Most points a day from games. 0 = games give none.
+        hidden:
+          type: array
+          items:
+            $ref: '#/components/schemas/HiddenEnum'
+          description: Games the child does not see. Empty = all games.
+          maxItems: 18
     PatchedGroupInputRequest:
       type: object
       properties:
