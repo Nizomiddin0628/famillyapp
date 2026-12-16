@@ -41,7 +41,7 @@ class ScreensTest {
             shadowOf(app).grantPermissions(Manifest.permission.CAMERA)
             val intent = Intent(app, screen).apply(extras)
             val controller = Robolectric.buildActivity(screen, intent).setup()
-            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(1200))
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(5000))
             val activity = controller.get()
             val root = activity.window.decorView
             save(root, File(out, "$name.png"))
@@ -83,8 +83,27 @@ class ScreensTest {
         small.outputStream().use { scaled.compress(Bitmap.CompressFormat.JPEG, 72, it) }
     }
 
+    /** Made-up family data, so the home screens draw as on a phone that was used before. */
+    private fun seed() {
+        val app = RuntimeEnvironment.getApplication()
+        uz.famillyapp.child.Store.setActive(app, "Laylo", "Karimovlar", "Asia/Tashkent")
+        val child = { id: String, name: String, used: Int, done: Int, total: Int, points: Int ->
+            org.json.JSONObject().put("id", id).put("name", name).put("is_paired", true).put("used_seconds", used)
+                .put("limit_minutes", 120).put("tasks_done", done).put("tasks_total", total).put("tasks_waiting", 1)
+                .put("points_balance", points).put("last_seen_at", "2026-12-16T09:40:00Z").put("has_tasks", true).put("has_rewards", true)
+        }
+        val overview = org.json.JSONObject().put("date", "2026-12-16").put("pending_reviews", 2).put("unseen_alerts", 0)
+            .put("children", org.json.JSONArray().put(child("c1", "Laylo", 3900, 2, 4, 120)).put(child("c2", "Bobur", 6100, 1, 3, 45)))
+        val family = org.json.JSONObject().put("id", "f1").put("name", "Karimovlar").put("role", "parent")
+            .put("plan", org.json.JSONObject().put("code", "free").put("limits", org.json.JSONObject().put("devices_per_child", 1)))
+        val me = org.json.JSONObject().put("id", "u1").put("full_name", "Aziz Karimov")
+        uz.famillyapp.parent.Session.setHome(app, org.json.JSONObject().put("me", me.toString())
+            .put("families", org.json.JSONArray().put(family).toString()).put("overview", overview.toString()).toString())
+    }
+
     @Test
     fun screens() {
+        seed()
         shot("01-start", StartActivity::class.java)
         shot("10-exercise-squat", uz.famillyapp.health.ExerciseActivity::class.java) { putExtra("code", "squat") }
         shot("11-exercise-pushup", uz.famillyapp.health.ExerciseActivity::class.java) { putExtra("code", "pushup") }
