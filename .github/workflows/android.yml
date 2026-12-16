@@ -129,6 +129,8 @@ jobs:
   # download «birga-screens» from the run's «Artifacts». It checks nothing; the APK is built above.
   screens:
     runs-on: ubuntu-latest
+    # Only pictures: a failure here (Maven Central busy) must not mark the app's run as broken.
+    continue-on-error: true
     defaults:
       run:
         working-directory: android/birga
@@ -138,6 +140,11 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+      # Robolectric's Android jar (about 200 MB) comes from Maven Central, which turns busy runners away.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-android-all-34
       - name: Draw the screens
         run: |
           chmod +x gradlew
