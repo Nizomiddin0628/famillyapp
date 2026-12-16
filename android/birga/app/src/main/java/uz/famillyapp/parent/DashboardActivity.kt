@@ -80,7 +80,7 @@ class DashboardActivity : Screen() {
             box.addView(Ui.label(this, name, 12f, R.color.on_brand_soft, weight = 500))
             row.addView(box, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         }
-        stat(Texts.minutes(average), tr("kuniga ekran"))
+        stat(Texts.hm(average), tr("kuniga ekran"))
         stat(if (tasksDue == 0) "—" else "${tasksDone * 100 / tasksDue}%", tr("vazifa bajarildi"))
         stat(if (answered == 0) "—" else "${right * 100 / answered}%", tr("oʻyinda toʻgʻri"))
         stats.addView(row)
