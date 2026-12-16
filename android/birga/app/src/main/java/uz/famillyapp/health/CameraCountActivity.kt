@@ -182,8 +182,7 @@ open class CameraCountActivity : BaseActivity() {
         picture = PoseView(this)
         root.addView(picture, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         // On a phone on its side the panels are kept narrow, so the picture stays in view.
-        val metrics = resources.displayMetrics
-        val wide = maxOf(resources.configuration.screenWidthDp, (metrics.widthPixels / metrics.density).toInt()) >= 600
+        // How wide the screen really is is known once it is laid out (see the end of build()).
         val narrow = Ui.dp(this, 460)
 
         // --- Top: the move as a short loop with one line on where the phone goes, and the count ---
@@ -211,8 +210,10 @@ open class CameraCountActivity : BaseActivity() {
         timer = Ui.label(this, "", 12f, R.color.block_text_second, weight = 600).apply { maxLines = 2 }
         words.addView(timer)
         guide.addView(words, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        top.addView(guide, LinearLayout.LayoutParams(if (wide) narrow else 0, LinearLayout.LayoutParams.WRAP_CONTENT, if (wide) 0f else 1f).apply { rightMargin = Ui.dp(this@CameraCountActivity, 8) })
-        if (wide) top.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
+        val guideParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { rightMargin = Ui.dp(this@CameraCountActivity, 8) }
+        top.addView(guide, guideParams)
+        val spacer = View(this)
+        top.addView(spacer, LinearLayout.LayoutParams(0, 1, 0f))
         val count = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
@@ -266,7 +267,19 @@ open class CameraCountActivity : BaseActivity() {
             visibility = View.GONE
         }
         bottom.addView(result)
-        root.addView(bottom, FrameLayout.LayoutParams(if (wide) narrow else FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL))
+        root.addView(bottom, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL))
+        // On a wide screen (the phone on its side) the panels stay narrow, so the picture stays in view.
+        var laidWide: Boolean? = null
+        root.addOnLayoutChangeListener { _, left, _, right, _, _, _, _, _ ->
+            val wide = (right - left) / resources.displayMetrics.density >= 600
+            if (wide == laidWide) return@addOnLayoutChangeListener
+            laidWide = wide
+            guideParams.width = if (wide) narrow else 0
+            guideParams.weight = if (wide) 0f else 1f
+            (spacer.layoutParams as LinearLayout.LayoutParams).weight = if (wide) 1f else 0f
+            (bottom.layoutParams as FrameLayout.LayoutParams).width = if (wide) narrow else FrameLayout.LayoutParams.MATCH_PARENT
+            root.post { top.requestLayout(); bottom.requestLayout() }
+        }
 
         // From Android 15 the app draws behind the bars: the panels keep clear of them.
         val side = Ui.dp(this, 10)
