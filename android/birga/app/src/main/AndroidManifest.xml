@@ -135,7 +135,8 @@
         <!-- ===== The child's phone ===== -->
         <activity
             android:name=".child.MainActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/HomeTheme" />
         <!-- configChanges: a turn of the phone must not empty the code that was typed. -->
         <activity
             android:name=".child.PairActivity"
@@ -311,7 +312,7 @@
         <activity android:name=".kinder.KinderActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".kinder.WriteActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".kinder.ThreadActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" android:windowSoftInputMode="adjustResize" />
-        <activity android:name=".kinder.TeacherActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".kinder.TeacherActivity" android:exported="false" android:theme="@style/HomeTheme" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".kinder.GroupActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
         <activity android:name=".kinder.NewsActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".kinder.ClassHomeworkActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" android:windowSoftInputMode="adjustResize" />
@@ -346,7 +347,7 @@
         </activity>
 
         <!-- ===== A parent's (or grandparent's) phone ===== -->
-        <activity android:name=".parent.MainActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
+        <activity android:name=".parent.MainActivity" android:exported="false" android:theme="@style/HomeTheme" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
         <activity android:name=".parent.LoginActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".parent.ChildActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
         <activity android:name=".parent.PairActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />

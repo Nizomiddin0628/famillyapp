@@ -78,7 +78,7 @@ class PuzzleActivity : BaseActivity() {
         page.addView(Ui.gap(this, 16))
         stage = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         page.addView(stage)
-        start()
+        pick()
     }
 
     override fun onDestroy() {
@@ -93,9 +93,21 @@ class PuzzleActivity : BaseActivity() {
         else -> tr("Ikkita kartani och. Rasmi bir xil boʻlsa, ochiq qoladi.")
     }
 
-    private fun start() {
+    private fun current(): Int = adultFamily?.let { AdultPlay.level(this, game) } ?: Games.state(this).level(game)
+
+    /** Before a round: the puzzle's card, how it is solved and the ten levels to choose from. */
+    private fun pick() {
         handler.removeCallbacksAndMessages(null)
-        level = adultFamily?.let { AdultPlay.level(this, game) } ?: Games.state(this).level(game)
+        roundOver = true
+        head.text = ""
+        hint.text = ""
+        stage.removeAllViews()
+        stage.addView(GameFrame.picker(this, game, current(), rules(), adult = adultFamily != null) { start(it) })
+    }
+
+    private fun start(chosen: Int = current()) {
+        handler.removeCallbacksAndMessages(null)
+        level = chosen
         board = 0
         mistakes = 0
         done = false
@@ -156,7 +168,8 @@ class PuzzleActivity : BaseActivity() {
             score = tr("{0} / {1}", correct, Brain.QUESTIONS),
             scoreLine = if (mistakes == 0) tr("bitta ham xato yoʻq") else tr("{0} ta xato", mistakes),
             adultFamily = adultFamily,
-        ) { start() }
+            choose = { pick() },
+        ) { start(it) }
     }
 
     // --- Kichik sudoku and Ikki rang -----------------------------------------------------------

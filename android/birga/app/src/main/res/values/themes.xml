@@ -21,4 +21,13 @@
     <style name="StartTheme" parent="AppTheme">
         <item name="android:windowBackground">@drawable/splash_window</item>
     </style>
+
+    <!--
+        The first screen of each part (parents, child, teacher): it opens as the same brand blue
+        with the logo, so nothing light and empty stands still while the screen is built.
+        Splash.cover puts the moving logo on top and sets the window back to the app's colour.
+    -->
+    <style name="HomeTheme" parent="AppTheme">
+        <item name="android:windowBackground">@drawable/splash_window</item>
+    </style>
 </resources>

@@ -17,16 +17,20 @@ import android.widget.LinearLayout
  * can let it go (by disconnecting it), so a child cannot leave the rules by choosing again.
  */
 class StartActivity : BaseActivity() {
+    @Suppress("DEPRECATION") // overridePendingTransition: its replacement is Android 14 only
     override fun onCreate(savedInstanceState: Bundle?) {
-        // The opening screen (StartTheme: the brand blue and the logo) gives way to the app's own look.
-        setTheme(R.style.AppTheme)
+        // A phone that knows its part goes straight on: the brand blue (StartTheme) stays, and the
+        // part's home opens over it with the moving logo (Splash). Only the role chooser takes the
+        // app's own look.
+        val known = Role.screen(this)
+        if (known == null) setTheme(R.style.AppTheme)
         super.onCreate(savedInstanceState)
         // The channels before any push can come; the token for whichever part this phone is.
         PushInbox.channels(this)
         uz.famillyapp.lib.Push.refresh(this)
-        val known = Role.screen(this)
         if (known != null) {
-            startActivity(Intent(this, known))
+            startActivity(Intent(this, known).putExtra(Splash.EXTRA, true))
+            overridePendingTransition(0, 0)
             pushed(known)
             finish()
             return

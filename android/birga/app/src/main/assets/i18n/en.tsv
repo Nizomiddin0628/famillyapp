@@ -1655,7 +1655,6 @@ Yodlangan soʻzlar	Words learned
 {0} ta soʻz	{0} words
 {0} ta soʻz · {1} tasi yodlangan	{0} words · {1} learned
 {0} · {1} ta soʻz · {2} tasi yodlangan	{0} · {1} words · {2} learned
-Avval oldingi darsni oʻt	Pass the previous lesson first
 Bugun darslardan	Today from lessons
 Bugungi ballar yigʻildi. Darslarni takrorlayversang boʻladi.	Today's points are collected. You can still repeat lessons.
 Darslar uchun ball berilmaydi	No points for lessons
@@ -1665,7 +1664,6 @@ Ota-onang til darslarini hozircha oʻchirib qoʻygan.	Your parents have turned l
 Oʻtildi · eng yaxshisi {0} / {1}	Passed · best {0} / {1}
 Qisqa darslar: qoida, misollar va mashqlar. Har bir dars bir oldingisini oʻtgandan keyin ochiladi.	Short lessons: a rule, examples and exercises. Each lesson opens once the one before it is passed.
 Yana urinib koʻr · eng yaxshisi {0} / {1}	Try again · best {0} / {1}
-Yangi dars	New lesson
 Barakalla! Hammasi toʻgʻri. Keyingi dars ochildi.	Well done! All correct. The next lesson is open.
 Boʻsh joyga mosini tanla	Pick what fits the gap
 Darsni oʻtish uchun 10 tadan 8 tasi toʻgʻri boʻlishi kerak. Qoidani yana bir koʻrib, qayta urinib koʻr.	To pass, 8 out of 10 answers must be right. Look at the rule again and try once more.
@@ -2022,3 +2020,17 @@ Yangi daraja ochildi: {0}	New level unlocked: {0}
 Bu eng yuqori daraja. Hammasini toʻgʻri topishga harakat qil.	This is the top level. Try to get everything right.
 Keyingi darajaga oʻtish uchun {0} tadan {1} tasini toʻgʻri top.	To reach the next level, get {1} out of {0} right.
 {0}-darajani boshlash	Start level {0}
+Butun oila uchun	For the whole family
+ekran vaqti	screen time
+vazifa bajarildi	tasks done
+tekshirishga	to check
+Qayerda	Where
+{0} ta taxta: kataklar bir zum yonadi, keyin oʻshalarni bos.	{0} {0|board|boards}: the squares light up for a moment, then tap them.
+{0} ta savol. Tez va toʻgʻri javob ber: 10 tadan 8 tasi toʻgʻri boʻlsa, keyingi daraja ochiladi.	{0} {0|question|questions}. Answer fast and right: 8 right out of 10 opens the next level.
+Darajani tanla	Choose a level
+Oʻtgan darajalarni qayta oʻynasa boʻladi. Yangisi oldingisini 10 tadan 8 tasi toʻgʻri boʻlsa ochiladi.	Levels already passed can be played again. A new one opens with 8 right out of 10 on the one before.
+{0}-daraja hali yopiq	Level {0} is still locked
+Keyingi dars	Next lesson
+Yangi dars · istasang hozir och	New lesson · open it now if you like
+Bu mashq raundi edi: darajang {0} boʻlib qoldi.	That was a practice round: your level stays {0}.
+Darajani tanlash	Choose a level

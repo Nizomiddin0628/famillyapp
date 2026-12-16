@@ -1655,7 +1655,6 @@ Yodlangan soʻzlar	Выучено слов
 {0} ta soʻz	слов: {0}
 {0} ta soʻz · {1} tasi yodlangan	слов: {0} · выучено: {1}
 {0} · {1} ta soʻz · {2} tasi yodlangan	{0} · слов: {1} · выучено: {2}
-Avval oldingi darsni oʻt	Сначала пройди предыдущий урок
 Bugun darslardan	Сегодня за уроки
 Bugungi ballar yigʻildi. Darslarni takrorlayversang boʻladi.	Баллы на сегодня собраны. Уроки можно повторять.
 Darslar uchun ball berilmaydi	За уроки баллы не начисляются
@@ -1665,7 +1664,6 @@ Ota-onang til darslarini hozircha oʻchirib qoʻygan.	Родители пока 
 Oʻtildi · eng yaxshisi {0} / {1}	Пройден · лучший результат {0} / {1}
 Qisqa darslar: qoida, misollar va mashqlar. Har bir dars bir oldingisini oʻtgandan keyin ochiladi.	Короткие уроки: правило, примеры и упражнения. Каждый урок открывается после предыдущего.
 Yana urinib koʻr · eng yaxshisi {0} / {1}	Попробуй ещё · лучший результат {0} / {1}
-Yangi dars	Новый урок
 Barakalla! Hammasi toʻgʻri. Keyingi dars ochildi.	Молодец! Всё верно. Следующий урок открыт.
 Boʻsh joyga mosini tanla	Выбери, что подходит в пропуск
 Darsni oʻtish uchun 10 tadan 8 tasi toʻgʻri boʻlishi kerak. Qoidani yana bir koʻrib, qayta urinib koʻr.	Чтобы пройти урок, нужно 8 верных ответов из 10. Посмотри правило ещё раз и попробуй снова.
@@ -2022,3 +2020,17 @@ Yangi daraja ochildi: {0}	Открыт новый уровень: {0}
 Bu eng yuqori daraja. Hammasini toʻgʻri topishga harakat qil.	Это самый высокий уровень. Постарайся ответить на всё правильно.
 Keyingi darajaga oʻtish uchun {0} tadan {1} tasini toʻgʻri top.	Чтобы перейти на следующий уровень, ответь правильно на {1} из {0}.
 {0}-darajani boshlash	Начать уровень {0}
+Butun oila uchun	Для всей семьи
+ekran vaqti	экранного времени
+vazifa bajarildi	заданий выполнено
+tekshirishga	на проверку
+Qayerda	Где
+{0} ta taxta: kataklar bir zum yonadi, keyin oʻshalarni bos.	{0} {0|поле|поля|полей}: клетки на миг загораются, потом нажми на них.
+{0} ta savol. Tez va toʻgʻri javob ber: 10 tadan 8 tasi toʻgʻri boʻlsa, keyingi daraja ochiladi.	{0} {0|вопрос|вопроса|вопросов}. Отвечай быстро и верно: 8 верных из 10 открывают следующий уровень.
+Darajani tanla	Выбери уровень
+Oʻtgan darajalarni qayta oʻynasa boʻladi. Yangisi oldingisini 10 tadan 8 tasi toʻgʻri boʻlsa ochiladi.	Пройденные уровни можно играть снова. Новый открывается, когда в предыдущем 8 верных из 10.
+{0}-daraja hali yopiq	Уровень {0} пока закрыт
+Keyingi dars	Следующий урок
+Yangi dars · istasang hozir och	Новый урок · можно открыть сейчас
+Bu mashq raundi edi: darajang {0} boʻlib qoldi.	Это был тренировочный раунд: твой уровень остался {0}.
+Darajani tanlash	Выбрать уровень

@@ -162,7 +162,8 @@ object Games {
             .put("seconds", seconds)
             .put("played_at", Instant.ofEpochMilli(now()).toString())
         Queues.add(context, Queues.GAMES, item)
-        if (!fast) {
+        // A lower level picked for practice leaves the level where it is (as on the server).
+        if (!fast && level >= state.level(game)) {
             val local = Queues.parse(Store.getString(context, Store.GAME_LEVELS)) ?: JSONObject()
             local.put(game, Brain.nextLevel(level, correct, total))
             Store.setString(context, Store.GAME_LEVELS, local.toString())

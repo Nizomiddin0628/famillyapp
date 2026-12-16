@@ -69,6 +69,8 @@ class TeacherActivity : Screen() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // The moving logo until the day's answer is drawn.
+        uz.famillyapp.Splash.cover(this, savedInstanceState, waits = true)
         uz.famillyapp.PushInbox.askOnce(this)
         loading(tr("Bugun"), back = false)
     }
@@ -86,6 +88,7 @@ class TeacherActivity : Screen() {
             val chosen = all.firstOrNull { it.optString("id") == Teacher.group(this) } ?: all.firstOrNull()
             list to chosen?.let { Api.call(this, "GET", "kinder/groups/${it.optString("id")}/today/") }
         }) { (list, today) ->
+            uz.famillyapp.Splash.ready(this)
             if (!list.ok) {
                 trouble(tr("Bugun"), list, back = false) { load() }
                 return@work

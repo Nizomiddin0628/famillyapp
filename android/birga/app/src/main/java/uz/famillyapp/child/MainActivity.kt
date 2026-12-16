@@ -80,6 +80,8 @@ class MainActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // The moving logo over the opening, until the first frame of this screen.
+        uz.famillyapp.Splash.cover(this, savedInstanceState)
         val page = Ui.page(this)
 
         hello = Ui.label(this, "", 24f, heading = true)

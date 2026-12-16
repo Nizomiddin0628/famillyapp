@@ -230,8 +230,10 @@ ADULT_DAILY = 20  # an adult's board points a day, as the children's default lim
 
 
 def adult_level(user, family, game) -> int:
-    last = AdultRound.objects.filter(user=user, family=family, game=game, too_fast=False).first()
-    return next_level(last.level, last.correct, last.total) if last else ADULT_START
+    """The highest level the adult's rounds have earned: a lower level picked for practice does not lower it."""
+    rounds = AdultRound.objects.filter(user=user, family=family, game=game, too_fast=False)[:200]
+    levels = [next_level(r.level, r.correct, r.total) for r in rounds]
+    return max(levels) if levels else ADULT_START
 
 
 def adult_challenge(user, family, today) -> dict:
@@ -334,7 +336,10 @@ def record(child, data: dict, now=None):
         row.passed += 1 if passed(correct, total) else 0
         row.correct += correct
         row.answered += total
-        row.level = next_level(row.level, correct, total)
+        # A lower level the child picked for practice leaves the level where it is: only a round at
+        # the child's own level moves it.
+        if level >= row.level:
+            row.level = next_level(row.level, correct, total)
     if row.last_played_at is None or played_at > row.last_played_at:
         row.last_played_at = played_at
     row.save()

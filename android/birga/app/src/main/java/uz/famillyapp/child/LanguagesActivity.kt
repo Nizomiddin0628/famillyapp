@@ -14,7 +14,7 @@ import android.widget.LinearLayout
 
 /**
  * Tillar: the lessons of the language the child picked (English, Russian, whichever the parents
- * turned on), in order. A lesson opens when the one before it is passed; each one shows how it went.
+ * turned on), in order. Every lesson opens at a tap (the next one in order is marked); each one shows how it went.
  * Today's points from lessons are on top. A lesson opens [LessonActivity].
  */
 class LanguagesActivity : BaseActivity() {
@@ -108,22 +108,23 @@ class LanguagesActivity : BaseActivity() {
         list.addView(Ui.label(this, tr("{0}: {1} / {2} dars oʻtildi", name(lang), lessons.count { it.key in passed }, lessons.size), 15f, R.color.text_second, weight = 500))
         list.addView(Ui.gap(this, 10))
         for ((index, lesson) in lessons.withIndex()) {
-            val open = Course.open(lang, index, passed)
+            // Every lesson opens: the one after the last passed is marked as the next one.
+            val next = Course.open(lang, index, passed) && lesson.key !in passed
             val done = state.lessons[lesson.key]
             val card = Ui.card(this, if (done?.passed == true) R.color.teal_tint else R.color.card, radiusDp = 18)
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
             }
-            row.addView(Ui.label(this, (index + 1).toString(), 18f, if (open) R.color.text else R.color.text_second, heading = true).apply {
+            row.addView(Ui.label(this, (index + 1).toString(), 18f, if (next) R.color.on_brand else R.color.text, heading = true).apply {
                 gravity = Gravity.CENTER
-                background = Ui.rounded(this@LanguagesActivity, R.color.bg, 12)
+                background = Ui.rounded(this@LanguagesActivity, if (next) R.color.brand else R.color.bg, 12)
             }, LinearLayout.LayoutParams(Ui.dp(this, 40), Ui.dp(this, 40)))
             val words = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-            words.addView(Ui.label(this, lesson.title, 17f, if (open) R.color.text else R.color.text_second, weight = 600))
+            words.addView(Ui.label(this, lesson.title, 17f, weight = 600))
             val hint = when {
-                !open -> tr("Avval oldingi darsni oʻt")
-                done == null -> tr("Yangi dars")
+                done == null && next -> tr("Keyingi dars")
+                done == null -> tr("Yangi dars · istasang hozir och")
                 done.passed -> tr("Oʻtildi · eng yaxshisi {0} / {1}", done.best, done.total)
                 else -> tr("Yana urinib koʻr · eng yaxshisi {0} / {1}", done.best, done.total)
             }
@@ -131,14 +132,10 @@ class LanguagesActivity : BaseActivity() {
             row.addView(words, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
                 leftMargin = Ui.dp(this@LanguagesActivity, 12)
             })
-            if (open) row.addView(Ui.chevron(this))
+            row.addView(Ui.chevron(this))
             card.addView(row)
-            if (open) {
-                Ui.tap(card, 18) {
-                    startActivity(Intent(this, LessonActivity::class.java).putExtra("lesson", lesson.key))
-                }
-            } else {
-                card.alpha = 0.6f
+            Ui.tap(card, 18) {
+                startActivity(Intent(this, LessonActivity::class.java).putExtra("lesson", lesson.key))
             }
             list.addView(card)
             list.addView(Ui.gap(this, 10))

@@ -28,10 +28,15 @@ object RoundEnd {
         score: String = tr("{0} / {1}", correct, total),
         scoreLine: String = tr("toʻgʻri javob"),
         adultFamily: String? = null,
-        again: () -> Unit,
+        /** Back to the game's level picker; null where the game has none. */
+        choose: (() -> Unit)? = null,
+        /** Another round, at the level given. */
+        again: (Int) -> Unit,
     ) {
         // A parent playing the family game: the round counts on the family board only.
         val state = if (adultFamily == null) Games.state(activity) else null
+        val before = state?.level(game) ?: AdultPlay.level(activity, game)
+        val practice = level < before
         val challenge = if (state != null) state.challenge else AdultPlay.challenge(activity)
         val worth = if (adultFamily == null) {
             Games.finish(activity, game, level, correct, total, seconds)
@@ -65,8 +70,9 @@ object RoundEnd {
         card.addView(Ui.label(activity, praise, 18f, weight = 600).apply { gravity = Gravity.CENTER })
         val levelLine = when {
             fast -> tr("Juda tez boʻldi: bu safar hisobga olinmadi.")
-            after > level -> tr("Yangi daraja ochildi: {0}", after)
-            after < level -> tr("Keyingi safar biroz osonroq boʻladi.")
+            practice -> tr("Bu mashq raundi edi: darajang {0} boʻlib qoldi.", after)
+            after > before -> tr("Yangi daraja ochildi: {0}", after)
+            after < before -> tr("Keyingi safar biroz osonroq boʻladi.")
             level >= Brain.MAX_LEVEL -> tr("Bu eng yuqori daraja. Hammasini toʻgʻri topishga harakat qil.")
             else -> tr("Keyingi darajaga oʻtish uchun {0} tadan {1} tasini toʻgʻri top.", total, (total * 8 + 9) / 10)
         }
@@ -99,8 +105,13 @@ object RoundEnd {
         }
         stage.addView(card)
         stage.addView(Ui.gap(activity, 16))
-        val play = if (after > level) tr("{0}-darajani boshlash", after) else tr("Yana oʻynash")
-        stage.addView(Ui.button(activity, play) { again() })
+        val next = if (practice) level else after
+        val play = if (!practice && after > before) tr("{0}-darajani boshlash", after) else tr("Yana oʻynash")
+        stage.addView(Ui.button(activity, play) { again(next) })
+        if (choose != null) {
+            stage.addView(Ui.gap(activity, 10))
+            stage.addView(Ui.button(activity, tr("Darajani tanlash"), primary = false) { choose() })
+        }
         stage.addView(Ui.gap(activity, 10))
         stage.addView(Ui.button(activity, tr("Boshqa oʻyin"), primary = false) { activity.finish() })
     }

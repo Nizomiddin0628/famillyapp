@@ -68,7 +68,7 @@ class GameActivity : BaseActivity() {
         })
         stage = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         page.addView(stage)
-        start()
+        pick()
     }
 
     override fun onDestroy() {
@@ -104,9 +104,26 @@ class GameActivity : BaseActivity() {
         pausedAt = 0L
     }
 
-    private fun start() {
+    private fun current(): Int = adultFamily?.let { AdultPlay.level(this, game) } ?: Games.state(this).level(game)
+
+    /** Before a round: the game's card and the ten levels to choose from. */
+    private fun pick() {
         handler.removeCallbacksAndMessages(null)
-        level = adultFamily?.let { AdultPlay.level(this, game) } ?: Games.state(this).level(game)
+        roundOver = true
+        head.text = ""
+        bar.visibility = View.GONE
+        stage.removeAllViews()
+        val rules = if (game == Brain.MEMORY) {
+            tr("{0} ta taxta: kataklar bir zum yonadi, keyin oʻshalarni bos.", Brain.total(game))
+        } else {
+            tr("{0} ta savol. Tez va toʻgʻri javob ber: 10 tadan 8 tasi toʻgʻri boʻlsa, keyingi daraja ochiladi.", Brain.total(game))
+        }
+        stage.addView(GameFrame.picker(this, game, current(), rules, adult = adultFamily != null) { start(it) })
+    }
+
+    private fun start(chosen: Int = current()) {
+        handler.removeCallbacksAndMessages(null)
+        level = chosen
         val random = Random(System.nanoTime())
         if (game == Brain.MEMORY) boards = Brain.boards(level, random) else questions = Brain.round(game, level, random)
         index = 0
@@ -397,6 +414,6 @@ class GameActivity : BaseActivity() {
         bar.progress = total
         head.text = tr("{0}-daraja", level)
         roundOver = true
-        RoundEnd.show(this, stage, game, level, correct, total, seconds, adultFamily = adultFamily) { start() }
+        RoundEnd.show(this, stage, game, level, correct, total, seconds, adultFamily = adultFamily, choose = { pick() }) { start(it) }
     }
 }

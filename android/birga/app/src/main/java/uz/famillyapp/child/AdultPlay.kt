@@ -60,8 +60,10 @@ object AdultPlay {
             prefs(context).edit().putString("snapshot", json.toString()).apply()
         }
         if (!fast) {
+            // An adult's level only goes up (as on the server): a lower level is for practice.
+            val current = level(context, game)
             val local = Queues.parse(prefs(context).getString("local", null)) ?: JSONObject()
-            local.put(game, Brain.nextLevel(level, correct, total))
+            local.put(game, maxOf(current, Brain.nextLevel(level, correct, total)))
             prefs(context).edit().putString("local", local.toString()).apply()
         }
         val item = JSONObject()

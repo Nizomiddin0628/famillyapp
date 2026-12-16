@@ -3,6 +3,7 @@ package uz.famillyapp.parent
 import uz.famillyapp.tr
 
 import uz.famillyapp.R
+import uz.famillyapp.Splash
 import uz.famillyapp.Ui
 
 import android.os.Bundle
@@ -55,12 +56,14 @@ class MainActivity : Screen() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // The moving logo until the home screen (the last one, or the new answers) is drawn.
+        Splash.cover(this, savedInstanceState, waits = true)
         loading(tr("Birga"), back = false)
         tabs(Tab.HOME) {
             listOf("family" to familyId, "parent" to role, "phones" to phones, "me" to me, "plan" to plan)
         }
-        // The last home screen at once, while the new answers come.
-        remembered()?.let { show(it) }
+        // The last home screen at once, while the new answers come: built once the logo moves.
+        Splash.after(this) { if (!drawn) remembered()?.let { show(it) } }
     }
 
     /** The home screen as it was last time (Session.home), or null. */
@@ -151,6 +154,7 @@ class MainActivity : Screen() {
     }
 
     private fun show(home: Home) {
+        Splash.ready(this)
         if (home.problem != null) {
             // A failed refresh keeps what is on the screen; an empty screen shows the reason. Over a
             // drawn screen the reason is said once, until a refresh works again: without it the old
@@ -246,6 +250,11 @@ class MainActivity : Screen() {
         }
 
         val children = overview.optJSONArray("children") ?: JSONArray()
+        // --- Today at a glance: three numbers, each one tap from its screen ---
+        if (children.length() > 0) {
+            page.addView(today(children, pending, id, parent))
+            gap(12)
+        }
         if (parent) {
             firstSteps(overview, children, id)?.let {
                 page.addView(it)
@@ -273,6 +282,94 @@ class MainActivity : Screen() {
             parts(children, id, parent)
         }
         devEntry()
+    }
+
+    // --- "Bugun": the family's day in three numbers --------------------------------------------
+
+    /**
+     * The first thing under the family's name: today's screen time of all the children together,
+     * the tasks done of today's tasks, and what waits to be checked. Each number opens its screen,
+     * so the home screen answers "how is today going?" without opening a child.
+     */
+    private fun today(children: JSONArray, pending: Int, family: String, parent: Boolean): View {
+        val list = (0 until children.length()).map { children.getJSONObject(it) }
+        val used = list.sumOf { it.optInt("used_seconds") }
+        val total = list.sumOf { it.optInt("tasks_total") }
+        val done = list.sumOf { it.optInt("tasks_done") }
+        val card = Ui.card(this, R.color.brand, 20)
+        card.setPadding(Ui.dp(this, 16), Ui.dp(this, 14), Ui.dp(this, 16), Ui.dp(this, 14))
+        card.addView(text(tr("Bugun"), 14f, R.color.on_brand_soft, 600))
+        card.addView(Ui.gap(this, 6))
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        fun stat(value: String, name: String, onTap: () -> Unit) {
+            val box = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(0, Ui.dp(this@MainActivity, 4), Ui.dp(this@MainActivity, 6), Ui.dp(this@MainActivity, 4))
+                contentDescription = "$name: $value"
+            }
+            box.addView(Ui.label(this, value, 22f, R.color.on_brand, heading = true).apply { maxLines = 1 })
+            box.addView(Ui.label(this, name, 13f, R.color.on_brand_soft, weight = 500))
+            Ui.tap(box, 12, onDark = true) { onTap() }
+            row.addView(box, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        }
+        stat(Texts.minutes(used), tr("ekran vaqti")) {
+            pickChild(children) {
+                open(ChildActivity::class.java, "child" to it.optString("id"), "family" to family, "parent" to role, "phones" to phones, "plan" to plan, "show" to "time")
+            }
+        }
+        stat(if (total == 0) "0" else "$done/$total", tr("vazifa bajarildi")) {
+            if (parent) {
+                pickChild(children) { open(TaskActivity::class.java, "child" to it.optString("id"), "family" to family, "name" to it.optString("name")) }
+            } else {
+                pickChild(children) { open(ChildActivity::class.java, "child" to it.optString("id"), "family" to family, "parent" to role, "phones" to phones, "plan" to plan) }
+            }
+        }
+        stat("$pending", tr("tekshirishga")) { open(ReviewActivity::class.java, "family" to family, "parent" to role) }
+        card.addView(row)
+        return card
+    }
+
+    /** Under a child's card: the three things a parent opens most, one tap each. */
+    private fun quick(child: JSONObject, family: String): View {
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        fun action(name: String, icon: Int, onTap: () -> Unit) {
+            val box = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER
+                minimumHeight = Ui.dp(this@MainActivity, 44)
+                background = Ui.rounded(this@MainActivity, R.color.brand_tint, 12)
+                setPadding(Ui.dp(this@MainActivity, 6), 0, Ui.dp(this@MainActivity, 6), 0)
+                contentDescription = name
+            }
+            box.addView(ImageView(this).apply {
+                setImageResource(icon)
+                imageTintList = ColorStateList.valueOf(getColor(R.color.brand_text))
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }, LinearLayout.LayoutParams(Ui.dp(this, 18), Ui.dp(this, 18)))
+            box.addView(Ui.label(this, name, 13f, R.color.brand_text, weight = 600).apply {
+                maxLines = 1
+                setPadding(Ui.dp(this@MainActivity, 6), 0, 0, 0)
+            })
+            Ui.tap(box, 12) { onTap() }
+            if (row.childCount > 0) row.addView(View(this), LinearLayout.LayoutParams(Ui.dp(this, 8), 1))
+            row.addView(box, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        }
+        fun childPage(show: String) = open(
+            ChildActivity::class.java,
+            "child" to child.optString("id"), "family" to family, "parent" to role, "phones" to phones, "plan" to plan, "show" to show,
+        )
+        action(tr("Vaqt"), R.drawable.ic_time) { childPage("time") }
+        action(tr("Qayerda"), R.drawable.ic_place) { childPage("place") }
+        if (role == "1") {
+            action(tr("Vazifa"), R.drawable.ic_tasks) {
+                open(TaskActivity::class.java, "child" to child.optString("id"), "family" to family, "name" to child.optString("name"))
+            }
+        } else {
+            action(tr("Sovgʻalar"), R.drawable.ic_gift) {
+                open(RewardsActivity::class.java, "child" to child.optString("id"), "name" to child.optString("name"), "parent" to role)
+            }
+        }
+        return row
     }
 
     // --- "Boshlash": the first steps -------------------------------------------------------------
@@ -614,6 +711,8 @@ class MainActivity : Screen() {
             chips.addView(chip(tr("Limitsiz"), faint, ink))
         }
         card.addView(chips)
+        card.addView(Ui.gap(this, 12))
+        card.addView(quick(child, family))
         return card
     }
 

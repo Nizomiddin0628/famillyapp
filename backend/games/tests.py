@@ -83,6 +83,14 @@ class RoundTests(GamesTestCase):
         played = GameRound.objects.get()
         self.assertEqual((played.level, played.points), (3, 3))
 
+    def test_a_lower_level_picked_for_practice_keeps_the_level(self):
+        self.play(level=1, correct=10)
+        played = GameRound.objects.get()
+        self.assertEqual(played.level, 1)
+        self.assertEqual(self.level(self.games(), "count"), 3)
+        answer = self.play(level=1, correct=2)
+        self.assertEqual(answer.data["level"], 3)
+
     def test_too_fast_earns_nothing_and_moves_nothing(self):
         answer = self.play(correct=10, seconds=4)
         self.assertEqual((answer.data["points"], answer.data["level"]), (0, 3))

@@ -175,4 +175,80 @@ object GameFrame {
         if (onTap != null) Ui.tap(card, 20) { onTap() }
         return card
     }
+
+    /** The highest level open to pick: the current one, or higher if a round was ever played there. */
+    fun top(context: Context, game: String, current: Int, adult: Boolean = false): Int =
+        maxOf(current, best(context, game, adult).keys.maxOrNull() ?: 0).coerceIn(1, Brain.MAX_LEVEL)
+
+    /**
+     * Before a round: the game, how it is played and the ten levels. Every level up to the highest
+     * reached opens at a tap (a lower one is for practice: fewer points, the level stays); the
+     * ones above are shown locked. The big button starts the current level.
+     */
+    fun picker(activity: Activity, game: String, current: Int, rules: String, adult: Boolean = false, onPick: (Int) -> Unit): View {
+        val box = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
+        val head = Ui.card(activity, radiusDp = 20)
+        val row = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        row.addView(GameIcon(activity, game).apply {
+            background = Ui.rounded(activity, GameArt.tint(game), 14)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }, LinearLayout.LayoutParams(Ui.dp(activity, 56), Ui.dp(activity, 56)))
+        val words = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
+        words.addView(Ui.label(activity, GameArt.about(game), 15f, R.color.text_second))
+        words.addView(levelLine(activity, game, current, adult))
+        row.addView(words, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+            leftMargin = Ui.dp(activity, 14)
+        })
+        head.addView(row)
+        head.addView(Ui.gap(activity, 12))
+        head.addView(Ui.label(activity, rules, 14f, R.color.text_second))
+        box.addView(head)
+        box.addView(Ui.gap(activity, 16))
+        box.addView(Ui.button(activity, tr("{0}-darajani boshlash", current)) { onPick(current) })
+        box.addView(Ui.gap(activity, 20))
+        box.addView(Ui.label(activity, tr("Darajani tanla"), 18f, heading = true))
+        box.addView(Ui.label(activity, tr("Oʻtgan darajalarni qayta oʻynasa boʻladi. Yangisi oldingisini 10 tadan 8 tasi toʻgʻri boʻlsa ochiladi."), 13f, R.color.text_second))
+        box.addView(Ui.gap(activity, 12))
+        val best = best(activity, game, adult)
+        val open = top(activity, game, current, adult)
+        val gap = Ui.dp(activity, 8)
+        for (start in 1..Brain.MAX_LEVEL step 5) {
+            val line = LinearLayout(activity).apply { orientation = LinearLayout.HORIZONTAL }
+            for (level in start until start + 5) {
+                val cell = LinearLayout(activity).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER
+                    minimumHeight = Ui.dp(activity, 64)
+                    background = if (level == current) {
+                        Ui.rounded(activity, R.color.brand_tint, 14).apply { setStroke(Ui.dp(activity, 2), activity.getColor(R.color.brand)) }
+                    } else {
+                        Ui.rounded(activity, R.color.card, 14)
+                    }
+                }
+                cell.addView(Ui.label(activity, level.toString(), 20f, if (level <= open) R.color.text else R.color.text_second, heading = true).apply {
+                    gravity = Gravity.CENTER
+                })
+                val stars = best[level] ?: 0
+                cell.addView(Ui.label(activity, if (level > open) "🔒" else starText(stars), 11f, R.color.saffron_text).apply {
+                    gravity = Gravity.CENTER
+                })
+                if (level <= open) {
+                    cell.contentDescription = tr("{0}-daraja", level)
+                    Ui.tap(cell, 14) { onPick(level) }
+                } else {
+                    cell.alpha = 0.45f
+                    cell.contentDescription = tr("{0}-daraja hali yopiq", level)
+                }
+                line.addView(cell, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    if (level > start) leftMargin = gap
+                })
+            }
+            box.addView(line)
+            box.addView(Ui.gap(activity, 8))
+        }
+        return box
+    }
 }
