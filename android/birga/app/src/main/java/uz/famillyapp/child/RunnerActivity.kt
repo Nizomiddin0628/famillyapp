@@ -394,7 +394,8 @@ class RunnerActivity : BaseActivity() {
     }
 
     private fun draw() {
-        if (state == DONE) return
+        // Once the camera has failed, its reason stays on the screen.
+        if (state == DONE || stopped) return
         head.text = tr("{0}-daraja · {1} / {2}", level, judged, course.size)
         score.text = cleared.toString()
         when (state) {
@@ -451,6 +452,7 @@ class RunnerActivity : BaseActivity() {
         if (::feed.isInitialized) feed.stop()
         cue.text = tr("Kamera ishlamadi")
         tip.text = text
+        tip.maxLines = 6
         tip.visibility = View.VISIBLE
         buttons.visibility = View.GONE
         result.removeAllViews()

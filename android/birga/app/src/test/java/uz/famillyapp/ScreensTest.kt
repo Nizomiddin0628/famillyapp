@@ -43,6 +43,12 @@ class ScreensTest {
             val controller = Robolectric.buildActivity(screen, intent).setup()
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(5000))
             val activity = controller.get()
+            // The child's home fills itself every two seconds once the phone is set up; here it is
+            // filled once by hand, since the setup's permissions cannot be given on the build machine.
+            if (activity is uz.famillyapp.child.MainActivity) {
+                activity.javaClass.getDeclaredMethod("refresh").apply { isAccessible = true }.invoke(activity)
+                shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(500))
+            }
             val root = activity.window.decorView
             save(root, File(out, "$name.png"))
             val scroll = find(root)
@@ -115,6 +121,12 @@ class ScreensTest {
         shot("21-child-games", uz.famillyapp.child.GamesActivity::class.java)
         shot("22-move-game", uz.famillyapp.child.MoveGameActivity::class.java, landscape) { putExtra("game", "hands") }
         shot("23-runner", uz.famillyapp.child.RunnerActivity::class.java, landscape)
+        shot("24-child-rewards", uz.famillyapp.child.RewardsActivity::class.java)
+        shot("25-child-about", uz.famillyapp.child.AboutActivity::class.java)
+        shot("26-game-memory", uz.famillyapp.child.GameActivity::class.java) { putExtra("game", "memory") }
+        shot("27-game-count", uz.famillyapp.child.GameActivity::class.java) { putExtra("game", "count") }
+        shot("28-puzzle-sudoku", uz.famillyapp.child.PuzzleActivity::class.java) { putExtra("game", "sudoku") }
+        shot("29-child-pair", uz.famillyapp.child.PairActivity::class.java)
         shot("30-parent-home", uz.famillyapp.parent.MainActivity::class.java)
         shot("31-parent-login", uz.famillyapp.parent.LoginActivity::class.java)
         shot("40-dev", DevActivity::class.java)

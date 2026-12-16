@@ -586,7 +586,8 @@ class MoveGameActivity : BaseActivity() {
     }
 
     private fun draw() {
-        if (state == DONE) return
+        // Once the camera has failed, its reason stays on the screen.
+        if (state == DONE || stopped) return
         head.text = tr("{0}-daraja · {1} / {2}", level, minOf(index + 1, Brain.QUESTIONS), Brain.QUESTIONS)
         score.text = correct.toString()
         when (state) {
@@ -668,6 +669,7 @@ class MoveGameActivity : BaseActivity() {
         sidesRow.visibility = View.GONE
         cue.text = tr("Kamera ishlamadi")
         tip.text = text
+        tip.maxLines = 6
         tip.visibility = View.VISIBLE
         buttons.visibility = View.GONE
         result.removeAllViews()

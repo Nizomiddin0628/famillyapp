@@ -368,7 +368,6 @@ Ochish	Open
 Oila reytingi	Family ranking
 Ota-onang bergan mashqlar: kamera koʻrib sanaydi.	Exercises from your parents: the camera counts.
 Ota-onang hali mashq bermagan. Pastdagi mashqlardan istaganingni qil.	Your parents have not given exercises yet. Do any of the ones below.
-Oʻzing uchun: mashqni tanla, kamera koʻrib sanaydi va qanday qilishni koʻrsatadi.	For yourself: pick an exercise, the camera counts and shows how to do it.
 Pa	Th
 Qadamlarni sanashni yoqish	Turn on step counting
 Qaytarildi	Sent back
@@ -390,7 +389,6 @@ qadam	steps
 yugurdi {0} km	ran {0} km
 yurdi {0} km	walked {0} km
 {0} davom etmoqda: {1} km	{0} in progress: {1} km
-{0} qadamgacha {1} qoldi	{1} left to {0} {0|step|steps}
 {0} {1} · +{2} ball	{0} {1} · +{2} {2|point|points}
  · yugurish {0} km	 · running {0} km
  · {0} mashq	 · {0} {0|exercise|exercises}
@@ -1936,7 +1934,6 @@ Yangi eʼlon	New announcement
 Yoʻq: {0}	No: {0}
 Yuborilganlar	Sent
 oʻqituvchidan: {0}	from the teacher: {0}
-
 # Xavfsiz zonalar, «Meni olib keting», the regrouped home screens (2026-12-13)
 «Meni olib keting» deb soʻradi	Asked: «Pick me up»
 {0}: yetib keldi	{0}: arrived
@@ -2076,3 +2073,6 @@ Telefonni tik qoʻying, 2–3 metr uzoqlashing	Stand the phone upright and step 
 Butun tanangiz kadrda koʻrinsin	Make sure your whole body is in the picture
 Joyingizdan qimirlamang	Stay where you are
 «Boshlash» ni bosing, telefonni qoʻying va 2–3 metr uzoqlashing.	Tap “Start”, set the phone down and step 2–3 metres back.
+Bugungi maqsad: {0}	Today’s goal: {0}
+Yana {0} qadam	{0} steps to go
+Mashqni tanla: qanday qilinishini koʻrsatadi, kamera sanaydi.	Pick an exercise: it shows how it is done and the camera counts.

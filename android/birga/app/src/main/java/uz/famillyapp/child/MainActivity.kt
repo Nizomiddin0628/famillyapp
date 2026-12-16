@@ -199,14 +199,32 @@ class MainActivity : BaseActivity() {
         page.addView(state)
         page.addView(Ui.gap(this, 12))
 
-        page.addView(Ui.button(this, tr("Ota-onam nimani koʻradi")) { startActivity(Intent(this, AboutActivity::class.java)) })
-        page.addView(Ui.gap(this, 10))
-        page.addView(Ui.button(this, tr("Ruxsatlar"), primary = false) {
+        // The settings in one quiet card of three rows: until now they were three big buttons, the
+        // first one bright blue, which made "what my parents see" look like the screen's main action.
+        val more = Ui.card(this, radiusDp = 20).apply { setPadding(0, Ui.dp(this@MainActivity, 4), 0, Ui.dp(this@MainActivity, 4)) }
+        fun row(name: String, last: Boolean = false, onTap: () -> Unit): TextView {
+            val line = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                minimumHeight = Ui.dp(this@MainActivity, 52)
+                setPadding(Ui.dp(this@MainActivity, 18), 0, Ui.dp(this@MainActivity, 14), 0)
+            }
+            val label = Ui.label(this, name, 16f, weight = 500)
+            line.addView(label, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            line.addView(Ui.chevron(this))
+            Ui.tap(line, 0) { onTap() }
+            more.addView(line)
+            if (!last) more.addView(View(this).apply { setBackgroundColor(getColor(R.color.line)) },
+                LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 1).apply { leftMargin = Ui.dp(this@MainActivity, 18) })
+            return label
+        }
+        row(tr("Ota-onam nimani koʻradi")) { startActivity(Intent(this, AboutActivity::class.java)) }
+        row(tr("Ruxsatlar")) {
             startActivity(Intent(this, SetupActivity::class.java).putExtra(SetupActivity.EXTRA_REVIEW, true))
-        })
-        page.addView(Ui.gap(this, 10))
+        }
         // The child's own language (0.12): the screens, the protection notice and the reminders.
-        page.addView(Ui.button(this, tr("Til: {0}", uz.famillyapp.Lang.name(uz.famillyapp.Lang.chosen(this))), primary = false) { pickLanguage() })
+        row(tr("Til: {0}", uz.famillyapp.Lang.name(uz.famillyapp.Lang.chosen(this))), last = true) { pickLanguage() }
+        page.addView(more)
 
         page.addView(Ui.gap(this, 24))
         if (uz.famillyapp.Dev.on(this)) {

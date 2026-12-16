@@ -416,12 +416,12 @@ object Format {
         return "${perKm / 60}:${"%02d".format(perKm % 60)}"
     }
 
-    /** 12430 → "12 430". */
+    /** 12430 → "12 430", with a space that never breaks the number over two lines. */
     fun number(value: Int): String {
         val text = value.toString()
         val out = StringBuilder()
         for ((i, c) in text.withIndex()) {
-            if (i > 0 && (text.length - i) % 3 == 0) out.append(' ')
+            if (i > 0 && (text.length - i) % 3 == 0) out.append('\u00A0')
             out.append(c)
         }
         return out.toString()

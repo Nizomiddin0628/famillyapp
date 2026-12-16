@@ -182,7 +182,8 @@ open class CameraCountActivity : BaseActivity() {
         picture = PoseView(this)
         root.addView(picture, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         // On a phone on its side the panels are kept narrow, so the picture stays in view.
-        val wide = resources.configuration.screenWidthDp >= 600
+        val metrics = resources.displayMetrics
+        val wide = maxOf(resources.configuration.screenWidthDp, (metrics.widthPixels / metrics.density).toInt()) >= 600
         val narrow = Ui.dp(this, 460)
 
         // --- Top: the move as a short loop with one line on where the phone goes, and the count ---
@@ -298,6 +299,8 @@ open class CameraCountActivity : BaseActivity() {
     }
 
     private fun draw() {
+        // Once the camera has failed, its reason stays on the screen (the clock no longer redraws it).
+        if (stopped) return
         timer.text = if (state == WAITING || state == READY) placement() else Format.clock(activeSeconds())
         number.text = if (state == READY) countdown.toString() else done().toString()
         of.text = if (state == READY) tr("soniyadan keyin") else if (exercise.timed) tr("{0} soniyadan", target) else tr("{0} dan", target)

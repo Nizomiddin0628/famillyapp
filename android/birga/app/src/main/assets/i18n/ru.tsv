@@ -368,7 +368,6 @@ Ochish	Открыть
 Oila reytingi	Рейтинг семьи
 Ota-onang bergan mashqlar: kamera koʻrib sanaydi.	Упражнения от родителей: считает камера.
 Ota-onang hali mashq bermagan. Pastdagi mashqlardan istaganingni qil.	Родители ещё не дали упражнений. Сделай любое из упражнений ниже.
-Oʻzing uchun: mashqni tanla, kamera koʻrib sanaydi va qanday qilishni koʻrsatadi.	Для себя: выбери упражнение, камера посчитает и покажет, как делать.
 Pa	Чт
 Qadamlarni sanashni yoqish	Включить подсчёт шагов
 Qaytarildi	Возвращено
@@ -390,7 +389,6 @@ qadam	шаг.
 yugurdi {0} km	пробежал(а) {0} км
 yurdi {0} km	прошёл(ла) {0} км
 {0} davom etmoqda: {1} km	{0} продолжается: {1} км
-{0} qadamgacha {1} qoldi	До {0} шагов осталось {1}
 {0} {1} · +{2} ball	{0} {1} · +{2} балл.
  · yugurish {0} km	 · бег {0} км
  · {0} mashq	 · {0} упр.
@@ -1936,7 +1934,6 @@ Yangi eʼlon	Новое объявление
 Yoʻq: {0}	Нет: {0}
 Yuborilganlar	Отправленные
 oʻqituvchidan: {0}	от учителя: {0}
-
 # Xavfsiz zonalar, «Meni olib keting», the regrouped home screens (2026-12-13)
 «Meni olib keting» deb soʻradi	Просьба: «Заберите меня»
 {0}: yetib keldi	{0}: уже здесь
@@ -2076,3 +2073,6 @@ Telefonni tik qoʻying, 2–3 metr uzoqlashing	Поставьте телефон
 Butun tanangiz kadrda koʻrinsin	Встаньте так, чтобы вас было видно целиком
 Joyingizdan qimirlamang	Не сходите с места
 «Boshlash» ni bosing, telefonni qoʻying va 2–3 metr uzoqlashing.	Нажмите «Начать», поставьте телефон и отойдите на 2–3 метра.
+Bugungi maqsad: {0}	Цель на сегодня: {0}
+Yana {0} qadam	Ещё {0} шагов
+Mashqni tanla: qanday qilinishini koʻrsatadi, kamera sanaydi.	Выбери упражнение: покажем, как его делать, а камера посчитает.

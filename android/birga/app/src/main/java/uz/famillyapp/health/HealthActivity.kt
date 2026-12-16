@@ -169,15 +169,18 @@ class HealthActivity : BaseActivity() {
         mine?.optInt("weight_kg")?.let { HealthSync.rememberWeight(this, who, it) }
         body.addView(stepsCard(mine))
         body.addView(Ui.gap(this, 12))
+        // Walking and running right under the steps: the two buttons are used most, so no scrolling to them.
+        body.addView(moveCard(mine))
+        body.addView(Ui.gap(this, 12))
         body.addView(todayCard(mine, today?.takeIf { it.optString("date") == page?.optString("date") }))
         body.addView(Ui.gap(this, 12))
-        if (child) {
-            body.addView(morningCard(exerciseTasks()))
+        // The parents' exercises only when there are some: an empty card only pushed the list down.
+        val given = if (child) exerciseTasks() else emptyList()
+        if (given.isNotEmpty()) {
+            body.addView(morningCard(given))
             body.addView(Ui.gap(this, 12))
         }
         body.addView(exercisesCard())
-        body.addView(Ui.gap(this, 12))
-        body.addView(moveCard(mine))
         body.addView(Ui.gap(this, 12))
         mine?.optJSONArray("week")?.let {
             body.addView(weekCard(it))
@@ -217,12 +220,12 @@ class HealthActivity : BaseActivity() {
             orientation = LinearLayout.VERTICAL
             setPadding(Ui.dp(this@HealthActivity, 18), 0, 0, 0)
         }
-        words.addView(Ui.label(this, tr("Bugun"), 14f, R.color.text_second, weight = 600))
+        words.addView(Ui.label(this, tr("Bugungi maqsad: {0}", Format.number(goal)), 14f, R.color.text_second, weight = 600))
         words.addView(
             Ui.label(
                 this,
-                if (steps >= goal) tr("Maqsad bajarildi!") else tr("{0} qadamgacha {1} qoldi", Format.number(goal), Format.number(goal - steps)),
-                17f,
+                if (steps >= goal) tr("Maqsad bajarildi!") else tr("Yana {0} qadam", Format.number(goal - steps)),
+                18f,
                 weight = 700,
             ),
         )
@@ -385,7 +388,7 @@ class HealthActivity : BaseActivity() {
     private fun exercisesCard(): View {
         val card = Ui.card(this, radiusDp = 20)
         card.addView(Ui.label(this, if (child) tr("Boshqa mashqlar") else tr("Mashqlar"), 17f, heading = true))
-        card.addView(Ui.label(this, tr("Oʻzing uchun: mashqni tanla, kamera koʻrib sanaydi va qanday qilishni koʻrsatadi."), 14f, R.color.text_second))
+        card.addView(Ui.label(this, tr("Mashqni tanla: qanday qilinishini koʻrsatadi, kamera sanaydi."), 14f, R.color.text_second))
         card.addView(Ui.gap(this, 6))
         for (exercise in Exercises.all) {
             card.addView(exerciseRow(exercise.code, exercise.name, "${exercise.defaultTarget} ${exercise.unit}", "", R.color.brand_text, R.color.bg) {
@@ -413,11 +416,11 @@ class HealthActivity : BaseActivity() {
         }
         card.addView(Ui.label(this, line, 14f, R.color.on_teal, weight = 500))
         card.addView(Ui.gap(this, 12))
-        fun go(kind: String?, text: String): View = Ui.label(this, text, 16f, R.color.on_brand, weight = 700).apply {
+        fun go(kind: String?, text: String): View = Ui.label(this, text, 16f, R.color.teal, weight = 700).apply {
             gravity = Gravity.CENTER
             minHeight = Ui.dp(this@HealthActivity, 48)
-            background = Ui.rounded(this@HealthActivity, R.color.on_saffron, 16)
-            Ui.tap(this, 16, onDark = true) {
+            background = Ui.rounded(this@HealthActivity, R.color.card, 14)
+            Ui.tap(this, 14) {
                 val open = Intent(this@HealthActivity, RunActivity::class.java).putExtra(RunActivity.EXTRA_WHO, who).putExtra(RunActivity.EXTRA_GOAL, goal)
                 if (kind != null) open.putExtra(RunActivity.EXTRA_KIND, kind)
                 startActivity(open)
