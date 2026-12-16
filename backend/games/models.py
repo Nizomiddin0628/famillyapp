@@ -48,6 +48,7 @@ class GameSettings(BaseModel):
     child = models.OneToOneField("families.Child", on_delete=models.CASCADE, related_name="game_settings")
     enabled = models.BooleanField(default=True)
     daily_points = models.PositiveSmallIntegerField(default=20, help_text="Most points a day from games. 0 = games give none.")
+    hidden = models.JSONField(default=list, blank=True, help_text="Games the parents closed for this child (codes of Game).")
 
     class Meta:
         verbose_name_plural = "game settings"

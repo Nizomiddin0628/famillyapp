@@ -83,6 +83,11 @@ class MainActivity : BaseActivity() {
         // The moving logo over the opening, until the first frame of this screen.
         uz.famillyapp.Splash.cover(this, savedInstanceState)
         val page = Ui.page(this)
+        // Sinov rejimi: the developer's switch to the parent and grandparent parts, one tap each.
+        if (uz.famillyapp.Dev.on(this)) {
+            page.addView(uz.famillyapp.Dev.bar(this, uz.famillyapp.Dev.AS_CHILD))
+            page.addView(Ui.gap(this, 14))
+        }
 
         hello = Ui.label(this, "", 24f, heading = true)
         page.addView(hello)
@@ -210,8 +215,6 @@ class MainActivity : BaseActivity() {
             page.addView(Ui.label(this, tr("Sinov uchun"), 13f, R.color.text_second, weight = 600))
             page.addView(Ui.gap(this, 6))
             page.addView(Ui.button(this, tr("Jurnalni yuborish"), primary = false) { shareJournal() })
-            page.addView(Ui.gap(this, 10))
-            page.addView(Ui.button(this, tr("Sinov rejimi: kim boʻlib koʻrish"), primary = false) { uz.famillyapp.Dev.open(this) })
             page.addView(Ui.gap(this, 10))
         }
         page.addView(

@@ -358,6 +358,7 @@
         <activity android:name=".parent.ZonesActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
         <activity android:name=".parent.InternetActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
         <activity android:name=".parent.GamesReportActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
+        <activity android:name=".parent.DashboardActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
         <!-- Oila musobaqasi: a parent plays the family game; the game screens are the child's, with AdultPlay. -->
         <activity android:name=".parent.FamilyGamesActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />
         <activity android:name=".parent.ParentLessonsActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation" />

@@ -49,6 +49,7 @@ class PuzzleActivity : BaseActivity() {
     private lateinit var head: TextView
     private lateinit var hint: TextView
     private lateinit var stage: LinearLayout
+    private lateinit var help: HintButton
 
     // Kichik sudoku and Ikki rang.
     private var grid: Grid? = null
@@ -78,6 +79,10 @@ class PuzzleActivity : BaseActivity() {
         page.addView(Ui.gap(this, 16))
         stage = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         page.addView(stage)
+        help = HintButton(this)
+        page.addView(help, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+            topMargin = Ui.dp(this@PuzzleActivity, 20)
+        })
         pick()
     }
 
@@ -101,6 +106,7 @@ class PuzzleActivity : BaseActivity() {
         roundOver = true
         head.text = ""
         hint.text = ""
+        help.visibility = View.GONE
         stage.removeAllViews()
         stage.addView(GameFrame.picker(this, game, current(), rules(), adult = adultFamily != null) { start(it) })
     }
@@ -113,6 +119,8 @@ class PuzzleActivity : BaseActivity() {
         done = false
         roundOver = false
         startedAt = SystemClock.elapsedRealtime()
+        help.reset()
+        help.visibility = View.VISIBLE
         newBoard()
     }
 
@@ -159,14 +167,17 @@ class PuzzleActivity : BaseActivity() {
 
     private fun finishRound() {
         roundOver = true
+        help.visibility = View.GONE
         val seconds = ((SystemClock.elapsedRealtime() - startedAt) / 1000).toInt()
-        val correct = Puzzles.score(mistakes)
+        // Two hints weigh as much as one mistake.
+        val correct = Puzzles.score(mistakes + help.used / 2)
         head.text = tr("{0}-daraja", level)
         hint.text = ""
         RoundEnd.show(
             this, stage, game, level, correct, Brain.QUESTIONS, seconds,
             score = tr("{0} / {1}", correct, Brain.QUESTIONS),
-            scoreLine = if (mistakes == 0) tr("bitta ham xato yoʻq") else tr("{0} ta xato", mistakes),
+            scoreLine = (if (mistakes == 0) tr("bitta ham xato yoʻq") else tr("{0} ta xato", mistakes)) +
+                if (help.used > 0) " · " + tr("{0} marta yordam", help.used) else "",
             adultFamily = adultFamily,
             choose = { pick() },
         ) { start(it) }
@@ -215,6 +226,17 @@ class PuzzleActivity : BaseActivity() {
             palette.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
         }
         stage.addView(palette)
+        // Yordam: the chosen empty square (or any empty one) gets its answer.
+        help.onHint = hint@{
+            val v = view ?: return@hint false
+            if (done) return@hint false
+            val empty = if (binary) -1 else 0
+            val cell = v.selected.takeIf { it >= 0 && v.values[it] == empty }
+                ?: v.values.indices.filter { v.values[it] == empty }.randomOrNull()
+                ?: return@hint false
+            place(g.solution[cell], cell)
+            true
+        }
     }
 
     private fun select(cell: Int) {
@@ -229,11 +251,11 @@ class PuzzleActivity : BaseActivity() {
 
     private fun binaryColor(value: Int): Int = GameArt.COLORS[if (value == 0) 1 else 3]
 
-    private fun place(value: Int) {
+    private fun place(value: Int, at: Int = -1) {
         val g = grid ?: return
         val v = view ?: return
         if (done) return
-        val cell = v.selected
+        val cell = if (at >= 0) at else v.selected
         if (cell < 0) {
             hint.text = tr("Avval boʻsh katakni tanla.")
             return
@@ -264,6 +286,19 @@ class PuzzleActivity : BaseActivity() {
         view = boardView
         stage.addView(boardView, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         stage.addView(Ui.gap(this, 18))
+        // Yordam: the line goes one square further along an answer (from where it still agrees).
+        help.onHint = hint@{
+            if (done) return@hint false
+            val drawn = boardView.drawn
+            var same = 0
+            while (same < drawn.size && same < t.line.size && drawn[same] == t.line[same]) same++
+            if (same >= t.line.size) return@hint false
+            while (drawn.size > same) drawn.removeAt(drawn.size - 1)
+            drawn.add(t.line[same])
+            boardView.invalidate()
+            if (drawn.size == t.size * t.size && Puzzles.pathSolved(t, drawn)) boardDone()
+            true
+        }
         stage.addView(Ui.button(this, tr("Boshidan boshlash"), primary = false) {
             if (!done) {
                 boardView.drawn.clear()
@@ -359,6 +394,24 @@ class PuzzleActivity : BaseActivity() {
                 }
             }
             face(i, false)
+        }
+        // Yordam: one pair still hidden shows itself for a moment.
+        help.onHint = hint@{
+            if (done || open.isNotEmpty()) return@hint false
+            val left = cards.indices.filter { it !in found }
+            val a = left.randomOrNull() ?: return@hint false
+            val b = left.firstOrNull { it != a && cards[it] == cards[a] } ?: return@hint false
+            face(a, true)
+            face(b, true)
+            open.add(a)
+            open.add(b)
+            handler.postDelayed({
+                if (isFinishing) return@postDelayed
+                face(a, false)
+                face(b, false)
+                open.clear()
+            }, 1_000)
+            true
         }
         val gap = Ui.dp(this, 8)
         for (start in tiles.indices step columns) {

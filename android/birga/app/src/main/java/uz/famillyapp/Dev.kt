@@ -6,8 +6,11 @@ import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.os.Build
 import android.os.Bundle
+import android.view.Gravity
+import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import org.json.JSONObject
 import uz.famillyapp.child.HeartbeatReceiver
 import uz.famillyapp.child.Journal
@@ -39,6 +42,78 @@ object Dev {
     /** From a screen of the child part: the developer's screen (its sign-in when no adult is signed in here). */
     fun open(activity: Activity) {
         activity.startActivity(Intent(activity, DevActivity::class.java))
+    }
+
+    const val AS_PARENT = "parent"
+    const val AS_GUARDIAN = "guardian"
+    const val AS_CHILD = "child"
+
+    private fun prefs(context: Context) = context.applicationContext.getSharedPreferences("dev_view", Context.MODE_PRIVATE)
+
+    /**
+     * The parent's own account shown as a grandparent sees it: the same family, nothing to change.
+     * Only on this phone and only in the developer's mode; the server still knows a parent.
+     */
+    fun guardianView(context: Context): Boolean = on(context) && prefs(context).getBoolean("guardian", false)
+
+    private fun setGuardianView(context: Context, value: Boolean) {
+        prefs(context).edit().putBoolean("guardian", value).apply()
+    }
+
+    /**
+     * The developer's switch at the top of the home screens: Ota-ona, Buvi-bobo, Bola, one tap each,
+     * with the account the developer signed in with. [now] is the part on the screen.
+     */
+    fun bar(activity: Activity, now: String): View {
+        val box = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
+        val head = Ui.label(activity, tr("Sinov rejimi: kim boʻlib koʻrasiz?"), 13f, R.color.text_second, weight = 600)
+        Ui.tap(head, 8) { open(activity) }
+        box.addView(head)
+        box.addView(Ui.gap(activity, 6))
+        val row = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            background = Ui.rounded(activity, R.color.violet_tint, 14)
+            setPadding(Ui.dp(activity, 4), Ui.dp(activity, 4), Ui.dp(activity, 4), Ui.dp(activity, 4))
+        }
+        fun part(key: String, name: String) {
+            val picked = key == now
+            val cell = Ui.label(activity, name, 14f, if (picked) R.color.on_brand else R.color.text, weight = 600).apply {
+                gravity = Gravity.CENTER
+                maxLines = 1
+                setPadding(Ui.dp(activity, 6), Ui.dp(activity, 10), Ui.dp(activity, 6), Ui.dp(activity, 10))
+                if (picked) background = Ui.rounded(activity, R.color.brand, 11)
+                contentDescription = if (picked) tr("{0}, hozir shu", name) else name
+            }
+            if (!picked) Ui.tap(cell, 11) { become(activity, key) }
+            row.addView(cell, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        }
+        part(AS_PARENT, tr("Ota-ona"))
+        part(AS_GUARDIAN, tr("Buvi-bobo"))
+        part(AS_CHILD, tr("Bola"))
+        box.addView(row)
+        return box
+    }
+
+    private fun become(activity: Activity, key: String) {
+        when (key) {
+            AS_CHILD -> {
+                if (Store.status(activity) == Store.ACTIVE || Store.status(activity) == Store.PENDING) {
+                    Role.switchTo(activity, Role.CHILD)
+                } else {
+                    // The child part needs this phone to be a child's: the developer's screen connects it in one tap.
+                    Toast.makeText(activity, tr("Avval shu telefonni bolaning telefoni sifatida ulang"), Toast.LENGTH_LONG).show()
+                    open(activity)
+                }
+            }
+            else -> {
+                if (!Session.signedIn(activity)) {
+                    open(activity)
+                    return
+                }
+                setGuardianView(activity, key == AS_GUARDIAN)
+                Role.switchTo(activity, Role.PARENT)
+            }
+        }
     }
 }
 

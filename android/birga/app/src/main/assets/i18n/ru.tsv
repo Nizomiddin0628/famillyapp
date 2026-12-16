@@ -990,7 +990,6 @@ Qulflangan: {0} gacha	Заблокирован: до {0}
 SOS, jim qolgan telefon yoki oʻchirilgan himoya	SOS, замолчавший телефон или выключенная защита
 Salom!	Здравствуйте!
 Salom, {0}!	Здравствуйте, {0}!
-Sinov rejimi: hozir {0}. Almashtirish	Тестовый режим: сейчас {0}. Сменить
 Sogʻlom hayot	Здоровая жизнь
 Sovgʻa qoʻyildi	Подарок добавлен
 Sovgʻa qoʻying	Добавьте подарок
@@ -1007,10 +1006,7 @@ Vazifalar {0}/{1}	Задания {0}/{1}
 Yangi ogohlantirish: {0}	Новое предупреждение: {0}
 Yaratish	Создать
 Yopish yoki doim ochiq qoldirish	Закрыть или оставить всегда открытым
-buvi-bobo (faqat koʻradi)	бабушка-дедушка (только смотрит)
 daq	мин
-oilasiz hisob	аккаунт без семьи
-ota-ona	родитель
 tugadi	закончилось
 {0} ball	{0} балл.
 {0} dan {1} tasi	{1} из {0}
@@ -1498,7 +1494,6 @@ Vaqti oʻtdi, ichib, belgilang	Время прошло: выпей и отмет
 Hali vaqti kelmadi	Время ещё не пришло
 Barakalla! Hammasi toʻgʻri.	Молодец! Всё верно.
 Boshqa oʻyin	Другая игра
-Bu yerda emas edi	Здесь не было
 Bugungi oʻyin ballari allaqachon yigʻilgan.	Баллы за игры на сегодня уже собраны.
 Daraja: {0}	Уровень: {0}
 Endi oʻsha {0} ta katakni bos	Теперь нажми на эти {0} клеток
@@ -1565,8 +1560,6 @@ Oʻyinlar bolaning telefonida koʻrinmaydi	Игры не видны на тел�
 Oʻyinlar yoqilgan	Игры включены
 Oʻynamagan	Не играл(а)
 {0} ta oʻyin · {1}/{2} toʻgʻri · {3} daq	Игр: {0} · верно {1}/{2} · {3} мин
-{0}-daraja · {1} ta oʻyin · {2}% toʻgʻri	Уровень {0} · игр: {1} · {2}% верно
-{0}-darajadan boshlaydi · hali oʻynamagan	Начнёт с уровня {0} · ещё не играл(а)
 Aql oʻyini: {0}	Игра для ума: {0}
 Bugun {0} ta soʻz	Сегодня слов: {0}
 Bugun {0} ta soʻz · {1} / {2} ball	Сегодня слов: {0} · {1} / {2} баллов
@@ -1778,8 +1771,6 @@ Qoʻl bilan javob	Ответ рукой
 Toʻgʻri javob tomonidagi qoʻlingni koʻtar	Подними руку со стороны правильного ответа
 Bu oʻyin uchun kamera ruxsati kerak	Для этой игры нужно разрешение на камеру
 Bu telefonda kamera yoʻq	На этом телефоне нет камеры
-Harakatli oʻyinlar	Игры с движением
-Telefonni tik qoʻyib, bir-ikki qadam orqaga tur: kamera seni koʻradi. Rasmlar hech qayerga yuborilmaydi.	Поставь телефон вертикально и отойди на пару шагов: камера тебя увидит. Снимки никуда не отправляются.
 Aytilgan harakatni bajar va biroz ushlab tur.	Сделай названное движение и немного задержись.
 Bajar!	Делай!
 Barakalla, aldanmading!	Отлично, уловка не сработала!
@@ -1854,8 +1845,6 @@ Strelkali soatdan vaqtni ayt	Скажи время по часам со стре
 Toʻxta-yur	Стоп-вперёд
 Yoʻlak poygasi	Бег по дорожкам
 «Yur» deganda harakat qil, «Toʻxta» deganda qotib qol	На «Вперёд!» двигайся, на «Стоп!» замри
-Jumboqlar	Головоломки
-Shoshilmasdan oʻylab yechiladigan mantiqiy jumboqlar. Har bir xato natijadan 1 ball kamaytiradi.	Логические головоломки, которые решаются не спеша. Каждая ошибка отнимает 1 балл от результата.
 Barakalla, qotib turding!	Молодец, получилось замереть!
 Harakat qil!	Двигайся!
 Harakat qilmading	Движения не было
@@ -2034,3 +2023,53 @@ Keyingi dars	Следующий урок
 Yangi dars · istasang hozir och	Новый урок · можно открыть сейчас
 Bu mashq raundi edi: darajang {0} boʻlib qoldi.	Это был тренировочный раунд: твой уровень остался {0}.
 Darajani tanlash	Выбрать уровень
+Avval shu telefonni bolaning telefoni sifatida ulang	Сначала подключите этот телефон как телефон ребёнка
+Buvi-bobo	Бабушка/дедушка
+Sinov rejimi: kim boʻlib koʻrasiz?	Тестовый режим: кем посмотреть?
+{0}, hozir shu	{0}, сейчас выбрано
+Bu yerda emas edi. Davom et: yana {0} ta katak qoldi	Не здесь. Продолжай: осталось {0} {0|клетка|клетки|клеток}
+Bu yerda emas edi. Qolganlari shu yerda edi	Не здесь. Остальные были вот здесь
+Hammasini topding!	Ты нашёл все!
+Yana {0} ta katak qoldi	Осталось {0} {0|клетка|клетки|клеток}
+Telefon va televizor bitta Wi-Fi tarmogʻida boʻlsin. Telefonning yuqori panelini pastga torting va «Smart View», «Ekranni uzatish» yoki «Cast» tugmasini bosing, keyin televizorni tanlang.	Телефон и телевизор должны быть в одной сети Wi-Fi. Потяните верхнюю панель телефона вниз, нажмите «Smart View», «Трансляция экрана» или «Cast» и выберите телевизор.
+Televizor yoki kompyuterni tanlang, keyin oʻyinga qayting.	Выберите телевизор или компьютер, затем вернитесь в игру.
+Televizorda oʻynash	Играть на телевизоре
+Tushunarli	Понятно
+Kamerali oʻyinlarda telefonni tik qoʻyib, bir-ikki qadam orqaga tur. Rasmlar hech qayerga yuborilmaydi.	В играх с камерой поставь телефон вертикально и отойди на шаг-два. Снимки никуда не отправляются.
+Oʻz oʻyinlaringni yaxshi oʻynading, endi bular ham ochiq!	Ты хорошо играешь в свои игры, теперь открыты и эти!
+Qiyinroq oʻyinlar	Игры посложнее
+Senga mos oʻyinlar	Игры для тебя
+Yuqoridagi {0} ta oʻyinda {1}-darajaga chiqsang, bular ochiladi. Hozir: {2} / {0}.	Дойди до {1}-го уровня в {0} {0|игре|играх|играх} выше, и они откроются. Сейчас: {2} / {0}.
+{0} yoshga moslab tanlangan. Kamerali oʻyinlarda telefonni tik qoʻyib, bir-ikki qadam orqaga tur.	Подобраны для {0} лет. В играх с камерой поставь телефон вертикально и отойди на шаг-два.
+🔒 {0} yoshdan	🔒 с {0} лет
+Yordam tayyorlanmoqda…	Подсказка готовится…
+Yordam: bitta maslahat	Подсказка: один совет
+Televizorda	На телевизоре
+{0} marta yordam	{0} {0|подсказка|подсказки|подсказок}
+Bajarilgan vazifalar	Выполненные задания
+Bu hafta oʻyin oʻynalmagan.	На этой неделе игр не было.
+Bu hafta telefondan foydalanish yozilmagan.	На этой неделе использование телефона не записано.
+Bu hafta vazifa berilmagan.	На этой неделе заданий не было.
+Bugun odatdagidan kam.	Сегодня меньше обычного.
+Bugun odatdagidan koʻp.	Сегодня больше обычного.
+Eng koʻp: {0}, {1}.	Больше всего: {0}, {1}.
+Oxirgi 7 kun. Bugungi kun toʻq rangda.	Последние 7 дней. Сегодня — тёмным цветом.
+Oʻyinlarda toʻgʻri javoblar	Правильные ответы в играх
+kuniga ekran	экран в день
+oʻyinda toʻgʻri	верно в играх
+{0} ta oʻyin, {1} ta savoldan {2} tasi toʻgʻri.	{0} {0|игра|игры|игр}, верно {2} из {1}.
+{0} ta vazifadan {1} tasi bajarildi.	Выполнено {1} из {0}.
+Bolaning yoshi	Возраст ребёнка
+Hammasini ochish: ilova yoshga qarab tanlasin	Открыть все: пусть приложение подбирает по возрасту
+Kamida bitta oʻyin ochiq qolsin	Оставьте открытой хотя бы одну игру
+Kiritilmagan	Не указан
+Oʻchirilgan oʻyin bolaning telefonida koʻrinmaydi. Hammasi yoqilgan boʻlsa, ilova yoshga qarab oʻzi tanlaydi.	Выключенная игра не видна на телефоне ребёнка. Если включены все, приложение само подбирает по возрасту.
+Qaysi oʻyinlar ochiq: buni ota-ona tanlaydi.	Какие игры открыты, выбирают родители.
+Yoshni tanlang: ilova bolaga mos oʻyinlarni oldinga qoʻyadi va qiyin oʻyinlarni u oʻz oʻyinlarini yaxshi oʻynagandan keyin ochadi.	Выберите возраст: приложение поставит подходящие игры вперёд, а сложные откроет, когда ребёнок хорошо освоит свои.
+{0} yosh	{0} {0|год|года|лет}
+{0} yoshdan	с {0} лет
+{0} yoshga mos oʻyinlar oldinda. Qiyinroqlari bola oʻz yoshidagi {1} ta oʻyinda yaxshi natijaga chiqqanda oʻzi ochiladi.	Игры для {0} лет идут первыми. Сложные откроются сами, когда ребёнок хорошо сыграет в {1} {1|игру|игры|игр} своего возраста.
+{0} · hali oʻynamagan	{0} · ещё не играл
+{0} · {1}-daraja · {2} ta oʻyin · {3}% toʻgʻri	{0} · уровень {1} · {2} {2|игра|игры|игр} · {3}% верно
+Buvi-bobo koʻrinishi: hamma narsa koʻrinadi, oʻzgartirish tugmalari yoʻq.	Вид бабушки/дедушки: всё видно, кнопок изменения нет.
+Haftalik hisobot: grafiklar	Недельный отчёт: графики

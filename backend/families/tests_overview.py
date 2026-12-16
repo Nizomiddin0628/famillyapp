@@ -1,5 +1,6 @@
 """The home screen's one request: each child's day and what waits for the adults."""
 
+import uuid
 from datetime import timedelta
 
 from django.utils import timezone
@@ -90,3 +91,29 @@ class OverviewTests(TaskTestCase):
         with CaptureQueriesContext(connection) as seen:
             self.overview()
         return len(seen)
+
+
+class DashboardTests(TaskTestCase):
+    def test_the_last_seven_days(self):
+        task = self.give_task(title="Kitob", points=5)
+        self.approve(self.hand_in(task["id"]))
+        usage = {"date": self.today.isoformat(), "total_seconds": 1800, "apps": {"com.google.android.youtube": 1800}}
+        self.phone.put("/api/v1/device/usage/", usage, format="json")
+        played = {
+            "id": str(uuid.uuid4()), "game": "count", "level": 3, "correct": 8, "total": 10,
+            "seconds": 60, "played_at": timezone.now().isoformat(),
+        }
+        self.assertEqual(self.phone.post("/api/v1/device/games/rounds/", played, format="json").status_code, 200)
+
+        answer = self.guardian().get(f"/api/v1/families/{self.family_id}/dashboard/")
+        self.assertEqual(answer.status_code, 200, answer.data)
+        (child,) = answer.data["children"]
+        self.assertEqual(child["name"], "Amir")
+        days = child["days"]
+        self.assertEqual(len(days), 7)
+        self.assertEqual(days[-1]["date"], self.today.isoformat())
+        today = days[-1]
+        self.assertEqual((today["screen_seconds"], today["tasks_done"], today["tasks_total"]), (1800, 1, 1))
+        self.assertEqual((today["game_rounds"], today["game_correct"], today["game_total"]), (1, 8, 10))
+        self.assertEqual(days[0]["screen_seconds"], 0)
+        self.assertEqual(self.other_adult().get(f"/api/v1/families/{self.family_id}/dashboard/").status_code, 404)

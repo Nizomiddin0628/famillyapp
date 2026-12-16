@@ -91,6 +91,8 @@ class RunnerActivity : BaseActivity() {
     private lateinit var road: RoadView
     private lateinit var head: TextView
     private lateinit var score: TextView
+    /** The game's name and level: hidden while the road runs, so only the score is over the road. */
+    private lateinit var titlePanel: View
     private lateinit var cue: TextView
     private lateinit var tip: TextView
     private lateinit var buttons: LinearLayout
@@ -130,6 +132,8 @@ class RunnerActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
+        // Back from the cast settings (or anything else) the bars stay hidden.
+        GameFrame.immersive(this)
         if (stopped || state == DONE || kit == null) return
         feed.start()
         shownRotation = -1
@@ -329,7 +333,9 @@ class RunnerActivity : BaseActivity() {
         title.addView(Ui.label(this, GameArt.name(Brain.RUNNER), 17f, R.color.block_text, heading = true))
         head = Ui.label(this, "", 14f, R.color.block_text_second, weight = 600)
         title.addView(head)
+        titlePanel = title
         top.addView(title, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { rightMargin = Ui.dp(this@RunnerActivity, 10) })
+        top.gravity = Gravity.END
         score = Ui.label(this, "0", 34f, R.color.saffron, heading = true).apply {
             gravity = Gravity.CENTER
             background = panel(18)
@@ -352,6 +358,8 @@ class RunnerActivity : BaseActivity() {
         bottom.addView(Ui.gap(this, 12))
         buttons = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         buttons.addView(button(tr("Tugatish"), primary = false) { finish() }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        buttons.addView(View(this), LinearLayout.LayoutParams(Ui.dp(this, 10), 1))
+        buttons.addView(button(tr("Televizorda"), primary = false) { GameFrame.cast(this) }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         bottom.addView(buttons)
         result = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -375,6 +383,7 @@ class RunnerActivity : BaseActivity() {
             insets
         }
         setContentView(root)
+        GameFrame.immersive(this)
     }
 
     private fun draw() {
@@ -409,6 +418,16 @@ class RunnerActivity : BaseActivity() {
             }
         }
         tip.visibility = if (tip.text.isNullOrEmpty()) View.GONE else View.VISIBLE
+        // While the road runs only the cue stays at the bottom: the screen is the road.
+        if (state == PLAYING) {
+            val lost = SystemClock.elapsedRealtime() - lastSeen >= LOST_MS
+            buttons.visibility = if (lost) View.VISIBLE else View.GONE
+            titlePanel.visibility = if (lost) View.VISIBLE else View.GONE
+            score.text = "$cleared / ${course.size}"
+        } else {
+            buttons.visibility = View.VISIBLE
+            titlePanel.visibility = View.VISIBLE
+        }
     }
 
     private fun beep(tone: Int, ms: Int) {

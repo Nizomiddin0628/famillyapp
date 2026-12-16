@@ -990,7 +990,6 @@ Qulflangan: {0} gacha	Locked: until {0}
 SOS, jim qolgan telefon yoki oʻchirilgan himoya	SOS, a silent phone or protection switched off
 Salom!	Hello!
 Salom, {0}!	Hello, {0}!
-Sinov rejimi: hozir {0}. Almashtirish	Test mode: now {0}. Switch
 Sogʻlom hayot	Healthy life
 Sovgʻa qoʻyildi	Reward added
 Sovgʻa qoʻying	Add a reward
@@ -1007,10 +1006,7 @@ Vazifalar {0}/{1}	Tasks {0}/{1}
 Yangi ogohlantirish: {0}	New alert: {0}
 Yaratish	Create
 Yopish yoki doim ochiq qoldirish	Block or keep always open
-buvi-bobo (faqat koʻradi)	grandparent (view only)
 daq	min
-oilasiz hisob	account without a family
-ota-ona	parent
 tugadi	ended
 {0} ball	{0} {0|point|points}
 {0} dan {1} tasi	{1} of {0}
@@ -1498,7 +1494,6 @@ Vaqti oʻtdi, ichib, belgilang	Time has passed: take it and mark it
 Hali vaqti kelmadi	Not time yet
 Barakalla! Hammasi toʻgʻri.	Well done! All correct.
 Boshqa oʻyin	Another game
-Bu yerda emas edi	It wasn't here
 Bugungi oʻyin ballari allaqachon yigʻilgan.	Today's game points are already collected.
 Daraja: {0}	Level: {0}
 Endi oʻsha {0} ta katakni bos	Now tap those {0} squares
@@ -1565,8 +1560,6 @@ Oʻyinlar bolaning telefonida koʻrinmaydi	Games are hidden on your child's phon
 Oʻyinlar yoqilgan	Games are on
 Oʻynamagan	Didn't play
 {0} ta oʻyin · {1}/{2} toʻgʻri · {3} daq	{0} games · {1}/{2} correct · {3} min
-{0}-daraja · {1} ta oʻyin · {2}% toʻgʻri	Level {0} · {1} games · {2}% correct
-{0}-darajadan boshlaydi · hali oʻynamagan	Starts at level {0} · hasn't played yet
 Aql oʻyini: {0}	Brain game: {0}
 Bugun {0} ta soʻz	{0} words today
 Bugun {0} ta soʻz · {1} / {2} ball	{0} words today · {1} / {2} points
@@ -1778,8 +1771,6 @@ Qoʻl bilan javob	Answer with your hand
 Toʻgʻri javob tomonidagi qoʻlingni koʻtar	Raise your hand on the side of the right answer
 Bu oʻyin uchun kamera ruxsati kerak	This game needs camera access
 Bu telefonda kamera yoʻq	This phone has no camera
-Harakatli oʻyinlar	Moving games
-Telefonni tik qoʻyib, bir-ikki qadam orqaga tur: kamera seni koʻradi. Rasmlar hech qayerga yuborilmaydi.	Stand the phone up and take a step or two back: the camera will see you. No pictures are sent anywhere.
 Aytilgan harakatni bajar va biroz ushlab tur.	Do the move you hear and hold it for a moment.
 Bajar!	Go!
 Barakalla, aldanmading!	Well done, you weren't fooled!
@@ -1854,8 +1845,6 @@ Strelkali soatdan vaqtni ayt	Tell the time on a clock with hands
 Toʻxta-yur	Stop and go
 Yoʻlak poygasi	Lane run
 «Yur» deganda harakat qil, «Toʻxta» deganda qotib qol	Move on “Go!”, freeze on “Stop!”
-Jumboqlar	Puzzles
-Shoshilmasdan oʻylab yechiladigan mantiqiy jumboqlar. Har bir xato natijadan 1 ball kamaytiradi.	Logic puzzles to solve without hurrying. Each mistake takes 1 off the score.
 Barakalla, qotib turding!	Well done, you froze!
 Harakat qil!	Move!
 Harakat qilmading	You didn't move
@@ -2034,3 +2023,53 @@ Keyingi dars	Next lesson
 Yangi dars · istasang hozir och	New lesson · open it now if you like
 Bu mashq raundi edi: darajang {0} boʻlib qoldi.	That was a practice round: your level stays {0}.
 Darajani tanlash	Choose a level
+Avval shu telefonni bolaning telefoni sifatida ulang	First connect this phone as the child's phone
+Buvi-bobo	Grandparent
+Sinov rejimi: kim boʻlib koʻrasiz?	Test mode: view as whom?
+{0}, hozir shu	{0}, chosen now
+Bu yerda emas edi. Davom et: yana {0} ta katak qoldi	Not here. Keep going: {0} {0|square|squares} left
+Bu yerda emas edi. Qolganlari shu yerda edi	Not here. The rest were here
+Hammasini topding!	You found them all!
+Yana {0} ta katak qoldi	{0} {0|square|squares} left
+Telefon va televizor bitta Wi-Fi tarmogʻida boʻlsin. Telefonning yuqori panelini pastga torting va «Smart View», «Ekranni uzatish» yoki «Cast» tugmasini bosing, keyin televizorni tanlang.	Put the phone and the TV on the same Wi-Fi. Pull down the phone's top panel, tap «Smart View», «Screen cast» or «Cast», then pick the TV.
+Televizor yoki kompyuterni tanlang, keyin oʻyinga qayting.	Pick the TV or computer, then come back to the game.
+Televizorda oʻynash	Play on the TV
+Tushunarli	Got it
+Kamerali oʻyinlarda telefonni tik qoʻyib, bir-ikki qadam orqaga tur. Rasmlar hech qayerga yuborilmaydi.	For camera games, stand the phone upright and step back a step or two. No pictures are sent anywhere.
+Oʻz oʻyinlaringni yaxshi oʻynading, endi bular ham ochiq!	You played your games well, now these are open too!
+Qiyinroq oʻyinlar	Harder games
+Senga mos oʻyinlar	Games for you
+Yuqoridagi {0} ta oʻyinda {1}-darajaga chiqsang, bular ochiladi. Hozir: {2} / {0}.	Reach level {1} in {0} {0|game|games} above and these open. Now: {2} / {0}.
+{0} yoshga moslab tanlangan. Kamerali oʻyinlarda telefonni tik qoʻyib, bir-ikki qadam orqaga tur.	Picked for age {0}. For camera games, stand the phone upright and step back a step or two.
+🔒 {0} yoshdan	🔒 from age {0}
+Yordam tayyorlanmoqda…	The hint is getting ready…
+Yordam: bitta maslahat	Hint: one tip
+Televizorda	On the TV
+{0} marta yordam	{0} {0|hint|hints}
+Bajarilgan vazifalar	Tasks done
+Bu hafta oʻyin oʻynalmagan.	No games played this week.
+Bu hafta telefondan foydalanish yozilmagan.	No phone use recorded this week.
+Bu hafta vazifa berilmagan.	No tasks given this week.
+Bugun odatdagidan kam.	Less than usual today.
+Bugun odatdagidan koʻp.	More than usual today.
+Eng koʻp: {0}, {1}.	Most: {0}, {1}.
+Oxirgi 7 kun. Bugungi kun toʻq rangda.	The last 7 days. Today is in the dark colour.
+Oʻyinlarda toʻgʻri javoblar	Right answers in games
+kuniga ekran	screen a day
+oʻyinda toʻgʻri	right in games
+{0} ta oʻyin, {1} ta savoldan {2} tasi toʻgʻri.	{0} {0|game|games}, {2} of {1} right.
+{0} ta vazifadan {1} tasi bajarildi.	{1} of {0} tasks done.
+Bolaning yoshi	The child's age
+Hammasini ochish: ilova yoshga qarab tanlasin	Open all: let the app choose by age
+Kamida bitta oʻyin ochiq qolsin	Keep at least one game open
+Kiritilmagan	Not set
+Oʻchirilgan oʻyin bolaning telefonida koʻrinmaydi. Hammasi yoqilgan boʻlsa, ilova yoshga qarab oʻzi tanlaydi.	A game switched off is not shown on the child's phone. With all on, the app chooses by age.
+Qaysi oʻyinlar ochiq: buni ota-ona tanlaydi.	The parents choose which games are open.
+Yoshni tanlang: ilova bolaga mos oʻyinlarni oldinga qoʻyadi va qiyin oʻyinlarni u oʻz oʻyinlarini yaxshi oʻynagandan keyin ochadi.	Pick the age: the app puts the games for it first and opens the harder ones once the child plays their own well.
+{0} yosh	{0} {0|year|years} old
+{0} yoshdan	from age {0}
+{0} yoshga mos oʻyinlar oldinda. Qiyinroqlari bola oʻz yoshidagi {1} ta oʻyinda yaxshi natijaga chiqqanda oʻzi ochiladi.	Games for age {0} come first. The harder ones open by themselves once the child does well in {1} {1|game|games} for their age.
+{0} · hali oʻynamagan	{0} · not played yet
+{0} · {1}-daraja · {2} ta oʻyin · {3}% toʻgʻri	{0} · level {1} · {2} {2|game|games} · {3}% right
+Buvi-bobo koʻrinishi: hamma narsa koʻrinadi, oʻzgartirish tugmalari yoʻq.	Grandparent view: everything is shown, there are no buttons to change things.
+Haftalik hisobot: grafiklar	Weekly report: charts

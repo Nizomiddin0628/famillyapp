@@ -91,3 +91,82 @@ class FamilyOverviewView(APIView):
         """The home screen in one request: every child's day and what waits for the adults. Any member."""
         membership = get_membership(request.user, family_id)
         return Response(OverviewSerializer(overview(membership.family)).data)
+
+
+# --- Hisobot: the last seven days, as pictures for the parents --------------------------------
+
+
+class DashboardDaySerializer(serializers.Serializer):
+    date = serializers.DateField()
+    screen_seconds = serializers.IntegerField(help_text="Screen time, all the child's phones together.")
+    tasks_total = serializers.IntegerField(help_text="Tasks due that day.")
+    tasks_done = serializers.IntegerField(help_text="Of them approved by a parent.")
+    game_rounds = serializers.IntegerField(help_text="Brain game rounds played (too fast ones left out).")
+    game_correct = serializers.IntegerField()
+    game_total = serializers.IntegerField()
+
+
+class DashboardChildSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    name = serializers.CharField()
+    avatar = serializers.CharField()
+    days = DashboardDaySerializer(many=True, help_text="The last 7 days, the oldest first (today last).")
+
+
+class DashboardSerializer(serializers.Serializer):
+    date = serializers.DateField(help_text="Today in the family's time zone.")
+    children = DashboardChildSerializer(many=True)
+
+
+DASHBOARD_DAYS = 7
+
+
+def dashboard(family) -> dict:
+    """Each child's last seven days: screen time, tasks done of tasks due, brain game answers."""
+    from datetime import timedelta
+
+    from django.db.models import Count
+
+    from activity.models import DeviceDailyUsage
+    from games.models import GameRound
+    from tasks.models import TaskSubmission
+    from tasks.services import day_list
+
+    today = family_today(family)
+    days = [today - timedelta(days=back) for back in range(DASHBOARD_DAYS - 1, -1, -1)]
+    children = list(family.children.order_by("created_at"))
+    screen = {
+        (r["child_id"], r["date"]): r["total"] or 0
+        for r in DeviceDailyUsage.objects.filter(child__in=children, date__gte=days[0])
+        .values("child_id", "date").annotate(total=Sum("total_seconds"))
+    }
+    games = {
+        (r["child_id"], r["for_date"]): r
+        for r in GameRound.objects.filter(child__in=children, for_date__gte=days[0], too_fast=False)
+        .values("child_id", "for_date").annotate(rounds=Count("id"), correct=Sum("correct"), total=Sum("total"))
+    }
+    result = []
+    for child in children:
+        rows = []
+        for day in days:
+            statuses = [s.status if s else None for _, s in day_list(child, day)]
+            played = games.get((child.pk, day), {})
+            rows.append({
+                "date": day,
+                "screen_seconds": screen.get((child.pk, day), 0),
+                "tasks_total": len(statuses),
+                "tasks_done": statuses.count(TaskSubmission.Status.APPROVED),
+                "game_rounds": played.get("rounds", 0),
+                "game_correct": played.get("correct") or 0,
+                "game_total": played.get("total") or 0,
+            })
+        result.append({"id": child.pk, "name": child.name, "avatar": child.avatar, "days": rows})
+    return {"date": today, "children": result}
+
+
+class FamilyDashboardView(APIView):
+    @extend_schema(responses=DashboardSerializer, tags=["family"])
+    def get(self, request, family_id):
+        """Hisobot: each child's last seven days for the parents' charts. Any member."""
+        membership = get_membership(request.user, family_id)
+        return Response(DashboardSerializer(dashboard(membership.family)).data)

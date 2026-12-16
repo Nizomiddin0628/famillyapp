@@ -28,6 +28,8 @@ class GameActivity : BaseActivity() {
     companion object {
         const val GAME = "game"
         private const val NEXT_AFTER_MS = 700L
+        /** Wrong squares on one Xotira board before it ends. */
+        private const val MEMORY_MISSES = 3
     }
 
     private val handler = Handler(Looper.getMainLooper())
@@ -48,6 +50,7 @@ class GameActivity : BaseActivity() {
 
     private lateinit var head: TextView
     private lateinit var bar: ProgressBar
+    private lateinit var help: HintButton
     private lateinit var stage: LinearLayout
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -68,6 +71,10 @@ class GameActivity : BaseActivity() {
         })
         stage = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         page.addView(stage)
+        help = HintButton(this)
+        page.addView(help, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+            topMargin = Ui.dp(this@GameActivity, 20)
+        })
         pick()
     }
 
@@ -112,6 +119,7 @@ class GameActivity : BaseActivity() {
         roundOver = true
         head.text = ""
         bar.visibility = View.GONE
+        help.visibility = View.GONE
         stage.removeAllViews()
         val rules = if (game == Brain.MEMORY) {
             tr("{0} ta taxta: kataklar bir zum yonadi, keyin oʻshalarni bos.", Brain.total(game))
@@ -132,6 +140,8 @@ class GameActivity : BaseActivity() {
         roundOver = false
         startedAt = SystemClock.elapsedRealtime()
         bar.visibility = View.VISIBLE
+        help.reset()
+        help.visibility = View.VISIBLE
         showNext()
     }
 
@@ -234,6 +244,17 @@ class GameActivity : BaseActivity() {
             tiles.add(tile(option, i) { pressed(i) })
         }
         grid(tiles, columns)
+        // Yordam: one wrong answer fades out; two answers always stay.
+        help.onHint = hint@{
+            if (waiting) return@hint false
+            val left = tiles.indices.filter { it != q.answer && tiles[it].isEnabled }
+            if (left.size + 1 <= 2) return@hint false
+            val gone = tiles[left.random()]
+            gone.isEnabled = false
+            gone.isClickable = false
+            gone.animate().alpha(0.2f).setDuration(250).start()
+            true
+        }
         if (q.seconds > 0) {
             val clock = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
                 max = q.seconds * 10
@@ -361,15 +382,29 @@ class GameActivity : BaseActivity() {
 
     // --- Yodda tut -----------------------------------------------------------------------
 
+    /**
+     * Xotira: the lit squares show, go dark, then the child taps them. A wrong square is marked
+     * and the board goes on (until [MEMORY_MISSES] wrong ones): the child sees the mistake and
+     * may still remember the rest. Yordam lights one square still to find for a moment. The board
+     * counts as right with at most one slip (a wrong square or a hint).
+     */
     private fun showBoard(board: Board) {
         val hint = Ui.label(this, tr("Yonayotgan kataklarni yodda tut"), 16f, R.color.text_second).apply {
             gravity = Gravity.CENTER_HORIZONTAL
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         }
         stage.addView(hint)
         stage.addView(Ui.gap(this, 16))
         val cells = ArrayList<View>()
         val tapped = HashSet<Int>()
         var open = false
+        var misses = 0
+        val hintsAtStart = help.used
+        fun found() = tapped.count { it in board.lit }
+        fun end(right: Boolean) {
+            waiting = true
+            answered(right)
+        }
         for (i in 0 until board.size * board.size) {
             val cell = Square(this)
             cell.background = Ui.rounded(this, if (i in board.lit) R.color.brand else R.color.card, 12)
@@ -379,25 +414,43 @@ class GameActivity : BaseActivity() {
                 tapped.add(i)
                 if (i in board.lit) {
                     cell.background = Ui.rounded(this, R.color.brand, 12)
-                    if (tapped.count { it in board.lit } == board.lit.size) {
-                        waiting = true
-                        hint.text = tr("Toʻgʻri!")
-                        answered(true)
+                    if (found() == board.lit.size) {
+                        val slips = misses + (help.used - hintsAtStart)
+                        hint.text = if (slips == 0) tr("Toʻgʻri!") else tr("Hammasini topding!")
+                        end(slips <= 1)
+                    } else {
+                        hint.text = tr("Yana {0} ta katak qoldi", board.lit.size - found())
                     }
                 } else {
-                    waiting = true
+                    misses++
                     cell.background = edged(this@GameActivity.getColor(R.color.danger))
-                    // Show where they were.
-                    for (j in board.lit) {
-                        if (j !in tapped) cells[j].background = Ui.rounded(this, R.color.brand_tint, 12)
+                    if (misses >= MEMORY_MISSES) {
+                        // Show where they were.
+                        for (j in board.lit) {
+                            if (j !in tapped) cells[j].background = Ui.rounded(this, R.color.brand_tint, 12)
+                        }
+                        hint.text = tr("Bu yerda emas edi. Qolganlari shu yerda edi")
+                        end(false)
+                    } else {
+                        hint.text = tr("Bu yerda emas edi. Davom et: yana {0} ta katak qoldi", board.lit.size - found())
                     }
-                    hint.text = tr("Bu yerda emas edi")
-                    answered(false)
                 }
             }
             cells.add(cell)
         }
         grid(cells, board.size)
+        help.onHint = hint@{
+            if (!open || waiting) return@hint false
+            val still = board.lit.filter { it !in tapped }
+            if (still.isEmpty()) return@hint false
+            val shown = still.random()
+            val cell = cells[shown]
+            cell.background = Ui.rounded(this, R.color.saffron_tint, 12)
+            handler.postDelayed({
+                if (!isFinishing && !waiting && shown !in tapped) cell.background = Ui.rounded(this, R.color.card, 12)
+            }, 700)
+            true
+        }
         handler.postDelayed({
             if (isFinishing) return@postDelayed
             for (cell in cells) cell.background = Ui.rounded(this, R.color.card, 12)
@@ -412,6 +465,7 @@ class GameActivity : BaseActivity() {
         val total = Brain.total(game)
         val seconds = ((SystemClock.elapsedRealtime() - startedAt) / 1000).toInt()
         bar.progress = total
+        help.visibility = View.GONE
         head.text = tr("{0}-daraja", level)
         roundOver = true
         RoundEnd.show(this, stage, game, level, correct, total, seconds, adultFamily = adultFamily, choose = { pick() }) { start(it) }

@@ -185,7 +185,8 @@ class MainActivity : Screen() {
             return
         }
         val id = family.optString("id")
-        val parent = family.optString("role") == "parent"
+        // Sinov rejimi: a parent may look at the family as a grandparent does (Dev.guardianView).
+        val parent = family.optString("role") == "parent" && !uz.famillyapp.Dev.guardianView(this)
         val planInfo = family.optJSONObject("plan")
         val limits = planInfo?.optJSONObject("limits")
         familyId = id
@@ -253,6 +254,8 @@ class MainActivity : Screen() {
         // --- Today at a glance: three numbers, each one tap from its screen ---
         if (children.length() > 0) {
             page.addView(today(children, pending, id, parent))
+            gap(10)
+            page.addView(Ui.button(this, tr("Haftalik hisobot: grafiklar"), primary = false) { open(DashboardActivity::class.java, "family" to id) })
             gap(12)
         }
         if (parent) {
@@ -588,23 +591,13 @@ class MainActivity : Screen() {
      */
     private fun devBar(family: JSONObject?) {
         if (!uz.famillyapp.Dev.on(this)) return
-        val who = when (family?.optString("role")) {
-            "parent" -> tr("ota-ona")
-            "guardian" -> tr("buvi-bobo (faqat koʻradi)")
-            else -> tr("oilasiz hisob")
+        val guardian = family?.optString("role") == "guardian" || uz.famillyapp.Dev.guardianView(this)
+        page.addView(uz.famillyapp.Dev.bar(this, if (guardian) uz.famillyapp.Dev.AS_GUARDIAN else uz.famillyapp.Dev.AS_PARENT))
+        if (guardian && family?.optString("role") == "parent") {
+            gap(6)
+            page.addView(text(tr("Buvi-bobo koʻrinishi: hamma narsa koʻrinadi, oʻzgartirish tugmalari yoʻq."), 13f, R.color.text_second))
         }
-        val bar = Ui.card(this, R.color.violet_tint, 14)
-        bar.setPadding(Ui.dp(this, 16), Ui.dp(this, 12), Ui.dp(this, 16), Ui.dp(this, 12))
-        val line = row(
-            text(tr("Sinov rejimi: hozir {0}. Almashtirish", who), 14f, R.color.text, 600).also {
-                it.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-            },
-            Ui.chevron(this, R.color.text),
-        )
-        bar.addView(line)
-        Ui.tap(bar, 14) { open(uz.famillyapp.DevActivity::class.java) }
-        page.addView(bar)
-        gap(12)
+        gap(14)
     }
 
     /** The foot of the home screen: the version. */

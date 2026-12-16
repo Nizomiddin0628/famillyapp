@@ -41,6 +41,7 @@ class DeviceGamesSerializer(serializers.Serializer):
     daily_points = serializers.IntegerField(help_text="Most points a day from games.")
     points_today = serializers.IntegerField()
     age = serializers.IntegerField(allow_null=True)
+    hidden = serializers.ListField(child=serializers.ChoiceField(choices=Game.choices), help_text="Games the parents closed.")
     progress = ProgressSerializer(many=True)
     challenge = ChallengeSerializer()
     family = FamilyPlaceSerializer(many=True, help_text="Oila reytingi: the family's children, best first.")
@@ -69,8 +70,16 @@ class GamesSerializer(DeviceGamesSerializer):
 class GameSettingsSerializer(serializers.ModelSerializer):
     class Meta:
         model = GameSettings
-        fields = ["enabled", "daily_points"]
+        fields = ["enabled", "daily_points", "hidden"]
         extra_kwargs = {"daily_points": {"min_value": 0, "max_value": 100}}
+
+    hidden = serializers.ListField(
+        child=serializers.ChoiceField(choices=Game.choices), required=False, max_length=len(Game.choices),
+        help_text="Games the child does not see. Empty = all games.",
+    )
+
+    def validate_hidden(self, value):
+        return sorted(set(value))
 
 
 class NewRoundSerializer(serializers.Serializer):

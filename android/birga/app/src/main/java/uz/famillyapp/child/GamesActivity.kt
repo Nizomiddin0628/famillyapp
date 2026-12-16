@@ -15,10 +15,11 @@ import android.widget.LinearLayout
 import android.widget.Toast
 
 /**
- * Aql oʻyinlari: the list of Birga's brain games with the child's level in each and today's points
- * from games, then the day's family game and the family board ([Contest]). A game opens in [GameActivity]. Then Jumboqlar ([PuzzleActivity]), and Harakatli
- * oʻyinlar: played with the body in front of the camera ([MoveGameActivity], [RunnerActivity]) or
- * with the voice ([VoiceGameActivity]).
+ * Aql oʻyinlari: today's points from games, the day's family game, then every game the parents left
+ * open, in one list: the ones made for the child's age first, then the harder ones, locked until the
+ * child has mastered two of their own (Brain.opens), then the family board ([Contest]). A game opens
+ * in [GameActivity], [PuzzleActivity], the camera games ([MoveGameActivity], [RunnerActivity]) or
+ * [VoiceGameActivity].
  */
 class GamesActivity : BaseActivity() {
 
@@ -81,42 +82,53 @@ class GamesActivity : BaseActivity() {
         list.addView(Ui.gap(this, 16))
 
         val challenge = state.challenge
-        if (challenge != null) {
+        if (challenge != null && challenge.game !in state.hidden) {
             list.addView(Contest.challengeCard(this, challenge, state.family.firstOrNull { it.me }) { startGame(challenge.game) })
             list.addView(Ui.gap(this, 16))
         }
+
+        // The games for the child's age first, the youngest first; then the harder ones, which open
+        // once the child has mastered two of their own (Brain.opens). The parents' closed games are left out.
+        val games = Brain.order(state.shown(Brain.ALL), state.age, state.rounds)
+        val mine = games.filter { Brain.suits(it, state.age) }
+        val harder = games - mine.toSet()
+        list.addView(Ui.label(this, if (state.age != null) tr("Senga mos oʻyinlar") else tr("Oʻyinlar"), 20f, heading = true))
+        list.addView(Ui.gap(this, 4))
+        val about = if (state.age != null) tr("{0} yoshga moslab tanlangan. Kamerali oʻyinlarda telefonni tik qoʻyib, bir-ikki qadam orqaga tur.", state.age)
+            else tr("Kamerali oʻyinlarda telefonni tik qoʻyib, bir-ikki qadam orqaga tur. Rasmlar hech qayerga yuborilmaydi.")
+        list.addView(Ui.label(this, about, 14f, R.color.text_second))
+        list.addView(Ui.gap(this, 12))
+        for (game in mine) {
+            list.addView(gameCard(game, state.level(game)))
+            list.addView(Ui.gap(this, 10))
+        }
+        if (harder.isNotEmpty()) {
+            val open = state.opens(harder.first())
+            val done = Brain.masteredCount(state.age, state.levels, state.rounds)
+            val target = minOf(Brain.startLevel(state.age) + 2, Brain.MAX_LEVEL)
+            list.addView(Ui.gap(this, 14))
+            list.addView(Ui.label(this, tr("Qiyinroq oʻyinlar"), 20f, heading = true))
+            list.addView(Ui.gap(this, 4))
+            list.addView(Ui.label(this,
+                if (open) tr("Oʻz oʻyinlaringni yaxshi oʻynading, endi bular ham ochiq!")
+                else tr("Yuqoridagi {0} ta oʻyinda {1}-darajaga chiqsang, bular ochiladi. Hozir: {2} / {0}.", Brain.MASTERED_TO_OPEN, target, done),
+                14f, R.color.text_second))
+            list.addView(Ui.gap(this, 12))
+            for (game in harder) {
+                val card = if (open) gameCard(game, state.level(game))
+                    else GameFrame.card(this, game, state.level(game), note = tr("🔒 {0} yoshdan", Brain.fromAge(game)), onTap = null).apply { alpha = 0.6f }
+                list.addView(card)
+                list.addView(Ui.gap(this, 10))
+            }
+        }
+
         if (state.family.size > 1) {
+            list.addView(Ui.gap(this, 14))
             list.addView(Ui.label(this, tr("Oila reytingi"), 20f, heading = true))
             list.addView(Ui.gap(this, 4))
             list.addView(Ui.label(this, tr("Shu hafta oʻyinlardan yigʻilgan ballar. Har dushanba yangidan boshlanadi."), 14f, R.color.text_second))
             list.addView(Ui.gap(this, 12))
             list.addView(Contest.board(this, state.family, challenge?.let { GameArt.name(it.game) }))
-            list.addView(Ui.gap(this, 20))
-        }
-
-        for (game in Brain.GAMES) {
-            list.addView(gameCard(game, state.level(game)))
-            list.addView(Ui.gap(this, 10))
-        }
-
-        list.addView(Ui.gap(this, 14))
-        list.addView(Ui.label(this, tr("Jumboqlar"), 20f, heading = true))
-        list.addView(Ui.gap(this, 4))
-        list.addView(Ui.label(this, tr("Shoshilmasdan oʻylab yechiladigan mantiqiy jumboqlar. Har bir xato natijadan 1 ball kamaytiradi."), 14f, R.color.text_second))
-        list.addView(Ui.gap(this, 12))
-        for (game in Brain.PUZZLES) {
-            list.addView(gameCard(game, state.level(game)))
-            list.addView(Ui.gap(this, 10))
-        }
-
-        list.addView(Ui.gap(this, 14))
-        list.addView(Ui.label(this, tr("Harakatli oʻyinlar"), 20f, heading = true))
-        list.addView(Ui.gap(this, 4))
-        list.addView(Ui.label(this, tr("Telefonni tik qoʻyib, bir-ikki qadam orqaga tur: kamera seni koʻradi. Rasmlar hech qayerga yuborilmaydi."), 14f, R.color.text_second))
-        list.addView(Ui.gap(this, 12))
-        for (game in Brain.MOVING) {
-            list.addView(gameCard(game, state.level(game)))
-            list.addView(Ui.gap(this, 10))
         }
     }
 

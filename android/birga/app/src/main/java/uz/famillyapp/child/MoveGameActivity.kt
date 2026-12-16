@@ -161,6 +161,8 @@ class MoveGameActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
+        // Back from the cast settings (or anything else) the bars stay hidden.
+        GameFrame.immersive(this)
         if (stopped || state == DONE || kit == null) return
         feed.start()
         shownRotation = -1
@@ -524,6 +526,8 @@ class MoveGameActivity : BaseActivity() {
         bottom.addView(Ui.gap(this, 14))
         buttons = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         buttons.addView(button(tr("Tugatish"), primary = false) { finish() }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        buttons.addView(View(this), LinearLayout.LayoutParams(Ui.dp(this, 10), 1))
+        buttons.addView(button(tr("Televizorda"), primary = false) { GameFrame.cast(this) }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         bottom.addView(buttons)
         result = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -548,6 +552,7 @@ class MoveGameActivity : BaseActivity() {
             insets
         }
         setContentView(root)
+        GameFrame.immersive(this)
     }
 
     private fun sidePanel(): TextView = Ui.label(this, "", 46f, R.color.block_text, heading = true).apply {

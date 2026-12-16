@@ -27,9 +27,14 @@ object Games {
         val challenge: Challenge?,
         /** Oila reytingi: the family's children, best first. */
         val family: List<Place>,
+        /** Games the parents closed for this child. */
+        val hidden: Set<String> = emptySet(),
     ) {
         fun level(game: String): Int = levels[game] ?: Brain.startLevel(age)
         val pointsLeft: Int get() = (dailyPoints - pointsToday).coerceAtLeast(0)
+        /** The games this child sees: all but the ones the parents closed. */
+        fun shown(games: List<String>): List<String> = games.filter { it !in hidden }
+        fun opens(game: String): Boolean = Brain.opens(game, age, levels, rounds)
     }
 
     /** Today's family game: the same game for every child of the family. */
@@ -102,6 +107,7 @@ object Games {
             rounds = rounds,
             challenge = challenge(json, day),
             family = if (sameDay) places(json.optJSONArray("family")) else emptyList(),
+            hidden = json.optJSONArray("hidden")?.let { list -> (0 until list.length()).map { list.optString(it) }.toSet() }.orEmpty(),
         )
     }
 

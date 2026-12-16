@@ -154,6 +154,16 @@ class SettingsTests(GamesTestCase):
         self.assertEqual((data["age"], self.level(data, "odd")), (11, 7))
         self.assertEqual(self.play(game="odd", level=7, correct=8).data["level"], 8)
 
+    def test_parents_close_single_games(self):
+        self.assertEqual(self.phone.get("/api/v1/device/games/").data["hidden"], [])
+        answer = self.client.patch(f"/api/v1/children/{self.child_id}/games/", {"hidden": ["sudoku", "binary", "sudoku"]}, format="json")
+        self.assertEqual((answer.status_code, answer.data["hidden"]), (200, ["binary", "sudoku"]))
+        self.assertEqual(self.phone.get("/api/v1/device/games/").data["hidden"], ["binary", "sudoku"])
+        answer = self.client.patch(f"/api/v1/children/{self.child_id}/games/", {"hidden": ["chess"]}, format="json")
+        self.assertEqual(answer.status_code, 400)
+        self.client.patch(f"/api/v1/children/{self.child_id}/games/", {"hidden": []}, format="json")
+        self.assertEqual(self.phone.get("/api/v1/device/games/").data["hidden"], [])
+
     def test_only_parents_change_the_settings_and_the_phone_hears(self):
         grandma = self.guardian()
         self.assertEqual(self.games(grandma)["daily_points"], 20)

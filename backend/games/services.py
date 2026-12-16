@@ -357,6 +357,7 @@ def snapshot(child, now=None) -> dict:
     return {
         "enabled": settings.enabled,
         "daily_points": settings.daily_points,
+        "hidden": [game for game in settings.hidden if game in Game.values],
         "points_today": points_on(child, today),
         "age": age_of(child, today),
         "progress": progress(child, today),

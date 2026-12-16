@@ -17,13 +17,14 @@ from .views import (
     PairingCodeView,
     PairView,
 )
-from .overview import FamilyOverviewView
+from .overview import FamilyDashboardView, FamilyOverviewView
 
 urlpatterns = [
     # Parent app
     path("families/", FamilyListCreateView.as_view(), name="family-list"),
     path("families/<uuid:family_id>/", FamilyDetailView.as_view(), name="family-detail"),
     path("families/<uuid:family_id>/overview/", FamilyOverviewView.as_view(), name="family-overview"),
+    path("families/<uuid:family_id>/dashboard/", FamilyDashboardView.as_view(), name="family-dashboard"),
     path("families/<uuid:family_id>/children/", ChildListCreateView.as_view(), name="child-list"),
     path("families/<uuid:family_id>/invites/", FamilyInviteListView.as_view(), name="family-invites"),
     path("invites/<uuid:invite_id>/", InviteDetailView.as_view(), name="invite-detail"),

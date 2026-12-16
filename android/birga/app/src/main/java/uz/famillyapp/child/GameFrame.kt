@@ -251,4 +251,50 @@ object GameFrame {
         }
         return box
     }
+
+    /**
+     * A camera game fills the whole screen: the phone stands 2–3 metres away, so the status and
+     * navigation bars go away (a swipe from the edge brings them back for a moment).
+     */
+    @Suppress("DEPRECATION") // the flags below are for Android 10 and older
+    fun immersive(activity: Activity) {
+        val window = activity.window
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            window.insetsController?.let {
+                it.systemBarsBehavior = android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                it.hide(android.view.WindowInsets.Type.systemBars())
+            }
+        } else {
+            window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or
+                View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
+                View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or
+                View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+        }
+    }
+
+    /**
+     * "Televizorda": the phone's own screen casting (Smart View, Cast, Ekranni uzatish) shows the
+     * game on a TV or a computer over Wi-Fi, with no app on the TV. Opens the phone's cast
+     * settings where it has them; otherwise says where to find it.
+     */
+    fun cast(activity: Activity) {
+        val tries = listOf(
+            android.content.Intent("android.settings.CAST_SETTINGS"),
+            android.content.Intent(android.provider.Settings.ACTION_WIRELESS_SETTINGS),
+        )
+        for (intent in tries) {
+            try {
+                activity.startActivity(intent)
+                android.widget.Toast.makeText(activity, tr("Televizor yoki kompyuterni tanlang, keyin oʻyinga qayting."), android.widget.Toast.LENGTH_LONG).show()
+                return
+            } catch (e: Exception) {
+                // The next one.
+            }
+        }
+        AlertDialog.Builder(activity)
+            .setTitle(tr("Televizorda oʻynash"))
+            .setMessage(tr("Telefon va televizor bitta Wi-Fi tarmogʻida boʻlsin. Telefonning yuqori panelini pastga torting va «Smart View», «Ekranni uzatish» yoki «Cast» tugmasini bosing, keyin televizorni tanlang."))
+            .setPositiveButton(tr("Tushunarli"), null)
+            .show()
+    }
 }

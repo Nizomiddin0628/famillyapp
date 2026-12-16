@@ -61,6 +61,16 @@ class GamesReportActivity : Screen() {
         }
     }
 
+    /** The age as a birth year (this year less the age): the games and their first levels follow it. */
+    private fun setAge(age: Int) {
+        val year = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR) - age
+        call("PATCH", "children/$child/", JSONObject().put("birth_year", year)) { reply ->
+            if (failed(reply)) return@call
+            toast(tr("Saqlandi"))
+            load()
+        }
+    }
+
     private fun draw() {
         clear()
         title(tr("Aql oʻyinlari"))
@@ -109,26 +119,58 @@ class GamesReportActivity : Screen() {
             gap(18)
         }
 
-        // --- Each game ---
+        // --- The child's age and the games they see ---
+        val age = if (games.isNull("age") || !games.has("age")) null else games.optInt("age")
+        groupTitle(tr("Bolaning yoshi"))
+        if (parent) {
+            val ages = (3..14).map { it.toString() to it.toString() }
+            page.addView(choices(ages, age?.toString().orEmpty()) { pick -> setAge(pick.toInt()) })
+        } else {
+            page.addView(text(age?.let { tr("{0} yosh", it) } ?: tr("Kiritilmagan"), 15f))
+        }
+        gap(6)
+        page.addView(text(
+            if (age == null) tr("Yoshni tanlang: ilova bolaga mos oʻyinlarni oldinga qoʻyadi va qiyin oʻyinlarni u oʻz oʻyinlarini yaxshi oʻynagandan keyin ochadi.")
+            else tr("{0} yoshga mos oʻyinlar oldinda. Qiyinroqlari bola oʻz yoshidagi {1} ta oʻyinda yaxshi natijaga chiqqanda oʻzi ochiladi.", age, Brain.MASTERED_TO_OPEN),
+            13f, R.color.text_second))
+        gap(18)
+
+        val hidden = games.optJSONArray("hidden")?.let { list -> (0 until list.length()).map { list.optString(it) } }.orEmpty()
         groupTitle(tr("Oʻyinlar"))
-        page.addView(Ui.button(this, tr("Oʻyinlarni oʻzim oʻynab koʻraman"), primary = false) { open(FamilyGamesActivity::class.java) })
-        gap(12)
+        page.addView(text(
+            if (parent) tr("Oʻchirilgan oʻyin bolaning telefonida koʻrinmaydi. Hammasi yoqilgan boʻlsa, ilova yoshga qarab oʻzi tanlaydi.")
+            else tr("Qaysi oʻyinlar ochiq: buni ota-ona tanlaydi."),
+            13f, R.color.text_second))
+        gap(10)
         val progress = objects("progress").associateBy { it.optString("game") }
         val list = group()
-        Brain.ALL.forEachIndexed { index, game ->
+        val ordered = Brain.order(Brain.ALL, age, emptyMap())
+        ordered.forEachIndexed { index, game ->
             val item = progress[game] ?: JSONObject()
             val rounds = item.optInt("rounds")
             val answered = item.optInt("answered")
+            val from = tr("{0} yoshdan", Brain.fromAge(game))
             val hint = if (rounds == 0) {
-                tr("{0}-darajadan boshlaydi · hali oʻynamagan", item.optInt("level", 1))
+                tr("{0} · hali oʻynamagan", from)
             } else {
                 val share = if (answered > 0) item.optInt("correct") * 100 / answered else 0
-                tr("{0}-daraja · {1} ta oʻyin · {2}% toʻgʻri", item.optInt("level", 1), rounds, share)
+                tr("{0} · {1}-daraja · {2} ta oʻyin · {3}% toʻgʻri", from, item.optInt("level", 1), rounds, share)
             }
+            val open = game !in hidden
             list.addView(line(R.drawable.ic_puzzle, GameArt.tint(game), GameArt.name(game), hint = hint,
-                chevron = false, last = index == Brain.ALL.lastIndex))
+                end = switch(open, locked = !parent), last = index == ordered.lastIndex,
+                onTap = if (parent) ({
+                    val next = if (open) hidden + game else hidden - game
+                    if (next.size >= Brain.ALL.size) toast(tr("Kamida bitta oʻyin ochiq qolsin")) else save(JSONObject().put("hidden", JSONArray(next.distinct())))
+                }) else null))
         }
         page.addView(list)
+        if (parent && hidden.isNotEmpty()) {
+            gap(10)
+            page.addView(Ui.button(this, tr("Hammasini ochish: ilova yoshga qarab tanlasin"), primary = false) { save(JSONObject().put("hidden", JSONArray())) })
+        }
+        gap(12)
+        page.addView(Ui.button(this, tr("Oʻyinlarni oʻzim oʻynab koʻraman"), primary = false) { open(FamilyGamesActivity::class.java) })
         gap(18)
 
         // --- The last week ---

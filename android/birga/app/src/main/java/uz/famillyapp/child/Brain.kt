@@ -108,6 +108,39 @@ object Brain {
         return 8
     }
 
+    /**
+     * The youngest age each game is made for. A game for older children waits until the child
+     * has mastered [MASTERED_TO_OPEN] of the games for their age (see [opens]).
+     */
+    private val FROM_AGE = mapOf(
+        FREEZE to 3, ODD to 4, MEMORY to 4, HANDS to 4, SIMON to 4, PAIRS to 4,
+        COUNT to 5, COMPARE to 5, RUNNER to 5,
+        NEXT to 6, ARROWS to 6, VOICE to 6, PATH to 6,
+        COLORS to 7, CLOCK to 7, MONEY to 7, SUDOKU to 7,
+        BINARY to 8,
+    )
+    const val MASTERED_TO_OPEN = 2
+
+    fun fromAge(game: String): Int = FROM_AGE[game] ?: 6
+
+    /** Made for this age (an unknown age suits every game). */
+    fun suits(game: String, age: Int?): Boolean = age == null || age >= fromAge(game)
+
+    /** The child has mastered a game: two levels above where children of that age start, or the top. */
+    fun mastered(level: Int, age: Int?): Boolean = level >= minOf(startLevel(age) + 2, MAX_LEVEL)
+
+    /** How many of the games for this age the child has mastered (only games played count). */
+    fun masteredCount(age: Int?, levels: Map<String, Int>, rounds: Map<String, Int>): Int =
+        ALL.count { suits(it, age) && (rounds[it] ?: 0) > 0 && mastered(levels[it] ?: 0, age) }
+
+    /** A game may be played: made for the age, or the child mastered enough of those. */
+    fun opens(game: String, age: Int?, levels: Map<String, Int>, rounds: Map<String, Int>): Boolean =
+        suits(game, age) || masteredCount(age, levels, rounds) >= MASTERED_TO_OPEN
+
+    /** Games for the age first (the youngest first, then the one played least), then the harder ones. */
+    fun order(games: List<String>, age: Int?, rounds: Map<String, Int>): List<String> =
+        games.sortedWith(compareBy<String>({ if (suits(it, age)) 0 else 1 }, { fromAge(it) }, { rounds[it] ?: 0 }))
+
     fun nextLevel(level: Int, correct: Int, total: Int): Int = when {
         total <= 0 -> level
         correct * 10 >= total * 8 -> minOf(MAX_LEVEL, level + 1)
