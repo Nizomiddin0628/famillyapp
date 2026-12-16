@@ -76,6 +76,11 @@ class ScreensTest {
 
     private fun write(bitmap: Bitmap, file: File) {
         file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        // A small copy for reading the pictures from the run's log, where artifacts are out of reach.
+        val small = File(file.parentFile, "small/" + file.nameWithoutExtension + ".jpg").apply { parentFile?.mkdirs() }
+        val scale = 0.5f
+        val scaled = Bitmap.createScaledBitmap(bitmap, (bitmap.width * scale).toInt().coerceAtLeast(1), (bitmap.height * scale).toInt().coerceAtLeast(1), true)
+        small.outputStream().use { scaled.compress(Bitmap.CompressFormat.JPEG, 72, it) }
     }
 
     @Test
