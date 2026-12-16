@@ -45,6 +45,13 @@ class ScreensTest {
             val activity = controller.get()
             // The child's home fills itself every two seconds once the phone is set up; here it is
             // filled once by hand, since the setup's permissions cannot be given on the build machine.
+            // The parents' home draws the last saved answers once the opening logo has moved, which
+            // needs a real screen: here they are drawn by hand.
+            if (activity is uz.famillyapp.parent.MainActivity) {
+                val saved = activity.javaClass.getDeclaredMethod("remembered").apply { isAccessible = true }.invoke(activity)
+                if (saved != null) activity.javaClass.declaredMethods.first { it.name == "show" }.apply { isAccessible = true }.invoke(activity, saved)
+                shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(500))
+            }
             if (activity is uz.famillyapp.child.MainActivity) {
                 activity.javaClass.getDeclaredMethod("refresh").apply { isAccessible = true }.invoke(activity)
                 shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(500))
