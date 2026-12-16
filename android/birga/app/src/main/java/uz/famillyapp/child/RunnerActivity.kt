@@ -329,14 +329,14 @@ class RunnerActivity : BaseActivity() {
             orientation = LinearLayout.VERTICAL
             background = panel(18)
         }
-        padded(title, 14, 10)
-        title.addView(Ui.label(this, GameArt.name(Brain.RUNNER), 17f, R.color.block_text, heading = true))
-        head = Ui.label(this, "", 14f, R.color.block_text_second, weight = 600)
+        padded(title, 12, 8)
+        title.addView(Ui.label(this, GameArt.name(Brain.RUNNER), 15f, R.color.block_text, heading = true))
+        head = Ui.label(this, "", 12f, R.color.block_text_second, weight = 600)
         title.addView(head)
         titlePanel = title
         top.addView(title, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { rightMargin = Ui.dp(this@RunnerActivity, 10) })
         top.gravity = Gravity.END
-        score = Ui.label(this, "0", 34f, R.color.saffron, heading = true).apply {
+        score = Ui.label(this, "0", 30f, R.color.saffron, heading = true).apply {
             gravity = Gravity.CENTER
             background = panel(18)
             minWidth = Ui.dp(this@RunnerActivity, 76)
@@ -347,15 +347,22 @@ class RunnerActivity : BaseActivity() {
 
         val bottom = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            background = panel(24)
+            background = panel(18)
         }
-        padded(bottom, 18, 14)
-        cue = Ui.label(this, "", 22f, R.color.block_text, heading = true).apply { accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }
-        tip = Ui.label(this, "", 15f, R.color.saffron, weight = 600)
+        padded(bottom, 12, 10)
+        cue = Ui.label(this, "", 16f, R.color.block_text, heading = true).apply {
+            gravity = Gravity.CENTER
+            maxLines = 2
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+        }
+        tip = Ui.label(this, "", 13f, R.color.saffron, weight = 600).apply {
+            gravity = Gravity.CENTER
+            maxLines = 3
+        }
         bottom.addView(cue)
-        bottom.addView(Ui.gap(this, 6))
+        bottom.addView(Ui.gap(this, 2))
         bottom.addView(tip)
-        bottom.addView(Ui.gap(this, 12))
+        bottom.addView(Ui.gap(this, 8))
         buttons = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         buttons.addView(button(tr("Tugatish"), primary = false) { finish() }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         buttons.addView(View(this), LinearLayout.LayoutParams(Ui.dp(this, 10), 1))
@@ -368,7 +375,7 @@ class RunnerActivity : BaseActivity() {
         bottom.addView(result)
         root.addView(bottom, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
 
-        val side = Ui.dp(this, 14)
+        val side = Ui.dp(this, 10)
         root.setOnApplyWindowInsetsListener { _, insets ->
             val bars = if (Build.VERSION.SDK_INT >= 30) {
                 insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()).let { intArrayOf(it.left, it.top, it.right, it.bottom) }
@@ -504,9 +511,9 @@ class RunnerActivity : BaseActivity() {
     }
 
     private fun button(text: String, primary: Boolean, onTap: () -> Unit): TextView =
-        Ui.label(this, text, 16f, if (primary) R.color.on_saffron else R.color.block_text, weight = 700).apply {
+        Ui.label(this, text, 15f, if (primary) R.color.on_saffron else R.color.block_text, weight = 700).apply {
             gravity = Gravity.CENTER
-            minHeight = Ui.dp(this@RunnerActivity, 52)
+            minHeight = Ui.dp(this@RunnerActivity, 44)
             background = Ui.rounded(this@RunnerActivity, if (primary) R.color.saffron else R.color.block_button, 16)
             Ui.tap(this, 16, onDark = !primary) { onTap() }
         }

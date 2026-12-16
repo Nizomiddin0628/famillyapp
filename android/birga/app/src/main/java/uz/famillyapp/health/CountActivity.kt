@@ -148,6 +148,8 @@ class CountActivity : BaseActivity(), SensorEventListener {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
+        // The move as a short loop at the top, so the how is seen without reading.
+        head.addView(MoveDemo(this, exercise.code), LinearLayout.LayoutParams(Ui.dp(this, 72), Ui.dp(this, 52)).apply { rightMargin = Ui.dp(this@CountActivity, 12) })
         head.addView(Ui.label(this, exercise.name, 20f, R.color.on_brand, heading = true), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         timer = Ui.label(this, "00:00", 16f, R.color.on_brand, weight = 600).apply {
             background = translucent(12)

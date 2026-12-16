@@ -19,6 +19,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
 import android.view.WindowInsets
@@ -180,74 +181,94 @@ open class CameraCountActivity : BaseActivity() {
         val root = FrameLayout(this).apply { setBackgroundColor(getColor(R.color.block_bg)) }
         picture = PoseView(this)
         root.addView(picture, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        // On a phone on its side the panels are kept narrow, so the picture stays in view.
+        val wide = resources.configuration.screenWidthDp >= 600
+        val narrow = Ui.dp(this, 460)
 
-        // --- Top: the exercise and the clock on the left, the count on the right ---
+        // --- Top: the move as a short loop with one line on where the phone goes, and the count ---
+        // Small on purpose: the child looks at the picture of the move, not at words.
         val top = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.TOP
             isBaselineAligned = false
         }
-        val title = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            background = panel(18)
-            setPadding(Ui.dp(this@CameraCountActivity, 14), Ui.dp(this@CameraCountActivity, 10), Ui.dp(this@CameraCountActivity, 14), Ui.dp(this@CameraCountActivity, 10))
+        val guide = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            background = panel(16)
+            setPadding(Ui.dp(this@CameraCountActivity, 8), Ui.dp(this@CameraCountActivity, 8), Ui.dp(this@CameraCountActivity, 12), Ui.dp(this@CameraCountActivity, 8))
         }
-        title.addView(Ui.label(this, exercise.name, 17f, R.color.block_text, heading = true))
-        timer = Ui.label(this, "00:00", 14f, R.color.block_text_second, weight = 600)
-        title.addView(timer)
-        top.addView(title, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { rightMargin = Ui.dp(this@CameraCountActivity, 10) })
+        guide.addView(MoveDemo(this, exercise.code), LinearLayout.LayoutParams(Ui.dp(this, 84), Ui.dp(this, 60)))
+        val words = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(Ui.dp(this@CameraCountActivity, 10), 0, 0, 0)
+        }
+        words.addView(Ui.label(this, exercise.name, 15f, R.color.block_text, heading = true).apply {
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+        })
+        timer = Ui.label(this, "", 12f, R.color.block_text_second, weight = 600).apply { maxLines = 2 }
+        words.addView(timer)
+        guide.addView(words, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        top.addView(guide, LinearLayout.LayoutParams(if (wide) narrow else 0, LinearLayout.LayoutParams.WRAP_CONTENT, if (wide) 0f else 1f).apply { rightMargin = Ui.dp(this@CameraCountActivity, 8) })
+        if (wide) top.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
         val count = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
-            background = panel(18)
-            setPadding(Ui.dp(this@CameraCountActivity, 16), Ui.dp(this@CameraCountActivity, 6), Ui.dp(this@CameraCountActivity, 16), Ui.dp(this@CameraCountActivity, 8))
-            minimumWidth = Ui.dp(this@CameraCountActivity, 96)
+            gravity = Gravity.CENTER
+            background = panel(16)
+            setPadding(Ui.dp(this@CameraCountActivity, 12), Ui.dp(this@CameraCountActivity, 2), Ui.dp(this@CameraCountActivity, 12), Ui.dp(this@CameraCountActivity, 6))
+            minimumWidth = Ui.dp(this@CameraCountActivity, 76)
         }
-        // Big: it is read from 2–3 metres away.
-        number = Ui.label(this, "0", 60f, R.color.saffron, heading = true).apply { gravity = Gravity.CENTER }
-        of = Ui.label(this, "", 13f, R.color.block_text_second, weight = 600).apply { gravity = Gravity.CENTER }
+        // The one big thing on the screen: the count is read from 2–3 metres away.
+        number = Ui.label(this, "0", 40f, R.color.saffron, heading = true).apply { gravity = Gravity.CENTER }
+        of = Ui.label(this, "", 11f, R.color.block_text_second, weight = 600).apply { gravity = Gravity.CENTER }
         count.addView(number)
         count.addView(of)
-        top.addView(count)
+        top.addView(count, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.MATCH_PARENT))
         root.addView(top, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP))
 
-        // --- Bottom: what to do, what to fix, the buttons ---
+        // --- Bottom: one short line on what to do or fix, and the buttons ---
         val bottom = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            background = panel(24)
-            setPadding(Ui.dp(this@CameraCountActivity, 18), Ui.dp(this@CameraCountActivity, 16), Ui.dp(this@CameraCountActivity, 18), Ui.dp(this@CameraCountActivity, 16))
+            background = panel(18)
+            setPadding(Ui.dp(this@CameraCountActivity, 12), Ui.dp(this@CameraCountActivity, 10), Ui.dp(this@CameraCountActivity, 12), Ui.dp(this@CameraCountActivity, 10))
         }
-        cue = Ui.label(this, "", 22f, R.color.block_text, heading = true).apply { accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }
-        tip = Ui.label(this, "", 15f, R.color.saffron, weight = 600)
+        cue = Ui.label(this, "", 16f, R.color.block_text, heading = true).apply {
+            gravity = Gravity.CENTER
+            maxLines = 2
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+        }
+        tip = Ui.label(this, "", 13f, R.color.saffron, weight = 600).apply {
+            gravity = Gravity.CENTER
+            maxLines = 2
+        }
         bottom.addView(cue)
-        bottom.addView(Ui.gap(this, 6))
-        bottom.addView(tip)
-        bottom.addView(Ui.gap(this, 14))
+        bottom.addView(tip, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = Ui.dp(this@CameraCountActivity, 2) })
         buttons = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        pause = Ui.label(this, tr("Pauza"), 16f, R.color.block_text, weight = 700).apply {
+        pause = Ui.label(this, tr("Pauza"), 15f, R.color.block_text, weight = 700).apply {
             gravity = Gravity.CENTER
-            minHeight = Ui.dp(this@CameraCountActivity, 52)
-            background = Ui.rounded(this@CameraCountActivity, R.color.block_button, 16)
+            minHeight = Ui.dp(this@CameraCountActivity, 44)
+            background = Ui.rounded(this@CameraCountActivity, R.color.block_button, 14)
         }
-        val stop = Ui.label(this, tr("Tugatish"), 16f, R.color.on_saffron, weight = 700).apply {
+        val stop = Ui.label(this, tr("Tugatish"), 15f, R.color.on_saffron, weight = 700).apply {
             gravity = Gravity.CENTER
-            minHeight = Ui.dp(this@CameraCountActivity, 52)
-            background = Ui.rounded(this@CameraCountActivity, R.color.saffron, 16)
+            minHeight = Ui.dp(this@CameraCountActivity, 44)
+            background = Ui.rounded(this@CameraCountActivity, R.color.saffron, 14)
         }
-        Ui.tap(pause, 16, onDark = true) { togglePause() }
-        Ui.tap(stop, 16) { finishSet() }
-        buttons.addView(pause, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { rightMargin = Ui.dp(this@CameraCountActivity, 10) })
+        Ui.tap(pause, 14, onDark = true) { togglePause() }
+        Ui.tap(stop, 14) { finishSet() }
+        buttons.addView(pause, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { rightMargin = Ui.dp(this@CameraCountActivity, 8) })
         buttons.addView(stop, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        bottom.addView(buttons)
+        bottom.addView(buttons, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = Ui.dp(this@CameraCountActivity, 8) })
         result = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             visibility = View.GONE
         }
         bottom.addView(result)
-        root.addView(bottom, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
+        root.addView(bottom, FrameLayout.LayoutParams(if (wide) narrow else FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL))
 
         // From Android 15 the app draws behind the bars: the panels keep clear of them.
-        val side = Ui.dp(this, 14)
+        val side = Ui.dp(this, 10)
         root.setOnApplyWindowInsetsListener { _, insets ->
             val bars = if (Build.VERSION.SDK_INT >= 30) {
                 insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()).let { intArrayOf(it.left, it.top, it.right, it.bottom) }
@@ -265,6 +286,10 @@ open class CameraCountActivity : BaseActivity() {
         draw()
     }
 
+    /** One short line on where the phone goes; the long one is on the exercise's page. */
+    private fun placement(): String =
+        if (exercise.cameraWide) tr("Telefonni yotiq qoʻying, 2 metr yon tomoningizda") else tr("Telefonni tik qoʻying, 2–3 metr uzoqlashing")
+
     private fun done(): Int = if (exercise.timed) (counter.heldMs / 1000L).toInt() else counter.count
 
     private fun activeSeconds(): Int {
@@ -273,18 +298,18 @@ open class CameraCountActivity : BaseActivity() {
     }
 
     private fun draw() {
-        timer.text = Format.clock(activeSeconds())
+        timer.text = if (state == WAITING || state == READY) placement() else Format.clock(activeSeconds())
         number.text = if (state == READY) countdown.toString() else done().toString()
         of.text = if (state == READY) tr("soniyadan keyin") else if (exercise.timed) tr("{0} soniyadan", target) else tr("{0} dan", target)
         when (state) {
             WAITING -> {
-                cue.text = tr("Kameraga koʻrining")
-                tip.text = exercise.camera.ifEmpty { PoseCounter.WHOLE_BODY }
+                cue.text = tr("Butun tanangiz kadrda koʻrinsin")
+                tip.text = ""
                 pause.visibility = View.INVISIBLE
             }
             READY -> {
                 cue.text = tr("Tayyorlaning")
-                tip.text = tr("Koʻrinyapsiz. Joyingizdan qimirlamang.")
+                tip.text = tr("Joyingizdan qimirlamang")
                 pause.visibility = View.INVISIBLE
             }
             COUNTING -> {
@@ -414,6 +439,7 @@ open class CameraCountActivity : BaseActivity() {
         if (::feed.isInitialized) feed.stop()
         cue.text = tr("Kamera ishlamadi")
         tip.text = text
+        tip.maxLines = 6
         tip.visibility = View.VISIBLE
         buttons.visibility = View.GONE
         result.removeAllViews()
@@ -454,6 +480,7 @@ open class CameraCountActivity : BaseActivity() {
         buttons.visibility = View.GONE
         result.removeAllViews()
         result.visibility = View.VISIBLE
+        result.addView(Ui.gap(this, 8))
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         row.addView(button(tr("Yana bir marta"), primary = false) {
             startActivity(Intent(this, javaClass).putExtras(intent))
@@ -467,11 +494,11 @@ open class CameraCountActivity : BaseActivity() {
     }
 
     private fun button(text: String, primary: Boolean, onTap: () -> Unit): TextView =
-        Ui.label(this, text, 16f, if (primary) R.color.on_saffron else R.color.block_text, weight = 700).apply {
+        Ui.label(this, text, 15f, if (primary) R.color.on_saffron else R.color.block_text, weight = 700).apply {
             gravity = Gravity.CENTER
-            minHeight = Ui.dp(this@CameraCountActivity, 52)
-            background = Ui.rounded(this@CameraCountActivity, if (primary) R.color.saffron else R.color.block_button, 16)
-            Ui.tap(this, 16, onDark = !primary) { onTap() }
+            minHeight = Ui.dp(this@CameraCountActivity, 44)
+            background = Ui.rounded(this@CameraCountActivity, if (primary) R.color.saffron else R.color.block_button, 14)
+            Ui.tap(this, 14, onDark = !primary) { onTap() }
         }
 }
 

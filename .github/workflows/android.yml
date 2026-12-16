@@ -124,3 +124,26 @@ jobs:
         with:
           name: birga-debug-apk
           path: android/birga/app/build/outputs/apk/debug/*.apk
+
+  # Pictures of the screens without a phone (ScreensTest, Robolectric), to look the design over:
+  # download «birga-screens» from the run's «Artifacts». It checks nothing; the APK is built above.
+  screens:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android/birga
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Draw the screens
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon testDebugUnitTest --tests uz.famillyapp.ScreensTest -i | grep -E "^screen |^e: |FAILED|What went wrong|Exception|at uz\.famillyapp" | head -200 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: birga-screens
+          path: android/birga/app/build/screens/

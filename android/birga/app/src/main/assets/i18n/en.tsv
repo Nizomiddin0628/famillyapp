@@ -208,7 +208,6 @@ Kamera bilan sanash bu telefonda ishlamadi. Orqaga qaytib, «Kamerasiz» ni tanl
 Kamera ishlamadi	The camera did not work
 Kamera ruxsati kerak	Camera permission needed
 Kameraga koʻrining	Get in front of the camera
-Koʻrinyapsiz. Joyingizdan qimirlamang.	You are visible. Stay where you are.
 Ovozni balandlating: har takrorlashda signal chalinadi	Turn the sound up: a beep sounds at every repetition
 Pauza	Pause
 Tayyor	Done
@@ -267,7 +266,6 @@ Kamerasiz: vaqtni telefon sanaydi	Without the camera: the phone counts the time
 Koʻp uchraydigan xato	A common mistake
 Qanday qilinadi	How to do it
 Qanday sanaladi	How it is counted
-Telefonni qoʻying, «Boshlash» ni bosing va kameradan 2–3 metr uzoqlashing.	Put the phone down, tap «Start» and step 2–3 metres away from the camera.
 Adjimaniya	Push-ups
 Arqon dastalarini ushlab, arqonni orqangizda tuting.	Hold the rope by its handles, the rope behind you.
 Arqon oyoq ostiga kelganda ikki oyoqda yengil sakrang. Har sakrash bir marta.	When the rope comes under your feet, jump lightly on both feet. Each jump counts once.
@@ -2073,3 +2071,8 @@ Yoshni tanlang: ilova bolaga mos oʻyinlarni oldinga qoʻyadi va qiyin oʻyinlar
 {0} · {1}-daraja · {2} ta oʻyin · {3}% toʻgʻri	{0} · level {1} · {2} {2|game|games} · {3}% right
 Buvi-bobo koʻrinishi: hamma narsa koʻrinadi, oʻzgartirish tugmalari yoʻq.	Grandparent view: everything is shown, there are no buttons to change things.
 Haftalik hisobot: grafiklar	Weekly report: charts
+Telefonni yotiq qoʻying, 2 metr yon tomoningizda	Lay the phone sideways, 2 metres to your side
+Telefonni tik qoʻying, 2–3 metr uzoqlashing	Stand the phone upright and step 2–3 metres back
+Butun tanangiz kadrda koʻrinsin	Make sure your whole body is in the picture
+Joyingizdan qimirlamang	Stay where you are
+«Boshlash» ni bosing, telefonni qoʻying va 2–3 metr uzoqlashing.	Tap “Start”, set the phone down and step 2–3 metres back.

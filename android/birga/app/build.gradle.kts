@@ -104,6 +104,11 @@ android {
         }
     }
 
+    // Pictures of the screens on the build machine (ScreensTest, Robolectric): resources included.
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -151,4 +156,8 @@ dependencies {
     // services shows the camera and gives back only the text, so there is no camera permission to ask
     // for and the model is not inside the app.
     implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
+    // Only for ScreensTest on the build machine, never inside the app: Robolectric draws the
+    // screens without a phone so a change to the look can be seen in the CI run's pictures.
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.14.1")
 }

@@ -76,32 +76,35 @@ class ExerciseActivity : BaseActivity() {
         page.addView(head)
         page.addView(Ui.gap(this, 16))
 
-        // --- The move in pictures ---
+        // --- The move as a short loop, like a GIF: seen at a glance, before any reading ---
         val pictures = Ui.card(this, radiusDp = 20)
-        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        for ((index, picture) in Pictures.of(exercise.code).withIndex()) {
-            val figure = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER_HORIZONTAL
-                background = Ui.rounded(this@ExerciseActivity, R.color.brand_tint, 14)
-                setPadding(Ui.dp(this@ExerciseActivity, 8), Ui.dp(this@ExerciseActivity, 14), Ui.dp(this@ExerciseActivity, 8), Ui.dp(this@ExerciseActivity, 10))
-            }
-            figure.addView(ImageView(this).apply {
-                setImageResource(picture.first)
-                scaleType = ImageView.ScaleType.FIT_CENTER
-                contentDescription = picture.second
-            }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 92)))
-            figure.addView(Ui.label(this, "${index + 1}. ${picture.second}", 13f, R.color.brand_text, weight = 700).apply {
-                gravity = Gravity.CENTER
-                setPadding(0, Ui.dp(this@ExerciseActivity, 6), 0, 0)
-            })
-            row.addView(figure, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-                if (index > 0) leftMargin = Ui.dp(this@ExerciseActivity, 10)
-            })
+        val caption = Ui.label(this, "", 14f, R.color.brand_text, weight = 700).apply {
+            gravity = Gravity.CENTER
+            setPadding(0, Ui.dp(this@ExerciseActivity, 8), 0, 0)
         }
-        pictures.addView(row)
+        pictures.addView(MoveDemo(this, exercise.code, caption), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 170)))
+        pictures.addView(caption)
         page.addView(pictures)
         page.addView(Ui.gap(this, 12))
+
+        // --- The target and the start, right under the move: no scrolling to begin ---
+        val goal = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        targetView = Ui.label(this, "", 16f, weight = 600)
+        goal.addView(targetView, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        if (task.isEmpty()) {
+            val step = if (exercise.timed) 10 else 5
+            goal.addView(small("–") { setTarget(target - step) })
+            goal.addView(View(this), LinearLayout.LayoutParams(Ui.dp(this, 8), 1))
+            goal.addView(small("+") { setTarget(target + step) })
+        }
+        page.addView(goal)
+        setTarget(target)
+        page.addView(Ui.gap(this, 10))
+        page.addView(Ui.button(this, tr("Boshlash")) { start() })
+        page.addView(Ui.gap(this, 16))
 
         // --- How it is done ---
         val how = Ui.card(this, radiusDp = 20)
@@ -135,31 +138,12 @@ class ExerciseActivity : BaseActivity() {
         val counted = Ui.card(this, radiusDp = 20)
         counted.addView(Ui.label(this, tr("Qanday sanaladi"), 15f, weight = 700))
         counted.addView(Ui.gap(this, 2))
-        counted.addView(Ui.label(this, tr("Telefonni qoʻying, «Boshlash» ni bosing va kameradan 2–3 metr uzoqlashing."), 13f, R.color.text_second))
+        counted.addView(Ui.label(this, tr("«Boshlash» ni bosing, telefonni qoʻying va 2–3 metr uzoqlashing."), 13f, R.color.text_second))
         counted.addView(Ui.gap(this, 8))
         methods = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         counted.addView(methods)
         drawMethods()
         page.addView(counted)
-        page.addView(Ui.gap(this, 14))
-
-        // --- The target ---
-        val goal = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        targetView = Ui.label(this, "", 16f, weight = 600)
-        goal.addView(targetView, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        if (task.isEmpty()) {
-            val step = if (exercise.timed) 10 else 5
-            goal.addView(small("–") { setTarget(target - step) })
-            goal.addView(View(this), LinearLayout.LayoutParams(Ui.dp(this, 8), 1))
-            goal.addView(small("+") { setTarget(target + step) })
-        }
-        page.addView(goal)
-        setTarget(target)
-        page.addView(Ui.gap(this, 12))
-        page.addView(Ui.button(this, tr("Boshlash")) { start() })
     }
 
     private fun start() {

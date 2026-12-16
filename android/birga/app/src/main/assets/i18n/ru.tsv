@@ -208,7 +208,6 @@ Kamera bilan sanash bu telefonda ishlamadi. Orqaga qaytib, «Kamerasiz» ni tanl
 Kamera ishlamadi	Камера не сработала
 Kamera ruxsati kerak	Нужно разрешение на камеру
 Kameraga koʻrining	Встаньте перед камерой
-Koʻrinyapsiz. Joyingizdan qimirlamang.	Вас видно. Не сходите с места.
 Ovozni balandlating: har takrorlashda signal chalinadi	Сделайте звук громче: при каждом повторе звучит сигнал
 Pauza	Пауза
 Tayyor	Готово
@@ -267,7 +266,6 @@ Kamerasiz: vaqtni telefon sanaydi	Без камеры: время считает
 Koʻp uchraydigan xato	Частая ошибка
 Qanday qilinadi	Как делать
 Qanday sanaladi	Как считается
-Telefonni qoʻying, «Boshlash» ni bosing va kameradan 2–3 metr uzoqlashing.	Поставьте телефон, нажмите «Начать» и отойдите от камеры на 2–3 метра.
 Adjimaniya	Отжимания
 Arqon dastalarini ushlab, arqonni orqangizda tuting.	Возьмите скакалку за ручки, скакалка за спиной.
 Arqon oyoq ostiga kelganda ikki oyoqda yengil sakrang. Har sakrash bir marta.	Когда скакалка под ногами, легко подпрыгните на двух ногах. Каждый прыжок — один раз.
@@ -2073,3 +2071,8 @@ Yoshni tanlang: ilova bolaga mos oʻyinlarni oldinga qoʻyadi va qiyin oʻyinlar
 {0} · {1}-daraja · {2} ta oʻyin · {3}% toʻgʻri	{0} · уровень {1} · {2} {2|игра|игры|игр} · {3}% верно
 Buvi-bobo koʻrinishi: hamma narsa koʻrinadi, oʻzgartirish tugmalari yoʻq.	Вид бабушки/дедушки: всё видно, кнопок изменения нет.
 Haftalik hisobot: grafiklar	Недельный отчёт: графики
+Telefonni yotiq qoʻying, 2 metr yon tomoningizda	Положите телефон горизонтально, в 2 метрах сбоку от вас
+Telefonni tik qoʻying, 2–3 metr uzoqlashing	Поставьте телефон вертикально и отойдите на 2–3 метра
+Butun tanangiz kadrda koʻrinsin	Встаньте так, чтобы вас было видно целиком
+Joyingizdan qimirlamang	Не сходите с места
+«Boshlash» ni bosing, telefonni qoʻying va 2–3 metr uzoqlashing.	Нажмите «Начать», поставьте телефон и отойдите на 2–3 метра.
