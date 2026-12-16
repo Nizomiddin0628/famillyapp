@@ -104,7 +104,9 @@ def _version() -> int:
 
 
 def _family_key(family_id) -> str:
-    return f"billing:plan:{_version()}:{family_id}"
+    # The switch is in the key, so turning plans on or off never reads an answer cached before it.
+    switch = "on" if settings.PLAN_LIMITS else "off"
+    return f"billing:plan:{_version()}:{switch}:{family_id}"
 
 
 def _forget_family_now(family_id) -> None:
@@ -172,6 +174,11 @@ def current_plan(family_id) -> EffectivePlan:
 
     if is_team_family(family_id):
         data = dict(UNLIMITED, ends_at=None, unlimited=True)
+        cache.set(key, data, CACHE_SECONDS)
+        return EffectivePlan(**data)
+    if not settings.PLAN_LIMITS:
+        # Plans are off: everyone has Premium's features and no plan limits, the safety caps hold.
+        data = dict(UNLIMITED, name="Family Premium", ends_at=None)
         cache.set(key, data, CACHE_SECONDS)
         return EffectivePlan(**data)
 

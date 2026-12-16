@@ -287,6 +287,10 @@ MAX_DEVICES_PER_CHILD = 5
 # has the same. Kept only in .env, never in the code, because the repository is public;
 # deploy/set-unlimited.sh changes this one line. Such families still stop at TEAM_MAX_PER_FAMILY
 # children, adults and phones per child, so a mistake cannot fill the database.
+# Off for now (the owner's decision, Dec 16): every family has every Premium feature with no plan
+# limits, only the safety caps above. PLAN_LIMITS=true in .env switches the plans on again.
+# The tests run with the plans on.
+PLAN_LIMITS = env_bool("PLAN_LIMITS", RUNNING_TESTS)
 UNLIMITED_PHONES = env_list("UNLIMITED_PHONES", "")
 TEAM_MAX_PER_FAMILY = 50
 # An adult starts one family and may be invited into others (two sets of grandchildren, say).

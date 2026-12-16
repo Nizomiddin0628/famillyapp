@@ -117,6 +117,13 @@ class TeamNumberTests(TestCase):
         Membership.objects.create(family=family, user=guest, role=Membership.Role.GUARDIAN)
         self.assertFalse(services.current_plan(family.pk).unlimited)
 
+    @override_settings(PLAN_LIMITS=False)
+    def test_with_plans_off_every_family_has_premium_within_the_safety_caps(self):
+        family = create_family(User.objects.create_user("+998901112233"), "Boshqa")
+        plan = services.current_plan(family.pk)
+        self.assertEqual((plan.code, plan.unlimited, plan.geofences), ("premium", False, True))
+        self.assertEqual((plan.limit("max_devices_per_child"), plan.limit("max_children")), (5, 10))
+
     @override_settings(UNLIMITED_PHONES=[])
     def test_the_test_family_has_no_limits(self):
         from families import demo
