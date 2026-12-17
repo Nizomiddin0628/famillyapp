@@ -4793,6 +4793,9 @@ components:
             * `pairs` - Juftini top
             * `runner` - Yoʻlak poygasi
             * `freeze` - Toʻxta-yur
+            * `order` - Tartib bilan bos
+            * `catch` - Yulduz ushla
+            * `bubbles` - Pufaklarni yor
         date:
           type: string
           format: date
@@ -6293,6 +6296,9 @@ components:
       - pairs
       - runner
       - freeze
+      - order
+      - catch
+      - bubbles
       type: string
       description: |-
         * `count` - Tez hisob
@@ -6313,6 +6319,9 @@ components:
         * `pairs` - Juftini top
         * `runner` - Yoʻlak poygasi
         * `freeze` - Toʻxta-yur
+        * `order` - Tartib bilan bos
+        * `catch` - Yulduz ushla
+        * `bubbles` - Pufaklarni yor
     Games:
       type: object
       properties:
@@ -6614,6 +6623,9 @@ components:
       - pairs
       - runner
       - freeze
+      - order
+      - catch
+      - bubbles
       type: string
       description: |-
         * `count` - Tez hisob
@@ -6634,6 +6646,9 @@ components:
         * `pairs` - Juftini top
         * `runner` - Yoʻlak poygasi
         * `freeze` - Toʻxta-yur
+        * `order` - Tartib bilan bos
+        * `catch` - Yulduz ushla
+        * `bubbles` - Pufaklarni yor
     Homework:
       type: object
       properties:
@@ -8017,7 +8032,7 @@ components:
           items:
             $ref: '#/components/schemas/HiddenEnum'
           description: Games the child does not see. Empty = all games.
-          maxItems: 18
+          maxItems: 21
     PatchedGroupInputRequest:
       type: object
       properties:

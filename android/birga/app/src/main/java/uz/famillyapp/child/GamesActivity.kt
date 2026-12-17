@@ -182,7 +182,7 @@ class GamesActivity : BaseActivity() {
             return tile
         }
         row.addView(tile(false, tr("Ekranda"), tr("Barmoq bilan oʻynaladi"), Brain.CATCH),
-            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { rightMargin = Ui.dp(this, 10) })
+            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { rightMargin = Ui.dp(this@GamesActivity, 10) })
         row.addView(tile(true, tr("Kamera bilan"), tr("Butun tanang bilan harakat"), Brain.BUBBLES),
             LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         return row
