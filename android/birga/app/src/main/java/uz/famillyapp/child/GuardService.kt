@@ -2,6 +2,7 @@ package uz.famillyapp.child
 
 import uz.famillyapp.tr
 
+import uz.famillyapp.Dev
 import uz.famillyapp.R
 
 import android.app.KeyguardManager
@@ -327,7 +328,9 @@ class GuardService : Service() {
         val elapsed = (uptime - lastLookAt).coerceIn(0L, 2_000L)
         lastLookAt = uptime
 
-        val app = foreground
+        // A developer's phone moved to the parent part (Sinov rejimi): the child's rules wait, nothing
+        // is blocked or counted until the phone is moved back to the child part.
+        val app = if (Dev.parentOnTop(this)) null else foreground
         var why = Block.NONE
         val unlocked = !keyguard.isKeyguardLocked
         if (app != null && unlocked) {

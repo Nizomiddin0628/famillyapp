@@ -37,6 +37,15 @@ import uz.famillyapp.parent.Texts
 object Dev {
     fun on(context: Context): Boolean = debugBuild(context) || Session.staff(context)
 
+    /**
+     * True on a developer's phone that is a child's phone and was moved to the parent part: the
+     * child's rules (GuardService) wait then, so the developer's own phone is never blocked while
+     * they act as the parent. Back in the child part, the rules hold again.
+     */
+    fun parentOnTop(context: Context): Boolean =
+        on(context) && Role.get(context) == Role.PARENT && Session.signedIn(context) &&
+            Store.status(context) != Store.NONE
+
     fun debugBuild(context: Context): Boolean = (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
 
     /** From a screen of the child part: the developer's screen (its sign-in when no adult is signed in here). */
