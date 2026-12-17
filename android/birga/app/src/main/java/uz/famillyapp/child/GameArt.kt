@@ -50,6 +50,9 @@ object GameArt {
         Brain.PAIRS -> tr("Juftini top")
         Brain.RUNNER -> tr("Yoʻlak poygasi")
         Brain.FREEZE -> tr("Toʻxta-yur")
+        Brain.ORDER -> tr("Tartib bilan bos")
+        Brain.CATCH -> tr("Yulduz ushla")
+        Brain.BUBBLES -> tr("Pufaklarni yor")
         else -> tr("Qaysi biri katta")
     }
 
@@ -71,6 +74,9 @@ object GameArt {
         Brain.PAIRS -> tr("Kartalarni ochib, bir xil juftlarni top")
         Brain.RUNNER -> tr("Chapga, oʻngga qadam qoʻy, sakra va engash")
         Brain.FREEZE -> tr("«Yur» deganda harakat qil, «Toʻxta» deganda qotib qol")
+        Brain.ORDER -> tr("Sonlarni tartib bilan tez-tez bos")
+        Brain.CATCH -> tr("Yulduzni bos, bombaga tegma")
+        Brain.BUBBLES -> tr("Atrofingdagi pufaklarni qoʻling bilan yor")
         else -> tr("Ikki tomonni solishtir")
     }
 
@@ -92,6 +98,9 @@ object GameArt {
         Brain.PAIRS -> R.color.rose_tint
         Brain.RUNNER -> R.color.saffron_tint
         Brain.FREEZE -> R.color.brand_tint
+        Brain.ORDER -> R.color.teal_tint
+        Brain.CATCH -> R.color.saffron_tint
+        Brain.BUBBLES -> R.color.violet_tint
         else -> R.color.brand_tint
     }
 
@@ -106,6 +115,20 @@ object GameArt {
         value < 100_000 -> 0xFFC0473F.toInt()
         value < 200_000 -> 0xFF2F5FA8.toInt()
         else -> 0xFF6B4A2B.toInt()
+    }
+
+    /** A five-pointed star around ([cx], [cy]) reaching [r] (Yulduz ushla). */
+    fun star(cx: Float, cy: Float, r: Float): Path {
+        val path = Path()
+        for (i in 0 until 10) {
+            val radius = if (i % 2 == 0) r else r * 0.45f
+            val angle = Math.toRadians(-90.0 + i * 36.0)
+            val x = cx + (radius * Math.cos(angle)).toFloat()
+            val y = cy + (radius * Math.sin(angle)).toFloat()
+            if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+        }
+        path.close()
+        return path
     }
 
     /** A wall clock showing [minutes] after 12:00, drawn to fill the square [size] at ([left], [top]). */
@@ -292,6 +315,23 @@ class GameIcon(context: Context, private val game: String) : View(context) {
                 canvas.drawCircle(w * 0.34f, h * 0.5f, unit * 2f, paint)
                 paint.color = GameArt.COLORS[0]
                 canvas.drawCircle(w * 0.66f, h * 0.5f, unit * 2f, paint)
+            }
+            Brain.ORDER -> grid(canvas, 2, listOf("3", "1", "4", "2"), w, h, unit)
+            Brain.CATCH -> {
+                paint.style = Paint.Style.FILL
+                paint.color = GameArt.COLORS[3]
+                canvas.drawPath(GameArt.star(w / 2f, h / 2f, unit * 3.6f), paint)
+            }
+            Brain.BUBBLES -> {
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = unit * 0.6f
+                for ((x, y, r) in listOf(Triple(0.36f, 0.4f, 2.2f), Triple(0.68f, 0.32f, 1.4f), Triple(0.62f, 0.7f, 1.8f))) {
+                    paint.color = GameArt.COLORS[1]
+                    canvas.drawCircle(w * x, h * y, unit * r, paint)
+                }
+                paint.style = Paint.Style.FILL
+                paint.color = 0xCCFFFFFF.toInt()
+                canvas.drawCircle(w * 0.31f, h * 0.34f, unit * 0.5f, paint)
             }
             else -> text(canvas, "<>", ink, unit * 4.6f, w, h)
         }

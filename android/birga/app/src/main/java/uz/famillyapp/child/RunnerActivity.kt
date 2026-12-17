@@ -10,6 +10,7 @@ import uz.famillyapp.health.Joints
 import uz.famillyapp.health.PoseFrame
 import uz.famillyapp.health.PoseView
 import uz.famillyapp.lib.PoseKit
+import uz.famillyapp.health.PoseSmoother
 
 import android.Manifest
 import android.annotation.SuppressLint
@@ -121,7 +122,8 @@ class RunnerActivity : BaseActivity() {
         build()
         feed = CameraFeed(this, ::frame, ::problem)
         kit = try {
-            PoseKit()
+            // Lighter steadying than the other games: a jump is quick, and must not be smoothed away.
+            PoseKit(PoseSmoother(minCutoff = 3f, beta = 8f))
         } catch (e: Throwable) {
             null
         }

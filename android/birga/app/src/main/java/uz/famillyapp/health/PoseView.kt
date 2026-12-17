@@ -93,19 +93,39 @@ class PoseView(context: Context) : View(context) {
         invalidate()
     }
 
-    override fun onDraw(canvas: Canvas) {
-        canvas.drawColor(context.getColor(R.color.block_bg))
+    /** Drawn over the picture and the skeleton, in the view's own pixels (Pufaklarni yor's bubbles). */
+    var overlay: ((Canvas) -> Unit)? = null
+
+    /** How many of the view's pixels one pixel of the upright picture takes. */
+    var scale = 1f
+        private set
+
+    /** Upright picture → screen: fill the view (the edges may be cut), in a mirror for the front camera. False before there is a size. */
+    private fun fit(): Boolean {
         val turned = rotation % 180 != 0
         val uprightWidth = (if (turned) sensorHeight else sensorWidth).toFloat()
         val uprightHeight = (if (turned) sensorWidth else sensorHeight).toFloat()
-        if (width == 0 || height == 0 || uprightWidth <= 0f || uprightHeight <= 0f) return
-        // Upright picture → screen: fill the view (the edges may be cut), in a mirror for the front camera.
-        val scale = maxOf(width / uprightWidth, height / uprightHeight)
+        if (width == 0 || height == 0 || uprightWidth <= 0f || uprightHeight <= 0f) return false
+        scale = maxOf(width / uprightWidth, height / uprightHeight)
         toView.reset()
         toView.postTranslate(-uprightWidth / 2, -uprightHeight / 2)
         toView.postScale(scale, scale)
         if (mirror) toView.postScale(-1f, 1f)
         toView.postTranslate(width / 2f, height / 2f)
+        return true
+    }
+
+    /** Where the point ([x], [y]) of the upright picture is on the view; null before the view has a size. */
+    fun toScreen(x: Float, y: Float): Pair<Float, Float>? {
+        if (!fit()) return null
+        val p = floatArrayOf(x, y)
+        toView.mapPoints(p)
+        return p[0] to p[1]
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        canvas.drawColor(context.getColor(R.color.block_bg))
+        if (!fit()) return
 
         bitmap?.let { picture ->
             // The sensor's picture → upright, turned clockwise by [rotation].
@@ -132,7 +152,11 @@ class PoseView(context: Context) : View(context) {
             canvas.restore()
         }
 
-        val seen = frame ?: return
+        val seen = frame
+        if (seen == null) {
+            overlay?.invoke(canvas)
+            return
+        }
         val color = context.getColor(if (good) R.color.teal else R.color.saffron)
         bonePaint.color = color
         jointPaint.color = color
@@ -150,6 +174,7 @@ class PoseView(context: Context) : View(context) {
             canvas.drawCircle(x, y, if (type == Joints.NOSE) radius * 1.6f else radius, jointPaint)
             canvas.drawCircle(x, y, if (type == Joints.NOSE) radius * 1.6f else radius, ringPaint)
         }
+        overlay?.invoke(canvas)
     }
 
     private fun place(joint: Joint): Pair<Float, Float> {

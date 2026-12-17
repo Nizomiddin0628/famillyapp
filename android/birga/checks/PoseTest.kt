@@ -5,6 +5,7 @@ import uz.famillyapp.health.Joint
 import uz.famillyapp.health.Joints
 import uz.famillyapp.health.PoseCounter
 import uz.famillyapp.health.PoseFrame
+import uz.famillyapp.health.PoseSmoother
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
@@ -367,6 +368,40 @@ private fun newMoves() {
     check("both feet down is not held", both.counter.heldMs == 0L)
 }
 
+/** PoseSmoother: a still joint that jitters comes out steadier; a lost joint is kept a moment, then dropped. */
+private fun smoothing() {
+    val smoother = PoseSmoother()
+    val rnd = kotlin.random.Random(3)
+    var rawSpread = 0f
+    var outSpread = 0f
+    var t = 0L
+    repeat(60) { i ->
+        val x = 300f + (rnd.nextFloat() - 0.5f) * 12f
+        val out = smoother.feed(PoseFrame(640, 480, mapOf(Joints.NOSE to Joint(x, 200f, SURE))), t)
+        if (i >= 10) {
+            rawSpread = maxOf(rawSpread, kotlin.math.abs(x - 300f))
+            outSpread = maxOf(outSpread, kotlin.math.abs(out.seen(Joints.NOSE)!!.x - 300f))
+        }
+        t += 33L
+    }
+    check("smoothing: a still joint jitters less", outSpread < rawSpread * 0.7f)
+    // A fast move is followed, not left behind.
+    var moved = PoseFrame(640, 480, emptyMap())
+    repeat(6) {
+        moved = smoother.feed(PoseFrame(640, 480, mapOf(Joints.NOSE to Joint(450f, 200f, SURE))), t)
+        t += 33L
+    }
+    check("smoothing: a big move is followed quickly", kotlin.math.abs(moved.seen(Joints.NOSE)!!.x - 450f) < 15f)
+    val lost = smoother.feed(PoseFrame(640, 480, emptyMap()), t)
+    check("smoothing: a joint lost for one picture is kept", lost.seen(Joints.NOSE) != null)
+    val gone = smoother.feed(PoseFrame(640, 480, emptyMap()), t + PoseSmoother.CARRY_MS + 50L)
+    check("smoothing: a joint lost for longer is dropped", gone.seen(Joints.NOSE) == null)
+    val unsure = PoseSmoother()
+    unsure.feed(PoseFrame(640, 480, mapOf(Joints.NOSE to Joint(100f, 100f, SURE))), 0L)
+    val held = unsure.feed(PoseFrame(640, 480, mapOf(Joints.NOSE to Joint(400f, 400f, 0.1f))), 33L)
+    check("smoothing: an unsure joint keeps its place", held.seen(Joints.NOSE)?.x == 100f || held.seen(Joints.NOSE) == null)
+}
+
 fun main() {
     // --- Push-ups ---
     val push = Feeder("pushup")
@@ -510,6 +545,7 @@ fun main() {
     check("an empty picture counts nothing and asks to step into it", empty.counter.count == 0 && !empty.counter.visible && empty.counter.tip.startsWith("Butun tanangiz"))
 
     newMoves()
+    smoothing()
 
     println(if (failures == 0) "ALL OK" else "$failures FAILED")
     if (failures > 0) kotlin.system.exitProcess(1)

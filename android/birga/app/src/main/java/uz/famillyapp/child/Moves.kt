@@ -26,6 +26,12 @@ data class Command(val pose: Int, val trick: Boolean, val seconds: Int)
 
 data class SpokenQuestion(val prompt: String, val answer: Int)
 
+/**
+ * Pufaklarni yor: one bubble. [x] and [y] from 0 to 1: where in the child's reach (Moves.place);
+ * [good] false for a red one, not to be touched; [lifeMs]: how long it stays up.
+ */
+data class Bubble(val x: Float, val y: Float, val good: Boolean, val lifeMs: Long)
+
 /** One call of Toʻxta-yur: [go] = move (run on the spot, dance), else freeze. [graceMs]: time to stop; [holdMs]: time to stay frozen. */
 data class FreezeCall(val go: Boolean, val graceMs: Long, val holdMs: Long) {
     /** The whole time the call lasts: moving needs [Moves.MOVE_MS] of movement within it. */
@@ -67,6 +73,8 @@ object Moves {
 
     /** How long a move or a raised hand must last to count: a wave on the way does not answer. */
     const val HOLD_MS = 600L
+    /** One misread picture is shorter than this: it does not break a hold. */
+    const val FLICKER_MS = 250L
     /** Seconds for one question of Qoʻl bilan javob; after that it counts as not answered. */
     const val SIDE_SECONDS = 12
 
@@ -175,7 +183,10 @@ object Moves {
 
     // --- Reading the body ----------------------------------------------------------------------
 
-    private class Arms(val ls: Joint, val rs: Joint, val lw: Joint?, val rw: Joint?, val width: Float, val outward: Float)
+    private class Arms(val ls: Joint, val rs: Joint, val lw: Joint?, val rw: Joint?, val width: Float, val outward: Float, val le: Joint? = null, val re: Joint? = null) {
+        val leftUp: Boolean get() = Moves.up(lw, ls, width, le)
+        val rightUp: Boolean get() = Moves.up(rw, rs, width, re)
+    }
 
     /** The shoulders and wrists; null when the shoulders are not seen. Left and right are the child's own. */
     private fun arms(frame: PoseFrame): Arms? {
@@ -186,11 +197,20 @@ object Moves {
         if (width < frame.width * 0.04f) return null
         // Facing the camera, the child's left shoulder is on one side of the picture: away from the right one is "out".
         val outward = if (ls.x > rs.x) 1f else -1f
-        return Arms(ls, rs, frame.seen(Joints.LEFT_WRIST), frame.seen(Joints.RIGHT_WRIST), width, outward)
+        return Arms(ls, rs, frame.seen(Joints.LEFT_WRIST), frame.seen(Joints.RIGHT_WRIST), width, outward,
+            frame.seen(Joints.LEFT_ELBOW), frame.seen(Joints.RIGHT_ELBOW))
     }
 
-    /** A hand above its shoulder by most of an upper arm (y grows downwards). */
-    private fun up(wrist: Joint?, shoulder: Joint, width: Float): Boolean = wrist != null && wrist.y < shoulder.y - 0.6f * width
+    /**
+     * A hand above its shoulder by most of an upper arm (y grows downwards). When the model loses
+     * the wrist (a fast hand blurs, a sleeve hides it) an elbow well above the shoulder says the
+     * same: nobody holds an elbow up there with the hand down.
+     */
+    private fun up(wrist: Joint?, shoulder: Joint, width: Float, elbow: Joint? = null): Boolean = when {
+        wrist != null -> wrist.y < shoulder.y - 0.6f * width
+        elbow != null -> elbow.y < shoulder.y - 0.3f * width
+        else -> false
+    }
 
     /** An arm straight out to the side, near the shoulder's height. */
     private fun out(wrist: Joint?, shoulder: Joint, width: Float, outward: Float): Boolean =
@@ -216,8 +236,8 @@ object Moves {
     fun matches(pose: Int, frame: PoseFrame): Boolean {
         if (pose == SQUAT) return squatting(frame)
         val a = arms(frame) ?: return false
-        val leftUp = up(a.lw, a.ls, a.width)
-        val rightUp = up(a.rw, a.rs, a.width)
+        val leftUp = a.leftUp
+        val rightUp = a.rightUp
         return when (pose) {
             BOTH_UP -> leftUp && rightUp
             LEFT_UP -> leftUp && !rightUp
@@ -230,7 +250,7 @@ object Moves {
     /** Standing still between moves: no hand up, no arm out, not squatting. */
     fun still(frame: PoseFrame): Boolean {
         val a = arms(frame) ?: return false
-        if (up(a.lw, a.ls, a.width) || up(a.rw, a.rs, a.width)) return false
+        if (a.leftUp || a.rightUp) return false
         if (out(a.lw, a.ls, a.width, a.outward) || out(a.rw, a.rs, a.width, -a.outward)) return false
         return !squatting(frame)
     }
@@ -242,10 +262,9 @@ object Moves {
      */
     fun raisedSide(frame: PoseFrame, mirror: Boolean): Int {
         val a = arms(frame) ?: return NONE
-        val raised = listOfNotNull(a.lw?.takeIf { up(it, a.ls, a.width) }, a.rw?.takeIf { up(it, a.rs, a.width) })
-        if (raised.size != 1) return NONE
-        val middle = (a.ls.x + a.rs.x) / 2f
-        val onPictureLeft = raised[0].x < middle
+        if (a.leftUp == a.rightUp) return NONE
+        // The child's own left hand is on their left shoulder's side of the picture.
+        val onPictureLeft = if (a.leftUp) a.ls.x < a.rs.x else a.rs.x < a.ls.x
         return if (onPictureLeft != mirror) LEFT else RIGHT
     }
 
@@ -253,6 +272,69 @@ object Moves {
     fun upperBodySeen(frame: PoseFrame): Boolean =
         frame.seen(Joints.NOSE) != null && arms(frame) != null &&
             (frame.seen(Joints.LEFT_ELBOW) != null || frame.seen(Joints.RIGHT_ELBOW) != null)
+
+    // --- Pufaklarni yor ----------------------------------------------------------------------------
+
+    /** A new bubble comes up this often; with 20 a round, a round lasts at least 44 seconds. */
+    const val BUBBLE_GAP_MS = 2_200L
+
+    /**
+     * Twenty bubbles at [level]: they stay up for less time as the level grows, and from level 4
+     * some are red (leave those alone). The first two are never red. One bubble comes up on the
+     * other side of the body from the last one, or far from it, so the child moves.
+     */
+    fun bubbleRound(level: Int, random: Random): List<Bubble> {
+        val l = level.coerceIn(1, Brain.MAX_LEVEL)
+        val life = 3_600L - (l - 1) * 220L
+        val reds = when {
+            l <= 3 -> 0
+            l <= 6 -> 4
+            else -> 6
+        }
+        val redAt = (2 until Brain.ITEMS).shuffled(random).take(reds).toSet()
+        val result = ArrayList<Bubble>()
+        var lastX = 0.5f
+        for (i in 0 until Brain.ITEMS) {
+            var x = if (random.nextBoolean()) random.nextFloat() * 0.4f else 0.6f + random.nextFloat() * 0.4f
+            // Too near the last one: this one goes to the other side of the body.
+            if (abs(x - lastX) < 0.3f) x = if (lastX < 0.5f) 0.6f + random.nextFloat() * 0.4f else random.nextFloat() * 0.4f
+            val y = random.nextFloat()
+            result.add(Bubble(x, y, i !in redAt, life))
+            lastX = x
+        }
+        return result
+    }
+
+    /** A bubble's radius in shoulder widths: big at first, smaller as the level grows. */
+    fun bubbleRadius(level: Int): Float = 0.55f - (level.coerceIn(1, Brain.MAX_LEVEL) - 1) * 0.025f
+
+    /**
+     * Where [bubble] goes in the picture for the body in [frame]: within reach of the hands, from
+     * above the head down to the waist, as far to the sides as the arms go. (x, y, radius) in the
+     * picture's pixels; null when the shoulders are not seen.
+     */
+    fun place(bubble: Bubble, level: Int, frame: PoseFrame): Triple<Float, Float, Float>? {
+        val a = arms(frame) ?: return null
+        val cx = (a.ls.x + a.rs.x) / 2f
+        val sy = (a.ls.y + a.rs.y) / 2f
+        val w = a.width
+        val x = cx + (bubble.x * 2f - 1f) * 2.2f * w
+        val y = sy - 1.9f * w + bubble.y * 2.9f * w
+        return Triple(x, y, bubbleRadius(level) * w)
+    }
+
+    /** The hands as the camera sees them: the index fingers where the model found them, else the wrists. */
+    fun handPoints(frame: PoseFrame): List<Joint> = listOfNotNull(
+        frame.seen(Joints.LEFT_INDEX) ?: frame.seen(Joints.LEFT_WRIST),
+        frame.seen(Joints.RIGHT_INDEX) ?: frame.seen(Joints.RIGHT_WRIST),
+    )
+
+    /** A hand touches the circle at ([x], [y]) with [radius]: a little leeway, as a hand is not a point. */
+    fun touches(x: Float, y: Float, radius: Float, frame: PoseFrame): Boolean {
+        val a = arms(frame)
+        val leeway = if (a != null) 0.2f * a.width else radius * 0.3f
+        return handPoints(frame).any { kotlin.math.hypot((it.x - x).toDouble(), (it.y - y).toDouble()) <= radius + leeway }
+    }
 
     // --- Hearing a number ----------------------------------------------------------------------
 
@@ -342,22 +424,42 @@ object Moves {
     }
 }
 
-/** A value that has to stay the same for a while before it counts: a raised hand held, a move done. */
-class Hold(private val holdMs: Long = Moves.HOLD_MS) {
+/**
+ * A value that has to stay the same for a while before it counts: a raised hand held, a move done.
+ * The model now and then misreads one picture; a different value for less than [flickerMs] does
+ * not start the wait again, so a held hand is not lost to one bad picture.
+ */
+class Hold(private val holdMs: Long = Moves.HOLD_MS, private val flickerMs: Long = Moves.FLICKER_MS) {
     var value: Int = Int.MIN_VALUE
         private set
     private var since = 0L
+    private var lastSame = 0L
+    /** A different value seen lately, and since when: it takes over once it lasts [flickerMs]. */
+    private var other = Int.MIN_VALUE
+    private var otherSince = 0L
 
     /** Feeds what is seen at [timeMs]; true once the same [seen] has lasted [holdMs]. */
     fun feed(seen: Int, timeMs: Long): Boolean {
-        if (seen != value) {
-            value = seen
-            since = timeMs
+        if (seen == value) {
+            lastSame = timeMs
+            other = Int.MIN_VALUE
+        } else {
+            if (seen != other) {
+                other = seen
+                otherSince = timeMs
+            }
+            if (value == Int.MIN_VALUE || timeMs - lastSame >= flickerMs) {
+                value = seen
+                since = otherSince
+                lastSame = timeMs
+                other = Int.MIN_VALUE
+            }
         }
-        return timeMs - since >= holdMs
+        return seen == value && timeMs - since >= holdMs
     }
 
     fun reset() {
         value = Int.MIN_VALUE
+        other = Int.MIN_VALUE
     }
 }

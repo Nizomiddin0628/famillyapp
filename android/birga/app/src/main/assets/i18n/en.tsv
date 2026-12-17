@@ -2029,12 +2029,10 @@ Telefon va televizor bitta Wi-Fi tarmogʻida boʻlsin. Telefonning yuqori paneli
 Televizor yoki kompyuterni tanlang, keyin oʻyinga qayting.	Pick the TV or computer, then come back to the game.
 Televizorda oʻynash	Play on the TV
 Tushunarli	Got it
-Kamerali oʻyinlarda telefonni tik qoʻyib, bir-ikki qadam orqaga tur. Rasmlar hech qayerga yuborilmaydi.	For camera games, stand the phone upright and step back a step or two. No pictures are sent anywhere.
 Oʻz oʻyinlaringni yaxshi oʻynading, endi bular ham ochiq!	You played your games well, now these are open too!
 Qiyinroq oʻyinlar	Harder games
 Senga mos oʻyinlar	Games for you
 Yuqoridagi {0} ta oʻyinda {1}-darajaga chiqsang, bular ochiladi. Hozir: {2} / {0}.	Reach level {1} in {0} {0|game|games} above and these open. Now: {2} / {0}.
-{0} yoshga moslab tanlangan. Kamerali oʻyinlarda telefonni tik qoʻyib, bir-ikki qadam orqaga tur.	Picked for age {0}. For camera games, stand the phone upright and step back a step or two.
 🔒 {0} yoshdan	🔒 from age {0}
 Yordam tayyorlanmoqda…	The hint is getting ready…
 Yordam: bitta maslahat	Hint: one tip
@@ -2080,3 +2078,34 @@ Ilova oxirgi marta xato bilan yopildi	The app closed with an error last time
 Sababini nusxalab, bizga yuboring: tezroq tuzatamiz.	Copy the reason and send it to us, so we can fix it sooner.
 Nusxa olish	Copy
 Nusxa olindi	Copied
+Teshiklardan yulduz va bomba chiqadi. Yulduzni tez bos, bombaga tegma! Har biri bir lahzaga chiqadi.	Stars and bombs pop up from the holes. Tap a star fast, leave the bombs alone! Each one shows for just a moment.
+Sonlar aralashib ketgan. Ularni tartib bilan, imkon qadar tez bos. Xato bosish ball kamaytiradi.	The numbers are mixed up. Tap them in order as fast as you can. A wrong tap costs a point.
+Tartib: {0}	Order: {0}
+Keyingisi: {0}	Next: {0}
+Tayyorlan…	Get ready…
+Yulduzni bos, bombaga tegma!	Tap the star, not the bomb!
+Yulduz qochib ketdi!	The star got away!
+Ushlading!	Got it!
+Bombaga tegding!	You hit a bomb!
+{0} ta yulduz ushlandi	{0} stars caught
+Sonlar taxtasi	Number board
+Yulduz ushla taxtasi	Catch the star board
+Pop!	Pop!
+Qizilga tegma!	Don't touch the red one!
+Koʻk pufaklarni qoʻling bilan yor. Qizillariga tegma!	Pop the blue bubbles with your hand. Leave the red ones!
+Pufaklarga qoʻlingni tekkiz: ular yoriladi.	Touch a bubble with your hand and it pops.
+Pufaklarni yor!	Pop the bubbles!
+Tartib bilan bos	Tap in order
+Yulduz ushla	Catch the star
+Pufaklarni yor	Pop the bubbles
+Sonlarni tartib bilan tez-tez bos	Tap the numbers in order, fast
+Yulduzni bos, bombaga tegma	Tap the star, not the bomb
+Atrofingdagi pufaklarni qoʻling bilan yor	Pop the bubbles around you with your hand
+Telefonni tik qoʻyib, bir-ikki qadam orqaga tur: kamera harakatingni koʻradi. Rasmlar hech qayerga yuborilmaydi.	Stand the phone up and step back a step or two: the camera sees you move. The pictures are not sent anywhere.
+{0} yoshga moslab tanlangan.	Picked for age {0}.
+Barmoq bilan ekranda oʻynaladi.	Played with a finger on the screen.
+Bu boʻlimdagi oʻyinlarni ota-onang yopib qoʻygan.	Your parents have closed the games in this section.
+Ekranda	On the screen
+Barmoq bilan oʻynaladi	Played with a finger
+Kamera bilan	With the camera
+Butun tanang bilan harakat	Move with your whole body

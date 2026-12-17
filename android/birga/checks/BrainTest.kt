@@ -156,7 +156,7 @@ fun main() {
     check("soʻm with spaces", Brain.sum(500) == "500" && Brain.sum(12500) == "12 500" && Brain.sum(200000) == "200 000" && Brain.sum(1250000) == "1 250 000")
     check("arrows sometimes disagree", (0 until 200).any { val q = Brain.question(Brain.ARROWS, 5, Random(it)); q.prompt.split(" ").distinct().size > 1 })
     check("boards and moves count two seconds a step", Brain.shortest(Brain.SUDOKU, 10) == 20 && Brain.shortest(Brain.RUNNER, 20) == 40)
-    check("every game listed once", Brain.ALL.size == Brain.ALL.distinct().size && Brain.ALL.size == 18)
+    check("every game listed once", Brain.ALL.size == Brain.ALL.distinct().size && Brain.ALL.size == 21)
 
     if (failed > 0) { println("$failed failed"); kotlin.system.exitProcess(1) }
     println("all ok")

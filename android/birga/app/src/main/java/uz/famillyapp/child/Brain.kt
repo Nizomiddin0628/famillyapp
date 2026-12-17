@@ -71,7 +71,11 @@ object Brain {
     /** Yoʻlak poygasi (Runner.kt) and Toʻxta-yur (Moves.kt): the whole body moves. */
     const val RUNNER = "runner"
     const val FREEZE = "freeze"
-    val MOVING = listOf(HANDS, SIMON, VOICE, RUNNER, FREEZE)
+    /** Pufaklarni yor (Moves.kt): bubbles come up around the child; the hands pop them. */
+    const val BUBBLES = "bubbles"
+    val MOVING = listOf(HANDS, SIMON, VOICE, RUNNER, FREEZE, BUBBLES)
+    /** The games played with the camera, on their own list («Kamera bilan»): the rest are played on the screen. */
+    val CAMERA = listOf(BUBBLES, HANDS, SIMON, FREEZE, RUNNER)
 
     /** Jumboqlar (Puzzles.kt): two boards a round; 10 less one for each mistake is the score. */
     const val SUDOKU = "sudoku"
@@ -80,8 +84,13 @@ object Brain {
     const val PAIRS = "pairs"
     val PUZZLES = listOf(SUDOKU, BINARY, PATH, PAIRS)
 
+    /** Tezkor oʻyinlar (Arcade.kt): taps against the clock. */
+    const val ORDER = "order"
+    const val CATCH = "catch"
+    val ARCADE = listOf(ORDER, CATCH)
+
     /** Every game the server knows, for levels and the parents' report. */
-    val ALL = GAMES + PUZZLES + MOVING
+    val ALL = GAMES + PUZZLES + ARCADE + MOVING
 
     const val MAX_LEVEL = 10
     const val QUESTIONS = 10
@@ -92,10 +101,13 @@ object Brain {
 
     /** Yoʻlak poygasi: obstacles in one run. */
     const val OBSTACLES = 20
+    /** Yulduz ushla and Pufaklarni yor: things that come up in one round. */
+    const val ITEMS = 20
 
     fun total(game: String): Int = when (game) {
         MEMORY -> BOARDS
         RUNNER -> OBSTACLES
+        CATCH, BUBBLES -> ITEMS
         else -> QUESTIONS
     }
 
@@ -113,8 +125,8 @@ object Brain {
      * has mastered [MASTERED_TO_OPEN] of the games for their age (see [opens]).
      */
     private val FROM_AGE = mapOf(
-        FREEZE to 3, ODD to 4, MEMORY to 4, HANDS to 4, SIMON to 4, PAIRS to 4,
-        COUNT to 5, COMPARE to 5, RUNNER to 5,
+        FREEZE to 3, ODD to 4, MEMORY to 4, HANDS to 4, SIMON to 4, PAIRS to 4, CATCH to 4, BUBBLES to 4,
+        COUNT to 5, COMPARE to 5, RUNNER to 5, ORDER to 5,
         NEXT to 6, ARROWS to 6, VOICE to 6, PATH to 6,
         COLORS to 7, CLOCK to 7, MONEY to 7, SUDOKU to 7,
         BINARY to 8,

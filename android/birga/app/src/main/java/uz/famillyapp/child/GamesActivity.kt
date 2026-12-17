@@ -7,25 +7,33 @@ import uz.famillyapp.R
 import uz.famillyapp.Ui
 
 import android.Manifest
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.Toast
 
 /**
- * Aql oʻyinlari: today's points from games, the day's family game, then every game the parents left
- * open, in one list: the ones made for the child's age first, then the harder ones, locked until the
+ * Aql oʻyinlari: today's points from games, the day's family game, then a choice of two kinds, games
+ * on the screen and games with the camera (Brain.CAMERA), remembered between visits. Then every game
+ * of that kind the parents left open, in one list: the ones made for the child's age first, then the harder ones, locked until the
  * child has mastered two of their own (Brain.opens), then the family board ([Contest]). A game opens
- * in [GameActivity], [PuzzleActivity], the camera games ([MoveGameActivity], [RunnerActivity]) or
- * [VoiceGameActivity].
+ * in [GameActivity], [PuzzleActivity], [ArcadeActivity], the camera games ([MoveGameActivity],
+ * [RunnerActivity], [BubbleGameActivity]) or [VoiceGameActivity].
  */
 class GamesActivity : BaseActivity() {
 
     private companion object {
         const val ASK_CAMERA = 61
+        const val PREFS = "games_view"
+        const val CAMERA_KIND = "camera"
     }
+
+    /** True when the child last picked the camera games. */
+    private var camera = false
 
     /** The camera game to open once the camera is allowed. */
     private var afterCamera: String? = null
@@ -35,6 +43,7 @@ class GamesActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        camera = getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(CAMERA_KIND, false)
         val page = Ui.page(this)
         page.addView(Ui.header(this, tr("Aql oʻyinlari"), 24f))
         page.addView(Ui.gap(this, 6))
@@ -52,7 +61,7 @@ class GamesActivity : BaseActivity() {
 
     private fun show() {
         val state = Games.state(this)
-        val fingerprint = state.toString() + Brain.ALL.joinToString { GameFrame.best(this, it).toString() }
+        val fingerprint = camera.toString() + state.toString() + Brain.ALL.joinToString { GameFrame.best(this, it).toString() }
         if (fingerprint == shown) return
         shown = fingerprint
         list.removeAllViews()
@@ -87,16 +96,28 @@ class GamesActivity : BaseActivity() {
             list.addView(Ui.gap(this, 16))
         }
 
-        // The games for the child's age first, the youngest first; then the harder ones, which open
-        // once the child has mastered two of their own (Brain.opens). The parents' closed games are left out.
-        val games = Brain.order(state.shown(Brain.ALL), state.age, state.rounds)
+        list.addView(kinds())
+        list.addView(Ui.gap(this, 18))
+
+        // The games of the chosen kind for the child's age first, the youngest first; then the harder
+        // ones, which open once the child has mastered two of their own (Brain.opens). The parents'
+        // closed games are left out.
+        val kind = Brain.ALL.filter { (it in Brain.CAMERA) == camera }
+        val games = Brain.order(state.shown(kind), state.age, state.rounds)
         val mine = games.filter { Brain.suits(it, state.age) }
         val harder = games - mine.toSet()
         list.addView(Ui.label(this, if (state.age != null) tr("Senga mos oʻyinlar") else tr("Oʻyinlar"), 20f, heading = true))
         list.addView(Ui.gap(this, 4))
-        val about = if (state.age != null) tr("{0} yoshga moslab tanlangan. Kamerali oʻyinlarda telefonni tik qoʻyib, bir-ikki qadam orqaga tur.", state.age)
-            else tr("Kamerali oʻyinlarda telefonni tik qoʻyib, bir-ikki qadam orqaga tur. Rasmlar hech qayerga yuborilmaydi.")
+        val about = when {
+            camera -> tr("Telefonni tik qoʻyib, bir-ikki qadam orqaga tur: kamera harakatingni koʻradi. Rasmlar hech qayerga yuborilmaydi.")
+            state.age != null -> tr("{0} yoshga moslab tanlangan.", state.age)
+            else -> tr("Barmoq bilan ekranda oʻynaladi.")
+        }
         list.addView(Ui.label(this, about, 14f, R.color.text_second))
+        if (games.isEmpty()) {
+            list.addView(Ui.gap(this, 12))
+            list.addView(Ui.label(this, tr("Bu boʻlimdagi oʻyinlarni ota-onang yopib qoʻygan."), 15f, weight = 600))
+        }
         list.addView(Ui.gap(this, 12))
         for (game in mine) {
             list.addView(gameCard(game, state.level(game)))
@@ -132,9 +153,45 @@ class GamesActivity : BaseActivity() {
         }
     }
 
+    /** Two big tiles: games on the screen, or games with the camera. The choice is kept for next time. */
+    private fun kinds(): View {
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        fun tile(cameraKind: Boolean, title: String, line: String, icon: String): View {
+            val on = cameraKind == camera
+            val tile = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_HORIZONTAL
+                background = Ui.rounded(this@GamesActivity, if (on) R.color.brand_tint else R.color.card, 20).apply {
+                    setStroke(Ui.dp(this@GamesActivity, if (on) 2 else 1), getColor(if (on) R.color.brand else R.color.line))
+                }
+                setPadding(Ui.dp(this@GamesActivity, 12), Ui.dp(this@GamesActivity, 14), Ui.dp(this@GamesActivity, 12), Ui.dp(this@GamesActivity, 14))
+                contentDescription = title
+                isSelected = on
+            }
+            tile.addView(GameIcon(this, icon), LinearLayout.LayoutParams(Ui.dp(this, 52), Ui.dp(this, 52)))
+            tile.addView(Ui.gap(this, 8))
+            tile.addView(Ui.label(this, title, 16f, if (on) R.color.brand_text else R.color.text, heading = true).apply { gravity = Gravity.CENTER })
+            tile.addView(Ui.label(this, line, 12f, R.color.text_second).apply { gravity = Gravity.CENTER })
+            Ui.tap(tile, 20) {
+                if (camera != cameraKind) {
+                    camera = cameraKind
+                    getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(CAMERA_KIND, camera).apply()
+                    show()
+                }
+            }
+            return tile
+        }
+        row.addView(tile(false, tr("Ekranda"), tr("Barmoq bilan oʻynaladi"), Brain.CATCH),
+            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { rightMargin = Ui.dp(this, 10) })
+        row.addView(tile(true, tr("Kamera bilan"), tr("Butun tanang bilan harakat"), Brain.BUBBLES),
+            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        return row
+    }
+
     private fun startGame(game: String) {
         when (game) {
             in Brain.GAMES -> startActivity(Intent(this, GameActivity::class.java).putExtra(GameActivity.GAME, game))
+            in Brain.ARCADE -> startActivity(Intent(this, ArcadeActivity::class.java).putExtra(ArcadeActivity.GAME, game))
             in Brain.PUZZLES -> startActivity(Intent(this, PuzzleActivity::class.java).putExtra(PuzzleActivity.GAME, game))
             Brain.VOICE -> startActivity(Intent(this, VoiceGameActivity::class.java))
             else -> {
@@ -167,6 +224,8 @@ class GamesActivity : BaseActivity() {
     private fun startCamera(game: String) {
         if (game == Brain.RUNNER) {
             startActivity(Intent(this, RunnerActivity::class.java))
+        } else if (game == Brain.BUBBLES) {
+            startActivity(Intent(this, BubbleGameActivity::class.java))
         } else {
             startActivity(Intent(this, MoveGameActivity::class.java).putExtra(MoveGameActivity.GAME, game))
         }

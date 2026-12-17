@@ -123,6 +123,18 @@ class RoundTests(GamesTestCase):
         data = self.games()
         self.assertEqual({self.level(data, g) for g in games + ("runner",)}, {4})
 
+    def test_the_tap_games_and_the_bubbles_count_like_the_others(self):
+        answer = self.play(game="order", level=3, correct=8, seconds=40)
+        self.assertEqual((answer.status_code, answer.data["points"], answer.data["level"]), (200, 2, 4))
+        # Yulduz ushla and Pufaklarni yor are 20 items a round.
+        answer = self.play(game="catch", level=3, correct=17, total=20, seconds=30)
+        self.assertEqual((answer.status_code, answer.data["points"], answer.data["level"]), (200, 2, 4))
+        answer = self.play(game="bubbles", level=3, correct=17, total=20, seconds=50)
+        self.assertEqual((answer.status_code, answer.data["points"], answer.data["level"]), (200, 2, 4))
+        # A camera game takes two seconds a bubble at the least, a tap game one a star.
+        self.assertEqual([services.shortest(g, 20) for g in ("catch", "bubbles")], [20, 40])
+        self.assertEqual(services.shortest("order", 10), 10)
+
     def test_boards_and_runs_take_two_seconds_a_step(self):
         self.assertEqual([services.shortest(g, 10) for g in ("clock", "sudoku", "pairs", "freeze")], [10, 20, 20, 20])
         self.assertEqual(services.shortest("runner", 20), 40)

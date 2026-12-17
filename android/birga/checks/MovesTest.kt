@@ -160,6 +160,41 @@ fun main() {
     check("freeze: speed of a body moving", (Moves.speed(stand, moved(stand, 8f, 0f), 100L) ?: 0f) >= Moves.MOVING)
     check("freeze: no shoulders, no speed", Moves.speed(stand, PoseFrame(480, 640, emptyMap()), 100L) == null)
 
+    // --- Steadier reading: a hand the model loses for a frame, an arm seen only to the elbow ---
+    val steady = Hold(600L)
+    steady.feed(Moves.LEFT, 0L)
+    steady.feed(Moves.LEFT, 300L)
+    check("one wrong frame does not start the hold again", !steady.feed(Moves.NONE, 350L) && steady.feed(Moves.LEFT, 400L).not() && steady.feed(Moves.LEFT, 600L))
+    val elbowUp = HashMap(body().joints).apply {
+        remove(Joints.LEFT_WRIST)
+        put(Joints.LEFT_ELBOW, Joint(300f, 160f, 0.95f))
+    }.let { PoseFrame(480, 640, it) }
+    check("a hand above the picture: the elbow up says the hand is up", Moves.matches(Moves.LEFT_UP, elbowUp) && Moves.raisedSide(elbowUp, true) == Moves.LEFT)
+    val elbowDown = HashMap(body().joints).apply { remove(Joints.LEFT_WRIST) }.let { PoseFrame(480, 640, it) }
+    check("an elbow down is not a hand up", !Moves.matches(Moves.LEFT_UP, elbowDown) && Moves.raisedSide(elbowDown, true) == Moves.NONE)
+
+    // --- Pufaklarni yor ---
+    for (level in 1..10) {
+        val bubbles = Moves.bubbleRound(level, Random(level * 7L))
+        check("bubbles $level: twenty", bubbles.size == Brain.ITEMS)
+        check("bubbles $level: the first two are blue", bubbles[0].good && bubbles[1].good)
+        check("bubbles $level: red ones only from level 4", (level >= 4) == bubbles.any { !it.good })
+        check("bubbles $level: inside the reach", bubbles.all { it.x in 0f..1f && it.y in 0f..1f })
+        check("bubbles $level: each stays up a while", bubbles.all { it.lifeMs in 1_000L..Moves.BUBBLE_GAP_MS * 2 })
+        check("bubbles $level: a round lasts at least the server's shortest",
+            Brain.ITEMS * Moves.BUBBLE_GAP_MS >= Brain.shortest(Brain.BUBBLES, Brain.ITEMS) * 1000L)
+        check("bubbles $level: next one on the other side", bubbles.zipWithNext().all { (a, b) -> kotlin.math.abs(a.x - b.x) >= 0.15f })
+    }
+    check("bubbles: smaller as the level grows", Moves.bubbleRadius(1) > Moves.bubbleRadius(10) && Moves.bubbleRadius(10) > 0.2f)
+    val stand2 = body()
+    val spot = Moves.place(Bubble(0f, 0.5f, true, 3_000L), 1, stand2)
+    check("bubbles: placed beside the body", spot != null && spot.first < 200f - 80f && spot.third > 30f)
+    check("bubbles: nobody, no place", Moves.place(Bubble(0.5f, 0.5f, true, 3_000L), 1, PoseFrame(480, 640, emptyMap())) == null)
+    check("bubbles: a hand on the bubble touches it", Moves.touches(295f, 320f, 20f, stand2) && Moves.touches(300f, 335f, 10f, stand2))
+    check("bubbles: a bubble far away is not touched", !Moves.touches(60f, 60f, 20f, stand2))
+    val finger = HashMap(stand2.joints).apply { put(Joints.LEFT_INDEX, Joint(380f, 100f, 0.9f)) }.let { PoseFrame(480, 640, it) }
+    check("bubbles: the finger counts before the wrist", Moves.touches(380f, 100f, 15f, finger) && !Moves.touches(295f, 320f, 5f, finger))
+
     if (failed > 0) {
         println("$failed check(s) failed")
         kotlin.system.exitProcess(1)

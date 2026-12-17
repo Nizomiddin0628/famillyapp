@@ -27,6 +27,9 @@ object Joints {
     const val RIGHT_KNEE = 26
     const val LEFT_ANKLE = 27
     const val RIGHT_ANKLE = 28
+    /** The index fingers: where a hand reaches (Pufaklarni yor). Not drawn, not counted in [ALL]. */
+    const val LEFT_INDEX = 19
+    const val RIGHT_INDEX = 20
 
     val ALL = intArrayOf(
         NOSE, LEFT_SHOULDER, RIGHT_SHOULDER, LEFT_ELBOW, RIGHT_ELBOW, LEFT_WRIST, RIGHT_WRIST,
@@ -64,6 +67,78 @@ class PoseFrame(val width: Int, val height: Int, val joints: Map<Int, Joint>) {
 
     companion object {
         const val MIN_LIKELY = 0.5f
+    }
+}
+
+/**
+ * Steadies the joints from picture to picture. The model finds each joint again in every picture,
+ * and a joint that stands still jumps a few pixels each time; now and then one is lost for a
+ * picture or two. Both make a raised hand look lowered for a moment, or a squat count twice.
+ *
+ * Each joint goes through a One Euro filter: smoothed hard while it barely moves (no jitter),
+ * hardly at all while it moves fast (no lag in a quick move). A joint lost for less than
+ * [CARRY_MS] stays where it was; a gap longer than [GAP_MS] between pictures starts afresh.
+ */
+class PoseSmoother(
+    private val minCutoff: Float = 1.7f,
+    private val beta: Float = 3f,
+    private val dCutoff: Float = 1f,
+) {
+    private class Track(var x: Float, var y: Float, var z: Float, var dx: Float, var dy: Float, var likely: Float, var at: Long)
+
+    private val tracks = HashMap<Int, Track>()
+    private var lastAt = -1L
+
+    fun reset() {
+        tracks.clear()
+        lastAt = -1L
+    }
+
+    /** The steadied joints of [frame], taken at [timeMs] (any clock that only goes forward). */
+    fun feed(frame: PoseFrame, timeMs: Long): PoseFrame {
+        if (lastAt >= 0L && timeMs - lastAt > GAP_MS) tracks.clear()
+        val dt = if (lastAt < 0L) 0f else (timeMs - lastAt).coerceAtLeast(1L) / 1000f
+        lastAt = timeMs
+        val size = maxOf(frame.width, frame.height, 1).toFloat()
+        val out = HashMap<Int, Joint>()
+        for ((type, joint) in frame.joints) {
+            val track = tracks[type]
+            if (track == null || dt <= 0f) {
+                tracks[type] = Track(joint.x, joint.y, joint.z, 0f, 0f, joint.likely, timeMs)
+                out[type] = joint
+                continue
+            }
+            // A joint the model is unsure of keeps its place; only its sureness moves.
+            if (joint.likely >= MOVE_LIKELY) {
+                val ad = alpha(dCutoff, dt)
+                track.dx += ad * ((joint.x - track.x) / dt - track.dx)
+                track.dy += ad * ((joint.y - track.y) / dt - track.dy)
+                val speed = hypot(track.dx, track.dy) / size
+                val a = alpha(minCutoff + beta * speed, dt)
+                track.x += a * (joint.x - track.x)
+                track.y += a * (joint.y - track.y)
+                track.z += a * (joint.z - track.z)
+                track.at = timeMs
+            }
+            track.likely += 0.5f * (joint.likely - track.likely)
+            out[type] = Joint(track.x, track.y, track.likely, track.z)
+        }
+        for ((type, track) in tracks) {
+            if (type !in out && timeMs - track.at <= CARRY_MS) out[type] = Joint(track.x, track.y, track.likely, track.z)
+        }
+        tracks.entries.removeAll { it.key !in out }
+        return PoseFrame(frame.width, frame.height, out)
+    }
+
+    private fun alpha(cutoff: Float, dt: Float): Float {
+        val tau = 1f / (2f * Math.PI.toFloat() * cutoff)
+        return 1f / (1f + tau / dt)
+    }
+
+    companion object {
+        const val CARRY_MS = 250L
+        const val GAP_MS = 700L
+        const val MOVE_LIKELY = 0.3f
     }
 }
 

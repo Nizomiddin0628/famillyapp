@@ -138,9 +138,11 @@ dependencies {
     // 2025): built for a Kotlin this project's 2.1 compiler can read. Newer BoMs come with a newer Kotlin.
     implementation(platform("com.google.firebase:firebase-bom:34.3.0"))
     implementation("com.google.firebase:firebase-messaging")
-    // Counting exercises with the camera: ML Kit pose detection, only in lib/PoseKit.kt. The model is
-    // inside the app (about 10 MB) and runs on the phone; no picture leaves it.
+    // Counting exercises with the camera: ML Kit pose detection, only in lib/PoseKit.kt. The models are
+    // inside the app and run on the phone; no picture leaves it. The accurate model finds arms and
+    // legs much more surely (it makes the app a few MB bigger); a phone too slow for it gets the fast one.
     implementation("com.google.mlkit:pose-detection:18.0.0-beta5")
+    implementation("com.google.mlkit:pose-detection-accurate:18.0.0-beta5")
     // The map (0.12.1): MapLibre, only in lib/Maps.kt, showing OpenFreeMap's free map of
     // OpenStreetMap: no key, no account, no limit. It took the place of Google's Maps SDK, which
     // showed nothing without a key tied to a billing account. The OpenGL ES build (the plain

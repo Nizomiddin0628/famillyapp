@@ -59,6 +59,8 @@ jobs:
         run: kotlinc app/src/main/java/uz/famillyapp/child/Brain.kt checks/BrainTest.kt -d out/brain && kotlin -cp out/brain BrainTestKt
       - name: Puzzles (PuzzlesTest)
         run: kotlinc app/src/main/java/uz/famillyapp/child/Brain.kt app/src/main/java/uz/famillyapp/child/Puzzles.kt checks/PuzzlesTest.kt -d out/puzzles && kotlin -cp out/puzzles PuzzlesTestKt
+      - name: Tap games (ArcadeTest)
+        run: kotlinc app/src/main/java/uz/famillyapp/child/Brain.kt app/src/main/java/uz/famillyapp/child/Arcade.kt checks/ArcadeTest.kt -d out/arcade && kotlin -cp out/arcade ArcadeTestKt
       - name: Moving games (MovesTest)
         run: kotlinc app/src/main/java/uz/famillyapp/L.kt app/src/main/java/uz/famillyapp/health/PoseRules.kt app/src/main/java/uz/famillyapp/child/Brain.kt app/src/main/java/uz/famillyapp/child/Moves.kt app/src/main/java/uz/famillyapp/child/Runner.kt checks/MovesTest.kt -d out/moves && kotlin -cp out/moves MovesTestKt
       - name: Words (WordsTest)

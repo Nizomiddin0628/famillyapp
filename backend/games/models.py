@@ -33,12 +33,16 @@ class Game(models.TextChoices):
     # Two more moving games: run the lanes with the body, and stop when told.
     RUNNER = "runner", "Yoʻlak poygasi"
     FREEZE = "freeze", "Toʻxta-yur"
+    # Two quick tap games with a clock in them, and one more camera game: pop bubbles with the hands.
+    ORDER = "order", "Tartib bilan bos"
+    CATCH = "catch", "Yulduz ushla"
+    BUBBLES = "bubbles", "Pufaklarni yor"
 
 
 # Games where each step takes longer than a tap: a move in front of the camera, a spoken answer, a board.
 SLOW = {
     Game.MEMORY, Game.HANDS, Game.SIMON, Game.VOICE,
-    Game.SUDOKU, Game.BINARY, Game.PATH, Game.PAIRS, Game.RUNNER, Game.FREEZE,
+    Game.SUDOKU, Game.BINARY, Game.PATH, Game.PAIRS, Game.RUNNER, Game.FREEZE, Game.BUBBLES,
 }
 
 

@@ -2029,12 +2029,10 @@ Telefon va televizor bitta Wi-Fi tarmogʻida boʻlsin. Telefonning yuqori paneli
 Televizor yoki kompyuterni tanlang, keyin oʻyinga qayting.	Выберите телевизор или компьютер, затем вернитесь в игру.
 Televizorda oʻynash	Играть на телевизоре
 Tushunarli	Понятно
-Kamerali oʻyinlarda telefonni tik qoʻyib, bir-ikki qadam orqaga tur. Rasmlar hech qayerga yuborilmaydi.	В играх с камерой поставь телефон вертикально и отойди на шаг-два. Снимки никуда не отправляются.
 Oʻz oʻyinlaringni yaxshi oʻynading, endi bular ham ochiq!	Ты хорошо играешь в свои игры, теперь открыты и эти!
 Qiyinroq oʻyinlar	Игры посложнее
 Senga mos oʻyinlar	Игры для тебя
 Yuqoridagi {0} ta oʻyinda {1}-darajaga chiqsang, bular ochiladi. Hozir: {2} / {0}.	Дойди до {1}-го уровня в {0} {0|игре|играх|играх} выше, и они откроются. Сейчас: {2} / {0}.
-{0} yoshga moslab tanlangan. Kamerali oʻyinlarda telefonni tik qoʻyib, bir-ikki qadam orqaga tur.	Подобраны для {0} лет. В играх с камерой поставь телефон вертикально и отойди на шаг-два.
 🔒 {0} yoshdan	🔒 с {0} лет
 Yordam tayyorlanmoqda…	Подсказка готовится…
 Yordam: bitta maslahat	Подсказка: один совет
@@ -2080,3 +2078,34 @@ Ilova oxirgi marta xato bilan yopildi	В прошлый раз приложен�
 Sababini nusxalab, bizga yuboring: tezroq tuzatamiz.	Скопируйте причину и отправьте нам: так мы исправим быстрее.
 Nusxa olish	Копировать
 Nusxa olindi	Скопировано
+Teshiklardan yulduz va bomba chiqadi. Yulduzni tez bos, bombaga tegma! Har biri bir lahzaga chiqadi.	Из лунок появляются звёзды и бомбы. Быстро нажимай на звезду, бомбу не трогай! Каждая появляется на миг.
+Sonlar aralashib ketgan. Ularni tartib bilan, imkon qadar tez bos. Xato bosish ball kamaytiradi.	Числа перемешались. Нажимай их по порядку как можно быстрее. Неверное нажатие отнимает очко.
+Tartib: {0}	Порядок: {0}
+Keyingisi: {0}	Следующее: {0}
+Tayyorlan…	Приготовься…
+Yulduzni bos, bombaga tegma!	Жми на звезду, бомбу не трогай!
+Yulduz qochib ketdi!	Звезда убежала!
+Ushlading!	Поймал!
+Bombaga tegding!	Ты нажал на бомбу!
+{0} ta yulduz ushlandi	Поймано звёзд: {0}
+Sonlar taxtasi	Поле с числами
+Yulduz ushla taxtasi	Поле «Поймай звезду»
+Pop!	Хлоп!
+Qizilga tegma!	Красный не трогай!
+Koʻk pufaklarni qoʻling bilan yor. Qizillariga tegma!	Лопай синие пузыри рукой. Красные не трогай!
+Pufaklarga qoʻlingni tekkiz: ular yoriladi.	Коснись пузыря рукой, и он лопнет.
+Pufaklarni yor!	Лопай пузыри!
+Tartib bilan bos	Нажми по порядку
+Yulduz ushla	Поймай звезду
+Pufaklarni yor	Лопни пузыри
+Sonlarni tartib bilan tez-tez bos	Быстро нажимай числа по порядку
+Yulduzni bos, bombaga tegma	Жми на звезду, бомбу не трогай
+Atrofingdagi pufaklarni qoʻling bilan yor	Лопай рукой пузыри вокруг себя
+Telefonni tik qoʻyib, bir-ikki qadam orqaga tur: kamera harakatingni koʻradi. Rasmlar hech qayerga yuborilmaydi.	Поставь телефон вертикально и отойди на шаг-два: камера видит твои движения. Снимки никуда не отправляются.
+{0} yoshga moslab tanlangan.	Подобраны для возраста {0} лет.
+Barmoq bilan ekranda oʻynaladi.	Играешь пальцем на экране.
+Bu boʻlimdagi oʻyinlarni ota-onang yopib qoʻygan.	Родители закрыли игры этого раздела.
+Ekranda	На экране
+Barmoq bilan oʻynaladi	Играешь пальцем
+Kamera bilan	С камерой
+Butun tanang bilan harakat	Двигайся всем телом

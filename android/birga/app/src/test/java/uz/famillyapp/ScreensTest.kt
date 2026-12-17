@@ -156,6 +156,13 @@ class ScreensTest {
         shot("15-health", uz.famillyapp.health.HealthActivity::class.java)
         shot("20-child-home", uz.famillyapp.child.MainActivity::class.java)
         shot("21-child-games", uz.famillyapp.child.GamesActivity::class.java)
+        shot("21b-child-games-camera", uz.famillyapp.child.GamesActivity::class.java, after = {
+            it.javaClass.getDeclaredField("camera").apply { isAccessible = true }.setBoolean(it, true)
+            it.javaClass.getDeclaredMethod("show").apply { isAccessible = true }.invoke(it)
+        })
+        shot("22b-bubbles", uz.famillyapp.child.BubbleGameActivity::class.java)
+        shot("27b-arcade-order", uz.famillyapp.child.ArcadeActivity::class.java) { putExtra("game", "order") }
+        shot("27c-arcade-catch", uz.famillyapp.child.ArcadeActivity::class.java) { putExtra("game", "catch") }
         shot("22-move-game", uz.famillyapp.child.MoveGameActivity::class.java, landscape) { putExtra("game", "hands") }
         shot("23-runner", uz.famillyapp.child.RunnerActivity::class.java, landscape)
         shot("24-child-rewards", uz.famillyapp.child.RewardsActivity::class.java)

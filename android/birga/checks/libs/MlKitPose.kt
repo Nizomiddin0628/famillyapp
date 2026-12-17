@@ -21,6 +21,8 @@ class PoseLandmark private constructor(val landmarkType: Int, val position: Poin
         const val RIGHT_ELBOW = 14
         const val LEFT_WRIST = 15
         const val RIGHT_WRIST = 16
+        const val LEFT_INDEX = 19
+        const val RIGHT_INDEX = 20
         const val LEFT_HIP = 23
         const val RIGHT_HIP = 24
         const val LEFT_KNEE = 25
