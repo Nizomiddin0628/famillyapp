@@ -10,20 +10,24 @@ from activity import locate
 from families.access import get_child
 from families.authentication import DeviceAuthentication, IsApprovedDevice
 
-from . import services
-from .models import Grade, Homework, Subject
+from . import services, videos
+from .models import Grade, HiddenVideo, Homework, Subject
 from .serializers import (
     DeviceDoneSerializer,
     DeviceGradeSerializer,
     DeviceHomeworkSerializer,
     DiarySerializer,
     GradeSerializer,
+    HiddenVideoSerializer,
+    HideVideoSerializer,
     HomeworkChangeSerializer,
     HomeworkSerializer,
     NewGradeSerializer,
     NewHomeworkSerializer,
     NewSubjectSerializer,
+    SubjectChangeSerializer,
     TimetableSerializer,
+    VideosSerializer,
 )
 
 
@@ -62,13 +66,13 @@ class SubjectView(APIView):
             raise NotFound()
         return child, subject
 
-    @extend_schema(request=NewSubjectSerializer, responses=DiarySerializer, tags=["diary"])
+    @extend_schema(request=SubjectChangeSerializer, responses=DiarySerializer, tags=["diary"])
     def patch(self, request, child_id, subject_id):
-        """Rename a subject. Parents only."""
+        """Rename a subject, or set the parents' own mark, "not interested" and its topic. Parents only."""
         child, subject = self.subject(request, child_id, subject_id)
-        serializer = NewSubjectSerializer(data=request.data)
+        serializer = SubjectChangeSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        services.rename_subject(subject, serializer.validated_data["name"])
+        services.change_subject(subject, serializer.validated_data)
         return changed(child)
 
     @extend_schema(responses=DiarySerializer, tags=["diary"])
@@ -161,6 +165,40 @@ class GradeView(APIView):
         return changed(child)
 
 
+def lang_of(request) -> str:
+    return request.query_params.get("lang", "uz")
+
+
+class VideosView(APIView):
+    @extend_schema(responses=VideosSerializer, tags=["diary"])
+    def get(self, request, child_id):
+        """The child's video lessons today: more of them for the weaker subjects. ?lang=uz|ru|en"""
+        child = get_child(request.user, child_id)
+        return Response(VideosSerializer(videos.feed(child, lang_of(request))).data)
+
+
+class HiddenVideosView(APIView):
+    @extend_schema(responses=HiddenVideoSerializer(many=True), tags=["diary"])
+    def get(self, request, child_id):
+        """The video lessons the parents took out."""
+        child = get_child(request.user, child_id)
+        return Response(HiddenVideoSerializer(HiddenVideo.objects.filter(child=child).order_by("-created_at"), many=True).data)
+
+    @extend_schema(request=HideVideoSerializer, responses=HiddenVideoSerializer(many=True), tags=["diary"])
+    def post(self, request, child_id):
+        """Take a video out of the child's lessons (hidden true), or put it back. Parents only."""
+        child = get_child(request.user, child_id, write=True)
+        serializer = HideVideoSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        if data["hidden"]:
+            HiddenVideo.objects.update_or_create(child=child, video=data["video"], defaults={"title": data["title"]})
+        else:
+            HiddenVideo.objects.filter(child=child, video=data["video"]).delete()
+        transaction.on_commit(lambda: services.changed(child.id))
+        return Response(HiddenVideoSerializer(HiddenVideo.objects.filter(child=child).order_by("-created_at"), many=True).data)
+
+
 # --- Child app ------------------------------------------------------------------------------
 
 
@@ -175,6 +213,13 @@ class DeviceDiaryView(DeviceView):
         """The child's diary on the phone."""
         response = Response(DiarySerializer(services.snapshot(request.auth.child)).data)
         return locate.mark(response, request.auth.child_id)
+
+
+class DeviceVideosView(DeviceView):
+    @extend_schema(responses=VideosSerializer, tags=["device"])
+    def get(self, request):
+        """The child's video lessons today on the phone. ?lang=uz|ru|en"""
+        return Response(VideosSerializer(videos.feed(request.auth.child, lang_of(request))).data)
 
 
 class DeviceHomeworkView(DeviceView):

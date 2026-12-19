@@ -249,6 +249,10 @@ PUSH_SYNC = env_bool("PUSH_SYNC", RUNNING_TESTS)
 # --- Telegram --------------------------------------------------------------------
 # The bot sends weekly reports to parents; the same bot sends server errors and new support
 # requests to the team's chat. Empty token = messages only go to the server log.
+# YouTube Data API key: video lessons find videos by subject (diary/videos.py). Empty = only the
+# videos, playlists and channels the parents allowed.
+YOUTUBE_API_KEY = env("YOUTUBE_API_KEY", "")
+
 TELEGRAM_BOT_TOKEN = env("TELEGRAM_BOT_TOKEN")
 TELEGRAM_BOT_USERNAME = env("TELEGRAM_BOT_USERNAME")  # without @
 TELEGRAM_WEBHOOK_SECRET = env("TELEGRAM_WEBHOOK_SECRET")

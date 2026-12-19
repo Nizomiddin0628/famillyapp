@@ -15,6 +15,11 @@ from common.models import BaseModel
 class Subject(BaseModel):
     child = models.ForeignKey("families.Child", on_delete=models.CASCADE, related_name="subjects")
     name = models.CharField(max_length=60)
+    mark = models.PositiveSmallIntegerField(
+        null=True, blank=True, help_text="The parents' own mark for how the child does, 2 to 5; empty = the average of the marks."
+    )
+    low_interest = models.BooleanField(default=False, help_text="The parents say the child is not interested: one mark lower.")
+    topic = models.CharField(max_length=12, blank=True, help_text="What the subject is about (diary.focus.TOPICS); empty = from the name.")
 
     class Meta:
         ordering = ["name"]
@@ -77,3 +82,14 @@ class Grade(BaseModel):
 
     def __str__(self):
         return f"{self.subject} {self.value}"
+
+
+class HiddenVideo(BaseModel):
+    """A video lesson the parents took out of the child's list."""
+
+    child = models.ForeignKey("families.Child", on_delete=models.CASCADE, related_name="hidden_videos")
+    video = models.CharField(max_length=16, help_text="The YouTube video's id.")
+    title = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["child", "video"], name="one_hidden_video")]

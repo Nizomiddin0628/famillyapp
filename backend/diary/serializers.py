@@ -1,5 +1,6 @@
 from rest_framework import serializers
 
+from .focus import TOPIC_KEYS
 from .models import Grade, Homework
 
 
@@ -8,6 +9,11 @@ class SubjectSerializer(serializers.Serializer):
     name = serializers.CharField()
     average = serializers.FloatField(allow_null=True, help_text="Average mark of the last 90 days; null without marks.")
     grades = serializers.IntegerField(help_text="Marks in the last 90 days.")
+    mark = serializers.IntegerField(allow_null=True, help_text="The parents' own mark for how the child does, 2 to 5.")
+    low_interest = serializers.BooleanField(help_text="The parents say the child is not interested.")
+    topic = serializers.CharField(help_text="What the subject is about: math, physics, ... or other.")
+    level = serializers.FloatField(help_text="2 to 5: the parents' mark, else the average, else 4.5; one lower when not interested.")
+    share = serializers.IntegerField(help_text="Percent of the video lessons for this subject; weaker subjects get more.")
 
 
 class TimetableLessonSerializer(serializers.Serializer):
@@ -43,6 +49,48 @@ class DiarySerializer(serializers.Serializer):
 
 class NewSubjectSerializer(serializers.Serializer):
     name = serializers.CharField(max_length=60)
+
+
+class SubjectChangeSerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=60, required=False)
+    mark = serializers.IntegerField(min_value=2, max_value=5, required=False, allow_null=True, help_text="null = the average of the marks.")
+    low_interest = serializers.BooleanField(required=False)
+    topic = serializers.ChoiceField(choices=TOPIC_KEYS, required=False, allow_blank=True, help_text="Empty = from the name.")
+
+
+class FocusSerializer(serializers.Serializer):
+    subject = serializers.UUIDField()
+    name = serializers.CharField()
+    topic = serializers.CharField()
+    level = serializers.FloatField()
+    share = serializers.IntegerField(help_text="Percent of the videos.")
+
+
+class VideoSerializer(serializers.Serializer):
+    id = serializers.CharField(help_text="The YouTube video's id.")
+    title = serializers.CharField()
+    channel = serializers.CharField()
+    subject = serializers.UUIDField()
+    subject_name = serializers.CharField()
+    topic = serializers.CharField()
+
+
+class VideosSerializer(serializers.Serializer):
+    focus = FocusSerializer(many=True, help_text="The subjects, the biggest share first.")
+    videos = VideoSerializer(many=True, help_text="The day's videos, mixed, the weakest subject first.")
+    searching = serializers.BooleanField(help_text="The server searches YouTube; false = only the videos the parents allowed.")
+    school_class = serializers.IntegerField(allow_null=True, source="class", help_text="The class the search is for, from the birth year.")
+
+
+class HideVideoSerializer(serializers.Serializer):
+    video = serializers.RegexField(r"^[A-Za-z0-9_-]{6,16}$")
+    title = serializers.CharField(max_length=200, required=False, allow_blank=True, default="")
+    hidden = serializers.BooleanField(default=True)
+
+
+class HiddenVideoSerializer(serializers.Serializer):
+    video = serializers.CharField()
+    title = serializers.CharField()
 
 
 class TimetableSerializer(serializers.Serializer):

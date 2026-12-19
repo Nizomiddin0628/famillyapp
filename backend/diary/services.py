@@ -8,6 +8,7 @@ from common.dates import family_today
 from config.errors import ApiError
 from push import services as push
 
+from . import focus
 from .models import Grade, Homework, Subject, TimetableLesson
 
 MAX_SUBJECTS = 30
@@ -43,6 +44,17 @@ def rename_subject(subject, name: str) -> None:
         raise ApiError("exists", "This subject is already there.", status.HTTP_400_BAD_REQUEST)
     subject.name = name
     subject.save(update_fields=["name", "updated_at"])
+
+
+def change_subject(subject, data: dict) -> None:
+    """The parents' mark, "not interested", the topic or the name."""
+    if "name" in data:
+        rename_subject(subject, data["name"])
+    fields = [key for key in ("mark", "low_interest", "topic") if key in data]
+    for key in fields:
+        setattr(subject, key, data[key])
+    if fields:
+        subject.save(update_fields=fields + ["updated_at"])
 
 
 def set_timetable(child, lessons: list[dict]) -> None:
@@ -112,14 +124,22 @@ def snapshot(child, now=None) -> dict:
         .annotate(average=Avg("value"), count=Count("id"))
     }
     subjects = []
+    raw = []
     for subject in Subject.objects.filter(child=child):
         row = averages.get(subject.id)
+        raw.append(focus.level(subject.mark, row["average"] if row else None, subject.low_interest))
         subjects.append({
             "id": subject.id,
             "name": subject.name,
             "average": round(row["average"], 1) if row else None,
             "grades": row["count"] if row else 0,
+            "mark": subject.mark,
+            "low_interest": subject.low_interest,
+            "topic": focus.topic_of(subject),
+            "level": round(raw[-1], 1),
         })
+    for subject, share in zip(subjects, focus.shares(raw)):
+        subject["share"] = share
     timetable = [
         {"weekday": lesson.weekday, "position": lesson.position, "subject": lesson.subject_id}
         for lesson in TimetableLesson.objects.filter(child=child)
