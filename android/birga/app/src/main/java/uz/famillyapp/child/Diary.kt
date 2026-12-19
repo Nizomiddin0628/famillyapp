@@ -3,8 +3,21 @@ package uz.famillyapp.child
 import java.time.LocalDate
 import java.util.Locale
 
-/** One subject of the child's school, with the average of its marks over the last 90 days. */
-data class DiarySubject(val id: String, val name: String, val average: Double?, val grades: Int)
+/**
+ * One subject of the child's school, with the average of its marks over the last 90 days. [level]
+ * and [share]: how the child does (2 to 5) and the percent of the video lessons for it (Focus.kt).
+ */
+data class DiarySubject(
+    val id: String,
+    val name: String,
+    val average: Double?,
+    val grades: Int,
+    val mark: Int? = null,
+    val lowInterest: Boolean = false,
+    val topic: String = "other",
+    val level: Double = Focus.DEFAULT_LEVEL,
+    val share: Int = 0,
+)
 
 /** A place of the week: the subject at lesson [position] on [weekday] (1 Monday ... 6 Saturday). */
 data class DiaryLesson(val weekday: Int, val position: Int, val subject: String)

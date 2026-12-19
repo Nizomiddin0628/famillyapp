@@ -1739,7 +1739,6 @@ Masalan: 45-betdagi 3-mashq	Например: упражнение 3 на стр
 Masalan: Matematika	Например: Математика
 Ota-onasi hali fanlarni kiritmagan	Родители ещё не внесли предметы
 Oʻchirildi	Удалено
-Oʻrtacha baho (soʻnggi 90 kun)	Средний балл (последние 90 дней)
 Qachon?	Когда?
 Qaysi fandan?	По какому предмету?
 Qaysi kunga?	На какой день?
@@ -2109,3 +2108,50 @@ Ekranda	На экране
 Barmoq bilan oʻynaladi	Играешь пальцем
 Kamera bilan	С камерой
 Butun tanang bilan harakat	Двигайся всем телом
+Fanlar boʻyicha holat	Успехи по предметам
+Har bir fanga oʻzingiz baho qoʻying yoki «qiziqishi past» deb belgilang: zaif fanlar boʻyicha video darslar va oʻyinlar koʻproq chiqadi.	Поставьте свою оценку каждому предмету или отметьте «мало интереса»: по слабым предметам будет больше видеоуроков и игр.
+sizning bahoyingiz: {0}	ваша оценка: {0}
+hali baho yoʻq	оценок пока нет
+oʻrtacha {0} ({1} ta baho)	средняя {0} (оценок: {1})
+qiziqishi past	мало интереса
+videolarning {0}%	{0}% видео
+Video darslarni koʻrish	Смотреть видеоуроки
+Oʻzim baho qoʻyaman	Поставить свою оценку
+Qiziqishi bor deb belgilash	Отметить: интерес есть
+Qiziqishi past deb belgilash	Отметить: мало интереса
+Fan turi: {0}	Тип предмета: {0}
+{0}dan qanday oʻqiydi?	Как учится по предмету «{0}»?
+Kundalikdagi baholardan olinsin	Брать из оценок в дневнике
+Bu fan nima haqida?	О чём этот предмет?
+Matematika	Математика
+Fizika	Физика
+Kimyo	Химия
+Biologiya	Биология
+Tabiatshunoslik	Природоведение
+Geografiya	География
+Ona tili	Родной язык
+Adabiyot va oʻqish	Литература и чтение
+Informatika	Информатика
+Video darslar	Видеоуроки
+Video olib tashlandi	Видео убрано
+Video qaytarildi	Видео возвращено
+{0} bugun koʻradigan darslar. Zaif fanlar boʻyicha videolar koʻproq: buni Kundalikdagi baholar va oʻzingiz qoʻygan baho belgilaydi.	Уроки, которые {0} увидит сегодня. По слабым предметам видео больше: это решают оценки в дневнике и ваша собственная оценка.
+Avval Kundalikka fanlarni qoʻshing va har biriga baho qoʻying.	Сначала добавьте предметы в дневник и поставьте каждому оценку.
+Fanlar ulushi	Доля предметов
+holati: {0}	уровень: {0}
+YouTube'dan avtomatik qidirish hali yoqilmagan, shuning uchun faqat siz qoʻshgan video va kanallar chiqadi (Saytlar, YouTube va dars boʻlimida, fan bilan).	Автоматический поиск на YouTube пока не включён, поэтому показываются только добавленные вами видео и каналы (в разделе «Сайты, YouTube и уроки», с предметом).
+Bugungi videolar ({0})	Видео на сегодня ({0})
+Hozircha video yoʻq	Пока видео нет
+Bu videoni bolaning darslaridan olib tashlaysizmi?	Убрать это видео из уроков ребёнка?
+Olib tashlangan videolar	Убранные видео
+Qaytarish uchun bosing	Нажмите, чтобы вернуть
+Senga eng kerakli fanlar boʻyicha darslar. Har kuni yangilari chiqadi.	Уроки по самым нужным тебе предметам. Каждый день новые.
+Internetga ulanib boʻlmadi. Keyinroq qayta oching.	Не удалось подключиться к интернету. Откройте позже.
+Hali fanlar yoʻq	Предметов пока нет
+Ota-onang Kundalikka fanlaringni va baholaringni kiritsa, shu fanlar boʻyicha video darslar chiqadi.	Когда родители внесут твои предметы и оценки в дневник, здесь появятся видеоуроки по ним.
+Bugun koʻproq shu fanlarga e'tibor ber	Сегодня удели больше внимания этим предметам
+Bugun yangi video topilmadi. Ertaga yana qarab koʻr.	Сегодня новых видео не нашлось. Загляни завтра.
+Ota-onang hali video yoki kanal qoʻshmagan. Ular qoʻshsa, shu yerda chiqadi.	Родители пока не добавили видео или каналы. Когда добавят, они появятся здесь.
+Koʻproq: {0}	Больше: {0}
+Fanlaring boʻyicha darslar	Уроки по твоим предметам
+{0} fanini kuchaytiradi	Подтягивает предмет «{0}»

@@ -1739,7 +1739,6 @@ Masalan: 45-betdagi 3-mashq	For example: exercise 3 on page 45
 Masalan: Matematika	For example: Maths
 Ota-onasi hali fanlarni kiritmagan	The parents have not added the subjects yet
 Oʻchirildi	Deleted
-Oʻrtacha baho (soʻnggi 90 kun)	Average mark (last 90 days)
 Qachon?	When?
 Qaysi fandan?	Which subject?
 Qaysi kunga?	For which day?
@@ -2109,3 +2108,50 @@ Ekranda	On the screen
 Barmoq bilan oʻynaladi	Played with a finger
 Kamera bilan	With the camera
 Butun tanang bilan harakat	Move with your whole body
+Fanlar boʻyicha holat	How the child does by subject
+Har bir fanga oʻzingiz baho qoʻying yoki «qiziqishi past» deb belgilang: zaif fanlar boʻyicha video darslar va oʻyinlar koʻproq chiqadi.	Give each subject your own mark or mark it «not interested»: weak subjects get more video lessons and games.
+sizning bahoyingiz: {0}	your mark: {0}
+hali baho yoʻq	no marks yet
+oʻrtacha {0} ({1} ta baho)	average {0} ({1} marks)
+qiziqishi past	not interested
+videolarning {0}%	{0}% of the videos
+Video darslarni koʻrish	See the video lessons
+Oʻzim baho qoʻyaman	Give my own mark
+Qiziqishi bor deb belgilash	Mark as interested
+Qiziqishi past deb belgilash	Mark as not interested
+Fan turi: {0}	Subject type: {0}
+{0}dan qanday oʻqiydi?	How does the child do in {0}?
+Kundalikdagi baholardan olinsin	Take it from the diary's marks
+Bu fan nima haqida?	What is this subject about?
+Matematika	Math
+Fizika	Physics
+Kimyo	Chemistry
+Biologiya	Biology
+Tabiatshunoslik	Science
+Geografiya	Geography
+Ona tili	Native language
+Adabiyot va oʻqish	Literature and reading
+Informatika	Computer science
+Video darslar	Video lessons
+Video olib tashlandi	Video taken out
+Video qaytarildi	Video put back
+{0} bugun koʻradigan darslar. Zaif fanlar boʻyicha videolar koʻproq: buni Kundalikdagi baholar va oʻzingiz qoʻygan baho belgilaydi.	The lessons {0} sees today. Weak subjects get more videos: the diary's marks and your own mark decide it.
+Avval Kundalikka fanlarni qoʻshing va har biriga baho qoʻying.	First add the subjects to the diary and give each a mark.
+Fanlar ulushi	Share of each subject
+holati: {0}	level: {0}
+YouTube'dan avtomatik qidirish hali yoqilmagan, shuning uchun faqat siz qoʻshgan video va kanallar chiqadi (Saytlar, YouTube va dars boʻlimida, fan bilan).	Automatic YouTube search is not on yet, so only the videos and channels you added show (in Sites, YouTube and lessons, with a subject).
+Bugungi videolar ({0})	Today's videos ({0})
+Hozircha video yoʻq	No videos yet
+Bu videoni bolaning darslaridan olib tashlaysizmi?	Take this video out of the child's lessons?
+Olib tashlangan videolar	Videos taken out
+Qaytarish uchun bosing	Tap to put back
+Senga eng kerakli fanlar boʻyicha darslar. Har kuni yangilari chiqadi.	Lessons in the subjects you need most. New ones every day.
+Internetga ulanib boʻlmadi. Keyinroq qayta oching.	Could not connect to the internet. Open it again later.
+Hali fanlar yoʻq	No subjects yet
+Ota-onang Kundalikka fanlaringni va baholaringni kiritsa, shu fanlar boʻyicha video darslar chiqadi.	When your parents add your subjects and marks to the diary, video lessons for them show here.
+Bugun koʻproq shu fanlarga e'tibor ber	Today, pay more attention to these subjects
+Bugun yangi video topilmadi. Ertaga yana qarab koʻr.	No new videos today. Look again tomorrow.
+Ota-onang hali video yoki kanal qoʻshmagan. Ular qoʻshsa, shu yerda chiqadi.	Your parents have not added videos or channels yet. When they do, they show here.
+Koʻproq: {0}	More: {0}
+Fanlaring boʻyicha darslar	Lessons for your subjects
+{0} fanini kuchaytiradi	Helps with {0}

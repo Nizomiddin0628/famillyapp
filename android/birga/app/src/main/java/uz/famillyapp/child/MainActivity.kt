@@ -317,6 +317,9 @@ class MainActivity : BaseActivity() {
             }
             tiles.add(Section(R.drawable.ic_globe, R.color.brand_tint, tr("Saytlar va videolar"), line) { startActivity(Intent(this, WebActivity::class.java)) })
         }
+        val weakest = DiaryBook.state(this).subjects.filter { it.share > 0 }.maxByOrNull { it.share }
+        tiles.add(Section(R.drawable.ic_play, R.color.saffron_tint, tr("Video darslar"),
+            weakest?.let { tr("Koʻproq: {0}", it.name) } ?: tr("Fanlaring boʻyicha darslar")) { startActivity(Intent(this, VideosActivity::class.java)) })
         val games = Games.state(this)
         if (games.enabled) {
             val line = if (games.dailyPoints > 0) tr("Bugun: {0} / {1} ball", games.pointsToday, games.dailyPoints) else tr("Fikrlashni charxlaydigan oʻyinlar")

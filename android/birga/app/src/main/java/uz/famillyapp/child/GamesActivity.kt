@@ -61,7 +61,9 @@ class GamesActivity : BaseActivity() {
 
     private fun show() {
         val state = Games.state(this)
-        val fingerprint = camera.toString() + state.toString() + Brain.ALL.joinToString { GameFrame.best(this, it).toString() }
+        // Games that train the child's weak subjects (the parents' marks in Kundalik) come first.
+        val boosts = Focus.boosts(DiaryBook.state(this).subjects.map { Triple(it.name, it.topic, it.level) })
+        val fingerprint = boosts.toString() + camera.toString() + state.toString() + Brain.ALL.joinToString { GameFrame.best(this, it).toString() }
         if (fingerprint == shown) return
         shown = fingerprint
         list.removeAllViews()
@@ -104,7 +106,7 @@ class GamesActivity : BaseActivity() {
         // closed games are left out.
         val kind = Brain.ALL.filter { (it in Brain.CAMERA) == camera }
         val games = Brain.order(state.shown(kind), state.age, state.rounds)
-        val mine = games.filter { Brain.suits(it, state.age) }
+        val mine = games.filter { Brain.suits(it, state.age) }.sortedBy { if (it in boosts) 0 else 1 }
         val harder = games - mine.toSet()
         list.addView(Ui.label(this, if (state.age != null) tr("Senga mos oʻyinlar") else tr("Oʻyinlar"), 20f, heading = true))
         list.addView(Ui.gap(this, 4))
@@ -120,7 +122,7 @@ class GamesActivity : BaseActivity() {
         }
         list.addView(Ui.gap(this, 12))
         for (game in mine) {
-            list.addView(gameCard(game, state.level(game)))
+            list.addView(gameCard(game, state.level(game), boosts[game]?.let { tr("{0} fanini kuchaytiradi", it) }))
             list.addView(Ui.gap(this, 10))
         }
         if (harder.isNotEmpty()) {
@@ -231,5 +233,5 @@ class GamesActivity : BaseActivity() {
         }
     }
 
-    private fun gameCard(game: String, level: Int): View = GameFrame.card(this, game, level) { startGame(game) }
+    private fun gameCard(game: String, level: Int, note: String? = null): View = GameFrame.card(this, game, level, note = note) { startGame(game) }
 }

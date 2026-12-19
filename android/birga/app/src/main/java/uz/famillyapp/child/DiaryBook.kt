@@ -62,7 +62,14 @@ object DiaryBook {
     fun state(context: Context): State {
         val json = stored(context)
         val subjects = if (json == null) emptyList() else objects(json, "subjects").map {
-            DiarySubject(it.optString("id"), it.optString("name"), if (it.isNull("average")) null else it.optDouble("average"), it.optInt("grades"))
+            DiarySubject(
+                it.optString("id"), it.optString("name"), if (it.isNull("average")) null else it.optDouble("average"), it.optInt("grades"),
+                mark = if (it.isNull("mark") || !it.has("mark")) null else it.optInt("mark"),
+                lowInterest = it.optBoolean("low_interest"),
+                topic = it.optString("topic", "other").ifEmpty { "other" },
+                level = it.optDouble("level", Focus.DEFAULT_LEVEL),
+                share = it.optInt("share"),
+            )
         }
         val timetable = if (json == null) emptyList() else objects(json, "timetable").map {
             DiaryLesson(it.optInt("weekday"), it.optInt("position"), it.optString("subject"))

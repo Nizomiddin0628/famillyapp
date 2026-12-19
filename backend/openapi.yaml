@@ -639,7 +639,8 @@ paths:
   /api/v1/children/{child_id}/diary/subjects/{subject_id}/:
     patch:
       operationId: v1_children_diary_subjects_partial_update
-      description: Rename a subject. Parents only.
+      description: Rename a subject, or set the parents' own mark, "not interested"
+        and its topic. Parents only.
       parameters:
       - in: path
         name: child_id
@@ -659,7 +660,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PatchedNewSubjectRequest'
+              $ref: '#/components/schemas/PatchedSubjectChangeRequest'
       security:
       - jwtAuth: []
       responses:
@@ -1356,6 +1357,83 @@ paths:
               schema:
                 $ref: '#/components/schemas/ChildUsage'
           description: ''
+  /api/v1/children/{child_id}/videos/:
+    get:
+      operationId: v1_children_videos_retrieve
+      description: 'The child''s video lessons today: more of them for the weaker
+        subjects. ?lang=uz|ru|en'
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - diary
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Videos'
+          description: ''
+  /api/v1/children/{child_id}/videos/hidden/:
+    get:
+      operationId: v1_children_videos_hidden_list
+      description: The video lessons the parents took out.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - diary
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HiddenVideo'
+          description: ''
+    post:
+      operationId: v1_children_videos_hidden_create
+      description: Take a video out of the child's lessons (hidden true), or put it
+        back. Parents only.
+      parameters:
+      - in: path
+        name: child_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - diary
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HideVideoRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HiddenVideo'
+          description: ''
   /api/v1/children/{child_id}/words/:
     get:
       operationId: v1_children_words_retrieve
@@ -2041,6 +2119,21 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/device/videos/:
+    get:
+      operationId: v1_device_videos_retrieve
+      description: The child's video lessons today on the phone. ?lang=uz|ru|en
+      tags:
+      - device
+      security:
+      - deviceToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Videos'
+          description: ''
   /api/v1/device/words/:
     get:
       operationId: v1_device_words_retrieve
@@ -6276,6 +6369,28 @@ components:
       - geofences
       - per_app_limits
       - youtube_whitelist
+    Focus:
+      type: object
+      properties:
+        subject:
+          type: string
+          format: uuid
+        name:
+          type: string
+        topic:
+          type: string
+        level:
+          type: number
+          format: double
+        share:
+          type: integer
+          description: Percent of the videos.
+      required:
+      - level
+      - name
+      - share
+      - subject
+      - topic
     GameEnum:
       enum:
       - count
@@ -6649,6 +6764,32 @@ components:
         * `order` - Tartib bilan bos
         * `catch` - Yulduz ushla
         * `bubbles` - Pufaklarni yor
+    HiddenVideo:
+      type: object
+      properties:
+        video:
+          type: string
+        title:
+          type: string
+      required:
+      - title
+      - video
+    HideVideoRequest:
+      type: object
+      properties:
+        video:
+          type: string
+          minLength: 1
+          pattern: ^[A-Za-z0-9_-]{6,16}$
+        title:
+          type: string
+          default: ''
+          maxLength: 200
+        hidden:
+          type: boolean
+          default: true
+      required:
+      - video
     Homework:
       type: object
       properties:
@@ -8113,13 +8254,6 @@ components:
       properties:
         role:
           $ref: '#/components/schemas/RoleEnum'
-    PatchedNewSubjectRequest:
-      type: object
-      properties:
-        name:
-          type: string
-          minLength: 1
-          maxLength: 60
     PatchedRewardRequest:
       type: object
       description: 'status: active = collecting, reached = enough points now, given
@@ -8190,6 +8324,41 @@ components:
           type: string
           minLength: 1
           maxLength: 300
+    PatchedSubjectChangeRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        mark:
+          type: integer
+          maximum: 5
+          minimum: 2
+          nullable: true
+          description: null = the average of the marks.
+        low_interest:
+          type: boolean
+        topic:
+          description: |-
+            Empty = from the name.
+
+            * `informatics` - informatics
+            * `math` - math
+            * `physics` - physics
+            * `chemistry` - chemistry
+            * `biology` - biology
+            * `nature` - nature
+            * `geography` - geography
+            * `history` - history
+            * `english` - english
+            * `russian` - russian
+            * `native` - native
+            * `literature` - literature
+            * `other` - other
+          oneOf:
+          - $ref: '#/components/schemas/TopicEnum'
+          - $ref: '#/components/schemas/BlankEnum'
     PatchedTaskUpdateRequest:
       type: object
       description: A task as the parent sees and edits it. Either child (a child's
@@ -9101,11 +9270,35 @@ components:
         grades:
           type: integer
           description: Marks in the last 90 days.
+        mark:
+          type: integer
+          nullable: true
+          description: The parents' own mark for how the child does, 2 to 5.
+        low_interest:
+          type: boolean
+          description: The parents say the child is not interested.
+        topic:
+          type: string
+          description: 'What the subject is about: math, physics, ... or other.'
+        level:
+          type: number
+          format: double
+          description: '2 to 5: the parents'' mark, else the average, else 4.5; one
+            lower when not interested.'
+        share:
+          type: integer
+          description: Percent of the video lessons for this subject; weaker subjects
+            get more.
       required:
       - average
       - grades
       - id
+      - level
+      - low_interest
+      - mark
       - name
+      - share
+      - topic
     Submission:
       type: object
       description: A hand-in as the parent reviews it.
@@ -9682,6 +9875,36 @@ components:
             $ref: '#/components/schemas/TimetableLessonRequest'
       required:
       - lessons
+    TopicEnum:
+      enum:
+      - informatics
+      - math
+      - physics
+      - chemistry
+      - biology
+      - nature
+      - geography
+      - history
+      - english
+      - russian
+      - native
+      - literature
+      - other
+      type: string
+      description: |-
+        * `informatics` - informatics
+        * `math` - math
+        * `physics` - physics
+        * `chemistry` - chemistry
+        * `biology` - biology
+        * `nature` - nature
+        * `geography` - geography
+        * `history` - history
+        * `english` - english
+        * `russian` - russian
+        * `native` - native
+        * `literature` - literature
+        * `other` - other
     TypeEnum:
       enum:
       - note
@@ -9781,6 +10004,56 @@ components:
       required:
       - code
       - phone
+    Video:
+      type: object
+      properties:
+        id:
+          type: string
+          description: The YouTube video's id.
+        title:
+          type: string
+        channel:
+          type: string
+        subject:
+          type: string
+          format: uuid
+        subject_name:
+          type: string
+        topic:
+          type: string
+      required:
+      - channel
+      - id
+      - subject
+      - subject_name
+      - title
+      - topic
+    Videos:
+      type: object
+      properties:
+        focus:
+          type: array
+          items:
+            $ref: '#/components/schemas/Focus'
+          description: The subjects, the biggest share first.
+        videos:
+          type: array
+          items:
+            $ref: '#/components/schemas/Video'
+          description: The day's videos, mixed, the weakest subject first.
+        searching:
+          type: boolean
+          description: The server searches YouTube; false = only the videos the parents
+            allowed.
+        school_class:
+          type: integer
+          nullable: true
+          description: The class the search is for, from the birth year.
+      required:
+      - focus
+      - school_class
+      - searching
+      - videos
     WayEnum:
       enum:
       - choose

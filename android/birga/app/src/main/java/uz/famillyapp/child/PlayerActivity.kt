@@ -19,7 +19,8 @@ import android.widget.FrameLayout
 import android.widget.Toast
 
 /**
- * One video, playlist or channel the parents chose, in YouTube's own player. The player shows no
+ * One video, playlist or channel the parents chose, or one of the day's video lessons
+ * ([VideosActivity]), in YouTube's own player. The player shows no
  * other videos at the end, and a tap on the YouTube logo does not leave Birga.
  */
 class PlayerActivity : BaseActivity() {
@@ -113,10 +114,11 @@ class PlayerActivity : BaseActivity() {
         super.onDestroy()
     }
 
-    /** The video, if the parents still allow it now (study time may have begun). */
+    /** The video, if the parents still allow it now (study time may have begun), or one of the day's video lessons. */
     private fun item(): WebItem? {
         val allowed = Store.allowed(this)
         return allowed.open(allowed.videos, WebActivity.now()).firstOrNull { it.kind == kind && it.ref == ref }
+            ?: if (kind == "video") VideosActivity.lesson(this, ref) else null
     }
 
     private fun bars(show: Boolean) {
