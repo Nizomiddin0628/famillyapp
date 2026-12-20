@@ -113,6 +113,35 @@ def query(subject, topic: str, lang: str, grade: int | None) -> str:
     return f"{words} {grade}-sinf dars" if grade else f"{words} dars"
 
 
+def wider(subject, topic: str, lang: str, grade: int | None, count: int) -> list[dict]:
+    """The search for one subject, made wider while it finds too few: few Uzbek lessons exist for
+    some subjects and classes. First the parents' words, then the subject's usual name, then the
+    same lesson in Russian and in English (the app's language first). Each search is kept a day,
+    so the wider ones cost nothing more for the next family."""
+    wanted = 2 * count
+    tries = [(lang, query(subject, topic, lang, grade))]
+    if topic in focus.TOPICS:
+        general = Subject(name=focus.TOPICS[topic][1]["uz"])
+        tries.append(("uz", query(general, topic, "uz", grade)))
+        tries += [(other, query(subject, topic, other, grade)) for other in LANGS if other != lang]
+        # A class with too few lessons: the same subject without the class.
+        tries.append(("ru", query(subject, topic, "ru", None)))
+    found: list[dict] = []
+    seen: set[str] = set()
+    done: set[str] = set()
+    for language, words in tries:
+        if len(found) >= wanted:
+            break
+        if words in done:
+            continue
+        done.add(words)
+        for video in search(words, language):
+            if video["id"] not in seen:
+                seen.add(video["id"])
+                found.append({**video, "first": language == lang})
+    return found
+
+
 def levels(child, today) -> list[tuple[Subject, str, float]]:
     """Each subject with its topic and level."""
     from datetime import timedelta
@@ -176,9 +205,11 @@ def feed(child, lang: str = "uz", now=None) -> dict:
         # The parents' videos stay ahead of the search; within each, the day picks other videos.
         day = random.Random(f"{child.id}:{today.isoformat()}:{subject.id}")
         own = _own(child, subject, topic)
-        found = search(query(subject, topic, lang, grade), lang) if count else []
+        found = wider(subject, topic, lang, grade, count) if count else []
         day.shuffle(own)
         day.shuffle(found)
+        # Lessons in the app's language before those in another one.
+        found.sort(key=lambda video: not video.pop("first", True))
         pool = own + found
         chosen = []
         for video in pool:

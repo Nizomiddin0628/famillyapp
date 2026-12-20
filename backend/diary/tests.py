@@ -255,6 +255,24 @@ class VideoLessonTests(DiaryTestCase):
         self.assertFalse(page["searching"])
         self.assertEqual(sorted(video["id"] for video in page["videos"]), ["abcdefghijk", "chan0000001"])
 
+    def test_a_thin_search_is_made_wider(self):
+        """Few Uzbek lessons for a subject: the same lesson in Russian and English fills the list."""
+        asked = []
+
+        def thin(words, lang):
+            asked.append((lang, words))
+            if lang == "uz":
+                return [{"id": f"uz{i:09d}", "title": words, "channel": "Ustoz"} for i in range(2)]
+            return [{"id": f"{lang}{i:09d}", "title": words, "channel": "Kanal"} for i in range(30)]
+
+        with patch("diary.videos.search", side_effect=thin):
+            self.subject("Fizika")
+            page = self.client.get(f"/api/v1/children/{self.child_id}/videos/?lang=uz").data
+        self.assertEqual(len(page["videos"]), videos.FEED_SIZE)
+        self.assertEqual([lang for lang, _ in asked[:3]], ["uz", "uz", "ru"])
+        ids = [video["id"] for video in page["videos"]]
+        self.assertTrue(any(i.startswith("uz") for i in ids), "the Uzbek lessons stay in")
+
     def test_the_class_comes_from_the_birth_year(self):
         from families.models import Child
 
