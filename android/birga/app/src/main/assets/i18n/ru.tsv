@@ -912,13 +912,10 @@ Davom etish	Продолжить
 Ismingizni oilangizdagi boshqa kattalar va bolangiz koʻradi.	Ваше имя увидят другие взрослые в семье и ваш ребёнок.
 Keyinroq	Позже
 Kirish	Войти
-Kod 5 daqiqa amal qiladi.	Код действует 5 минут.
 Kod 6 ta raqamdan iborat.	Код состоит из 6 цифр.
 Kod olish	Получить код
-Kod {0} raqamiga SMS bilan yuborildi.	Код отправлен по SMS на номер {0}.
 Kodni qayta olish	Получить код снова
 Kodni qayta olish: {0}:{1}	Получить код снова: {0}:{1}
-Kodni yozing	Введите код
 Masalan, Dilnoza	Например, Дилноза
 Raqamni oʻzgartirish	Изменить номер
 Raqamni toʻliq yozing: +998 dan keyin 9 ta raqam, masalan 90 123 45 67.	Введите номер полностью: 9 цифр после +998, например 90 123 45 67.
@@ -2155,3 +2152,6 @@ Ota-onang hali video yoki kanal qoʻshmagan. Ular qoʻshsa, shu yerda chiqadi.	�
 Koʻproq: {0}	Больше: {0}
 Fanlaring boʻyicha darslar	Уроки по твоим предметам
 {0} fanini kuchaytiradi	Подтягивает предмет «{0}»
+Kod 5 daqiqa amal qiladi. SMS kelganda klaviatura ustida kodni bosish kifoya.	Код действует 5 минут. Когда придёт SMS, просто нажмите код над клавиатурой.
+Kod {0} raqamiga yuborildi.	Код отправлен на номер {0}.
+SMS dagi kodni kiriting	Введите код из SMS

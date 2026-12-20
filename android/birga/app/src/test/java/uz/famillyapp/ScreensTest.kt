@@ -176,6 +176,12 @@ class ScreensTest {
             putExtra("family", "f1")
         }
         shot("31-parent-login", uz.famillyapp.parent.LoginActivity::class.java)
+        shot("31b-parent-login-code", uz.famillyapp.parent.LoginActivity::class.java, after = {
+            it.javaClass.getDeclaredField("sentTo").apply { isAccessible = true }.set(it, "+998901234567")
+            it.javaClass.getDeclaredMethod("showCodeStep").apply { isAccessible = true }.invoke(it)
+            val code = it.javaClass.getDeclaredField("code").apply { isAccessible = true }.get(it) as android.widget.EditText
+            code.setText("12")
+        })
         shot("40-dev", DevActivity::class.java)
     }
 

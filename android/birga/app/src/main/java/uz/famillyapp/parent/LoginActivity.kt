@@ -24,8 +24,11 @@ import android.widget.TextView
 import org.json.JSONObject
 
 /**
- * Sign-in in three steps on one screen: the phone number, the 6-digit code, and (for a new
- * account only) the name. Every problem is written under the step it belongs to, with the reason.
+ * Sign-in in three steps, one at a time: the phone number, the 6-digit code, and (for a new
+ * account only) the name. Once the SMS is sent the number step goes away and the code step stands
+ * at the top of the screen with the keyboard up, so the code field is never under the keyboard.
+ * The code is six boxes over one field, so the keyboard's offer of the SMS code fills it. Back
+ * goes from the code to the number. Every problem is written under its step, with the reason.
  */
 class LoginActivity : Screen() {
     companion object {
@@ -40,7 +43,11 @@ class LoginActivity : Screen() {
     private lateinit var phoneProblem: Problem
     private lateinit var send: TextView
 
+    /** The logo and the welcome lines: only above the number step. */
+    private val intro = ArrayList<View>()
+
     private lateinit var codeCard: LinearLayout
+    private lateinit var boxes: List<TextView>
     private lateinit var sentLine: TextView
     private lateinit var code: EditText
     private lateinit var codeProblem: Problem
@@ -86,16 +93,20 @@ class LoginActivity : Screen() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        gap(12)
-        page.addView(ImageView(this).apply {
+        fun introView(view: View, params: LinearLayout.LayoutParams? = null) {
+            if (params != null) page.addView(view, params) else page.addView(view)
+            intro.add(view)
+        }
+        introView(Ui.gap(this, 12))
+        introView(ImageView(this).apply {
             setImageResource(R.drawable.ic_logo)
             contentDescription = tr("Birga")
         }, LinearLayout.LayoutParams(Ui.dp(this, 72), Ui.dp(this, 72)))
-        gap(16)
-        page.addView(Ui.label(this, tr("Xush kelibsiz!"), 26f, heading = true, weight = 700))
-        gap(6)
-        page.addView(text(tr("Telefon raqamingiz bilan kiring: SMS orqali kod keladi, parol kerak emas."), 16f, R.color.text_second))
-        gap(24)
+        introView(Ui.gap(this, 16))
+        introView(Ui.label(this, tr("Xush kelibsiz!"), 26f, heading = true, weight = 700))
+        introView(Ui.gap(this, 6))
+        introView(text(tr("Telefon raqamingiz bilan kiring: SMS orqali kod keladi, parol kerak emas."), 16f, R.color.text_second))
+        introView(Ui.gap(this, 24))
 
         // --- Step 1: the phone number ---
         phoneCard = Ui.card(this, radiusDp = 20)
@@ -132,24 +143,29 @@ class LoginActivity : Screen() {
         page.addView(phoneCard)
         gap(14)
 
-        // --- Step 2: the code ---
-        codeCard = Ui.card(this, radiusDp = 20).apply { visibility = View.GONE }
-        codeCard.addView(Ui.label(this, tr("Kodni yozing"), 20f, heading = true))
-        codeCard.addView(Ui.gap(this, 4))
-        sentLine = text("", 14f, R.color.text_second)
-        codeCard.addView(sentLine)
-        codeCard.addView(Ui.gap(this, 4))
-        codeCard.addView(text(tr("Raqamni oʻzgartirish"), 14f, R.color.brand_text, 600).apply {
-            minHeight = Ui.dp(this@LoginActivity, 40)
+        // --- Step 2: the code, alone at the top of the screen ---
+        codeCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            visibility = View.GONE
+        }
+        codeCard.addView(text("← " + tr("Raqamni oʻzgartirish"), 15f, R.color.brand_text, 600).apply {
+            minHeight = Ui.dp(this@LoginActivity, 44)
             gravity = Gravity.CENTER_VERTICAL
             Ui.tap(this, 8) { backToPhone() }
         })
         codeCard.addView(Ui.gap(this, 8))
-        code = field("000000", kind = Kind.CODE).apply {
-            textSize = 28f
-            letterSpacing = 0.35f
-            gravity = Gravity.CENTER
-            typeface = Ui.typeface(this@LoginActivity, true, 600)
+        codeCard.addView(Ui.label(this, tr("SMS dagi kodni kiriting"), 26f, heading = true, weight = 700))
+        codeCard.addView(Ui.gap(this, 6))
+        sentLine = text("", 16f, R.color.text_second)
+        codeCard.addView(sentLine)
+        codeCard.addView(Ui.gap(this, 20))
+        code = field("", kind = Kind.CODE).apply {
+            // The field takes the typing and the keyboard's SMS offer; the boxes over it show the digits.
+            setTextColor(0x00000000)
+            setHintTextColor(0x00000000)
+            background = null
+            isCursorVisible = false
+            isLongClickable = false
             contentDescription = tr("SMS dagi 6 raqamli kod")
             imeOptions = EditorInfo.IME_ACTION_DONE
             setOnEditorActionListener { _, action, _ -> if (action == EditorInfo.IME_ACTION_DONE) verify().let { true } else false }
@@ -159,11 +175,30 @@ class LoginActivity : Screen() {
                 override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
                 override fun afterTextChanged(s: Editable) {
                     codeProblem.hide()
+                    drawBoxes()
                     if (s.length == 6 && s.all { it in '0'..'9' }) verify()
                 }
             })
+            setOnFocusChangeListener { _, _ -> drawBoxes() }
         }
-        codeCard.addView(code)
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        boxes = (0 until 6).map {
+            Ui.label(this, "", 26f, heading = true, weight = 700).apply {
+                gravity = Gravity.CENTER
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }
+        }
+        for ((i, box) in boxes.withIndex()) {
+            row.addView(box, LinearLayout.LayoutParams(0, Ui.dp(this, 58), 1f).apply {
+                if (i > 0) leftMargin = Ui.dp(this@LoginActivity, if (i == 3) 14 else 8)
+            })
+        }
+        val codeFrame = android.widget.FrameLayout(this)
+        codeFrame.addView(row, android.widget.FrameLayout.LayoutParams(android.widget.FrameLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 58)))
+        codeFrame.addView(code, android.widget.FrameLayout.LayoutParams(android.widget.FrameLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 58)))
+        codeFrame.setOnClickListener { focus(code) }
+        codeCard.addView(codeFrame)
+        drawBoxes()
         codeProblem = problem(codeCard)
         codeCard.addView(Ui.gap(this, 16))
         enter = Ui.button(this, tr("Kirish")) { verify() }
@@ -175,7 +210,7 @@ class LoginActivity : Screen() {
             Ui.tap(this, 12) { requestCode() }
         }
         codeCard.addView(resend)
-        codeCard.addView(text(tr("Kod 5 daqiqa amal qiladi."), 13f, R.color.text_second).apply { gravity = Gravity.CENTER })
+        codeCard.addView(text(tr("Kod 5 daqiqa amal qiladi. SMS kelganda klaviatura ustida kodni bosish kifoya."), 13f, R.color.text_second).apply { gravity = Gravity.CENTER })
         if (uz.famillyapp.Dev.debugBuild(this)) {
             // Until the SMS service is connected no SMS comes: say so instead of leaving the developer waiting.
             codeCard.addView(Ui.gap(this, 8))
@@ -306,25 +341,62 @@ class LoginActivity : Screen() {
     }
 
     private fun showCodeStep() {
-        phone.isEnabled = false
-        phone.alpha = 0.6f
-        send.visibility = View.GONE
-        sentLine.text = tr("Kod {0} raqamiga SMS bilan yuborildi.", grouped(sentTo.removePrefix("+998")).let { "+998 $it" })
+        sentLine.text = tr("Kod {0} raqamiga yuborildi.", grouped(sentTo.removePrefix("+998")).let { "+998 $it" })
         code.setText("")
+        for (view in intro) view.visibility = View.GONE
+        phoneCard.visibility = View.GONE
+        nameCard.visibility = View.GONE
         codeCard.visibility = View.VISIBLE
+        backToNumber(true)
+        (page.parent as? ScrollView)?.scrollTo(0, 0)
         focus(code)
-        codeCard.post { (page.parent as? ScrollView)?.smoothScrollTo(0, codeCard.top) }
     }
 
     private fun backToPhone() {
         handler.removeCallbacks(ticker)
+        backToNumber(false)
         codeCard.visibility = View.GONE
         nameCard.visibility = View.GONE
+        for (view in intro) view.visibility = View.VISIBLE
         phoneCard.visibility = View.VISIBLE
         phone.isEnabled = true
         phone.alpha = 1f
         send.visibility = View.VISIBLE
+        (page.parent as? ScrollView)?.scrollTo(0, 0)
         focus(phone)
+    }
+
+    /** The six boxes: the digits typed, the next box marked while the field has the keyboard. */
+    private fun drawBoxes() {
+        if (!::boxes.isInitialized) return
+        val typed = code.text.toString()
+        for ((i, box) in boxes.withIndex()) {
+            box.text = typed.getOrNull(i)?.toString() ?: ""
+            val current = code.hasFocus() && (i == typed.length || (typed.length == 6 && i == 5))
+            box.background = Ui.rounded(this, R.color.bg, 14).apply {
+                setStroke(Ui.dp(this@LoginActivity, if (current) 2 else 1), getColor(if (current) R.color.brand else R.color.line))
+            }
+        }
+    }
+
+    /** While the code step shows, Android's back goes to the number step instead of leaving. */
+    private var backCallback: Any? = null
+
+    private fun backToNumber(on: Boolean) {
+        if (android.os.Build.VERSION.SDK_INT < 33) return
+        val dispatcher = onBackInvokedDispatcher
+        (backCallback as? android.window.OnBackInvokedCallback)?.let { dispatcher.unregisterOnBackInvokedCallback(it) }
+        backCallback = null
+        if (on) {
+            val callback = android.window.OnBackInvokedCallback { backToPhone() }
+            dispatcher.registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, callback)
+            backCallback = callback
+        }
+    }
+
+    @Deprecated("Android 12 and older; newer ones use the callback in backToNumber")
+    override fun onBackPressed() {
+        if (codeCard.visibility == View.VISIBLE) backToPhone() else super.onBackPressed()
     }
 
     private fun waitForResend(seconds: Int) {
@@ -371,7 +443,8 @@ class LoginActivity : Screen() {
                     resendAt = 0L
                     drawResend()
                 }
-                code.selectAll()
+                code.setText("")
+                focus(code)
                 return@work
             }
             val json = reply.obj ?: return@work
@@ -393,6 +466,8 @@ class LoginActivity : Screen() {
 
     private fun showNameStep() {
         handler.removeCallbacks(ticker)
+        backToNumber(false)
+        for (view in intro) view.visibility = View.GONE
         phoneCard.visibility = View.GONE
         codeCard.visibility = View.GONE
         nameCard.visibility = View.VISIBLE
