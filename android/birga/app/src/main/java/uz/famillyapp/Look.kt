@@ -163,52 +163,134 @@ open class BaseActivity : Activity() {
 }
 
 /**
- * The language and the look (light, dark or as the phone is set), chosen before anything else: on
- * the first screen and on the sign-in, so the app opens the way the family picked from the first
- * day. Both stay on this phone; Profil, "Koʻrinish va til" changes them later. [onChange] redraws
- * the screen (the activity's recreate), in the new language or look.
+ * The language and light or dark, at the top right of the first screen and of the sign-in (0.13):
+ * one button with the language's own name that opens the list of the three, and one round button
+ * that turns the app dark or light in a tap (a moon while light, a sun while dark). The family
+ * picks both before anything else and the app keeps opening in them; Profil, "Koʻrinish va til"
+ * changes them later (and has "Tizim boʻyicha" too). [onChange] redraws the screen in the choice.
+ *
+ * Until 0.13 these were two rows of chips (three languages, three looks) across the top.
  */
 object LookPicker {
     fun view(activity: Activity, onChange: () -> Unit): android.view.View {
-        val box = android.widget.LinearLayout(activity).apply {
-            orientation = android.widget.LinearLayout.VERTICAL
-            gravity = android.view.Gravity.CENTER_HORIZONTAL
-        }
-        box.addView(row(activity, L.ALL.map { it to Lang.name(it) }, Lang.chosen(activity)) { code ->
-            Lang.pick(activity, code)
-            onChange()
-        })
-        box.addView(Ui.gap(activity, 8))
-        val looks = listOf(Look.LIGHT, Look.DARK, Look.SYSTEM).map { it to Look.name(it) }
-        box.addView(row(activity, looks, Look.mode(activity)) { mode ->
-            Look.set(activity, mode)
-            onChange()
-        })
-        return box
-    }
-
-    /** One row of chips; the chosen one is filled. A tap on another keeps it and redraws. */
-    private fun row(activity: Activity, options: List<Pair<String, String>>, chosen: String, onPick: (String) -> Unit): android.view.View {
         val row = android.widget.LinearLayout(activity).apply {
             orientation = android.widget.LinearLayout.HORIZONTAL
-            gravity = android.view.Gravity.CENTER
+            gravity = android.view.Gravity.END or android.view.Gravity.CENTER_VERTICAL
         }
-        for ((index, option) in options.withIndex()) {
-            val (key, name) = option
-            val on = key == chosen
-            row.addView(Ui.label(activity, name, 14f, if (on) R.color.on_brand else R.color.brand_text, weight = 600).apply {
-                gravity = android.view.Gravity.CENTER
-                maxLines = 1
-                minHeight = Ui.dp(activity, 40)
-                setPadding(Ui.dp(activity, 12), 0, Ui.dp(activity, 12), 0)
-                background = Ui.rounded(activity, if (on) R.color.brand else R.color.brand_tint, 20)
-                contentDescription = if (on) tr("{0}, tanlangan", name) else name
-                Ui.tap(this, 20, onDark = on) { if (!on) onPick(key) }
-            }, android.widget.LinearLayout.LayoutParams(
+        val height = Ui.dp(activity, 40)
+
+        // The language: its own name, a globe before it and a small arrow after it.
+        val language = android.widget.LinearLayout(activity).apply {
+            orientation = android.widget.LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            setPadding(Ui.dp(activity, 12), 0, Ui.dp(activity, 10), 0)
+            background = outlined(activity)
+            contentDescription = tr("Ilova tili: {0}. Oʻzgartirish", Lang.name(Lang.chosen(activity)))
+        }
+        language.addView(icon(activity, R.drawable.ic_language, 18))
+        language.addView(Ui.label(activity, Lang.name(Lang.chosen(activity)), 14f, R.color.text, weight = 600).apply { maxLines = 1 },
+            android.widget.LinearLayout.LayoutParams(
                 android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
                 android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
-            ).apply { if (index > 0) leftMargin = Ui.dp(activity, 8) })
+            ).apply {
+                leftMargin = Ui.dp(activity, 8)
+                rightMargin = Ui.dp(activity, 4)
+            })
+        language.addView(icon(activity, R.drawable.ic_down, 16, R.color.text_second))
+        Ui.tap(language, 20) { languages(activity, onChange) }
+        row.addView(language, android.widget.LinearLayout.LayoutParams(android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, height))
+
+        // Light or dark: one tap to the other one.
+        val dark = isDark(activity)
+        val look = android.widget.FrameLayout(activity).apply {
+            background = outlined(activity)
+            contentDescription = if (dark) tr("Yorugʻ rejimga oʻtish") else tr("Tungi rejimga oʻtish")
+            addView(icon(activity, if (dark) R.drawable.ic_sun else R.drawable.ic_dark, 20),
+                android.widget.FrameLayout.LayoutParams(Ui.dp(activity, 20), Ui.dp(activity, 20), android.view.Gravity.CENTER))
         }
+        Ui.tap(look, 20) {
+            Look.set(activity, if (dark) Look.LIGHT else Look.DARK)
+            onChange()
+        }
+        row.addView(look, android.widget.LinearLayout.LayoutParams(height, height).apply { leftMargin = Ui.dp(activity, 8) })
         return row
+    }
+
+    /** Dark now: as chosen, or as the phone is set when the choice is "Tizim boʻyicha". */
+    fun isDark(activity: Activity): Boolean = Look.night(activity)
+        ?: ((activity.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES)
+
+    private fun outlined(activity: Activity) = android.graphics.drawable.GradientDrawable().apply {
+        cornerRadius = Ui.dp(activity, 20).toFloat()
+        setColor(activity.getColor(R.color.card))
+        setStroke(Ui.dp(activity, 1), activity.getColor(R.color.line))
+    }
+
+    private fun icon(activity: Activity, drawable: Int, sizeDp: Int, tint: Int = R.color.text): android.widget.ImageView =
+        android.widget.ImageView(activity).apply {
+            setImageResource(drawable)
+            imageTintList = android.content.res.ColorStateList.valueOf(activity.getColor(tint))
+            importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            layoutParams = android.widget.LinearLayout.LayoutParams(Ui.dp(activity, sizeDp), Ui.dp(activity, sizeDp))
+        }
+
+    /**
+     * The three languages in a sheet from the bottom, each in its own words, the one in use
+     * marked. A tap keeps the choice and the screen is drawn again in it.
+     */
+    private fun languages(activity: Activity, onChange: () -> Unit) {
+        val dialog = android.app.Dialog(activity)
+        dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
+        val column = android.widget.LinearLayout(activity).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setPadding(Ui.dp(activity, 20), Ui.dp(activity, 10), Ui.dp(activity, 20), Ui.dp(activity, 24))
+            background = android.graphics.drawable.GradientDrawable().apply {
+                val r = Ui.dp(activity, 24).toFloat()
+                cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f)
+                setColor(activity.getColor(R.color.card))
+            }
+        }
+        column.addView(android.view.View(activity).apply { background = Ui.rounded(activity, R.color.line, 3) },
+            android.widget.LinearLayout.LayoutParams(Ui.dp(activity, 40), Ui.dp(activity, 5)).apply {
+                gravity = android.view.Gravity.CENTER_HORIZONTAL
+                bottomMargin = Ui.dp(activity, 14)
+            })
+        column.addView(Ui.label(activity, tr("Ilova tili"), 20f, heading = true).apply {
+            setPadding(Ui.dp(activity, 4), 0, 0, Ui.dp(activity, 10))
+        })
+        val now = Lang.chosen(activity)
+        for (code in L.ALL) {
+            val on = code == now
+            val line = android.widget.LinearLayout(activity).apply {
+                orientation = android.widget.LinearLayout.HORIZONTAL
+                gravity = android.view.Gravity.CENTER_VERTICAL
+                minimumHeight = Ui.dp(activity, 56)
+                setPadding(Ui.dp(activity, 14), 0, Ui.dp(activity, 14), 0)
+                if (on) background = Ui.rounded(activity, R.color.brand_tint, 14)
+                contentDescription = if (on) tr("{0}, tanlangan", Lang.name(code)) else Lang.name(code)
+            }
+            line.addView(Ui.label(activity, Lang.name(code), 17f, if (on) R.color.brand_text else R.color.text, weight = if (on) 700 else 500),
+                android.widget.LinearLayout.LayoutParams(0, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            if (on) line.addView(icon(activity, R.drawable.ic_check, 22, R.color.brand_text))
+            Ui.tap(line, 14) {
+                dialog.dismiss()
+                if (!on) {
+                    Lang.pick(activity, code)
+                    onChange()
+                }
+            }
+            column.addView(line, android.widget.LinearLayout.LayoutParams(
+                android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+                android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
+            ).apply { topMargin = Ui.dp(activity, 4) })
+        }
+        dialog.setContentView(column)
+        dialog.window?.let { window ->
+            window.setBackgroundDrawableResource(android.R.color.transparent)
+            window.setGravity(android.view.Gravity.BOTTOM)
+            window.setLayout(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT)
+            window.attributes = window.attributes.apply { windowAnimations = android.R.style.Animation_InputMethod }
+        }
+        dialog.show()
     }
 }

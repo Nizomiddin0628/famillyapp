@@ -146,8 +146,9 @@ class ScreensTest {
 
     @Test
     fun screens() {
-        seed()
+        // The role chooser first: once the made-up family is in, the app opens in a part.
         shot("01-start", StartActivity::class.java)
+        seed()
         shot("10-exercise-squat", uz.famillyapp.health.ExerciseActivity::class.java) { putExtra("code", "squat") }
         shot("11-exercise-pushup", uz.famillyapp.health.ExerciseActivity::class.java) { putExtra("code", "pushup") }
         shot("12-camera-squat", uz.famillyapp.health.CameraCountActivity::class.java) { putExtra("code", "squat") }
@@ -182,7 +183,56 @@ class ScreensTest {
             val code = it.javaClass.getDeclaredField("code").apply { isAccessible = true }.get(it) as android.widget.EditText
             code.setText("12")
         })
+        val app = RuntimeEnvironment.getApplication()
+        Look.set(app, Look.DARK)
+        shot("31c-parent-login-dark", uz.famillyapp.parent.LoginActivity::class.java)
+        Look.set(app, Look.SYSTEM)
+        shot("33-child-page", uz.famillyapp.parent.ChildActivity::class.java, after = { drawChild(it, menu = false) }) { childExtras() }
+        shot("33b-child-page-menu", uz.famillyapp.parent.ChildActivity::class.java, after = { drawChild(it, menu = true) }) { childExtras() }
+        shot("34-diary", uz.famillyapp.parent.DiaryReportActivity::class.java, after = {
+            it.javaClass.getDeclaredField("data").apply { isAccessible = true }.set(it, diary())
+            it.javaClass.getDeclaredField("loaded").apply { isAccessible = true }.setBoolean(it, true)
+            it.javaClass.getDeclaredMethod("draw").apply { isAccessible = true }.invoke(it)
+        }) { childExtras() }
         shot("40-dev", DevActivity::class.java)
+    }
+
+    private fun Intent.childExtras() {
+        putExtra("child", "c1")
+        putExtra("family", "f1")
+        putExtra("name", "Laylo")
+        putExtra("parent", "1")
+    }
+
+    /** children/<id>/diary/ as the server answers: four subjects, two of them marked. */
+    private fun diary(): org.json.JSONObject {
+        fun subject(id: String, name: String, mark: Int?, share: Int) = org.json.JSONObject().put("id", id).put("name", name)
+            .put("average", org.json.JSONObject.NULL).put("grades", 0).put("mark", mark ?: org.json.JSONObject.NULL)
+            .put("low_interest", false).put("topic", "other").put("level", mark?.toDouble() ?: 4.5).put("share", share)
+        return org.json.JSONObject().put("today", "2026-12-16")
+            .put("subjects", org.json.JSONArray().put(subject("s1", "Matematika", 3, 46)).put(subject("s2", "Ona tili", 5, 9))
+                .put(subject("s3", "Ingliz tili", null, 22)).put(subject("s4", "Tabiatshunoslik", null, 23)))
+            .put("timetable", org.json.JSONArray()).put("homework", org.json.JSONArray()).put("grades", org.json.JSONArray())
+    }
+
+    /** The parent's page of one child drawn with made-up answers (no place: the map needs a phone). */
+    private fun drawChild(activity: Activity, menu: Boolean) {
+        val info = org.json.JSONObject().put("id", "c1").put("name", "Laylo").put("birth_year", 2016).put("points_balance", 120)
+            .put("weight_kg", 30).put("height_cm", 134)
+        val devices = org.json.JSONArray().put(org.json.JSONObject().put("id", "d1").put("status", "active").put("manufacturer", "Samsung")
+            .put("model", "A15").put("last_seen_at", "2026-12-16T09:40:00Z").put("app_version", "0.12.1"))
+        val rule = org.json.JSONObject().put("daily_limit_minutes", 120).put("locked_until", org.json.JSONObject.NULL)
+        val usage = org.json.JSONObject().put("total_seconds", 3900).put("apps", org.json.JSONArray())
+        val task = { title: String, status: String? -> org.json.JSONObject().put("title", title).put("points", 5).put("repeat", "daily")
+            .put("submission", if (status == null) org.json.JSONObject.NULL else org.json.JSONObject().put("status", status)) }
+        val day = org.json.JSONObject().put("tasks", org.json.JSONArray().put(task("Tish yuvish", "approved"))
+            .put(task("Kitob oʻqish", "pending")).put(task("Xonani yigʻish", null)))
+        val health = org.json.JSONObject().put("steps_today", 4200).put("steps_goal", 6000)
+        val type = Class.forName("uz.famillyapp.parent.ChildActivity\$Data")
+        val data = type.declaredConstructors.first { it.parameterCount == 9 }.apply { isAccessible = true }
+            .newInstance(info, devices, rule, usage, null, day, null, health, diary())
+        activity.javaClass.declaredMethods.first { it.name == "show" && it.parameterCount == 1 }.apply { isAccessible = true }.invoke(activity, data)
+        if (menu) activity.javaClass.getDeclaredMethod("openMenu").apply { isAccessible = true }.invoke(activity)
     }
 
     /**

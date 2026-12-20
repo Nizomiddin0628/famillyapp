@@ -179,6 +179,15 @@ ICONS = {
         ("line", MOON),
         ("line", "M17.2,3.6 V6.4 M15.8,5 H18.6"),
     ]),
+    "ic_sun": ("Yorugʻ rejimga oʻtish (shown while the app is dark).", [
+        ("soft", circle(12, 12, 4.2)),
+        ("line", circle(12, 12, 4.2)),
+        ("line", "M12,2.8 V4.6 M12,19.4 V21.2 M2.8,12 H4.6 M19.4,12 H21.2"),
+        ("line", "M5.5,5.5 L6.8,6.8 M17.2,17.2 L18.5,18.5 M5.5,18.5 L6.8,17.2 M17.2,6.8 L18.5,5.5"),
+    ]),
+    "ic_down": ("The small arrow of a button that opens a list (the language).", [
+        ("line", "M6.5,9.5 L12,15 L17.5,9.5"),
+    ]),
     "ic_help": ("Yordam va fikr.", [
         ("soft", circle(12, 12, 8.5)),
         ("line", circle(12, 12, 8.5)),
