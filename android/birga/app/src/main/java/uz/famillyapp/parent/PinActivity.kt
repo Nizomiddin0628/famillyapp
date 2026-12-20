@@ -151,12 +151,13 @@ class PinActivity : BaseActivity() {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER
             }
-            for (key in chunk) keyRow.addView(key(key), LinearLayout.LayoutParams(Ui.dp(this, 76), Ui.dp(this, 76)).apply {
-                leftMargin = Ui.dp(this@PinActivity, 12)
-                rightMargin = Ui.dp(this@PinActivity, 12)
-                bottomMargin = Ui.dp(this@PinActivity, 12)
+            for (key in chunk) keyRow.addView(key(key), LinearLayout.LayoutParams(Ui.dp(this, 72), Ui.dp(this, 72)).apply {
+                leftMargin = Ui.dp(this@PinActivity, 14)
+                rightMargin = Ui.dp(this@PinActivity, 14)
             })
-            page.addView(keyRow)
+            page.addView(keyRow, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 72)).apply {
+                bottomMargin = Ui.dp(this@PinActivity, 14)
+            })
         }
         if (mode == OPEN) {
             page.addView(Ui.gap(this, 12))
@@ -186,9 +187,20 @@ class PinActivity : BaseActivity() {
                 contentDescription = if (key == "back") tr("Oxirgi raqamni oʻchirish") else tr("Barmoq izi bilan ochish")
                 if (shown) Ui.tap(this, 38) { if (key == "back") erase() else fingerprint() }
             }
-            else -> Ui.label(this, key, 28f, heading = true).apply {
-                gravity = Gravity.CENTER
+            // The round key is a frame with the digit in its middle: the circle keeps its shape
+            // whatever the font's line height is.
+            else -> android.widget.FrameLayout(this).apply {
                 background = round
+                contentDescription = key
+                addView(Ui.label(this@PinActivity, key, 28f, heading = true).apply {
+                    gravity = Gravity.CENTER
+                    includeFontPadding = false
+                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                }, android.widget.FrameLayout.LayoutParams(
+                    android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
+                    android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
+                    Gravity.CENTER,
+                ))
                 Ui.tap(this, 38) { digit(key) }
             }
         }
