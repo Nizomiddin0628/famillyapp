@@ -87,7 +87,7 @@ class Ask(context: Context) : AlertDialog.Builder(context) {
                 }
             }
             // The row of buttons a little in from the box's edge.
-            (dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.parent as? ViewGroup)?.setPadding(dp(16), dp(4), dp(16), dp(16))
+            (dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.parent as? ViewGroup)?.setPadding(dp(16), dp(14), dp(16), dp(16))
         }
     }
 }
