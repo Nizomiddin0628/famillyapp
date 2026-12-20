@@ -196,7 +196,7 @@ class DiaryReportActivity : Screen() {
             // bottom of the page and the parent could not find it.
             page.addView(Ui.pair(this,
                 Ui.button(this, tr("+ Fan qoʻshish")) { addSubjects() },
-                Ui.button(this, tr("Hammasini baholash"), primary = false) { rateAll() },
+                Ui.button(this, tr("Baholash"), primary = false) { rateAll() },
                 10))
             gap(10)
         }
