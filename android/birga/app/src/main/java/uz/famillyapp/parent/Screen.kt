@@ -471,7 +471,7 @@ abstract class Screen : BaseActivity() {
     }
 
     protected fun confirm(question: String, yes: String, onYes: () -> Unit) {
-        AlertDialog.Builder(this)
+        uz.famillyapp.Ask(this)
             .setMessage(question)
             .setPositiveButton(yes) { _, _ -> onYes() }
             .setNegativeButton(tr("Bekor qilish"), null)
@@ -485,7 +485,7 @@ abstract class Screen : BaseActivity() {
             setPadding(Ui.dp(this@Screen, 20), Ui.dp(this@Screen, 8), Ui.dp(this@Screen, 20), 0)
             addView(input, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         }
-        val dialog = AlertDialog.Builder(this)
+        val dialog = uz.famillyapp.Ask(this)
             .setMessage(question)
             .setView(box)
             .setPositiveButton(yes) { _, _ -> onText(input.text.toString().trim()) }

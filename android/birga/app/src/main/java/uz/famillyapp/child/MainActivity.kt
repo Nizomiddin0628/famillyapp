@@ -695,7 +695,7 @@ class MainActivity : BaseActivity() {
 
     private fun askSos() {
         if (sosBusy) return
-        AlertDialog.Builder(this)
+        uz.famillyapp.Ask(this)
             .setTitle(tr("SOS yuborilsinmi?"))
             .setMessage(tr("Ota-onangga darhol xabar boradi. Joylashuvga ruxsat bergan boʻlsang, qayerdaliging ham."))
             .setPositiveButton(tr("Yuborish")) { _, _ -> sendSos() }
@@ -717,7 +717,7 @@ class MainActivity : BaseActivity() {
                     if (sent) {
                         Toast.makeText(this, tr("SOS yuborildi. Ota-onangga xabar ketdi."), Toast.LENGTH_LONG).show()
                     } else {
-                        AlertDialog.Builder(this)
+                        uz.famillyapp.Ask(this)
                             .setMessage(tr("Internet yoʻq. SOS internet paydo boʻlishi bilan yuboriladi. Iloji boʻlsa, ota-onangga qoʻngʻiroq qil."))
                             .setPositiveButton(tr("Qoʻngʻiroq qilish")) { _, _ -> openDialer() }
                             .setNegativeButton(tr("Yaxshi"), null)
@@ -734,7 +734,7 @@ class MainActivity : BaseActivity() {
 
     private fun askPickup() {
         if (pickupBusy) return
-        AlertDialog.Builder(this)
+        uz.famillyapp.Ask(this)
             .setTitle(tr("Meni olib keting"))
             .setMessage(tr("Ota-onangga «meni olib keting» degan xabar boradi. Joylashuvga ruxsat bergan boʻlsang, qayerdaliging ham."))
             .setPositiveButton(tr("Yuborish")) { _, _ -> sendPickup() }
@@ -753,7 +753,7 @@ class MainActivity : BaseActivity() {
                     pickupBusy = false
                     pickupButton.text = tr("Meni olib keting")
                     if (isFinishing) return@runOnUiThread
-                    AlertDialog.Builder(this)
+                    uz.famillyapp.Ask(this)
                         .setMessage(if (sent) tr("Xabar ketdi. Ota-onang qayerdaligingni koʻradi. Shu yerda kut.") else tr("Xabar yuborilmadi: internet yoʻq. Ota-onangga qoʻngʻiroq qil."))
                         .setPositiveButton(if (sent) tr("Yaxshi") else tr("Qoʻngʻiroq qilish")) { _, _ -> if (!sent) openDialer() }
                         .apply { if (!sent) setNegativeButton(tr("Yaxshi"), null) }
@@ -801,7 +801,7 @@ class MainActivity : BaseActivity() {
     private fun pickLanguage() {
         val langs = uz.famillyapp.L.ALL
         val current = langs.indexOf(uz.famillyapp.Lang.chosen(this))
-        AlertDialog.Builder(this)
+        uz.famillyapp.Ask(this)
             .setTitle(tr("Til"))
             .setSingleChoiceItems(langs.map { uz.famillyapp.Lang.name(it) }.toTypedArray(), current) { dialog, which ->
                 dialog.dismiss()

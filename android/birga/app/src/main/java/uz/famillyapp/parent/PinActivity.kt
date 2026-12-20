@@ -335,7 +335,7 @@ class PinActivity : BaseActivity() {
 
     /** A forgotten code: out of this account on this phone; a sign-in by SMS, then a new code. */
     private fun forgot() {
-        AlertDialog.Builder(this)
+        uz.famillyapp.Ask(this)
             .setMessage(tr("Kodni tiklash uchun telefon raqamingiz bilan SMS orqali qayta kirasiz, keyin yangi kod oʻylab topasiz."))
             .setPositiveButton(tr("Qayta kirish")) { _, _ ->
                 // This sign-in ends on the server first (its pushes stop coming to this phone),

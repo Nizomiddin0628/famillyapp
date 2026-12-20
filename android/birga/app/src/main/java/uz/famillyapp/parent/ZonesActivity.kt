@@ -162,7 +162,7 @@ class ZonesActivity : Screen() {
 
     private fun pickRadius(then: (Int) -> Unit) {
         val sizes = listOf(100, 200, 500, 1000)
-        AlertDialog.Builder(this)
+        uz.famillyapp.Ask(this)
             .setTitle(tr("Zona kattaligi (markazdan)"))
             .setItems(sizes.map { metres(it) }.toTypedArray()) { _, which -> then(sizes[which]) }
             .setNegativeButton(tr("Bekor qilish"), null)
@@ -178,7 +178,7 @@ class ZonesActivity : Screen() {
         val names = listOf(tr("Xaritada tanlash")) + known.map { (child, place) ->
             tr("{0} turgan joy ({1})", child.optString("name"), Texts.ago(place?.optString("recorded_at").orEmpty()))
         }
-        AlertDialog.Builder(this)
+        uz.famillyapp.Ask(this)
             .setTitle(tr("Zona qayerda boʻlsin?"))
             .setItems(names.toTypedArray()) { _, which ->
                 if (which == 0) {
@@ -222,7 +222,7 @@ class ZonesActivity : Screen() {
         box.addView(text(tr("Xaritani surib, qizil belgini zona markaziga keltiring. Kattalashtirish uchun ikki barmoq bilan."), 14f, R.color.text_second))
         box.addView(Ui.gap(this, 10))
         box.addView(frame, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 340)))
-        AlertDialog.Builder(this)
+        uz.famillyapp.Ask(this)
             .setTitle(tr("Zona markazi"))
             .setView(box)
             .setPositiveButton(tr("Shu yer")) { _, _ ->
@@ -259,7 +259,7 @@ class ZonesActivity : Screen() {
         val id = zone.optString("id")
         val name = zone.optString("name")
         fun patch(body: JSONObject) = call("PATCH", "families/$family/zones/$id/", body) { reply -> if (!failed(reply)) load() }
-        AlertDialog.Builder(this)
+        uz.famillyapp.Ask(this)
             .setTitle(name)
             .setItems(arrayOf(tr("Nomini oʻzgartirish"), tr("Kattaligini oʻzgartirish"), tr("Oʻchirish"))) { _, which ->
                 when (which) {

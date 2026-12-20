@@ -59,7 +59,7 @@ object GameFrame {
             activity.finish()
             return
         }
-        AlertDialog.Builder(activity)
+        uz.famillyapp.Ask(activity)
             .setMessage(tr("Oʻyindan chiqasanmi? Bu raund hisobga olinmaydi."))
             .setPositiveButton(tr("Chiqish")) { _, _ -> activity.finish() }
             .setNegativeButton(tr("Oʻynashda davom etish"), null)
@@ -291,7 +291,7 @@ object GameFrame {
                 // The next one.
             }
         }
-        AlertDialog.Builder(activity)
+        uz.famillyapp.Ask(activity)
             .setTitle(tr("Televizorda oʻynash"))
             .setMessage(tr("Telefon va televizor bitta Wi-Fi tarmogʻida boʻlsin. Telefonning yuqori panelini pastga torting va «Smart View», «Ekranni uzatish» yoki «Cast» tugmasini bosing, keyin televizorni tanlang."))
             .setPositiveButton(tr("Tushunarli"), null)

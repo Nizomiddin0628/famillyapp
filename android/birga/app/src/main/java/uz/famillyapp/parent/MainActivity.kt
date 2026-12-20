@@ -496,7 +496,7 @@ class MainActivity : Screen() {
             then(list[0])
             return
         }
-        AlertDialog.Builder(this)
+        uz.famillyapp.Ask(this)
             .setTitle(tr("Qaysi bola?"))
             .setItems(list.map { it.optString("name") }.toTypedArray()) { _, which -> then(list[which]) }
             .show()
@@ -732,7 +732,7 @@ class MainActivity : Screen() {
         }
         form.addView(text(tr("Yosh oʻyinlar, video darslar va kaloriya hisobiga kerak. Boʻy va vaznni keyin ham kiritsa boʻladi."), 12f, R.color.text_second))
         val scroll = android.widget.ScrollView(this).apply { addView(form) }
-        val dialog = android.app.AlertDialog.Builder(this)
+        val dialog = uz.famillyapp.Ask(this)
             .setTitle(tr("Bola qoʻshish"))
             .setView(scroll)
             .setPositiveButton(tr("Qoʻshish"), null)

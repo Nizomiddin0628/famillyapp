@@ -57,7 +57,7 @@ object Crash {
             return
         }
         file.delete()
-        AlertDialog.Builder(activity)
+        uz.famillyapp.Ask(activity)
             .setTitle(tr("Ilova oxirgi marta xato bilan yopildi"))
             .setMessage(tr("Sababini nusxalab, bizga yuboring: tezroq tuzatamiz.") + "\n\n" + text.lineSequence().take(6).joinToString("\n"))
             .setPositiveButton(tr("Nusxa olish")) { _, _ ->

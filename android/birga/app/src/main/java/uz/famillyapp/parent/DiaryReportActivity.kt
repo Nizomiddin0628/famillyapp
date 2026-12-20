@@ -117,7 +117,7 @@ class DiaryReportActivity : Screen() {
     }
 
     private fun pick(question: String, items: List<String>, onPick: (Int) -> Unit) {
-        AlertDialog.Builder(this)
+        uz.famillyapp.Ask(this)
             .setTitle(question)
             .setItems(items.toTypedArray()) { _, which -> onPick(which) }
             .setNegativeButton(tr("Bekor qilish"), null)
@@ -434,7 +434,7 @@ class DiaryReportActivity : Screen() {
             year != null && stage == Diary.stage(age) -> tr("{0}-sinf fanlari ({1} yosh)", year, age ?: 0)
             else -> stageName(stage)
         }
-        AlertDialog.Builder(this)
+        uz.famillyapp.Ask(this)
             .setTitle(heading)
             .setMultiChoiceItems(offered.toTypedArray(), ticked) { _, which, on -> ticked[which] = on }
             .setPositiveButton(tr("Qoʻshish")) { _, _ ->

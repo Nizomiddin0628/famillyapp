@@ -65,6 +65,12 @@ object Texts {
      * blank, min_value...): said in plain words, since most screens have no field to point at.
      */
     private fun invalid(reply: Reply): String {
+        // Every refusal from the server of this version carries "problems". Without it the server
+        // is older than the app (not updated after an update of the app's code): say that, since
+        // trying again would only be refused again.
+        if (reply.obj != null && reply.obj?.has("problems") == false) {
+            return tr("Server hali yangilanmagan, shuning uchun bu saqlanmadi. Server yangilangach qayta urinib koʻring.")
+        }
         val problems = reply.obj?.optJSONObject("problems")
         val codes = problems?.keys()?.asSequence()?.map { problems.optString(it) }?.toSet().orEmpty()
         return when {

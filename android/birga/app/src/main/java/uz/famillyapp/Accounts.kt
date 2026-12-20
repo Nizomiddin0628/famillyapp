@@ -239,7 +239,7 @@ object Accounts {
                     if (here) {
                         Dev.asChild(activity, id, name)
                     } else {
-                        AlertDialog.Builder(activity)
+                        uz.famillyapp.Ask(activity)
                             .setMessage(tr("Bu telefon «{0}»ning telefoni sifatida ulanadi. Unga qoʻyilgan limit, qulf va yopiq ilovalar shu telefonga ham taʼsir qiladi.", name))
                             .setPositiveButton(tr("Ulash")) { _, _ -> Dev.asChild(activity, id, name) }
                             .setNegativeButton(tr("Bekor qilish"), null)
@@ -300,7 +300,7 @@ object Accounts {
     fun pickLanguage(activity: Activity) {
         val langs = L.ALL
         val current = langs.indexOf(Lang.chosen(activity))
-        AlertDialog.Builder(activity)
+        uz.famillyapp.Ask(activity)
             .setTitle(tr("Til"))
             .setSingleChoiceItems(langs.map { Lang.name(it) }.toTypedArray(), current) { dialog, which ->
                 dialog.dismiss()
@@ -314,7 +314,7 @@ object Accounts {
     fun pickLook(activity: Activity) {
         val modes = listOf(Look.LIGHT, Look.DARK, Look.SYSTEM)
         val current = modes.indexOf(Look.mode(activity))
-        AlertDialog.Builder(activity)
+        uz.famillyapp.Ask(activity)
             .setTitle(tr("Koʻrinish"))
             .setSingleChoiceItems(modes.map { Look.name(it) }.toTypedArray(), current) { dialog, which ->
                 dialog.dismiss()

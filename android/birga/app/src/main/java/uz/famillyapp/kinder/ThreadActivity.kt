@@ -121,7 +121,7 @@ class ThreadActivity : Screen() {
     /** The teacher's quick marks: ate, slept, mood. */
     private fun markDay() {
         val marks = Kinder.marks()
-        AlertDialog.Builder(this)
+        uz.famillyapp.Ask(this)
             .setTitle(tr("Kunini belgilash"))
             .setItems(marks.map { it.second }.toTypedArray()) { _, which ->
                 val (kind, text) = marks[which]

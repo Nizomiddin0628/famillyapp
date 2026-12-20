@@ -155,7 +155,7 @@ class CareActivity : Screen() {
             if (stopped) tr("Yana boshlash") else tr("Toʻxtatish"),
             tr("Oʻchirish"),
         )
-        AlertDialog.Builder(this)
+        uz.famillyapp.Ask(this)
             .setTitle(medicine.optString("name"))
             .setItems(options.toTypedArray()) { _, which ->
                 when (which) {
@@ -230,7 +230,7 @@ class CareActivity : Screen() {
         add(timesRow)
         add(daysField)
         add(noteField)
-        val dialog = AlertDialog.Builder(this)
+        val dialog = uz.famillyapp.Ask(this)
             .setTitle(if (medicine == null) tr("Yangi dori") else tr("Dorini oʻzgartirish"))
             .setView(android.widget.ScrollView(this).apply { addView(box) })
             .setPositiveButton(tr("Saqlash"), null)
@@ -310,7 +310,7 @@ class CareActivity : Screen() {
     private fun visitMenu(visit: JSONObject) {
         val id = visit.optString("id")
         val options = listOf(tr("Boʻldi deb belgilash"), tr("Vaqtini oʻzgartirish"), tr("Oʻchirish"))
-        AlertDialog.Builder(this)
+        uz.famillyapp.Ask(this)
             .setTitle(visit.optString("title"))
             .setItems(options.toTypedArray()) { _, which ->
                 when (which) {
@@ -341,7 +341,7 @@ class CareActivity : Screen() {
                 bottomMargin = Ui.dp(this@CareActivity, 10)
             })
         }
-        val dialog = AlertDialog.Builder(this)
+        val dialog = uz.famillyapp.Ask(this)
             .setTitle(if (vaccine) tr("Emlash") else tr("Shifokor qabuli"))
             .setView(box)
             .setPositiveButton(tr("Kuni va vaqti"), null)

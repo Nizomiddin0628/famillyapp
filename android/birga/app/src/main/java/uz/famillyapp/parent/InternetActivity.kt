@@ -108,7 +108,7 @@ class InternetActivity : Screen() {
             return
         }
         val names = (subjects + tr("Hamma darslar")).toTypedArray()
-        AlertDialog.Builder(this)
+        uz.famillyapp.Ask(this)
             .setTitle(tr("Qaysi dars?"))
             .setItems(names) { _, which -> pickLength(if (which < subjects.size) subjects[which] else "") }
             .setNegativeButton(tr("Bekor qilish"), null)
@@ -118,7 +118,7 @@ class InternetActivity : Screen() {
     private fun pickLength(subject: String) {
         val minutes = listOf(30, 45, 60, 90, 120)
         val names = minutes.map { Texts.minutes(it * 60) }.toTypedArray()
-        AlertDialog.Builder(this)
+        uz.famillyapp.Ask(this)
             .setTitle(tr("Qancha vaqt?"))
             .setItems(names) { _, which ->
                 val until = Api.now().plusSeconds(minutes[which] * 60L).toString()
@@ -288,7 +288,7 @@ class InternetActivity : Screen() {
             tr("Nomini oʻzgartirish"),
             tr("Oʻchirish"),
         )
-        AlertDialog.Builder(this)
+        uz.famillyapp.Ask(this)
             .setTitle(item.optString("title").ifEmpty { item.optString("ref") })
             .setItems(options) { _, which ->
                 when (which) {

@@ -200,6 +200,49 @@ class ScreensTest {
             it.javaClass.getDeclaredMethod("drawDots").apply { isAccessible = true }.invoke(it)
         }) { putExtra(uz.famillyapp.parent.PinActivity.EXTRA_MODE, uz.famillyapp.parent.PinActivity.OPEN) }
         shot("40-dev", DevActivity::class.java)
+        dialogShot("41-dialog-delete") {
+            uz.famillyapp.Ask(it).setMessage("Matematika oʻchirilsinmi? Uning darslari, uy vazifalari va baholari ham oʻchadi.")
+                .setPositiveButton("Oʻchirish", null).setNegativeButton("Bekor qilish", null).create()
+        }
+        dialogShot("41b-dialog-pick") {
+            uz.famillyapp.Ask(it).setTitle("Matematikadan qanday oʻqiydi?")
+                .setItems(arrayOf("5 — aʼlo", "4 — yaxshi", "3 — oʻrta", "2 — qoniqarsiz", "Fanni oʻchirish"), null)
+                .setNegativeButton("Bekor qilish", null).create()
+        }
+        Look.set(app, Look.DARK)
+        dialogShot("41c-dialog-ask-dark") {
+            val field = android.widget.EditText(it).apply { setText("Shaxmat") }
+            uz.famillyapp.Ask(it).setMessage("Oʻz faningiz").setView(field)
+                .setPositiveButton("Qoʻshish", null).setNegativeButton("Bekor qilish", null).create()
+        }
+        Look.set(app, Look.SYSTEM)
+    }
+
+    /** A question box as the app shows it, drawn on its own at the phone's width. */
+    private fun dialogShot(name: String, build: (Activity) -> android.app.AlertDialog) {
+        try {
+            RuntimeEnvironment.setQualifiers(portrait)
+            val controller = Robolectric.buildActivity(DevActivity::class.java).setup()
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(1000))
+            val dialog = build(controller.get())
+            dialog.show()
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(500))
+            val view = dialog.window!!.decorView
+            val width = controller.get().window.decorView.width.coerceAtLeast(786)
+            view.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(1600, View.MeasureSpec.AT_MOST))
+            view.layout(0, 0, view.measuredWidth, view.measuredHeight)
+            val bitmap = Bitmap.createBitmap(view.measuredWidth.coerceAtLeast(1), view.measuredHeight.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bitmap)
+            canvas.drawColor(0xFF808080.toInt())
+            view.draw(canvas)
+            write(bitmap, File(out, "$name.png"))
+            dialog.dismiss()
+            controller.pause().stop().destroy()
+            println("screen $name: ok")
+        } catch (e: Throwable) {
+            println("screen $name: failed: $e")
+            e.printStackTrace()
+        }
     }
 
     private fun Intent.childExtras() {

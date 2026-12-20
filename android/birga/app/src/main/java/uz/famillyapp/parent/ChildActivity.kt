@@ -394,7 +394,7 @@ class ChildActivity : Screen() {
     /** The age as a birth year (this year less the age), as the server keeps it. */
     private fun pickAge(name: String, age: Int?) {
         val ages = (3..17).toList()
-        android.app.AlertDialog.Builder(this)
+        uz.famillyapp.Ask(this)
             .setTitle(tr("{0} necha yoshda?", name))
             .setSingleChoiceItems(ages.map { tr("{0} yosh", it) }.toTypedArray(), ages.indexOf(age)) { dialog, which ->
                 dialog.dismiss()

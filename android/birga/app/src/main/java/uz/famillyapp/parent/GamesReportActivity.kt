@@ -64,7 +64,7 @@ class GamesReportActivity : Screen() {
     /** The same age as in the child's profile (Bola haqida), changed from here for convenience. */
     private fun pickAge(age: Int?) {
         val ages = (3..17).toList()
-        android.app.AlertDialog.Builder(this)
+        uz.famillyapp.Ask(this)
             .setTitle(tr("{0} necha yoshda?", name))
             .setSingleChoiceItems(ages.map { tr("{0} yosh", it) }.toTypedArray(), ages.indexOf(age)) { dialog, which ->
                 dialog.dismiss()

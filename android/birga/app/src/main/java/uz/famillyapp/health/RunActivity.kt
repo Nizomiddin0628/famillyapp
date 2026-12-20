@@ -173,7 +173,7 @@ class RunActivity : BaseActivity() {
             when (state) {
                 Gps.Switch.ON -> askSteps()
                 Gps.Switch.ASKED -> {} // Android's window is up: onActivityResult goes on
-                Gps.Switch.SETTINGS -> AlertDialog.Builder(this)
+                Gps.Switch.SETTINGS -> uz.famillyapp.Ask(this)
                     .setTitle(tr("Joylashuv oʻchiq"))
                     .setMessage(tr("Masofa va xarita uchun telefonda joylashuvni (GPS) yoqing, keyin shu yerga qaytib, yana «Boshlash» ni bosing."))
                     .setPositiveButton(tr("Yoqish")) { _, _ -> openPage(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)) }
@@ -210,14 +210,14 @@ class RunActivity : BaseActivity() {
         when (requestCode) {
             ASK_LOCATION -> when {
                 RunService.canStart(this) -> startFlow()
-                RunService.onlyApproximate(this) -> AlertDialog.Builder(this)
+                RunService.onlyApproximate(this) -> uz.famillyapp.Ask(this)
                     .setTitle(tr("Aniq joylashuv kerak"))
                     .setMessage(tr("Taxminiy joylashuv bir necha yuz metr adashadi: yoʻl va masofa chiqmaydi. Ruxsat oynasida «Aniq» ni yoqing."))
                     .setPositiveButton(tr("Qayta soʻrash")) { _, _ -> startFlow() }
                     .setNegativeButton(tr("Sozlamalar")) { _, _ -> openAppSettings() }
                     .show()
                 // Refused with "Boshqa soʻralmasin" (or twice): Android no longer shows its window.
-                !shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION) -> AlertDialog.Builder(this)
+                !shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION) -> uz.famillyapp.Ask(this)
                     .setTitle(tr("Joylashuvga ruxsat yoʻq"))
                     .setMessage(tr("Telefon endi ruxsat oynasini koʻrsatmaydi. Sozlamalarda: Ruxsatlar → Joylashuv → «Faqat ilova ishlatilganda» va «Aniq joylashuv» ni yoqing."))
                     .setPositiveButton(tr("Sozlamalarni ochish")) { _, _ -> openAppSettings() }
@@ -428,7 +428,7 @@ class RunActivity : BaseActivity() {
             handler.postDelayed({ if (alive) update() }, 200L)
         }
         val stop = Ui.button(this, tr("Tugatish")) {
-            AlertDialog.Builder(this)
+            uz.famillyapp.Ask(this)
                 .setMessage(if (RunService.kind == RunService.WALK) tr("Yurish tugatilsinmi?") else tr("Yugurish tugatilsinmi?"))
                 .setPositiveButton(tr("Tugatish")) { _, _ ->
                     RunService.command(this, RunService.ACTION_STOP, who, RunService.kind)
