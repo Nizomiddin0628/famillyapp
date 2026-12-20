@@ -34,7 +34,7 @@ object Texts {
             "telegram_not_configured" -> tr("Telegram bot hali sozlanmagan.")
             "title_required" -> tr("Vazifa nomini yozing yoki tayyor vazifani tanlang.")
             "too_many_tasks" -> tr("Vazifa juda koʻp. Eskilarini arxivlang.")
-            "validation_error" -> tr("Maʼlumot notoʻgʻri. Maydonlarni tekshiring.")
+            "validation_error" -> tr("Bu oʻzgarishni saqlab boʻlmadi. Qayta urinib koʻring.")
             "permission_denied" -> tr("Buni faqat ota-ona oʻzgartira oladi.")
             "already_approved" -> tr("Bu vazifa allaqachon tasdiqlangan.")
             "reward_given" -> tr("Bu sovgʻa berilgan, uni oʻzgartirib boʻlmaydi.")
