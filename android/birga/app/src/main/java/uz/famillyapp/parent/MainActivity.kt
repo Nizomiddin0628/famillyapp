@@ -713,23 +713,64 @@ class MainActivity : Screen() {
         return card
     }
 
-    /** A new child: the name, then the age (games, video lessons and calories follow it; height and weight later in Bola haqida). */
+    /**
+     * A new child: the name, the age, the height and the weight on one form. The age decides the
+     * games, the video lessons and the calories; height and weight may be left empty (then the
+     * usual for the age is used) and filled in later in Bola haqida.
+     */
     private fun addChild(family: String) {
-        ask(tr("Bolaning ismi"), tr("Masalan, Amir"), tr("Keyingisi"), Kind.NAME) { name ->
-            if (name.isEmpty()) return@ask
-            val ages = (3..17).toList()
-            android.app.AlertDialog.Builder(this)
-                .setTitle(tr("{0} necha yoshda?", name))
-                .setItems(ages.map { tr("{0} yosh", it) }.toTypedArray()) { _, which ->
-                    val year = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR) - ages[which]
-                    call("POST", "families/$family/children/", JSONObject().put("name", name.take(60)).put("birth_year", year)) { reply ->
-                        if (failed(reply)) return@call
-                        openWith(tr("{0} qoʻshildi. Endi uning telefonini ulang.", name), PairActivity::class.java, "child" to reply.obj?.optString("id").orEmpty(), "name" to name)
-                    }
-                }
-                .setNegativeButton(tr("Bekor qilish"), null)
-                .show()
+        val nameField = field(tr("Masalan, Amir"), kind = Kind.NAME)
+        val ageField = field(tr("Masalan, 9"), kind = Kind.NUMBER)
+        val heightField = field(tr("Masalan, 138 (ixtiyoriy)"), kind = Kind.NUMBER)
+        val weightField = field(tr("Masalan, 32 (ixtiyoriy)"), kind = Kind.NUMBER)
+        val form = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(Ui.dp(this@MainActivity, 20), Ui.dp(this@MainActivity, 8), Ui.dp(this@MainActivity, 20), 0)
         }
+        for ((label, input) in listOf(tr("Ismi") to nameField, tr("Yoshi") to ageField, tr("Boʻyi, sm") to heightField, tr("Vazni, kg") to weightField)) {
+            form.addView(text(label, 13f, R.color.text_second, 600))
+            form.addView(input)
+            form.addView(Ui.gap(this, 10))
+        }
+        form.addView(text(tr("Yosh oʻyinlar, video darslar va kaloriya hisobiga kerak. Boʻy va vaznni keyin ham kiritsa boʻladi."), 12f, R.color.text_second))
+        val scroll = android.widget.ScrollView(this).apply { addView(form) }
+        val dialog = android.app.AlertDialog.Builder(this)
+            .setTitle(tr("Bola qoʻshish"))
+            .setView(scroll)
+            .setPositiveButton(tr("Qoʻshish"), null)
+            .setNegativeButton(tr("Bekor qilish"), null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val name = nameField.text.toString().trim()
+                val age = ageField.text.toString().toIntOrNull()
+                val height = heightField.text.toString().takeIf { it.isNotBlank() }?.toIntOrNull()
+                val weight = weightField.text.toString().takeIf { it.isNotBlank() }?.toIntOrNull()
+                val problem = when {
+                    name.isEmpty() -> tr("Bolaning ismini yozing.")
+                    age == null || age !in 2..17 -> tr("Yoshini yozing: 2 dan 17 gacha.")
+                    heightField.text.isNotBlank() && (height == null || height !in 50..230) -> tr("Boʻy 50 dan 230 sm gacha boʻlsin.")
+                    weightField.text.isNotBlank() && (weight == null || weight !in 5..200) -> tr("Vazn 5 dan 200 kg gacha boʻlsin.")
+                    else -> null
+                }
+                if (problem != null) {
+                    android.widget.Toast.makeText(this, problem, android.widget.Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
+                dialog.dismiss()
+                val year = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR) - age!!
+                val body = JSONObject().put("name", name.take(60)).put("birth_year", year)
+                if (height != null) body.put("height_cm", height)
+                if (weight != null) body.put("weight_kg", weight)
+                call("POST", "families/$family/children/", body) { reply ->
+                    if (failed(reply)) return@call
+                    openWith(tr("{0} qoʻshildi. Endi uning telefonini ulang.", name), PairActivity::class.java, "child" to reply.obj?.optString("id").orEmpty(), "name" to name)
+                }
+            }
+        }
+        dialog.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+        nameField.requestFocus()
+        dialog.show()
     }
 
     /** First start: make a family (with the first child), or join one with an invite code. */
@@ -744,6 +785,9 @@ class MainActivity : Screen() {
         card.addView(Ui.gap(this, 10))
         val childName = field(tr("Birinchi bolaning ismi"), kind = Kind.NAME)
         card.addView(childName)
+        card.addView(Ui.gap(this, 10))
+        val childAge = field(tr("Uning yoshi, masalan 9"), kind = Kind.NUMBER)
+        card.addView(childAge)
         card.addView(Ui.gap(this, 14))
         card.addView(Ui.button(this, tr("Yaratish")) {
             val family = familyName.text.toString().trim()
@@ -757,7 +801,10 @@ class MainActivity : Screen() {
             work({
                 val made = Api.call(this, "POST", "families/", JSONObject().put("name", family.take(80)))
                 val id = made.obj?.optString("id").orEmpty()
-                if (made.ok && child.isNotEmpty()) Api.call(this, "POST", "families/$id/children/", JSONObject().put("name", child.take(60)))
+                val age = childAge.text.toString().toIntOrNull()?.takeIf { it in 2..17 }
+                val first = JSONObject().put("name", child.take(60))
+                if (age != null) first.put("birth_year", java.util.Calendar.getInstance().get(java.util.Calendar.YEAR) - age)
+                if (made.ok && child.isNotEmpty()) Api.call(this, "POST", "families/$id/children/", first)
                 made
             }) { made ->
                 creating = false

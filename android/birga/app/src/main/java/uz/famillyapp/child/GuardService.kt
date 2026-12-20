@@ -290,6 +290,8 @@ class GuardService : Service() {
         if (savedDay.isNotEmpty() && savedDay != today) {
             Sync.usage(this, savedDay, UsageCounter.toSeconds(Store.usage(this), alwaysOpen))
         }
+        // A phone connected before counting from the connection existed: today starts now.
+        if (Store.countFrom(this) == 0L) Store.startCounting(this)
         counter.open(today)
         rebuildUsage(zone)
         Photos.deleteOld(this, Queues.items(this, Queues.SUBMISSIONS).map { it.optString("photo") }.toSet())
@@ -485,7 +487,8 @@ class GuardService : Service() {
         val wall = System.currentTimeMillis()
         // The day starts by the server's clock; Android's record is kept by the phone's clock.
         val shift = trueNow() - wall
-        counter.rebuild(Decider.dayStart(zone, trueNow()) - shift, wall, screenOn)
+        // Only from when this phone became the child's: what came before is not the child's time.
+        counter.rebuild(maxOf(Decider.dayStart(zone, trueNow()) - shift, Store.countFrom(this)), wall, screenOn)
         counter.save()
     }
 

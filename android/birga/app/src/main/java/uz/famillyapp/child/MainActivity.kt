@@ -38,7 +38,10 @@ import java.util.Locale
  */
 class MainActivity : BaseActivity() {
 
-    private companion object {
+    companion object {
+        /** Opened from the block window's SOS button: ask to send the SOS at once. */
+        const val EXTRA_SOS = "sos"
+
         const val REQUEST_PHOTO = 7
         const val ASK_CAMERA = 8
         /** The permissions screen is shown again once when a version asks for something new (0.2: location). */
@@ -267,6 +270,16 @@ class MainActivity : BaseActivity() {
         Sync.rules(this)
         listsAskedAt = 0L
         handler.post(refresher)
+        // From the block window's SOS: the question comes at once (asked once, not again on return).
+        if (intent.getBooleanExtra(EXTRA_SOS, false)) {
+            intent.removeExtra(EXTRA_SOS)
+            askSos()
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
     }
 
     override fun onPause() {

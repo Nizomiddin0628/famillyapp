@@ -24,6 +24,8 @@ import android.window.OnBackInvokedDispatcher
 /**
  * The full-screen window that covers a blocked app. It is drawn over other apps (overlay
  * permission), takes every touch and the Back key, and offers one way out: the home screen.
+ * Whatever is blocked, help stays one tap away: SOS (to the parents, from Birga) and a phone call
+ * (the phone app is never blocked, and emergency numbers always go through).
  *
  * The window is built once, when the service starts, so showing it later costs only the time
  * of putting a ready view on the screen. Call it only from the main thread.
@@ -132,6 +134,56 @@ class BlockOverlay(private val context: Context) {
                 topMargin = Ui.dp(context, 8)
             },
         )
+        // --- Help, always: whatever the limit or the rule, these are never taken away ---
+        val help = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+        val sos = Ui.label(context, tr("SOS"), 18f, R.color.on_danger, heading = true, weight = 800).apply {
+            gravity = Gravity.CENTER
+            minHeight = Ui.dp(context, 52)
+            background = GradientDrawable().apply {
+                cornerRadius = Ui.dp(context, 16).toFloat()
+                setColor(context.getColor(R.color.danger))
+            }
+            contentDescription = tr("SOS: xavf boʻlsa yoki yordam kerak boʻlsa bos")
+            Ui.tap(this, 16, onDark = true) {
+                leftAt = SystemClock.elapsedRealtime()
+                hide()
+                val open = Intent(context, MainActivity::class.java)
+                    .putExtra(MainActivity.EXTRA_SOS, true)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                try {
+                    context.startActivity(open)
+                } catch (e: Exception) {
+                    Journal.add(context, "ERROR", "SOS from the block window failed: ${e.javaClass.simpleName}")
+                }
+            }
+        }
+        val call = Ui.label(context, tr("Qoʻngʻiroq"), 16f, R.color.block_text, weight = 700).apply {
+            gravity = Gravity.CENTER
+            minHeight = Ui.dp(context, 52)
+            background = GradientDrawable().apply {
+                cornerRadius = Ui.dp(context, 16).toFloat()
+                setStroke(Ui.dp(context, 1), context.getColor(R.color.block_text_second))
+            }
+            contentDescription = tr("Qoʻngʻiroq qilish: ota-onaga yoki favqulodda xizmatga")
+            Ui.tap(this, 16, onDark = true) {
+                leftAt = SystemClock.elapsedRealtime()
+                hide()
+                try {
+                    context.startActivity(Intent(Intent.ACTION_DIAL).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                } catch (e: Exception) {
+                    Journal.add(context, "ERROR", "no phone app: ${e.javaClass.simpleName}")
+                }
+            }
+        }
+        help.addView(sos, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { rightMargin = Ui.dp(context, 10) })
+        help.addView(call, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        column.addView(help, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+            topMargin = Ui.dp(context, 36)
+        })
+        column.addView(Ui.label(context, tr("Yordam kerak boʻlsa, bu ikkalasi doim ishlaydi."), 13f, R.color.block_text_second).apply {
+            gravity = Gravity.CENTER
+            setPadding(0, Ui.dp(context, 8), 0, 0)
+        })
         root.addView(
             column,
             FrameLayout.LayoutParams(

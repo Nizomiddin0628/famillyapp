@@ -46,6 +46,7 @@ class UsageCounter(private val context: Context) {
             "uz.famillyapp.child.WebActivity",
             "uz.famillyapp.child.PageActivity",
             "uz.famillyapp.child.PlayerActivity",
+            "uz.famillyapp.child.VideosActivity",
         )
 
         /** The brain games count as [Decider.GAMES_APP]. */
@@ -56,6 +57,8 @@ class UsageCounter(private val context: Context) {
             "uz.famillyapp.child.VoiceGameActivity",
             "uz.famillyapp.child.PuzzleActivity",
             "uz.famillyapp.child.RunnerActivity",
+            "uz.famillyapp.child.ArcadeActivity",
+            "uz.famillyapp.child.BubbleGameActivity",
         )
 
         /** Learning words counts as [Decider.WORDS_APP]. */

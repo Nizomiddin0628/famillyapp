@@ -39,8 +39,23 @@ object Store {
         prefs(context).edit().putString("token", token).putString("status", PENDING).apply()
     }
 
+    /**
+     * When this phone became the child's phone (by the phone's own clock): screen time is counted
+     * only from then, so the time used before it was connected (by a parent, a shop, the developer)
+     * does not use up the child's first day.
+     */
+    fun countFrom(context: Context): Long = prefs(context).getLong(COUNT_FROM, 0L)
+
+    /** Counting starts now: kept from the first approval until the phone is disconnected. */
+    fun startCounting(context: Context) {
+        prefs(context).edit().putLong(COUNT_FROM, System.currentTimeMillis()).putString("usage", "{}").apply()
+    }
+
+    private const val COUNT_FROM = "count_from"
+
     /** A parent approved the phone. */
     fun setActive(context: Context, childName: String, familyName: String, zone: String) {
+        if (countFrom(context) == 0L) startCounting(context)
         prefs(context).edit()
             .putString("status", ACTIVE)
             .putString("child_name", childName)
