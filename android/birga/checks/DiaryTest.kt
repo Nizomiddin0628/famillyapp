@@ -56,6 +56,15 @@ fun main() {
     check("marks of a subject, newest first", Diary.gradesOf(marks, "math").map { it.id } == listOf("3", "1"))
     check("values", Diary.VALUES == listOf(5, 4, 3, 2, 1))
 
+    check("stage: age not known", Diary.stage(null) == -1 && Diary.stage(0) == -1)
+    check("stage: kindergarten", Diary.stage(3) == 0 && Diary.stage(6) == 0)
+    check("stage: grades 1-4", Diary.stage(7) == 1 && Diary.stage(10) == 1)
+    check("stage: grades 5-6", Diary.stage(11) == 2 && Diary.stage(12) == 2)
+    check("stage: grades 7-9", Diary.stage(13) == 3 && Diary.stage(15) == 3)
+    check("stage: grades 10-11", Diary.stage(16) == 4 && Diary.stage(17) == 4)
+    check("school year", Diary.schoolYear(6) == null && Diary.schoolYear(7) == 1 && Diary.schoolYear(14) == 8 && Diary.schoolYear(19) == 11)
+    check("subjects not yet added", Diary.notYet(listOf("Matematika", "Oʻqish", "Musiqa", "musiqa"), listOf("matematika", "O'qish")) == listOf("Musiqa"))
+
     if (failures > 0) {
         println("$failures check(s) failed")
         kotlin.system.exitProcess(1)

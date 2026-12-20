@@ -806,7 +806,6 @@ Yopiq	Закрыто
 30 daq	30 мин
 Android	Android
 Bajarilmagan	Не выполнено
-Ball va sovgʻalar · {0} ball	Баллы и подарки · {0} балл.
 Bola telefonida kod yozilgan. Tasdiqlamaguningizcha u oila haqida hech narsa koʻrmaydi.	На телефоне ребёнка введён код. Пока вы не подтвердите, он ничего не видит о семье.
 Bola telefoniga Birga ilovasini oʻrnating, «Bolaniki»ni tanlang va shu yerda kod oling.	Установите Birga на телефон ребёнка, выберите «Ребёнка» и получите код здесь.
 Bolani oʻchirish	Удалить ребёнка
@@ -834,7 +833,6 @@ Kunlik yugurish maqsadi, metr	Цель по бегу на день, метров
 Mashq berilmagan. Bola telefonining kamerasi adjimaniya, oʻtirib-turish va boshqalarni koʻrib sanaydi.	Упражнений не задано. Камера телефона ребёнка видит и считает отжимания, приседания и другие.
 Mashq berish	Дать упражнение
 Oxirgi aloqa: 	Последняя связь: 
-Oxirgi joylashuv	Последнее местоположение
 Oʻchirish	Удалить
 Qadam	Шаги
 Qadam maqsadi	Цель по шагам
@@ -1712,7 +1710,6 @@ Dars jadvali, uy vazifasi va baholar	Расписание, домашка и о�
 Dushanba {0} ta dars	В понедельник уроков: {0}
 {0} ta uy vazifasi bajarilmagan	Не сделано домашек: {0}
 Avval fan qoʻshing	Сначала добавьте предмет
-Avval maktabdagi fanlarni qoʻshing: Matematika, Ona tili...	Сначала добавьте школьные предметы: математика, родной язык...
 Baho	Оценка
 Baho qoʻshish	Добавить оценку
 Bajarildi deb belgilash	Отметить как сделанное
@@ -1725,8 +1722,6 @@ Dars qoʻshish	Добавить урок
 Darsni olib tashlash	Убрать урок
 Ertaga	Завтра
 Fan nomi	Название предмета
-Fan qoʻshish	Добавить предмет
-Fanlar	Предметы
 Hali baho yoʻq	Оценок пока нет
 Hozircha uy vazifasi yoʻq	Домашки пока нет
 Kundalikni boshlash	Начать дневник
@@ -1741,7 +1736,6 @@ Qoʻshildi	Добавлено
 Soʻnggi baholar (30 kun)	Последние оценки (30 дней)
 Uy vazifasi	Домашнее задание
 Uy vazifasi qoʻshish	Добавить домашнее задание
-Yangi fan	Новый предмет
 bajarildi	сделано
 bajarilmagan	не сделано
 bola qoʻshgan	добавил(а) ребёнок
@@ -2013,7 +2007,6 @@ Bu mashq raundi edi: darajang {0} boʻlib qoldi.	Это был трениров�
 Darajani tanlash	Выбрать уровень
 Avval shu telefonni bolaning telefoni sifatida ulang	Сначала подключите этот телефон как телефон ребёнка
 Buvi-bobo	Бабушка/дедушка
-Sinov rejimi: kim boʻlib koʻrasiz?	Тестовый режим: кем посмотреть?
 {0}, hozir shu	{0}, сейчас выбрано
 Bu yerda emas edi. Davom et: yana {0} ta katak qoldi	Не здесь. Продолжай: осталось {0} {0|клетка|клетки|клеток}
 Bu yerda emas edi. Qolganlari shu yerda edi	Не здесь. Остальные были вот здесь
@@ -2103,15 +2096,12 @@ Ekranda	На экране
 Barmoq bilan oʻynaladi	Играешь пальцем
 Kamera bilan	С камерой
 Butun tanang bilan harakat	Двигайся всем телом
-Fanlar boʻyicha holat	Успехи по предметам
-Har bir fanga oʻzingiz baho qoʻying yoki «qiziqishi past» deb belgilang: zaif fanlar boʻyicha video darslar va oʻyinlar koʻproq chiqadi.	Поставьте свою оценку каждому предмету или отметьте «мало интереса»: по слабым предметам будет больше видеоуроков и игр.
 sizning bahoyingiz: {0}	ваша оценка: {0}
 hali baho yoʻq	оценок пока нет
 oʻrtacha {0} ({1} ta baho)	средняя {0} (оценок: {1})
 qiziqishi past	мало интереса
 videolarning {0}%	{0}% видео
 Video darslarni koʻrish	Смотреть видеоуроки
-Oʻzim baho qoʻyaman	Поставить свою оценку
 Qiziqishi bor deb belgilash	Отметить: интерес есть
 Qiziqishi past deb belgilash	Отметить: мало интереса
 Fan turi: {0}	Тип предмета: {0}
@@ -2179,3 +2169,99 @@ Vazni, kg	Вес, кг
 Yordam kerak boʻlsa, bu ikkalasi doim ishlaydi.	Если нужна помощь, эти две кнопки работают всегда.
 Yosh oʻyinlar, video darslar va kaloriya hisobiga kerak. Boʻy va vaznni keyin ham kiritsa boʻladi.	Возраст нужен для игр, видеоуроков и подсчёта калорий. Рост и вес можно указать и позже.
 Yoshini yozing: 2 dan 17 gacha.	Укажите возраст: от 2 до 17.
+Bola qismi · shu telefon	Детская часть · этот телефон
+Bola qismini ochish: shu telefon {0}ning telefoni	Открыть детскую часть: это телефон {0}
+Boshqa bola, sinov oilasi va hisoblar	Другой ребёнок, тестовая семья и аккаунты
+Bu telefon «{0}»ning telefoni sifatida ulanadi. Unga qoʻyilgan limit, qulf va yopiq ilovalar shu telefonga ham taʼsir qiladi.	Этот телефон будет подключён как телефон «{0}». Его лимит, блокировка и закрытые приложения будут действовать и на этом телефоне.
+Buvi-bobo koʻrinishi	Вид бабушки и дедушки
+Faqat koʻrish	Только просмотр
+Farzandingiz sahifasi	Страница вашего ребёнка
+Hisob almashtirish	Сменить аккаунт
+Ism, raqam, bildirishnomalar, chiqish	Имя, номер, уведомления, выход
+Oila aʼzolari va taklif	Члены семьи и приглашение
+Ota-ona qismi: hamma narsani boshqaradi	Родительская часть: управляет всем
+Profil va hisob almashtirish	Профиль и смена аккаунта
+Shu hisob, faqat koʻrish: oʻzgartirish tugmalari yoʻq	Этот аккаунт, только просмотр: без кнопок изменения
+Shu telefonni {0}ning telefoni qilib koʻrish	Сделать этот телефон телефоном {0}
+Sinov oilasi va boshqa hisoblar	Тестовая семья и другие аккаунты
+hozir shu	сейчас здесь
+{0}, tanlangan	{0}, выбрано
+Aniq joy va kun davomidagi yoʻl	Точное место и путь за день
+Aniq joy: {0}, {1}	Точное место: {0}, {1}
+Bogʻcha va maktab: oʻqituvchiga xabar	Садик и школа: сообщение учителю
+Bola haqida va telefon	О ребёнке и телефон
+Boshqa boʻlimlar (sogʻlik, oʻqituvchiga xabar, ilovalar, saytlar, oʻyinlar) chap tepadagi menyuda.	Другие разделы (здоровье, сообщение учителю, приложения, сайты, игры) в меню слева вверху.
+Dori jadvali, shifokor va emlash eslatmalari	График лекарств, напоминания о враче и прививках
+Fanlar va baholar	Предметы и оценки
+Fanlarni roʻyxatdan tanlang va har biriga baho qoʻying: zaif fanlarga koʻproq video dars va oʻyin chiqadi.	Выберите предметы из списка и оцените каждый: по слабым предметам будет больше видеоуроков и игр.
+Hali fan qoʻshilmagan.	Предметы ещё не добавлены.
+Hozir qayerda	Где сейчас
+Kundalik hayot	Повседневная жизнь
+Kuzatish	Наблюдение
+Manzil aniqlanmoqda…	Определяется адрес…
+Manzil topilmadi: {0}	Адрес не найден: {0}
+Menyu: {0}ning boʻlimlari	Меню: разделы {0}
+Oʻqish	Учёба
+Ruxsat berilgan saytlar va videolar, dars vaqti	Разрешённые сайты и видео, время уроков
+Sogʻlik	Здоровье
+Telefon ulangan	Телефон подключён
+Telefon va qoidalar	Телефон и правила
+Umumiy koʻrinish	Обзор
+Umumiy koʻrinishga qaytish	Вернуться к обзору
+Uy, maktab: kirib-chiqqanda xabar keladi	Дом, школа: уведомление при входе и выходе
+Xarita ilovasida ochish (manzili bilan)	Открыть в картах (с адресом)
+Yopiq, doim ochiq va limitli ilovalar	Закрытые, всегда открытые и ограниченные приложения
+baho yoʻq	нет оценки
+bugun bajarildi	выполнено сегодня
+bugun vazifa yoʻq	сегодня заданий нет
+bugungi vaqt tugadi	время на сегодня вышло
+qulflangan	заблокирован
+sovgʻalarga	на подарки
+yana {0} ta fan	ещё предметов: {0}
+{0} ta tekshiruvda	на проверке: {0}
+ · hozir {0}	 · сейчас {0}
++ Fan qoʻshish	+ Добавить предмет
+10–11-sinf	10–11 класс
+1–4-sinf	1–4 класс
+2 — qoniqarsiz	2 — неудовлетворительно
+3 — oʻrta	3 — удовлетворительно
+4 — yaxshi	4 — хорошо
+5 — aʼlo	5 — отлично
+5–6-sinf	5–6 класс
+7–9-sinf	7–9 класс
+Adabiyot	Литература
+Algebra	Алгебра
+Atrof-olam	Окружающий мир
+Baho qoʻyish	Поставить оценки
+Bogʻcha (3–6 yosh)	Детский сад (3–6 лет)
+Bolaning yoshiga mos fanlar roʻyxatidan belgilang yoki oʻzingiz yozing	Отметьте предметы из списка по возрасту ребёнка или напишите свой
+Chizmachilik	Черчение
+Fanlarni tanlash	Выбрать предметы
+Fanni bosing va baho qoʻying: zaif fanlar boʻyicha video darslar va oʻyinlar koʻproq chiqadi.	Нажмите на предмет и поставьте оценку: по слабым предметам будет больше видеоуроков и игр.
+Fanni oʻchirish	Удалить предмет
+Geometriya	Геометрия
+Hamma fanga baho qoʻyildi	Оценки поставлены всем предметам
+Harflar va oʻqish	Буквы и чтение
+Huquq	Право
+Iqtisodiyot asoslari	Основы экономики
+Jahon tarixi	Всемирная история
+Jismoniy tarbiya	Физкультура
+Masalan: Shaxmat yoki Arab tili	Например: Шахматы или Арабский язык
+Musiqa	Музыка
+Ota-onasi qoʻygan baholar va kundalikdagi oʻrtacha baho.	Оценки родителей и средняя оценка по дневнику.
+Oʻtkazib yuborish	Пропустить
+Oʻz faningiz	Свой предмет
+Oʻzbekiston tarixi	История Узбекистана
+Oʻzim yozaman	Напишу сам
+Rasm chizish	Рисование
+Sanash va matematika	Счёт и математика
+Tarbiya	Воспитание
+Tasviriy sanʼat	Изобразительное искусство
+Texnologiya	Технология
+baho qoʻyish	поставить оценку
+{0} ({1}/{2})	{0} ({1}/{2})
+{0} qayerda oʻqiydi?	Где учится {0}?
+{0} ta fan qoʻshildi. Endi fanni bosib baho qoʻying.	Добавлено предметов: {0}. Теперь нажмите на предмет и поставьте оценку.
+{0}-sinf fanlari ({1} yosh)	Предметы {0} класса ({1} лет)
+{0}: {1} qoʻyildi	{0}: поставлено {1}
+Menyuni yopish	Закрыть меню

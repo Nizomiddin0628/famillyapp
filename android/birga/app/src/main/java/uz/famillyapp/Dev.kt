@@ -69,60 +69,49 @@ object Dev {
         prefs(context).edit().putBoolean("guardian", value).apply()
     }
 
-    /**
-     * The developer's switch at the top of the home screens: Ota-ona, Buvi-bobo, Bola, one tap each,
-     * with the account the developer signed in with. [now] is the part on the screen.
-     */
-    fun bar(activity: Activity, now: String): View {
-        val box = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
-        val head = Ui.label(activity, tr("Sinov rejimi: kim boʻlib koʻrasiz?"), 13f, R.color.text_second, weight = 600)
-        Ui.tap(head, 8) { open(activity) }
-        box.addView(head)
-        box.addView(Ui.gap(activity, 6))
-        val row = LinearLayout(activity).apply {
-            orientation = LinearLayout.HORIZONTAL
-            background = Ui.rounded(activity, R.color.violet_tint, 14)
-            setPadding(Ui.dp(activity, 4), Ui.dp(activity, 4), Ui.dp(activity, 4), Ui.dp(activity, 4))
+    // --- The account switch of the profile menu (Accounts), one tap each -------------------------
+
+    /** The parent part with the signed-in account (the sign-in first when there is none). */
+    fun asParent(activity: Activity) {
+        if (!Session.signedIn(activity)) {
+            open(activity)
+            return
         }
-        fun part(key: String, name: String) {
-            val picked = key == now
-            val cell = Ui.label(activity, name, 14f, if (picked) R.color.on_brand else R.color.text, weight = 600).apply {
-                gravity = Gravity.CENTER
-                maxLines = 1
-                setPadding(Ui.dp(activity, 6), Ui.dp(activity, 10), Ui.dp(activity, 6), Ui.dp(activity, 10))
-                if (picked) background = Ui.rounded(activity, R.color.brand, 11)
-                contentDescription = if (picked) tr("{0}, hozir shu", name) else name
-            }
-            if (!picked) Ui.tap(cell, 11) { become(activity, key) }
-            row.addView(cell, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        }
-        part(AS_PARENT, tr("Ota-ona"))
-        part(AS_GUARDIAN, tr("Buvi-bobo"))
-        part(AS_CHILD, tr("Bola"))
-        box.addView(row)
-        return box
+        setGuardianView(activity, false)
+        Role.switchTo(activity, Role.PARENT)
     }
 
-    private fun become(activity: Activity, key: String) {
-        when (key) {
-            AS_CHILD -> {
-                if (Store.status(activity) == Store.ACTIVE || Store.status(activity) == Store.PENDING) {
-                    Role.switchTo(activity, Role.CHILD)
-                } else {
-                    // The child part needs this phone to be a child's: the developer's screen connects it in one tap.
-                    Toast.makeText(activity, tr("Avval shu telefonni bolaning telefoni sifatida ulang"), Toast.LENGTH_LONG).show()
-                    open(activity)
-                }
-            }
-            else -> {
-                if (!Session.signedIn(activity)) {
-                    open(activity)
-                    return
-                }
-                setGuardianView(activity, key == AS_GUARDIAN)
-                Role.switchTo(activity, Role.PARENT)
-            }
+    /** The parent's own account seen as a grandparent sees it: everything, nothing to change. */
+    fun asGuardianView(activity: Activity) {
+        if (!Session.signedIn(activity)) {
+            open(activity)
+            return
         }
+        setGuardianView(activity, true)
+        Role.switchTo(activity, Role.PARENT)
+    }
+
+    /**
+     * The child part as [name]: at once when this phone is already that child's; else the
+     * developer's screen connects it to that child (and lets go of the child it was before).
+     */
+    fun asChild(activity: Activity, child: String, name: String) {
+        val status = Store.status(activity)
+        if ((status == Store.ACTIVE && Store.childName(activity) == name) || (status == Store.PENDING && child.isEmpty())) {
+            Role.switchTo(activity, Role.CHILD)
+            return
+        }
+        if (child.isEmpty()) {
+            Toast.makeText(activity, tr("Avval shu telefonni bolaning telefoni sifatida ulang"), Toast.LENGTH_LONG).show()
+            open(activity)
+            return
+        }
+        activity.startActivity(Intent(activity, DevActivity::class.java).putExtra(DevActivity.EXTRA_CHILD, child))
+    }
+
+    /** Another adult of the family (a grandparent, the other parent): their kept sign-in or the sign-in with their number. */
+    fun asAdult(activity: Activity, phone: String) {
+        activity.startActivity(Intent(activity, DevActivity::class.java).putExtra(DevActivity.EXTRA_PHONE, phone))
     }
 }
 
@@ -172,6 +161,16 @@ object DevAccounts {
  * parts send on two phones).
  */
 class DevActivity : Screen() {
+    companion object {
+        /** Opened from the profile menu: this phone becomes this child's (the id). */
+        const val EXTRA_CHILD = "switch_child"
+
+        /** Opened from the profile menu: to the account of this number. */
+        const val EXTRA_PHONE = "switch_phone"
+    }
+
+    /** The profile menu's ask (EXTRA_CHILD or EXTRA_PHONE) is done once. */
+    private var asked = false
     private var connecting = false
     private var progress: TextView? = null
     /** The number of the adult signed in now. */
@@ -200,7 +199,56 @@ class DevActivity : Screen() {
             show(State(null, null, null))
             return
         }
+        if (!asked) {
+            asked = true
+            val child = intent.getStringExtra(EXTRA_CHILD).orEmpty()
+            val phone = intent.getStringExtra(EXTRA_PHONE).orEmpty()
+            if (child.isNotEmpty()) {
+                switchChild(child)
+                return
+            }
+            if (phone.isNotEmpty()) {
+                work({ Api.call(this, "GET", "me/") }) { reply ->
+                    myPhone = reply.obj?.optString("phone").orEmpty()
+                    become(phone)
+                }
+                return
+            }
+        }
         if (!connecting) load()
+    }
+
+    /**
+     * This phone to another child of the family: the child it was connected as lets it go (the
+     * parent disconnects it on the server, the child part stops here), then it is connected again
+     * as [child], as «… sifatida ulash» does.
+     */
+    private fun switchChild(child: String) {
+        if (connecting) return
+        connecting = true
+        loading(tr("Sinov rejimi"))
+        page.addView(text(tr("Ulanmoqda…"), 15f, R.color.text, 600))
+        work({
+            if (Store.status(this) != Store.NONE) {
+                val me = uz.famillyapp.child.Api.call("GET", "device/me/", Store.token(this).orEmpty())
+                val device = me.json?.optJSONObject("device")?.optString("id").orEmpty()
+                if (device.isNotEmpty()) Api.call(this, "DELETE", "devices/$device/")
+                Sync.unpair(this)
+            }
+            pair(child)
+        }) { outcome ->
+            connecting = false
+            if (!outcome.ok) {
+                notice(outcome.message, error = true)
+                load()
+                return@work
+            }
+            if (Store.status(this) == Store.ACTIVE) {
+                HeartbeatReceiver.schedule(this)
+                Sync.all(this)
+            }
+            Role.switchTo(this, Role.CHILD)
+        }
     }
 
     private fun load() {

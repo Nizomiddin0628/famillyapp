@@ -42,7 +42,14 @@ class DiaryReportActivity : Screen() {
         load()
     }
 
+    /** The child's age (from the year of birth), for the subjects offered to add; null = not given. */
+    private var age: Int? = null
+
     private fun load() {
+        call("GET", "children/$child/") { reply ->
+            val year = reply.obj?.optInt("birth_year") ?: 0
+            age = if (year > 0) java.util.Calendar.getInstance().get(java.util.Calendar.YEAR) - year else null
+        }
         call("GET", "children/$child/diary/") { reply ->
             if (!reply.ok) {
                 if (!loaded) trouble(tr("Kundalik"), reply) { load() } else failed(reply)
@@ -142,17 +149,21 @@ class DiaryReportActivity : Screen() {
         if (subjects.isEmpty()) {
             val box = group()
             box.addView(line(R.drawable.ic_school, R.color.teal_tint, tr("Kundalikni boshlash"),
-                hint = if (parent) tr("Avval maktabdagi fanlarni qoʻshing: Matematika, Ona tili...") else tr("Ota-onasi hali fanlarni kiritmagan"),
-                last = true, onTap = if (parent) ({ addSubject() }) else null))
+                hint = if (parent) tr("Bolaning yoshiga mos fanlar roʻyxatidan belgilang yoki oʻzingiz yozing") else tr("Ota-onasi hali fanlarni kiritmagan"),
+                last = true, onTap = if (parent) ({ addSubjects() }) else null))
             page.addView(box)
+            if (parent) {
+                gap(12)
+                page.addView(Ui.button(this, tr("Fanlarni tanlash")) { addSubjects() })
+            }
             gap(12)
             page.addView(text(tr("Bu Birga ichidagi kundalik. Kundalik.com saytidagi baholarni oʻzi olib kelishi keyingi bosqichda."), 13f, R.color.text_second))
             return
         }
 
         // --- How the child does: the marks, the parents' own mark, and the video lessons it gives ---
-        groupTitle(tr("Fanlar boʻyicha holat"))
-        page.addView(text(tr("Har bir fanga oʻzingiz baho qoʻying yoki «qiziqishi past» deb belgilang: zaif fanlar boʻyicha video darslar va oʻyinlar koʻproq chiqadi."), 13f, R.color.text_second))
+        groupTitle(tr("Fanlar va baholar"))
+        page.addView(text(if (parent) tr("Fanni bosing va baho qoʻying: zaif fanlar boʻyicha video darslar va oʻyinlar koʻproq chiqadi.") else tr("Ota-onasi qoʻygan baholar va kundalikdagi oʻrtacha baho."), 13f, R.color.text_second))
         gap(8)
         val averages = group()
         for ((i, subject) in subjects.withIndex()) {
@@ -166,12 +177,22 @@ class DiaryReportActivity : Screen() {
                 if (subject.optBoolean("low_interest")) tr("qiziqishi past") else null,
                 tr("videolarning {0}%", subject.optInt("share")),
             ).joinToString(" · ")
-            averages.addView(line(R.drawable.ic_star, if (mark != null || average != null || subject.optBoolean("low_interest")) toneTint(level) else R.color.bg,
-                subject.optString("name"), hint = hint, value = Diary.averageText(level), chevron = parent,
+            val rated = mark != null || average != null || subject.optBoolean("low_interest")
+            averages.addView(line(R.drawable.ic_star, if (rated) toneTint(level) else R.color.bg,
+                subject.optString("name"), hint = hint, value = if (rated) Diary.averageText(level) else if (parent) tr("baho qoʻyish") else "–", chevron = parent,
                 last = i == subjects.lastIndex, onTap = if (parent) ({ assess(subject) }) else null))
         }
         page.addView(averages)
         gap(10)
+        if (parent) {
+            // Adding and marking, right under the subjects: until 0.13 «Fan qoʻshish» was at the very
+            // bottom of the page and the parent could not find it.
+            page.addView(Ui.pair(this,
+                Ui.button(this, tr("+ Fan qoʻshish")) { addSubjects() },
+                Ui.button(this, tr("Baho qoʻyish"), primary = false) { rateAll() },
+                10))
+            gap(10)
+        }
         page.addView(Ui.button(this, tr("Video darslarni koʻrish"), primary = false) {
             startActivity(android.content.Intent(this, LessonVideosActivity::class.java).putExtra("child", child).putExtra("name", name).putExtra("parent", if (parent) "1" else "0"))
         })
@@ -264,49 +285,180 @@ class DiaryReportActivity : Screen() {
         }
         gap(18)
 
-        // --- Subjects ---
-        if (parent) {
-            groupTitle(tr("Fanlar"))
-            val subjectBox = group()
-            for (subject in subjects) {
-                subjectBox.addView(line(R.drawable.ic_school, R.color.bg, subject.optString("name")) { changeSubject(subject) })
-            }
-            subjectBox.addView(line(R.drawable.ic_edit, R.color.brand_tint, tr("Fan qoʻshish"), last = true) { addSubject() })
-            page.addView(subjectBox)
-            gap(12)
-        }
         page.addView(text(tr("Bu Birga ichidagi kundalik. Kundalik.com saytidagi baholarni oʻzi olib kelishi keyingi bosqichda."), 13f, R.color.text_second))
     }
 
+    /** The parent's own subject, by name (a club, a tutor, a subject not on the list). */
     private fun addSubject() {
-        ask(tr("Yangi fan"), tr("Masalan: Matematika"), tr("Qoʻshish")) { value ->
+        ask(tr("Oʻz faningiz"), tr("Masalan: Shaxmat yoki Arab tili"), tr("Qoʻshish")) { value ->
             if (value.isNotEmpty()) send("POST", "subjects/", JSONObject().put("name", value), done = tr("Qoʻshildi"))
         }
     }
 
-    /** The parents' own mark for a subject, "not interested", and what the subject is about. */
+    /** The parents' marks, best first, with their words. */
+    private val MARKS = listOf(5, 4, 3, 2)
+
+    private fun markName(mark: Int): String = when (mark) {
+        5 -> tr("5 — aʼlo")
+        4 -> tr("4 — yaxshi")
+        3 -> tr("3 — oʻrta")
+        else -> tr("2 — qoniqarsiz")
+    }
+
+    /**
+     * One subject: the marks first (one tap gives the mark), then "not interested", what the
+     * subject is about, its name and removing it.
+     */
     private fun assess(subject: JSONObject) {
         val id = subject.optString("id")
+        val name = subject.optString("name")
         val low = subject.optBoolean("low_interest")
-        val options = listOf(
-            tr("Oʻzim baho qoʻyaman"),
+        val options = MARKS.map { markName(it) } + listOf(
+            tr("Kundalikdagi baholardan olinsin"),
             if (low) tr("Qiziqishi bor deb belgilash") else tr("Qiziqishi past deb belgilash"),
             tr("Fan turi: {0}", topicName(subject.optString("topic"))),
+            tr("Nomini oʻzgartirish"),
+            tr("Fanni oʻchirish"),
         )
-        pick(subject.optString("name"), options) { which ->
-            when (which) {
-                0 -> {
-                    val marks = listOf(2, 3, 4, 5)
-                    pick(tr("{0}dan qanday oʻqiydi?", subject.optString("name")), marks.map { it.toString() } + tr("Kundalikdagi baholardan olinsin")) { pickMark ->
-                        send("PATCH", "subjects/$id/", JSONObject().put("mark", if (pickMark < marks.size) marks[pickMark] else JSONObject.NULL))
-                    }
-                }
+        pick(tr("{0}dan qanday oʻqiydi?", name), options) { which ->
+            when (which - MARKS.size) {
+                in Int.MIN_VALUE..-1 -> send("PATCH", "subjects/$id/", JSONObject().put("mark", MARKS[which]), done = tr("{0}: {1} qoʻyildi", name, MARKS[which]))
+                0 -> send("PATCH", "subjects/$id/", JSONObject().put("mark", JSONObject.NULL))
                 1 -> send("PATCH", "subjects/$id/", JSONObject().put("low_interest", !low))
-                else -> pick(tr("Bu fan nima haqida?"), TOPICS.map { topicName(it) }) { pickTopic ->
+                2 -> pick(tr("Bu fan nima haqida?"), TOPICS.map { topicName(it) }) { pickTopic ->
                     send("PATCH", "subjects/$id/", JSONObject().put("topic", TOPICS[pickTopic]))
+                }
+                3 -> ask(tr("Fan nomi"), tr("Masalan: Matematika"), tr("Saqlash"), value = name) { value ->
+                    if (value.isNotEmpty()) send("PATCH", "subjects/$id/", JSONObject().put("name", value))
+                }
+                else -> confirm(tr("{0} oʻchirilsinmi? Uning darslari, uy vazifalari va baholari ham oʻchadi.", name), tr("Oʻchirish")) {
+                    send("DELETE", "subjects/$id/", done = tr("Oʻchirildi"))
                 }
             }
         }
+    }
+
+    /**
+     * Baho qoʻyish: every subject one after another, those without the parents' mark first; each
+     * mark is saved at once, «Oʻtkazib yuborish» goes to the next, Bekor qilish stops.
+     */
+    private fun rateAll() {
+        val all = subjects()
+        if (all.isEmpty()) {
+            addSubjects()
+            return
+        }
+        val order = all.sortedBy { if (it.isNull("mark") || !it.has("mark")) 0 else 1 }.map { it.optString("id") }
+        rateNext(order, 0)
+    }
+
+    private fun rateNext(order: List<String>, index: Int) {
+        if (index >= order.size) {
+            toast(tr("Hamma fanga baho qoʻyildi"))
+            return
+        }
+        val subject = subjects().firstOrNull { it.optString("id") == order[index] } ?: return rateNext(order, index + 1)
+        val name = subject.optString("name")
+        val now = if (subject.isNull("mark") || !subject.has("mark")) null else subject.optInt("mark")
+        val title = tr("{0} ({1}/{2})", name, index + 1, order.size) + if (now != null) tr(" · hozir {0}", now) else ""
+        pick(title, MARKS.map { markName(it) } + tr("Oʻtkazib yuborish")) { which ->
+            if (which >= MARKS.size) {
+                rateNext(order, index + 1)
+            } else {
+                call("PATCH", "children/$child/diary/subjects/${subject.optString("id")}/", JSONObject().put("mark", MARKS[which])) { reply ->
+                    if (failed(reply)) return@call
+                    data = reply.obj ?: data
+                    draw()
+                    rateNext(order, index + 1)
+                }
+            }
+        }
+    }
+
+    /** The subjects taught at [stage] (Diary.stage), in this order on the list to tick. */
+    private fun catalogue(stage: Int): List<String> = when (stage) {
+        0 -> listOf(tr("Sanash va matematika"), tr("Harflar va oʻqish"), tr("Atrof-olam"), tr("Ingliz tili"), tr("Rasm chizish"),
+            tr("Musiqa"), tr("Jismoniy tarbiya"))
+        1 -> listOf(tr("Matematika"), tr("Ona tili"), tr("Oʻqish"), tr("Tabiatshunoslik"), tr("Ingliz tili"), tr("Rus tili"),
+            tr("Tasviriy sanʼat"), tr("Musiqa"), tr("Jismoniy tarbiya"), tr("Texnologiya"), tr("Tarbiya"))
+        2 -> listOf(tr("Matematika"), tr("Ona tili"), tr("Adabiyot"), tr("Ingliz tili"), tr("Rus tili"), tr("Tabiatshunoslik"),
+            tr("Biologiya"), tr("Geografiya"), tr("Tarix"), tr("Informatika"), tr("Tasviriy sanʼat"), tr("Musiqa"),
+            tr("Jismoniy tarbiya"), tr("Texnologiya"), tr("Tarbiya"))
+        3 -> listOf(tr("Algebra"), tr("Geometriya"), tr("Fizika"), tr("Kimyo"), tr("Biologiya"), tr("Geografiya"), tr("Ona tili"),
+            tr("Adabiyot"), tr("Ingliz tili"), tr("Rus tili"), tr("Oʻzbekiston tarixi"), tr("Jahon tarixi"), tr("Informatika"),
+            tr("Huquq"), tr("Chizmachilik"), tr("Jismoniy tarbiya"), tr("Tarbiya"))
+        else -> listOf(tr("Algebra"), tr("Geometriya"), tr("Fizika"), tr("Kimyo"), tr("Biologiya"), tr("Geografiya"), tr("Ona tili"),
+            tr("Adabiyot"), tr("Ingliz tili"), tr("Rus tili"), tr("Oʻzbekiston tarixi"), tr("Jahon tarixi"), tr("Informatika"),
+            tr("Huquq"), tr("Iqtisodiyot asoslari"), tr("Jismoniy tarbiya"))
+    }
+
+    private fun stageName(stage: Int): String = when (stage) {
+        0 -> tr("Bogʻcha (3–6 yosh)")
+        1 -> tr("1–4-sinf")
+        2 -> tr("5–6-sinf")
+        3 -> tr("7–9-sinf")
+        else -> tr("10–11-sinf")
+    }
+
+    /**
+     * Fan qoʻshish: the subjects of the child's school years, ticked on one list (all of them on a
+     * new Kundalik), and the parent's own subject with «Oʻzim yozaman». The age (Bola haqida)
+     * gives the school years; without it the parent picks them first.
+     */
+    private fun addSubjects() {
+        val stage = Diary.stage(age)
+        if (stage < 0) {
+            pick(tr("{0} qayerda oʻqiydi?", name), (0..4).map { stageName(it) }) { picked -> chooseSubjects(picked) }
+        } else {
+            chooseSubjects(stage)
+        }
+    }
+
+    private fun chooseSubjects(stage: Int) {
+        val have = subjects().map { it.optString("name") }
+        val offered = Diary.notYet(catalogue(stage), have)
+        if (offered.isEmpty()) {
+            addSubject()
+            return
+        }
+        val ticked = BooleanArray(offered.size) { have.isEmpty() }
+        val year = Diary.schoolYear(age)
+        val heading = when {
+            year != null && stage == Diary.stage(age) -> tr("{0}-sinf fanlari ({1} yosh)", year, age ?: 0)
+            else -> stageName(stage)
+        }
+        AlertDialog.Builder(this)
+            .setTitle(heading)
+            .setMultiChoiceItems(offered.toTypedArray(), ticked) { _, which, on -> ticked[which] = on }
+            .setPositiveButton(tr("Qoʻshish")) { _, _ ->
+                val chosen = offered.filterIndexed { i, _ -> ticked[i] }
+                if (chosen.isEmpty()) return@setPositiveButton
+                work({
+                    var last: Reply? = null
+                    var added = 0
+                    for (subject in chosen) {
+                        val reply = Api.call(this, "POST", "children/$child/diary/subjects/", JSONObject().put("name", subject))
+                        if (reply.ok) {
+                            added++
+                            last = reply
+                        } else if (last == null || !last.ok) {
+                            last = reply
+                        }
+                    }
+                    added to last
+                }) { (added, reply) ->
+                    if (added > 0) {
+                        data = reply?.obj ?: data
+                        toast(tr("{0} ta fan qoʻshildi. Endi fanni bosib baho qoʻying.", added))
+                        draw()
+                    } else if (reply != null) {
+                        failed(reply)
+                    }
+                }
+            }
+            .setNeutralButton(tr("Oʻzim yozaman")) { _, _ -> addSubject() }
+            .setNegativeButton(tr("Bekor qilish"), null)
+            .show()
     }
 
     private fun topicName(topic: String): String = when (topic) {
@@ -327,21 +479,6 @@ class DiaryReportActivity : Screen() {
 
     private val TOPICS = listOf("math", "physics", "chemistry", "biology", "nature", "geography", "history",
         "english", "russian", "native", "literature", "informatics", "other")
-
-    private fun changeSubject(subject: JSONObject) {
-        val id = subject.optString("id")
-        pick(subject.optString("name"), listOf(tr("Nomini oʻzgartirish"), tr("Oʻchirish"))) { which ->
-            if (which == 0) {
-                ask(tr("Fan nomi"), tr("Masalan: Matematika"), tr("Saqlash"), value = subject.optString("name")) { value ->
-                    if (value.isNotEmpty()) send("PATCH", "subjects/$id/", JSONObject().put("name", value))
-                }
-            } else {
-                confirm(tr("{0} oʻchirilsinmi? Uning darslari, uy vazifalari va baholari ham oʻchadi.", subject.optString("name")), tr("Oʻchirish")) {
-                    send("DELETE", "subjects/$id/", done = tr("Oʻchirildi"))
-                }
-            }
-        }
-    }
 
     private fun changeLesson(week: List<DiaryLesson>, lesson: DiaryLesson) {
         val all = subjects()

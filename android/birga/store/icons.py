@@ -84,6 +84,17 @@ ICONS = {
         ("line", "M19.5,12 H5"),
         ("line", "M11,5.5 L4.5,12 L11,18.5"),
     ]),
+    "ic_menu": ("The side menu of a child's page: its sections, one tap away.", [
+        ("line", "M4,6.5 H20"),
+        ("line", "M4,12 H20"),
+        ("line", "M4,17.5 H14"),
+    ]),
+    "ic_switch": ("Hisob almashtirish: another account or another part of the app.", [
+        ("line", "M4.5,8.5 H18.5"),
+        ("line", "M15,5 L18.5,8.5 L15,12"),
+        ("line", "M19.5,15.5 H5.5"),
+        ("line", "M9,12 L5.5,15.5 L9,19"),
+    ]),
     "ic_chevron": ("The end of a settings line that leads to another screen.", [
         ("line", "M9.5,5.8 L15.7,12 L9.5,18.2"),
     ]),

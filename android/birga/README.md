@@ -25,6 +25,14 @@ Faqat to'rt tashqi kutubxona, har biri bitta faylda: Firebase Cloud Messaging (p
 
 Tanlov telefonda saqlanadi (`StartActivity.kt`, `Role`).
 
+Birinchi ekranda va kirish ekranida tepada til (Oʻzbekcha, Русский, English) va koʻrinish (Yorugʻ, Qorongʻi, Tizim boʻyicha) tanlanadi (`LookPicker`, 0.13): ilova keyin doim shu tilda va shu rejimda ochiladi, Profil, "Koʻrinish va til" da almashtiriladi.
+
+**Profil tugmasi (0.13).** Ota-ona va bola bosh ekranining oʻng tepasidagi doira (Telegramdagidek, `Accounts.kt`): bosilganda pastdan menyu chiqadi. Unda "Hisob almashtirish" (ota-ona, buvi-bobo koʻrinishi, har bir bola, oilaning boshqa kattalari) va Profil, Oila, Koʻrinish va til. Oilalar oʻz hisobi va farzandlari sahifasini koʻradi; boshqa hisobga yoki bola qismiga oʻtish faqat sinov rejimida. Ilgari bu tanlov bosh ekran tepasidagi qator edi.
+
+**Bola sahifasi (0.13).** Bola tanlanganda avval bitta umumiy koʻrinish: kim, hozir qayerda (xarita va manzil), ekran vaqti, vazifalar, qadam, ball, fanlar va baholar. Qolgan boʻlimlar chap tepadagi menyuda (`SideMenu.kt`): Joylashuv (aniq joy, manzil, kun davomidagi yoʻl), Ekran vaqti, Xavfsiz zonalar, Vazifalar, Ball va sovgʻalar, Sogʻlik, Dori va shifokor, Fanlar va baholar, Bogʻcha va maktab, oʻyinlar, Ilovalar, Saytlar, Bola haqida va telefon. Orqaga: menyu yopiladi, boʻlimdan umumiy koʻrinishga qaytadi.
+
+**Kundalik (0.13).** "Fan qoʻshish" fanlar roʻyxatining tagida: bolaning yoshiga mos fanlar (bogʻcha, 1–4, 5–6, 7–9, 10–11-sinf) belgilanadi yoki "Oʻzim yozaman" bilan oʻz fani qoʻshiladi. Fan bosilsa baho (5, 4, 3, 2) darhol qoʻyiladi; "Baho qoʻyish" hamma fanni ketma-ket oʻtadi.
+
 ## Sinov rejimi va sinov oilasi (faqat ishlab chiquvchi uchun)
 
 Bitta telefonda uchala qismni ko'rish uchun: ota-ona, buvi-bobo (faqat ko'radi) va bola. Oilalarda bu rejim yo'q.

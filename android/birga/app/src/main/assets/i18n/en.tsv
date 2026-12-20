@@ -806,7 +806,6 @@ Yopiq	Blocked
 30 daq	30 min
 Android	Android
 Bajarilmagan	Not done
-Ball va sovgʻalar · {0} ball	Points and rewards · {0} {0|point|points}
 Bola telefonida kod yozilgan. Tasdiqlamaguningizcha u oila haqida hech narsa koʻrmaydi.	The code was typed on the child's phone. Until you approve, it sees nothing of the family.
 Bola telefoniga Birga ilovasini oʻrnating, «Bolaniki»ni tanlang va shu yerda kod oling.	Install Birga on the child's phone, choose «A child's» and get the code here.
 Bolani oʻchirish	Delete the child
@@ -834,7 +833,6 @@ Kunlik yugurish maqsadi, metr	Daily running goal, metres
 Mashq berilmagan. Bola telefonining kamerasi adjimaniya, oʻtirib-turish va boshqalarni koʻrib sanaydi.	No exercises given. The camera on the child's phone sees and counts push-ups, squats and more.
 Mashq berish	Give an exercise
 Oxirgi aloqa: 	Last contact: 
-Oxirgi joylashuv	Last location
 Oʻchirish	Delete
 Qadam	Steps
 Qadam maqsadi	Step goal
@@ -1712,7 +1710,6 @@ Dars jadvali, uy vazifasi va baholar	Timetable, homework and marks
 Dushanba {0} ta dars	{0} lessons on Monday
 {0} ta uy vazifasi bajarilmagan	{0} homework to do
 Avval fan qoʻshing	Add a subject first
-Avval maktabdagi fanlarni qoʻshing: Matematika, Ona tili...	First add the school subjects: Maths, Native language...
 Baho	Mark
 Baho qoʻshish	Add a mark
 Bajarildi deb belgilash	Mark as done
@@ -1725,8 +1722,6 @@ Dars qoʻshish	Add a lesson
 Darsni olib tashlash	Remove the lesson
 Ertaga	Tomorrow
 Fan nomi	Subject name
-Fan qoʻshish	Add a subject
-Fanlar	Subjects
 Hali baho yoʻq	No marks yet
 Hozircha uy vazifasi yoʻq	No homework yet
 Kundalikni boshlash	Start the diary
@@ -1741,7 +1736,6 @@ Qoʻshildi	Added
 Soʻnggi baholar (30 kun)	Latest marks (30 days)
 Uy vazifasi	Homework
 Uy vazifasi qoʻshish	Add homework
-Yangi fan	New subject
 bajarildi	done
 bajarilmagan	not done
 bola qoʻshgan	added by the child
@@ -2013,7 +2007,6 @@ Bu mashq raundi edi: darajang {0} boʻlib qoldi.	That was a practice round: your
 Darajani tanlash	Choose a level
 Avval shu telefonni bolaning telefoni sifatida ulang	First connect this phone as the child's phone
 Buvi-bobo	Grandparent
-Sinov rejimi: kim boʻlib koʻrasiz?	Test mode: view as whom?
 {0}, hozir shu	{0}, chosen now
 Bu yerda emas edi. Davom et: yana {0} ta katak qoldi	Not here. Keep going: {0} {0|square|squares} left
 Bu yerda emas edi. Qolganlari shu yerda edi	Not here. The rest were here
@@ -2103,15 +2096,12 @@ Ekranda	On the screen
 Barmoq bilan oʻynaladi	Played with a finger
 Kamera bilan	With the camera
 Butun tanang bilan harakat	Move with your whole body
-Fanlar boʻyicha holat	How the child does by subject
-Har bir fanga oʻzingiz baho qoʻying yoki «qiziqishi past» deb belgilang: zaif fanlar boʻyicha video darslar va oʻyinlar koʻproq chiqadi.	Give each subject your own mark or mark it «not interested»: weak subjects get more video lessons and games.
 sizning bahoyingiz: {0}	your mark: {0}
 hali baho yoʻq	no marks yet
 oʻrtacha {0} ({1} ta baho)	average {0} ({1} marks)
 qiziqishi past	not interested
 videolarning {0}%	{0}% of the videos
 Video darslarni koʻrish	See the video lessons
-Oʻzim baho qoʻyaman	Give my own mark
 Qiziqishi bor deb belgilash	Mark as interested
 Qiziqishi past deb belgilash	Mark as not interested
 Fan turi: {0}	Subject type: {0}
@@ -2179,3 +2169,99 @@ Vazni, kg	Weight, kg
 Yordam kerak boʻlsa, bu ikkalasi doim ishlaydi.	If you need help, these two always work.
 Yosh oʻyinlar, video darslar va kaloriya hisobiga kerak. Boʻy va vaznni keyin ham kiritsa boʻladi.	The age is needed for games, video lessons and calories. Height and weight can be added later.
 Yoshini yozing: 2 dan 17 gacha.	Enter the age: 2 to 17.
+Bola qismi · shu telefon	Child part · this phone
+Bola qismini ochish: shu telefon {0}ning telefoni	Open the child part: this is {0}'s phone
+Boshqa bola, sinov oilasi va hisoblar	Another child, the test family and accounts
+Bu telefon «{0}»ning telefoni sifatida ulanadi. Unga qoʻyilgan limit, qulf va yopiq ilovalar shu telefonga ham taʼsir qiladi.	This phone will be connected as {0}'s phone. Their limit, lock and blocked apps will apply to this phone too.
+Buvi-bobo koʻrinishi	Grandparent view
+Faqat koʻrish	View only
+Farzandingiz sahifasi	Your child's page
+Hisob almashtirish	Switch account
+Ism, raqam, bildirishnomalar, chiqish	Name, number, notifications, sign out
+Oila aʼzolari va taklif	Family members and invites
+Ota-ona qismi: hamma narsani boshqaradi	Parent part: manages everything
+Profil va hisob almashtirish	Profile and account switch
+Shu hisob, faqat koʻrish: oʻzgartirish tugmalari yoʻq	This account, view only: no buttons to change things
+Shu telefonni {0}ning telefoni qilib koʻrish	Try this phone as {0}'s phone
+Sinov oilasi va boshqa hisoblar	The test family and other accounts
+hozir shu	current
+{0}, tanlangan	{0}, selected
+Aniq joy va kun davomidagi yoʻl	Exact place and the day's route
+Aniq joy: {0}, {1}	Exact place: {0}, {1}
+Bogʻcha va maktab: oʻqituvchiga xabar	Kindergarten and school: message the teacher
+Bola haqida va telefon	About the child and the phone
+Boshqa boʻlimlar (sogʻlik, oʻqituvchiga xabar, ilovalar, saytlar, oʻyinlar) chap tepadagi menyuda.	Other sections (health, messages to the teacher, apps, sites, games) are in the menu at the top left.
+Dori jadvali, shifokor va emlash eslatmalari	Medicine schedule, doctor and vaccine reminders
+Fanlar va baholar	Subjects and marks
+Fanlarni roʻyxatdan tanlang va har biriga baho qoʻying: zaif fanlarga koʻproq video dars va oʻyin chiqadi.	Pick the subjects from the list and mark each one: weaker subjects get more video lessons and games.
+Hali fan qoʻshilmagan.	No subjects added yet.
+Hozir qayerda	Where now
+Kundalik hayot	Everyday life
+Kuzatish	Keeping watch
+Manzil aniqlanmoqda…	Finding the address…
+Manzil topilmadi: {0}	Address not found: {0}
+Menyu: {0}ning boʻlimlari	Menu: {0}'s sections
+Oʻqish	Learning
+Ruxsat berilgan saytlar va videolar, dars vaqti	Allowed sites and videos, study time
+Sogʻlik	Health
+Telefon ulangan	Phone connected
+Telefon va qoidalar	Phone and rules
+Umumiy koʻrinish	Overview
+Umumiy koʻrinishga qaytish	Back to the overview
+Uy, maktab: kirib-chiqqanda xabar keladi	Home, school: a message on arrival and leaving
+Xarita ilovasida ochish (manzili bilan)	Open in the map app (with the address)
+Yopiq, doim ochiq va limitli ilovalar	Blocked, always open and limited apps
+baho yoʻq	no mark
+bugun bajarildi	done today
+bugun vazifa yoʻq	no tasks today
+bugungi vaqt tugadi	today's time is up
+qulflangan	locked
+sovgʻalarga	for rewards
+yana {0} ta fan	{0} more subjects
+{0} ta tekshiruvda	{0} to check
+ · hozir {0}	 · now {0}
++ Fan qoʻshish	+ Add a subject
+10–11-sinf	Grades 10–11
+1–4-sinf	Grades 1–4
+2 — qoniqarsiz	2 — poor
+3 — oʻrta	3 — fair
+4 — yaxshi	4 — good
+5 — aʼlo	5 — excellent
+5–6-sinf	Grades 5–6
+7–9-sinf	Grades 7–9
+Adabiyot	Literature
+Algebra	Algebra
+Atrof-olam	The world around us
+Baho qoʻyish	Give marks
+Bogʻcha (3–6 yosh)	Kindergarten (age 3–6)
+Bolaning yoshiga mos fanlar roʻyxatidan belgilang yoki oʻzingiz yozing	Tick subjects from the list for the child's age, or write your own
+Chizmachilik	Technical drawing
+Fanlarni tanlash	Choose subjects
+Fanni bosing va baho qoʻying: zaif fanlar boʻyicha video darslar va oʻyinlar koʻproq chiqadi.	Tap a subject and give a mark: weaker subjects get more video lessons and games.
+Fanni oʻchirish	Remove the subject
+Geometriya	Geometry
+Hamma fanga baho qoʻyildi	Every subject has a mark
+Harflar va oʻqish	Letters and reading
+Huquq	Law
+Iqtisodiyot asoslari	Basics of economics
+Jahon tarixi	World history
+Jismoniy tarbiya	Physical education
+Masalan: Shaxmat yoki Arab tili	For example: Chess or Arabic
+Musiqa	Music
+Ota-onasi qoʻygan baholar va kundalikdagi oʻrtacha baho.	The parents' marks and the diary's average mark.
+Oʻtkazib yuborish	Skip
+Oʻz faningiz	Your own subject
+Oʻzbekiston tarixi	History of Uzbekistan
+Oʻzim yozaman	I'll write my own
+Rasm chizish	Drawing
+Sanash va matematika	Counting and math
+Tarbiya	Upbringing
+Tasviriy sanʼat	Art
+Texnologiya	Technology
+baho qoʻyish	give a mark
+{0} ({1}/{2})	{0} ({1}/{2})
+{0} qayerda oʻqiydi?	Where does {0} study?
+{0} ta fan qoʻshildi. Endi fanni bosib baho qoʻying.	{0} subjects added. Now tap a subject to give a mark.
+{0}-sinf fanlari ({1} yosh)	Grade {0} subjects (age {1})
+{0}: {1} qoʻyildi	{0}: marked {1}
+Menyuni yopish	Close the menu

@@ -176,8 +176,14 @@ class MainActivity : Screen() {
         home.me?.let { Session.setStaff(this, it.optBoolean("is_staff")) }
         clear()
         val name = home.me?.optString("full_name").orEmpty().trim().substringBefore(' ')
-        title(if (name.isNotEmpty()) tr("Salom, {0}!", name) else tr("Salom!"), back = false)
-        devBar(family)
+        // The profile button at the top right, as in Telegram: Profil, Koʻrinish va til and the
+        // account switch (parent, grandparent, each child) in one menu.
+        val profile = uz.famillyapp.Accounts.button(this, home.me?.optString("full_name").orEmpty()) {
+            uz.famillyapp.Accounts.parentMenu(this, home.me, family,
+                listOf("family" to familyId, "parent" to role, "phones" to phones, "me" to me, "plan" to plan))
+        }
+        title(if (name.isNotEmpty()) tr("Salom, {0}!", name) else tr("Salom!"), back = false, end = profile)
+        guardianNote(family)
         if (family == null) {
             familyId = ""
             noFamily()
@@ -588,19 +594,11 @@ class MainActivity : Screen() {
         return card
     }
 
-    /**
-     * For a developer, at the top: who this phone is now, and the way to the other accounts and to
-     * the child part (Sinov rejimi, see Dev). Families never see it.
-     */
-    private fun devBar(family: JSONObject?) {
-        if (!uz.famillyapp.Dev.on(this)) return
-        val guardian = family?.optString("role") == "guardian" || uz.famillyapp.Dev.guardianView(this)
-        page.addView(uz.famillyapp.Dev.bar(this, if (guardian) uz.famillyapp.Dev.AS_GUARDIAN else uz.famillyapp.Dev.AS_PARENT))
-        if (guardian && family?.optString("role") == "parent") {
-            gap(6)
-            page.addView(text(tr("Buvi-bobo koʻrinishi: hamma narsa koʻrinadi, oʻzgartirish tugmalari yoʻq."), 13f, R.color.text_second))
-        }
-        gap(14)
+    /** Sinov rejimi: the parent's account seen as a grandparent sees it says so in one line. */
+    private fun guardianNote(family: JSONObject?) {
+        if (!uz.famillyapp.Dev.guardianView(this) || family?.optString("role") != "parent") return
+        page.addView(text(tr("Buvi-bobo koʻrinishi: hamma narsa koʻrinadi, oʻzgartirish tugmalari yoʻq."), 13f, R.color.text_second))
+        gap(12)
     }
 
     /** The foot of the home screen: the version. */

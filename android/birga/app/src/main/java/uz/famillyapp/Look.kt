@@ -161,3 +161,54 @@ open class BaseActivity : Activity() {
         Crash.showIfAny(this)
     }
 }
+
+/**
+ * The language and the look (light, dark or as the phone is set), chosen before anything else: on
+ * the first screen and on the sign-in, so the app opens the way the family picked from the first
+ * day. Both stay on this phone; Profil, "Koʻrinish va til" changes them later. [onChange] redraws
+ * the screen (the activity's recreate), in the new language or look.
+ */
+object LookPicker {
+    fun view(activity: Activity, onChange: () -> Unit): android.view.View {
+        val box = android.widget.LinearLayout(activity).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            gravity = android.view.Gravity.CENTER_HORIZONTAL
+        }
+        box.addView(row(activity, L.ALL.map { it to Lang.name(it) }, Lang.chosen(activity)) { code ->
+            Lang.pick(activity, code)
+            onChange()
+        })
+        box.addView(Ui.gap(activity, 8))
+        val looks = listOf(Look.LIGHT, Look.DARK, Look.SYSTEM).map { it to Look.name(it) }
+        box.addView(row(activity, looks, Look.mode(activity)) { mode ->
+            Look.set(activity, mode)
+            onChange()
+        })
+        return box
+    }
+
+    /** One row of chips; the chosen one is filled. A tap on another keeps it and redraws. */
+    private fun row(activity: Activity, options: List<Pair<String, String>>, chosen: String, onPick: (String) -> Unit): android.view.View {
+        val row = android.widget.LinearLayout(activity).apply {
+            orientation = android.widget.LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER
+        }
+        for ((index, option) in options.withIndex()) {
+            val (key, name) = option
+            val on = key == chosen
+            row.addView(Ui.label(activity, name, 14f, if (on) R.color.on_brand else R.color.brand_text, weight = 600).apply {
+                gravity = android.view.Gravity.CENTER
+                maxLines = 1
+                minHeight = Ui.dp(activity, 40)
+                setPadding(Ui.dp(activity, 12), 0, Ui.dp(activity, 12), 0)
+                background = Ui.rounded(activity, if (on) R.color.brand else R.color.brand_tint, 20)
+                contentDescription = if (on) tr("{0}, tanlangan", name) else name
+                Ui.tap(this, 20, onDark = on) { if (!on) onPick(key) }
+            }, android.widget.LinearLayout.LayoutParams(
+                android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
+                android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
+            ).apply { if (index > 0) leftMargin = Ui.dp(activity, 8) })
+        }
+        return row
+    }
+}

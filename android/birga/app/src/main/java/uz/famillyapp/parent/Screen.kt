@@ -246,7 +246,8 @@ abstract class Screen : BaseActivity() {
         page.addView(Ui.button(this, tr("Qayta urinish")) { retry() })
     }
 
-    protected fun title(text: String, back: Boolean = true) {
+    /** The title row: the back button, the title, and [end] at the right (the profile button of a home screen). */
+    protected fun title(text: String, back: Boolean = true, end: View? = null) {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -263,6 +264,7 @@ abstract class Screen : BaseActivity() {
             row.addView(View(this), LinearLayout.LayoutParams(Ui.dp(this, 12), 1))
         }
         row.addView(Ui.label(this, text, 22f, heading = true), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        if (end != null) row.addView(end)
         page.addView(row)
         gap(16)
     }

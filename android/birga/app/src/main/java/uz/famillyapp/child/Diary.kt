@@ -56,6 +56,30 @@ object Diary {
     const val GRADE_OLDEST = 60 // days: an older mark is not taken (the server's rule too)
     val VALUES = listOf(5, 4, 3, 2, 1)
 
+    /**
+     * Where a child of [age] is at school, for the subjects offered to add: 0 kindergarten (up to
+     * 6), 1 grades 1–4 (7–10), 2 grades 5–6 (11–12), 3 grades 7–9 (13–15), 4 grades 10–11 (16 on);
+     * -1 when the age is not known (the parent picks the stage).
+     */
+    fun stage(age: Int?): Int = when {
+        age == null || age <= 0 -> -1
+        age <= 6 -> 0
+        age <= 10 -> 1
+        age <= 12 -> 2
+        age <= 15 -> 3
+        else -> 4
+    }
+
+    /** The school year for [age] (7 → 1st), null before school; at most the 11th. */
+    fun schoolYear(age: Int?): Int? = age?.takeIf { it >= 7 }?.let { (it - 6).coerceAtMost(11) }
+
+    /** [offered] without the subjects the child already has ([have]), letter case and apostrophes aside. */
+    fun notYet(offered: List<String>, have: List<String>): List<String> {
+        fun plain(text: String) = text.lowercase().replace(Regex("[ʻʼ‘’`´']"), "'").trim()
+        val taken = have.map { plain(it) }.toSet()
+        return offered.filter { plain(it) !in taken }.distinctBy { plain(it) }
+    }
+
     /** 1 Monday ... 7 Sunday. */
     fun weekday(date: String): Int = LocalDate.parse(date).dayOfWeek.value
 

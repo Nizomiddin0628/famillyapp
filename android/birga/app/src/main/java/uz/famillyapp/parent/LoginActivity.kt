@@ -97,7 +97,13 @@ class LoginActivity : Screen() {
             if (params != null) page.addView(view, params) else page.addView(view)
             intro.add(view)
         }
-        introView(Ui.gap(this, 12))
+        // The language and light or dark, before the number: the app keeps opening in them. A
+        // number already typed stays in its field over the redraw.
+        introView(uz.famillyapp.LookPicker.view(this) {
+            intent.putExtra(EXTRA_PHONE, phone.text.toString())
+            recreate()
+        })
+        introView(Ui.gap(this, 16))
         introView(ImageView(this).apply {
             setImageResource(R.drawable.ic_logo)
             contentDescription = tr("Birga")

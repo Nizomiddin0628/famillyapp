@@ -86,14 +86,16 @@ class MainActivity : BaseActivity() {
         // The moving logo over the opening, until the first frame of this screen.
         uz.famillyapp.Splash.cover(this, savedInstanceState)
         val page = Ui.page(this)
-        // Sinov rejimi: the developer's switch to the parent and grandparent parts, one tap each.
-        if (uz.famillyapp.Dev.on(this)) {
-            page.addView(uz.famillyapp.Dev.bar(this, uz.famillyapp.Dev.AS_CHILD))
-            page.addView(Ui.gap(this, 14))
-        }
-
+        // The greeting, and at the right the profile button (as in Telegram): the language, the
+        // look and, on a developer's phone, the switch to the parent and grandparent parts.
         hello = Ui.label(this, "", 24f, heading = true)
-        page.addView(hello)
+        val head = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        head.addView(hello, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        head.addView(uz.famillyapp.Accounts.button(this, Store.childName(this), R.color.saffron_tint) { uz.famillyapp.Accounts.childMenu(this) })
+        page.addView(head)
         page.addView(Ui.gap(this, 14))
 
         // --- SOS and "Meni olib keting": the first thing on the screen, never under a scroll ---

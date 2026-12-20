@@ -61,28 +61,9 @@ class StartActivity : BaseActivity() {
     private fun draw() {
         val page = Ui.page(this)
         page.gravity = Gravity.CENTER_HORIZONTAL
-        // The language first: everything below is drawn in it.
-        val languages = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-        }
-        val now = Lang.chosen(this)
-        for ((index, code) in L.ALL.withIndex()) {
-            val on = code == now
-            languages.addView(Ui.label(this, Lang.name(code), 14f, if (on) R.color.on_brand else R.color.brand_text, weight = 600).apply {
-                gravity = Gravity.CENTER
-                minHeight = Ui.dp(this@StartActivity, 40)
-                setPadding(Ui.dp(this@StartActivity, 14), 0, Ui.dp(this@StartActivity, 14), 0)
-                background = Ui.rounded(this@StartActivity, if (on) R.color.brand else R.color.brand_tint, 20)
-                Ui.tap(this, 20, onDark = on) {
-                    if (!on) {
-                        Lang.pick(this@StartActivity, code)
-                        recreate()
-                    }
-                }
-            }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { if (index > 0) leftMargin = Ui.dp(this@StartActivity, 8) })
-        }
-        page.addView(languages)
+        // The language and light or dark first: everything below is drawn in them, and the app
+        // keeps opening in them (Profil, "Koʻrinish va til" changes them later).
+        page.addView(LookPicker.view(this) { recreate() })
         page.addView(Ui.gap(this, 16))
         page.addView(ImageView(this).apply {
             setImageResource(R.drawable.ic_logo)
