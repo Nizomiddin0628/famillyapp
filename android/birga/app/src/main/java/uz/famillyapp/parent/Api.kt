@@ -58,6 +58,13 @@ object Api {
     private var serverAheadMs = 0L
 
     /**
+     * True once the server answered without the API level this app needs: it was not updated
+     * after the app's code was. The home screen says so, since saving new things then fails.
+     */
+    @Volatile var serverOld = false
+        private set
+
+    /**
      * The moment now by the server's clock. "Lock for 30 minutes" is sent as a moment in time and
      * the child's phone checks it against the server's clock, so a wrong clock on the parent's
      * phone must not make the lock shorter or longer.
@@ -146,6 +153,10 @@ object Api {
             if (serverDate > 0L) {
                 val ahead = serverDate - System.currentTimeMillis()
                 serverAheadMs = if (abs(ahead) < 10_000L) 0L else ahead
+            }
+            if (status in 200..499 && status != 404) {
+                val level = connection.getHeaderField("X-Birga-Api")?.toIntOrNull() ?: 0
+                serverOld = level < Config.NEEDS_API
             }
             val stream = if (status >= 400) connection.errorStream else connection.inputStream
             if (binary && status in 200..299) {

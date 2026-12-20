@@ -184,6 +184,10 @@ class MainActivity : Screen() {
         }
         title(if (name.isNotEmpty()) tr("Salom, {0}!", name) else tr("Salom!"), back = false, end = profile)
         guardianNote(family)
+        if (Api.serverOld) {
+            page.addView(text(tr("Server ilovadan eski versiyada: baho, video darslar va boshqa yangi narsalar saqlanmaydi. Serverni yangilash kerak."), 14f, R.color.danger))
+            gap(12)
+        }
         if (family == null) {
             familyId = ""
             noFamily()

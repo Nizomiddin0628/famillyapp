@@ -126,6 +126,11 @@ class FamilyTests(FamilyTestCase):
         self.assertEqual(response.status_code, 400)
         self.assertIn("birth_year", response.data["fields"])
 
+    def test_every_answer_names_the_api_level(self):
+        from config.middleware import API_LEVEL
+
+        self.assertEqual(self.client.get("/api/v1/me/")["X-Birga-Api"], str(API_LEVEL))
+
     def test_refused_field_says_why(self):
         """The apps word a refusal from its code: too long, empty, out of range."""
         url = f"/api/v1/families/{self.family_id}/children/"
