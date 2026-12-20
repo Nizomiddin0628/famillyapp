@@ -139,7 +139,7 @@ class RewardsActivity : Screen() {
     }
 
     private fun addReward() {
-        ask(tr("Qanday sovgʻa? Masalan, velosiped yoki hayvonot bogʻiga borish."), tr("Sovgʻa nomi"), tr("Keyingisi")) { title ->
+        ask(tr("Qanday sovgʻa? Masalan, velosiped yoki hayvonot bogʻiga borish."), tr("Sovgʻa nomi"), tr("Keyingisi"), max = 80) { title ->
             if (title.isEmpty()) return@ask
             ask(tr("{0} uchun necha ball kerak?", title), "200", tr("Qoʻshish"), Kind.NUMBER) { value ->
                 val cost = value.toIntOrNull()?.coerceIn(1, 100000) ?: return@ask

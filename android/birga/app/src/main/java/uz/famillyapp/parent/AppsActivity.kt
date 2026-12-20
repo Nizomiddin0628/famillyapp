@@ -109,7 +109,7 @@ class AppsActivity : Screen() {
     private fun askSubject(app: JSONObject) {
         val label = app.optString("label").ifEmpty { app.optString("package_name") }
         ask(tr("{0} qaysi dars uchun? Dars vaqtida faqat shu darsning ilovalari ochiladi. Boʻsh qoldirsangiz, belgi olinadi.", label),
-            tr("Masalan, Ingliz tili"), tr("Saqlash"), value = subject(app)) { typed ->
+            tr("Masalan, Ingliz tili"), tr("Saqlash"), value = subject(app), max = 40) { typed ->
             save(app, mode(app), minutes(app), typed.take(40))
         }
     }

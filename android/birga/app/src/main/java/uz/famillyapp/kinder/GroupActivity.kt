@@ -182,12 +182,12 @@ class GroupActivity : Screen() {
         section(tr("Guruh"))
         val settings = group()
         settings.addView(line(R.drawable.ic_edit, R.color.brand_tint, tr("Nomini oʻzgartirish"), group.optString("name")) {
-            ask(tr("Guruh nomi"), tr("Masalan: Quyoshcha"), tr("Saqlash"), value = group.optString("name")) { value ->
+            ask(tr("Guruh nomi"), tr("Masalan: Quyoshcha"), tr("Saqlash"), value = group.optString("name"), max = 80) { value ->
                 call("PATCH", "kinder/groups/$id/", JSONObject().put("name", value.take(80))) { reply -> if (!failed(reply)) load() }
             }
         })
         settings.addView(line(R.drawable.ic_school, R.color.brand_tint, tr("Yana bir guruh ochish"), tr("Bir nechta guruhingiz boʻlsa")) {
-            ask(tr("Yangi guruh nomi"), tr("Masalan: Quyoshcha"), tr("Yaratish")) { value ->
+            ask(tr("Yangi guruh nomi"), tr("Masalan: Quyoshcha"), tr("Yaratish"), max = 80) { value ->
                 call("POST", "kinder/groups/", JSONObject().put("name", value.take(80)).put("place", group.optString("place")).put("kind", group.optString("kind"))) { reply ->
                     if (failed(reply)) return@call
                     Teacher.setGroup(this, reply.obj?.optString("id").orEmpty())

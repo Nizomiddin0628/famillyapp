@@ -181,8 +181,8 @@ class CareActivity : Screen() {
                 bottomMargin = Ui.dp(this@CareActivity, 10)
             })
         }
-        val nameField = field(tr("Dori nomi"), medicine?.optString("name").orEmpty())
-        val doseField = field(tr("Miqdori, masalan 1 tabletka yoki 5 ml"), medicine?.optString("dose").orEmpty())
+        val nameField = field(tr("Dori nomi"), medicine?.optString("name").orEmpty(), max = 80)
+        val doseField = field(tr("Miqdori, masalan 1 tabletka yoki 5 ml"), medicine?.optString("dose").orEmpty(), max = 60)
         // A new medicine: how many days. One that is being taken: how many more from today (a course
         // made longer by the doctor; until 0.12.1 that took deleting the medicine with its history).
         val daysField = field(
@@ -334,7 +334,7 @@ class CareActivity : Screen() {
             orientation = LinearLayout.VERTICAL
             setPadding(Ui.dp(this@CareActivity, 20), Ui.dp(this@CareActivity, 8), Ui.dp(this@CareActivity, 20), 0)
         }
-        val titleField: EditText = field(if (vaccine) tr("Qanday emlash, masalan qizamiq") else tr("Qaysi shifokor, masalan tish shifokori"))
+        val titleField: EditText = field(if (vaccine) tr("Qanday emlash, masalan qizamiq") else tr("Qaysi shifokor, masalan tish shifokori"), max = 100)
         val placeField: EditText = field(tr("Qayerda, masalan 3-poliklinika"))
         for (view in listOf(titleField, placeField)) {
             box.addView(view, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {

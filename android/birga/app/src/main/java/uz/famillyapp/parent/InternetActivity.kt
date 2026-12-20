@@ -293,7 +293,7 @@ class InternetActivity : Screen() {
             .setItems(options) { _, which ->
                 when (which) {
                     0 -> ask(tr("Qaysi dars uchun? Dars vaqtida faqat shu darsning narsalari ochiladi. Boʻsh qoldirsangiz, belgi olinadi."),
-                        tr("Masalan, Matematika"), tr("Saqlash"), value = subject) { typed -> change(item) { it.put("subject", typed.take(40)) } }
+                        tr("Masalan, Matematika"), tr("Saqlash"), value = subject, max = 40) { typed -> change(item) { it.put("subject", typed.take(40)) } }
                     1 -> ask(tr("Bola koʻradigan nom"), tr("Nomi"), tr("Saqlash"), value = item.optString("title")) { typed ->
                         change(item) { it.put("title", typed.take(120).ifEmpty { item.optString("ref") }) }
                     }

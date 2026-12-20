@@ -297,8 +297,8 @@ class DiaryReportActivity : Screen() {
 
     /** The parent's own subject, by name (a club, a tutor, a subject not on the list). */
     private fun addSubject() {
-        ask(tr("Oʻz faningiz"), tr("Masalan: Shaxmat yoki Arab tili"), tr("Qoʻshish")) { value ->
-            if (value.isNotEmpty()) send("POST", "subjects/", JSONObject().put("name", value), done = tr("Qoʻshildi"))
+        ask(tr("Oʻz faningiz"), tr("Masalan: Shaxmat yoki Arab tili"), tr("Qoʻshish"), max = 60) { value ->
+            if (value.isNotEmpty()) send("POST", "subjects/", JSONObject().put("name", value.take(60)), done = tr("Qoʻshildi"))
         }
     }
 
@@ -335,8 +335,8 @@ class DiaryReportActivity : Screen() {
                 2 -> pick(tr("Bu fan nima haqida?"), TOPICS.map { topicName(it) }) { pickTopic ->
                     send("PATCH", "subjects/$id/", JSONObject().put("topic", TOPICS[pickTopic]))
                 }
-                3 -> ask(tr("Fan nomi"), tr("Masalan: Matematika"), tr("Saqlash"), value = name) { value ->
-                    if (value.isNotEmpty()) send("PATCH", "subjects/$id/", JSONObject().put("name", value))
+                3 -> ask(tr("Fan nomi"), tr("Masalan: Matematika"), tr("Saqlash"), value = name, max = 60) { value ->
+                    if (value.isNotEmpty()) send("PATCH", "subjects/$id/", JSONObject().put("name", value.take(60)))
                 }
                 else -> confirm(tr("{0} oʻchirilsinmi? Uning darslari, uy vazifalari va baholari ham oʻchadi.", name), tr("Oʻchirish")) {
                     send("DELETE", "subjects/$id/", done = tr("Oʻchirildi"))
@@ -512,7 +512,7 @@ class DiaryReportActivity : Screen() {
         pickSubject(tr("Qaysi fandan?")) { subject ->
             val days = Diary.schoolDaysAfter(todayDate(), 6)
             pick(tr("Qaysi kunga?"), days.map { dayText(it) }) { which ->
-                ask(tr("Uy vazifasi"), tr("Masalan: 45-betdagi 3-mashq"), tr("Qoʻshish")) { text ->
+                ask(tr("Uy vazifasi"), tr("Masalan: 45-betdagi 3-mashq"), tr("Qoʻshish"), max = 500) { text ->
                     if (text.isNotEmpty()) {
                         send("POST", "homework/", JSONObject().put("subject", subject).put("due_date", days[which]).put("text", text), done = tr("Qoʻshildi"))
                     }

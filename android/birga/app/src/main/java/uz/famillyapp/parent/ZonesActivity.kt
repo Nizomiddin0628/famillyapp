@@ -241,7 +241,7 @@ class ZonesActivity : Screen() {
 
     /** The name and the size of a place whose centre is chosen, then the place itself. */
     private fun createZone(lat: Double, lon: Double) {
-        ask(tr("Bu joyning nomi"), tr("Masalan: Uy, Maktab, Toʻgarak"), tr("Keyingisi")) { name ->
+        ask(tr("Bu joyning nomi"), tr("Masalan: Uy, Maktab, Toʻgarak"), tr("Keyingisi"), max = 60) { name ->
             if (name.isEmpty()) return@ask
             pickRadius { radius ->
                 val body = JSONObject().put("name", name.take(60)).put("radius_m", radius).put("latitude", lat).put("longitude", lon)
@@ -263,7 +263,7 @@ class ZonesActivity : Screen() {
             .setTitle(name)
             .setItems(arrayOf(tr("Nomini oʻzgartirish"), tr("Kattaligini oʻzgartirish"), tr("Oʻchirish"))) { _, which ->
                 when (which) {
-                    0 -> ask(tr("Bu joyning nomi"), tr("Masalan: Uy, Maktab, Toʻgarak"), tr("Saqlash"), value = name) { typed ->
+                    0 -> ask(tr("Bu joyning nomi"), tr("Masalan: Uy, Maktab, Toʻgarak"), tr("Saqlash"), value = name, max = 60) { typed ->
                         if (typed.isNotEmpty() && typed != name) patch(JSONObject().put("name", typed.take(60)))
                     }
                     1 -> pickRadius { radius -> patch(JSONObject().put("radius_m", radius)) }

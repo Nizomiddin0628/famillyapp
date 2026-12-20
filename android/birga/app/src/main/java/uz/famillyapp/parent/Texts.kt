@@ -34,7 +34,7 @@ object Texts {
             "telegram_not_configured" -> tr("Telegram bot hali sozlanmagan.")
             "title_required" -> tr("Vazifa nomini yozing yoki tayyor vazifani tanlang.")
             "too_many_tasks" -> tr("Vazifa juda koʻp. Eskilarini arxivlang.")
-            "validation_error" -> tr("Bu oʻzgarishni saqlab boʻlmadi. Qayta urinib koʻring.")
+            "validation_error" -> invalid(reply)
             "permission_denied" -> tr("Buni faqat ota-ona oʻzgartira oladi.")
             "already_approved" -> tr("Bu vazifa allaqachon tasdiqlangan.")
             "reward_given" -> tr("Bu sovgʻa berilgan, uni oʻzgartirib boʻlmaydi.")
@@ -57,6 +57,22 @@ object Texts {
             } else {
                 tr("Soʻrov bajarilmadi ({0}). Qayta urinib koʻring.", reply.status)
             }
+        }
+    }
+
+    /**
+     * The server refused what was sent. Its "problems" give each field's reason (max_length,
+     * blank, min_value...): said in plain words, since most screens have no field to point at.
+     */
+    private fun invalid(reply: Reply): String {
+        val problems = reply.obj?.optJSONObject("problems")
+        val codes = problems?.keys()?.asSequence()?.map { problems.optString(it) }?.toSet().orEmpty()
+        return when {
+            "max_length" in codes || "max_string_length" in codes -> tr("Matn juda uzun. Qisqaroq yozing.")
+            "blank" in codes || "required" in codes || "null" in codes || "min_length" in codes ->
+                tr("Kerakli joy boʻsh qolgan. Toʻldirib, qayta urinib koʻring.")
+            "min_value" in codes || "max_value" in codes -> tr("Bu son juda katta yoki juda kichik.")
+            else -> tr("Bu oʻzgarishni saqlab boʻlmadi. Qayta urinib koʻring.")
         }
     }
 

@@ -75,7 +75,7 @@ class FamilyActivity : Screen() {
                 minHeight = Ui.dp(this@FamilyActivity, 40)
                 gravity = Gravity.CENTER_VERTICAL
                 Ui.tap(this, 8) {
-                    ask(tr("Oilaning yangi nomi"), tr("Oila nomi"), tr("Saqlash"), Kind.NAME, info.optString("name")) { name ->
+                    ask(tr("Oilaning yangi nomi"), tr("Oila nomi"), tr("Saqlash"), Kind.NAME, info.optString("name"), max = 80) { name ->
                         if (name.isNotEmpty()) call("PATCH", "families/$family/", JSONObject().put("name", name.take(80))) { reply -> if (!failed(reply)) load() }
                     }
                 }

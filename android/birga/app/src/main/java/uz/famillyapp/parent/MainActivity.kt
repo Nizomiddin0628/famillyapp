@@ -717,7 +717,7 @@ class MainActivity : Screen() {
      * usual for the age is used) and filled in later in Bola haqida.
      */
     private fun addChild(family: String) {
-        val nameField = field(tr("Masalan, Amir"), kind = Kind.NAME)
+        val nameField = field(tr("Masalan, Amir"), kind = Kind.NAME, max = 60)
         val ageField = field(tr("Masalan, 9"), kind = Kind.NUMBER)
         val heightField = field(tr("Masalan, 138 (ixtiyoriy)"), kind = Kind.NUMBER)
         val weightField = field(tr("Masalan, 32 (ixtiyoriy)"), kind = Kind.NUMBER)
@@ -778,10 +778,10 @@ class MainActivity : Screen() {
         card.addView(Ui.gap(this, 4))
         card.addView(text(tr("Vazifa, sovgʻa va qoidalar oilaga tegishli. Ikkinchi ota-ona va buvi-bobo keyin taklif kodi bilan qoʻshiladi."), 14f, R.color.text_second))
         card.addView(Ui.gap(this, 14))
-        val familyName = field(tr("Oila nomi, masalan Xalilovlar"), kind = Kind.NAME)
+        val familyName = field(tr("Oila nomi, masalan Xalilovlar"), kind = Kind.NAME, max = 80)
         card.addView(familyName)
         card.addView(Ui.gap(this, 10))
-        val childName = field(tr("Birinchi bolaning ismi"), kind = Kind.NAME)
+        val childName = field(tr("Birinchi bolaning ismi"), kind = Kind.NAME, max = 60)
         card.addView(childName)
         card.addView(Ui.gap(this, 10))
         val childAge = field(tr("Uning yoshi, masalan 9"), kind = Kind.NUMBER)

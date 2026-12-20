@@ -366,7 +366,7 @@ class ChildActivity : Screen() {
         val box = group()
         fun patch(body: JSONObject) = call("PATCH", "children/$child/", body) { reply -> if (!failed(reply)) load() }
         box.addView(line(R.drawable.ic_person, R.color.brand_tint, tr("Ismi"), value = name, onTap = if (parent) ({
-            ask(tr("Bolaning ismi"), tr("Ism"), tr("Saqlash"), Kind.NAME, name) { value ->
+            ask(tr("Bolaning ismi"), tr("Ism"), tr("Saqlash"), Kind.NAME, name, max = 60) { value ->
                 if (value.isNotEmpty() && value != name) patch(JSONObject().put("name", value.take(60)))
             }
         }) else null))

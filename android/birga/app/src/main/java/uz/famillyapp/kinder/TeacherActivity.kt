@@ -256,7 +256,7 @@ class TeacherActivity : Screen() {
 
     private fun editMenu(groupId: String, menu: List<String>) {
         ask(tr("Bugungi menyu"), tr("Har bir ovqat yangi qatorda yoki vergul bilan"), tr("Saqlash"), value = menu.joinToString(", ")) { value ->
-            val items = value.split('\n', ',').map { it.trim() }.filter { it.isNotEmpty() }.take(20)
+            val items = value.split('\n', ',').map { it.trim().take(80) }.filter { it.isNotEmpty() }.take(20)
             call("PUT", "kinder/groups/$groupId/menu/", JSONObject().put("items", JSONArray(items))) { reply -> if (!failed(reply)) load() }
         }
     }
@@ -329,7 +329,7 @@ class TeacherActivity : Screen() {
         drawKinds()
         card.addView(kinds)
         card.addView(Ui.gap(this, 10))
-        val name = field(tr("Guruh nomi, masalan: Quyoshcha yoki 3-«A»"), kind = Kind.TEXT)
+        val name = field(tr("Guruh nomi, masalan: Quyoshcha yoki 3-«A»"), kind = Kind.TEXT, max = 80)
         card.addView(name)
         card.addView(Ui.gap(this, 8))
         val place = field(tr("Bogʻcha yoki maktab, masalan: 12-son bogʻcha"), kind = Kind.TEXT)

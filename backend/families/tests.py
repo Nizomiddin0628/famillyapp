@@ -126,6 +126,13 @@ class FamilyTests(FamilyTestCase):
         self.assertEqual(response.status_code, 400)
         self.assertIn("birth_year", response.data["fields"])
 
+    def test_refused_field_says_why(self):
+        """The apps word a refusal from its code: too long, empty, out of range."""
+        url = f"/api/v1/families/{self.family_id}/children/"
+        response = self.client.post(url, {"name": "A" * 61, "steps_goal": 10}, format="json")
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.data["problems"], {"name": "max_length", "steps_goal": "min_value"})
+
     def test_outsider_sees_nothing(self):
         child_id = self.add_child()
         outsider = self.other_adult()

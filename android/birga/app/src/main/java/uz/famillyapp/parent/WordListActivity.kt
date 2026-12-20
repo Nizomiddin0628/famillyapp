@@ -30,7 +30,7 @@ class WordListActivity : Screen() {
             val array = existing.optJSONArray("words") ?: JSONArray()
             Words.listText((0 until array.length()).map { array.getJSONObject(it).let { w -> w.optString("text") to w.optString("meaning") } })
         }.orEmpty()
-        name = field(tr("Masalan: Maktab, 3-dars"), list?.optString("title").orEmpty())
+        name = field(tr("Masalan: Maktab, 3-dars"), list?.optString("title").orEmpty(), max = 80)
         lines = longField("cat - mushuk", start).apply { minLines = 8 }
         draw()
     }

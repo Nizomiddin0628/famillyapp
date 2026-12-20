@@ -127,7 +127,7 @@ class WriteActivity : Screen() {
         medicineField = field(tr("Dori nomi, masalan: yoʻtal siropi"), medicineField?.text?.toString().orEmpty(), Kind.TEXT)
         form.addView(medicineField)
         form.addView(Ui.gap(this, 8))
-        doseField = field(tr("Miqdori, masalan: 5 ml, ovqatdan keyin"), doseField?.text?.toString().orEmpty(), Kind.TEXT)
+        doseField = field(tr("Miqdori, masalan: 5 ml, ovqatdan keyin"), doseField?.text?.toString().orEmpty(), Kind.TEXT, max = 60)
         form.addView(doseField)
         form.addView(Ui.gap(this, 8))
         timeButton(tr("Qachon berilsin"))
@@ -137,7 +137,7 @@ class WriteActivity : Screen() {
     private fun pickup() {
         form.addView(text(tr("Kim olib ketadi?"), 15f, weight = 700))
         form.addView(Ui.gap(this, 6))
-        personField = field(tr("Masalan: bobosi, Abdulla aka"), personField?.text?.toString().orEmpty(), Kind.NAME)
+        personField = field(tr("Masalan: bobosi, Abdulla aka"), personField?.text?.toString().orEmpty(), Kind.NAME, max = 80)
         form.addView(personField)
         form.addView(Ui.gap(this, 8))
         timeButton(tr("Soat nechada"))

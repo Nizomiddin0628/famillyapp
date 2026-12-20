@@ -398,7 +398,7 @@ abstract class Screen : BaseActivity() {
      * A text field in the app's font. [fill] is its colour: a shade other than the surface it
      * stands on, or it cannot be seen (a white field on a white card).
      */
-    protected fun field(hint: String, value: String = "", kind: Kind = Kind.TEXT, fill: Int = R.color.bg): EditText =
+    protected fun field(hint: String, value: String = "", kind: Kind = Kind.TEXT, fill: Int = R.color.bg, max: Int = 0): EditText =
         EditText(this).apply {
             setText(value)
             this.hint = hint
@@ -420,7 +420,9 @@ abstract class Screen : BaseActivity() {
                 Kind.CODE -> arrayOf(InputFilter.LengthFilter(6))
                 Kind.NUMBER, Kind.SIGNED -> arrayOf(InputFilter.LengthFilter(6))
                 Kind.INVITE -> arrayOf(InputFilter.LengthFilter(8), InputFilter.AllCaps())
-                else -> arrayOf(InputFilter.LengthFilter(120))
+                // [max]: the most the server takes for this field, so the field stops there and
+                // the server never refuses a name or a note for being too long.
+                else -> arrayOf(InputFilter.LengthFilter(if (max > 0) max else 120))
             }
             when (kind) {
                 Kind.PHONE -> setAutofillHints(View.AUTOFILL_HINT_PHONE)
@@ -477,8 +479,8 @@ abstract class Screen : BaseActivity() {
     }
 
     /** A question with one field. [value] is already in the field (the current name, say), selected. */
-    protected fun ask(question: String, hint: String, yes: String, kind: Kind = Kind.TEXT, value: String = "", onText: (String) -> Unit) {
-        val input = field(hint, value, kind)
+    protected fun ask(question: String, hint: String, yes: String, kind: Kind = Kind.TEXT, value: String = "", max: Int = 0, onText: (String) -> Unit) {
+        val input = field(hint, value, kind, max = max)
         val box = LinearLayout(this).apply {
             setPadding(Ui.dp(this@Screen, 20), Ui.dp(this@Screen, 8), Ui.dp(this@Screen, 20), 0)
             addView(input, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))

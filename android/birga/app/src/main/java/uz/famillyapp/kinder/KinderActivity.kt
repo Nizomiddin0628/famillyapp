@@ -317,7 +317,7 @@ class KinderActivity : Screen() {
         bySms.addView(text(tr("Tarbiyachida ilova yoʻq"), 17f, weight = 700))
         bySms.addView(text(tr("Raqamini yozing: xabarlaringiz unga SMS boʻlib boradi"), 14f, R.color.text_second))
         bySms.addView(Ui.gap(this, 10))
-        val who = field(tr("Ismi"), kind = Kind.NAME)
+        val who = field(tr("Ismi"), kind = Kind.NAME, max = 80)
         bySms.addView(who)
         bySms.addView(Ui.gap(this, 8))
         val phone = field(tr("Telefon raqami"), kind = Kind.PHONE).apply { setText("+998 ") }
