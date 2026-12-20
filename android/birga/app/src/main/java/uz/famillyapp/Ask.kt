@@ -17,7 +17,7 @@ import android.widget.TextView
  * for the answer (red when it deletes or disconnects), a soft one for Bekor qilish, the app's font
  * and its light or dark colours. Used everywhere in place of AlertDialog.Builder.
  */
-class Ask(context: Context) : uz.famillyapp.Ask(context) {
+class Ask(context: Context) : AlertDialog.Builder(context) {
     override fun create(): AlertDialog {
         val dialog = super.create()
         // Builds the box's views now, so its buttons can be dressed before it shows. A screen that
