@@ -2096,9 +2096,6 @@ Ekranda	On the screen
 Barmoq bilan oʻynaladi	Played with a finger
 Kamera bilan	With the camera
 Butun tanang bilan harakat	Move with your whole body
-sizning bahoyingiz: {0}	your mark: {0}
-hali baho yoʻq	no marks yet
-oʻrtacha {0} ({1} ta baho)	average {0} ({1} marks)
 qiziqishi past	not interested
 videolarning {0}%	{0}% of the videos
 Video darslarni koʻrish	See the video lessons
@@ -2232,7 +2229,6 @@ yana {0} ta fan	{0} more subjects
 Adabiyot	Literature
 Algebra	Algebra
 Atrof-olam	The world around us
-Baho qoʻyish	Give marks
 Bogʻcha (3–6 yosh)	Kindergarten (age 3–6)
 Bolaning yoshiga mos fanlar roʻyxatidan belgilang yoki oʻzingiz yozing	Tick subjects from the list for the child's age, or write your own
 Chizmachilik	Technical drawing
@@ -2269,3 +2265,6 @@ Ilova tili: {0}. Oʻzgartirish	App language: {0}. Change
 Yorugʻ rejimga oʻtish	Switch to light mode
 Tungi rejimga oʻtish	Switch to dark mode
 Ilova tili	App language
+sizning bahoyingiz	your mark
+kundalikda {0} ({1} ta)	diary {0} ({1} marks)
+Hammasini baholash	Mark them all

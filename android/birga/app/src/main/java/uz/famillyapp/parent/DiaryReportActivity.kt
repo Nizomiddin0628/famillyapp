@@ -171,15 +171,22 @@ class DiaryReportActivity : Screen() {
             val average = if (subject.isNull("average")) null else subject.optDouble("average")
             val mark = if (subject.isNull("mark") || !subject.has("mark")) null else subject.optInt("mark")
             val level = subject.optDouble("level", average ?: 4.5)
+            // One short line under the name; the mark itself stands at the right, whole (3, not 3.0).
             val hint = listOfNotNull(
-                mark?.let { tr("sizning bahoyingiz: {0}", it) },
-                if (count == 0) tr("hali baho yoʻq") else tr("oʻrtacha {0} ({1} ta baho)", Diary.averageText(average), count),
+                if (mark != null) tr("sizning bahoyingiz") else null,
+                if (count > 0) tr("kundalikda {0} ({1} ta)", Diary.averageText(average), count) else null,
                 if (subject.optBoolean("low_interest")) tr("qiziqishi past") else null,
                 tr("videolarning {0}%", subject.optInt("share")),
             ).joinToString(" · ")
             val rated = mark != null || average != null || subject.optBoolean("low_interest")
+            val shown = when {
+                mark != null -> mark.toString()
+                average != null -> Diary.averageText(average)
+                parent -> tr("baho qoʻyish")
+                else -> "–"
+            }
             averages.addView(line(R.drawable.ic_star, if (rated) toneTint(level) else R.color.bg,
-                subject.optString("name"), hint = hint, value = if (rated) Diary.averageText(level) else if (parent) tr("baho qoʻyish") else "–", chevron = parent,
+                subject.optString("name"), hint = hint, value = shown, chevron = parent,
                 last = i == subjects.lastIndex, onTap = if (parent) ({ assess(subject) }) else null))
         }
         page.addView(averages)
@@ -189,7 +196,7 @@ class DiaryReportActivity : Screen() {
             // bottom of the page and the parent could not find it.
             page.addView(Ui.pair(this,
                 Ui.button(this, tr("+ Fan qoʻshish")) { addSubjects() },
-                Ui.button(this, tr("Baho qoʻyish"), primary = false) { rateAll() },
+                Ui.button(this, tr("Hammasini baholash"), primary = false) { rateAll() },
                 10))
             gap(10)
         }

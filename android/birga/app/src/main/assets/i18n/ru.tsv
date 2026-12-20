@@ -2096,9 +2096,6 @@ Ekranda	На экране
 Barmoq bilan oʻynaladi	Играешь пальцем
 Kamera bilan	С камерой
 Butun tanang bilan harakat	Двигайся всем телом
-sizning bahoyingiz: {0}	ваша оценка: {0}
-hali baho yoʻq	оценок пока нет
-oʻrtacha {0} ({1} ta baho)	средняя {0} (оценок: {1})
 qiziqishi past	мало интереса
 videolarning {0}%	{0}% видео
 Video darslarni koʻrish	Смотреть видеоуроки
@@ -2232,7 +2229,6 @@ yana {0} ta fan	ещё предметов: {0}
 Adabiyot	Литература
 Algebra	Алгебра
 Atrof-olam	Окружающий мир
-Baho qoʻyish	Поставить оценки
 Bogʻcha (3–6 yosh)	Детский сад (3–6 лет)
 Bolaning yoshiga mos fanlar roʻyxatidan belgilang yoki oʻzingiz yozing	Отметьте предметы из списка по возрасту ребёнка или напишите свой
 Chizmachilik	Черчение
@@ -2269,3 +2265,6 @@ Ilova tili: {0}. Oʻzgartirish	Язык приложения: {0}. Измени�
 Yorugʻ rejimga oʻtish	Включить светлую тему
 Tungi rejimga oʻtish	Включить тёмную тему
 Ilova tili	Язык приложения
+sizning bahoyingiz	ваша оценка
+kundalikda {0} ({1} ta)	в дневнике {0} (оценок: {1})
+Hammasini baholash	Оценить все
