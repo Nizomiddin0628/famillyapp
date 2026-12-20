@@ -821,7 +821,6 @@ Bugungi yoʻl	Today's route
 Cheklovsiz	No limit
 Ertalabki mashqlar	Morning exercises
 Hozir qulflash	Lock now
-Ismini oʻzgartirish	Change the name
 Joylashuv hali kelmagan	No location yet
 Keyingisi	Next
 Koʻrish va tasdiqlash	See and approve
@@ -860,7 +859,6 @@ Uzish	Disconnect
 Vazifa berish	Give a task
 Vazifa uchun ekran vaqti	Screen time for a task
 Vazn 5 dan 200 kg gacha boʻlsin.	Weight should be from 5 to 200 kg.
-Vazn va boʻy kiritilmagan: kaloriya yoshga koʻra taxminan hisoblanadi.	Weight and height are not entered: calories are estimated from the age.
 Vazn {0} kg, boʻy {1} sm: kaloriya va yurilgan masofa shu bilan hisoblanadi.	Weight {0} kg, height {1} cm: calories and distance walked are worked out from them.
 Xarita ilovasi topilmadi	No maps app found
 Yana telefon ulash	Connect another phone
@@ -2155,3 +2153,17 @@ Fanlaring boʻyicha darslar	Lessons for your subjects
 Kod 5 daqiqa amal qiladi. SMS kelganda klaviatura ustida kodni bosish kifoya.	The code works for 5 minutes. When the SMS comes, just tap the code above the keyboard.
 Kod {0} raqamiga yuborildi.	The code was sent to {0}.
 SMS dagi kodni kiriting	Enter the code from the SMS
+Bola haqida	About the child
+Bolaning profilida, «Bola haqida»da oʻzgartiriladi	Changed in the child's profile, in «About the child»
+Boʻyi	Height
+Kaloriya hisobi uchun	For the calorie count
+Kiritilmagan: oʻyinlar va darslar yoshga moslanmaydi	Not set: games and lessons do not fit the age
+Oʻyinlar, video darslar va kaloriya shu yoshga moslanadi	Games, video lessons and calories follow this age
+Vazn va boʻyni yuqorida, «Bola haqida»da kiriting: hozir kaloriya yoshga koʻra taxminan hisoblanadi.	Enter the weight and height above, in «About the child»: for now calories are estimated from the age.
+Vazni	Weight
+Yoshi kiritilmagan	Age not set
+Yoshi	Age
+Yurilgan masofa va kaloriya uchun	For the distance walked and calories
+{0} kg	{0} kg
+{0} necha yoshda?	How old is {0}?
+{0} sm	{0} cm

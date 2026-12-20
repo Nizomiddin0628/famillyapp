@@ -322,21 +322,11 @@ class ChildActivity : Screen() {
             card.addView(Ui.gap(this, 4))
             card.addView(text(
                 if (weight != null && height != null) tr("Vazn {0} kg, boʻy {1} sm: kaloriya va yurilgan masofa shu bilan hisoblanadi.", weight, height)
-                else tr("Vazn va boʻy kiritilmagan: kaloriya yoshga koʻra taxminan hisoblanadi."),
+                else tr("Vazn va boʻyni yuqorida, «Bola haqida»da kiriting: hozir kaloriya yoshga koʻra taxminan hisoblanadi."),
                 13f, R.color.text_second))
             card.addView(Ui.gap(this, 8))
-            card.addView(choices(listOf("steps" to tr("Qadam maqsadi"), "run" to tr("Yugurish maqsadi"), "body" to tr("Vazn va boʻy")), "") { which ->
-                if (which == "body") {
-                    ask(tr("{0} vazni, kg", name), "32", tr("Keyingisi"), Kind.NUMBER, weight?.toString().orEmpty()) { kgText ->
-                        val kg = kgText.toIntOrNull()?.takeIf { it in 5..200 }
-                        if (kg == null) return@ask notice(tr("Vazn 5 dan 200 kg gacha boʻlsin."), error = true)
-                        ask(tr("{0} boʻyi, sm", name), "138", tr("Saqlash"), Kind.NUMBER, height?.toString().orEmpty()) { cmText ->
-                            val cm = cmText.toIntOrNull()?.takeIf { it in 50..230 }
-                            if (cm == null) return@ask notice(tr("Boʻy 50 dan 230 sm gacha boʻlsin."), error = true)
-                            call("PATCH", "children/$child/", JSONObject().put("weight_kg", kg).put("height_cm", cm)) { reply -> if (!failed(reply)) load() }
-                        }
-                    }
-                } else if (which == "steps") {
+            card.addView(choices(listOf("steps" to tr("Qadam maqsadi"), "run" to tr("Yugurish maqsadi")), "") { which ->
+                if (which == "steps") {
                     ask(tr("Kunlik qadam maqsadi"), "6000", tr("Saqlash"), Kind.NUMBER, stepsGoal.toString()) { value ->
                         val goal = value.toIntOrNull()?.coerceIn(500, 50_000) ?: return@ask
                         call("PATCH", "children/$child/", JSONObject().put("steps_goal", goal)) { reply -> if (!failed(reply)) load() }
@@ -352,6 +342,59 @@ class ChildActivity : Screen() {
         page.addView(card)
         gap(12)
         return card
+    }
+
+    /**
+     * Bola haqida: the name, the age, the height and the weight, kept in one place. The age decides
+     * which games come first and how hard they start, the class the video lessons are for and, with
+     * the height and the weight, the calories and the distance walked.
+     */
+    private fun profile(info: JSONObject, name: String) {
+        val year = info.optInt("birth_year").takeIf { info.has("birth_year") && !info.isNull("birth_year") && it > 0 }
+        val age = year?.let { java.util.Calendar.getInstance().get(java.util.Calendar.YEAR) - it }
+        val weight = info.optInt("weight_kg").takeIf { info.has("weight_kg") && !info.isNull("weight_kg") }
+        val height = info.optInt("height_cm").takeIf { info.has("height_cm") && !info.isNull("height_cm") }
+        groupTitle(tr("Bola haqida"))
+        val box = group()
+        fun patch(body: JSONObject) = call("PATCH", "children/$child/", body) { reply -> if (!failed(reply)) load() }
+        box.addView(line(R.drawable.ic_person, R.color.brand_tint, tr("Ismi"), value = name, onTap = if (parent) ({
+            ask(tr("Bolaning ismi"), tr("Ism"), tr("Saqlash"), Kind.NAME, name) { value ->
+                if (value.isNotEmpty() && value != name) patch(JSONObject().put("name", value.take(60)))
+            }
+        }) else null))
+        box.addView(line(R.drawable.ic_star, if (age == null) R.color.rose_tint else R.color.teal_tint, tr("Yoshi"),
+            hint = if (age == null) tr("Kiritilmagan: oʻyinlar va darslar yoshga moslanmaydi") else tr("Oʻyinlar, video darslar va kaloriya shu yoshga moslanadi"),
+            value = age?.let { tr("{0} yosh", it) } ?: "", onTap = if (parent) ({ pickAge(name, age) }) else null))
+        box.addView(line(R.drawable.ic_run, R.color.saffron_tint, tr("Boʻyi"), hint = tr("Yurilgan masofa va kaloriya uchun"),
+            value = height?.let { tr("{0} sm", it) } ?: tr("Kiritilmagan"), onTap = if (parent) ({
+                ask(tr("{0} boʻyi, sm", name), "138", tr("Saqlash"), Kind.NUMBER, height?.toString().orEmpty()) { text ->
+                    val cm = text.toIntOrNull()?.takeIf { it in 50..230 } ?: return@ask notice(tr("Boʻy 50 dan 230 sm gacha boʻlsin."), error = true)
+                    patch(JSONObject().put("height_cm", cm))
+                }
+            }) else null))
+        box.addView(line(R.drawable.ic_heart, R.color.rose_tint, tr("Vazni"), hint = tr("Kaloriya hisobi uchun"),
+            value = weight?.let { tr("{0} kg", it) } ?: tr("Kiritilmagan"), last = true, onTap = if (parent) ({
+                ask(tr("{0} vazni, kg", name), "32", tr("Saqlash"), Kind.NUMBER, weight?.toString().orEmpty()) { text ->
+                    val kg = text.toIntOrNull()?.takeIf { it in 5..200 } ?: return@ask notice(tr("Vazn 5 dan 200 kg gacha boʻlsin."), error = true)
+                    patch(JSONObject().put("weight_kg", kg))
+                }
+            }) else null))
+        page.addView(box)
+        gap(16)
+    }
+
+    /** The age as a birth year (this year less the age), as the server keeps it. */
+    private fun pickAge(name: String, age: Int?) {
+        val ages = (3..17).toList()
+        android.app.AlertDialog.Builder(this)
+            .setTitle(tr("{0} necha yoshda?", name))
+            .setSingleChoiceItems(ages.map { tr("{0} yosh", it) }.toTypedArray(), ages.indexOf(age)) { dialog, which ->
+                dialog.dismiss()
+                val year = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR) - ages[which]
+                call("PATCH", "children/$child/", JSONObject().put("birth_year", year)) { reply -> if (!failed(reply)) load() }
+            }
+            .setNegativeButton(tr("Bekor qilish"), null)
+            .show()
     }
 
     private fun show(view: Data) {
@@ -370,20 +413,7 @@ class ChildActivity : Screen() {
         clear()
         title(name)
         drawn = true
-        if (parent) {
-            page.addView(text(tr("Ismini oʻzgartirish"), 14f, R.color.brand_text, 600).apply {
-                minHeight = Ui.dp(this@ChildActivity, 40)
-                gravity = Gravity.CENTER_VERTICAL
-                Ui.tap(this, 8) {
-                    ask(tr("Bolaning ismi"), tr("Ism"), tr("Saqlash"), Kind.NAME, name) { value ->
-                        if (value.isNotEmpty() && value != name) {
-                            call("PATCH", "children/$child/", JSONObject().put("name", value.take(60))) { reply -> if (!failed(reply)) load() }
-                        }
-                    }
-                }
-            })
-            gap(4)
-        }
+        profile(info, name)
 
         // --- Phones: one on the free plan, up to three with Premium ---
         val devices = (0 until view.devices.length()).map { view.devices.getJSONObject(it) }

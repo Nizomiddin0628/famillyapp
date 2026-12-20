@@ -713,13 +713,22 @@ class MainActivity : Screen() {
         return card
     }
 
+    /** A new child: the name, then the age (games, video lessons and calories follow it; height and weight later in Bola haqida). */
     private fun addChild(family: String) {
-        ask(tr("Bolaning ismi"), tr("Masalan, Amir"), tr("Qoʻshish"), Kind.NAME) { name ->
+        ask(tr("Bolaning ismi"), tr("Masalan, Amir"), tr("Keyingisi"), Kind.NAME) { name ->
             if (name.isEmpty()) return@ask
-            call("POST", "families/$family/children/", JSONObject().put("name", name.take(60))) { reply ->
-                if (failed(reply)) return@call
-                openWith(tr("{0} qoʻshildi. Endi uning telefonini ulang.", name), PairActivity::class.java, "child" to reply.obj?.optString("id").orEmpty(), "name" to name)
-            }
+            val ages = (3..17).toList()
+            android.app.AlertDialog.Builder(this)
+                .setTitle(tr("{0} necha yoshda?", name))
+                .setItems(ages.map { tr("{0} yosh", it) }.toTypedArray()) { _, which ->
+                    val year = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR) - ages[which]
+                    call("POST", "families/$family/children/", JSONObject().put("name", name.take(60)).put("birth_year", year)) { reply ->
+                        if (failed(reply)) return@call
+                        openWith(tr("{0} qoʻshildi. Endi uning telefonini ulang.", name), PairActivity::class.java, "child" to reply.obj?.optString("id").orEmpty(), "name" to name)
+                    }
+                }
+                .setNegativeButton(tr("Bekor qilish"), null)
+                .show()
         }
     }
 

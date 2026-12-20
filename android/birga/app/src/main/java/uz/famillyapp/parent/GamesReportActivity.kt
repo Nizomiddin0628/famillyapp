@@ -61,6 +61,19 @@ class GamesReportActivity : Screen() {
         }
     }
 
+    /** The same age as in the child's profile (Bola haqida), changed from here for convenience. */
+    private fun pickAge(age: Int?) {
+        val ages = (3..17).toList()
+        android.app.AlertDialog.Builder(this)
+            .setTitle(tr("{0} necha yoshda?", name))
+            .setSingleChoiceItems(ages.map { tr("{0} yosh", it) }.toTypedArray(), ages.indexOf(age)) { dialog, which ->
+                dialog.dismiss()
+                setAge(ages[which])
+            }
+            .setNegativeButton(tr("Bekor qilish"), null)
+            .show()
+    }
+
     /** The age as a birth year (this year less the age): the games and their first levels follow it. */
     private fun setAge(age: Int) {
         val year = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR) - age
@@ -122,12 +135,14 @@ class GamesReportActivity : Screen() {
         // --- The child's age and the games they see ---
         val age = if (games.isNull("age") || !games.has("age")) null else games.optInt("age")
         groupTitle(tr("Bolaning yoshi"))
-        if (parent) {
-            val ages = (3..14).map { it.toString() to it.toString() }
-            page.addView(choices(ages, age?.toString().orEmpty()) { pick -> setAge(pick.toInt()) })
-        } else {
-            page.addView(text(age?.let { tr("{0} yosh", it) } ?: tr("Kiritilmagan"), 15f))
-        }
+        // The age is kept in the child's profile (Bola haqida): one place for the games, the video
+        // lessons and the calories. Here it is only shown, with the way to change it.
+        val ageBox = group()
+        ageBox.addView(line(R.drawable.ic_star, if (age == null) R.color.rose_tint else R.color.teal_tint,
+            age?.let { tr("{0} yosh", it) } ?: tr("Yoshi kiritilmagan"),
+            hint = tr("Bolaning profilida, «Bola haqida»da oʻzgartiriladi"), last = true,
+            onTap = if (parent) ({ pickAge(age) }) else null))
+        page.addView(ageBox)
         gap(6)
         page.addView(text(
             if (age == null) tr("Yoshni tanlang: ilova bolaga mos oʻyinlarni oldinga qoʻyadi va qiyin oʻyinlarni u oʻz oʻyinlarini yaxshi oʻynagandan keyin ochadi.")

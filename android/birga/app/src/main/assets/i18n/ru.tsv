@@ -821,7 +821,6 @@ Bugungi yoʻl	Путь сегодня
 Cheklovsiz	Без ограничений
 Ertalabki mashqlar	Утренние упражнения
 Hozir qulflash	Заблокировать сейчас
-Ismini oʻzgartirish	Изменить имя
 Joylashuv hali kelmagan	Местоположение ещё не пришло
 Keyingisi	Далее
 Koʻrish va tasdiqlash	Посмотреть и подтвердить
@@ -860,7 +859,6 @@ Uzish	Отключить
 Vazifa berish	Дать задание
 Vazifa uchun ekran vaqti	Экранное время за задание
 Vazn 5 dan 200 kg gacha boʻlsin.	Вес должен быть от 5 до 200 кг.
-Vazn va boʻy kiritilmagan: kaloriya yoshga koʻra taxminan hisoblanadi.	Вес и рост не введены: калории считаются примерно по возрасту.
 Vazn {0} kg, boʻy {1} sm: kaloriya va yurilgan masofa shu bilan hisoblanadi.	Вес {0} кг, рост {1} см: по ним считаются калории и пройденное расстояние.
 Xarita ilovasi topilmadi	Приложение карт не найдено
 Yana telefon ulash	Подключить ещё телефон
@@ -2155,3 +2153,17 @@ Fanlaring boʻyicha darslar	Уроки по твоим предметам
 Kod 5 daqiqa amal qiladi. SMS kelganda klaviatura ustida kodni bosish kifoya.	Код действует 5 минут. Когда придёт SMS, просто нажмите код над клавиатурой.
 Kod {0} raqamiga yuborildi.	Код отправлен на номер {0}.
 SMS dagi kodni kiriting	Введите код из SMS
+Bola haqida	О ребёнке
+Bolaning profilida, «Bola haqida»da oʻzgartiriladi	Меняется в профиле ребёнка, в разделе «О ребёнке»
+Boʻyi	Рост
+Kaloriya hisobi uchun	Для подсчёта калорий
+Kiritilmagan: oʻyinlar va darslar yoshga moslanmaydi	Не указан: игры и уроки не подстраиваются под возраст
+Oʻyinlar, video darslar va kaloriya shu yoshga moslanadi	Игры, видеоуроки и калории подстраиваются под этот возраст
+Vazn va boʻyni yuqorida, «Bola haqida»da kiriting: hozir kaloriya yoshga koʻra taxminan hisoblanadi.	Укажите вес и рост выше, в разделе «О ребёнке»: сейчас калории считаются примерно по возрасту.
+Vazni	Вес
+Yoshi kiritilmagan	Возраст не указан
+Yoshi	Возраст
+Yurilgan masofa va kaloriya uchun	Для пройденного расстояния и калорий
+{0} kg	{0} кг
+{0} necha yoshda?	Сколько лет: {0}?
+{0} sm	{0} см
