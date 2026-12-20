@@ -196,7 +196,6 @@ Qaysi ilova ochiqligini bilish va ekran vaqtini sanash uchun.	To know which app 
 Shart	Required
 Sogʻlom hayot uchun: telefon bugun necha qadam yurganingni sanaydi, ota-onang va oilang koʻradi.	For Healthy life: the phone counts your steps today; your parents and family see them.
 Tavsiya etiladi	Recommended
-Telefon ilovani fonda oʻchirib qoʻymasligi uchun.	So that the phone does not stop the app in the background.
 Telefon qayta yoqilganda himoya oʻzi ishga tushishi uchun. Xiaomi, Tecno, Oppo, Vivo va Huawei telefonlarida kerak.	So that protection starts by itself after the phone restarts. Needed on Xiaomi, Tecno, Oppo, Vivo and Huawei phones.
 Telefonda joylashuv (GPS) oʻchiq. Uni tezkor sozlamalardan yoqing.	Location (GPS) is off on the phone. Switch it on in the quick settings.
 Yopiq ilova ustidan toʻsiq oynasini chiqarish uchun.	To show the blocking screen over a blocked app.
@@ -770,7 +769,6 @@ Vazn va boʻy	Weight and height
 Vazn, kg	Weight, kg
 Hech qanday ogohlantirish yoʻq.	No alerts.
 Himoya oʻchirildi: 	Protection switched off: 
-Ilovani oʻchirishga urinildi	Someone tried to uninstall the app
 SOS tugmasi bosildi	SOS pressed
 Telefon jim qoldi (aloqa yoʻq)	The phone went silent (no contact)
 Telefon yana aloqada	The phone is back in contact
@@ -2268,3 +2266,30 @@ Ilova tili	App language
 sizning bahoyingiz	your mark
 kundalikda {0} ({1} ta)	diary {0} ({1} marks)
 Baholash	Mark
+Kodni unutdingizmi?	Forgot the code?
+Oxirgi raqamni oʻchirish	Delete the last digit
+Barmoq izi bilan ochish	Open with a fingerprint
+Hozirgi kodni kiriting	Enter the current code
+Birga kodini kiriting	Enter your Birga code
+Ilova uchun kod oʻylab toping	Choose a code for the app
+Kodni yana bir bor kiriting	Enter the code once more
+Bola sizning telefoningizdan qoidalarni oʻzgartira olmasligi uchun.	So a child can't change the rules from your phone.
+4 raqam. Ilova har ochilganda soʻraladi, bolangiz bilmasin.	4 digits. It is asked each time the app opens; keep it from your child.
+Adashmaslik uchun.	To make sure it's right.
+Koʻp marta notoʻgʻri. {0} soniyadan keyin qayta urining.	Too many wrong tries. Try again in {0} s.
+Koʻp marta notoʻgʻri.	Too many wrong tries.
+Kod notoʻgʻri. Qayta urining.	Wrong code. Try again.
+Bu kodni topish oson ({0}). Boshqasini tanlang.	That code is easy to guess ({0}). Choose another.
+Kod saqlandi	Code saved
+Kodlar mos kelmadi. Boshidan kiriting.	The codes didn't match. Start again.
+Birga'ni ochish	Open Birga
+Kod bilan	Use the code
+Kodni tiklash uchun telefon raqamingiz bilan SMS orqali qayta kirasiz, keyin yangi kod oʻylab topasiz.	To reset the code, sign in again with your phone number by SMS, then choose a new code.
+Qayta kirish	Sign in again
+Xavfsizlik	Security
+Kirish kodini oʻzgartirish	Change the app code
+Ilova har ochilganda soʻraladigan 4 raqam	The 4 digits asked each time the app opens
+Telefoningiz barmoq izi yoki yuzni taniy olsa	If your phone can recognise a fingerprint or a face
+Ilova oʻchirish oynasi ochildi	An app removal window was opened
+Birga bola telefonidan oʻchirildi: qoidalar ishlamayapti	Birga was removed from the child's phone: the rules are off
+Telefon ilovani fonda oʻchirib qoʻymasligi uchun. Ochilgan roʻyxatda Birga'ni toping va «Cheklanmasin» (yoki «Optimallashtirilmasin»)ni tanlang.	So the phone doesn't stop the app in the background. In the list that opens, find Birga and choose 'Unrestricted' (or 'Don't optimise').

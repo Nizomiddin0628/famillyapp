@@ -137,7 +137,7 @@ class SetupActivity : BaseActivity() {
                 }
             }
         }
-        row(tr("Batareya cheklovisiz ishlash"), tr("Telefon ilovani fonda oʻchirib qoʻymasligi uchun."), Permissions.ignoresBatteryLimits(this), required = false) {
+        row(tr("Batareya cheklovisiz ishlash"), tr("Telefon ilovani fonda oʻchirib qoʻymasligi uchun. Ochilgan roʻyxatda Birga'ni toping va «Cheklanmasin» (yoki «Optimallashtirilmasin»)ni tanlang."), Permissions.ignoresBatteryLimits(this), required = false) {
             open(Permissions.batteryScreen(this))
         }
         row(tr("Avtoishga tushirish"), tr("Telefon qayta yoqilganda himoya oʻzi ishga tushishi uchun. Xiaomi, Tecno, Oppo, Vivo va Huawei telefonlarida kerak."), null, required = false) {

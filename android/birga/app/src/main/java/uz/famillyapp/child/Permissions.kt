@@ -72,8 +72,13 @@ object Permissions {
     fun overlayScreen(context: Context): Intent =
         Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}"))
 
-    fun batteryScreen(context: Context): Intent =
-        Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${context.packageName}"))
+    /**
+     * The phone's list of apps and their battery limits, where Birga is set to "not optimised". Not
+     * the one-tap question (ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS): its permission is one
+     * Google Play reviews app by app and often refuses (0.13).
+     */
+    @Suppress("UNUSED_PARAMETER")
+    fun batteryScreen(context: Context): Intent = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
 
     fun appDetailsScreen(context: Context): Intent =
         Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}"))

@@ -194,6 +194,11 @@ class ScreensTest {
             it.javaClass.getDeclaredField("loaded").apply { isAccessible = true }.setBoolean(it, true)
             it.javaClass.getDeclaredMethod("draw").apply { isAccessible = true }.invoke(it)
         }) { childExtras() }
+        shot("35-pin-make", uz.famillyapp.parent.PinActivity::class.java) { putExtra(uz.famillyapp.parent.PinActivity.EXTRA_MODE, uz.famillyapp.parent.PinActivity.MAKE) }
+        shot("35b-pin-open", uz.famillyapp.parent.PinActivity::class.java, after = {
+            it.javaClass.getDeclaredField("typed").apply { isAccessible = true }.set(it, "12")
+            it.javaClass.getDeclaredMethod("drawDots").apply { isAccessible = true }.invoke(it)
+        }) { putExtra(uz.famillyapp.parent.PinActivity.EXTRA_MODE, uz.famillyapp.parent.PinActivity.OPEN) }
         shot("40-dev", DevActivity::class.java)
     }
 

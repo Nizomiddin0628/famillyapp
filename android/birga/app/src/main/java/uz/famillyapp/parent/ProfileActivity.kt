@@ -131,6 +131,20 @@ class ProfileActivity : Screen() {
         })
         page.addView(app)
 
+        // --- The app's lock (AppLock): the code asked on every opening ---
+        groupTitle(tr("Xavfsizlik"))
+        val lock = group()
+        lock.addView(line(R.drawable.ic_lock, R.color.teal_tint, tr("Kirish kodini oʻzgartirish"), tr("Ilova har ochilganda soʻraladigan 4 raqam")) {
+            startActivity(android.content.Intent(this, PinActivity::class.java).putExtra(PinActivity.EXTRA_MODE, PinActivity.CHANGE))
+        })
+        val finger = AppLock.biometric(this)
+        lock.addView(line(R.drawable.ic_finger, R.color.teal_tint, tr("Barmoq izi bilan ochish"), tr("Telefoningiz barmoq izi yoki yuzni taniy olsa"),
+            last = true, end = switch(finger)) {
+            AppLock.setBiometric(this, !finger)
+            recreate()
+        })
+        page.addView(lock)
+
         // --- Help ---
         groupTitle(tr("Yordam"))
         val help = group()
@@ -150,6 +164,7 @@ class ProfileActivity : Screen() {
         leave.addView(line(R.drawable.ic_logout, R.color.bg, tr("Chiqish"), tr("Faqat shu telefondan"), last = true, chevron = false) {
             confirm(tr("Bu telefondan chiqilsinmi?"), tr("Chiqish")) {
                 work({ Api.call(this, "POST", "auth/logout/") }) { _ ->
+                    AppLock.clear(this)
                     Session.signOut(this)
                     toSignIn()
                 }
@@ -202,6 +217,7 @@ class ProfileActivity : Screen() {
         ) {
             call("POST", "me/delete/", JSONObject().put("confirm", true)) { reply ->
                 if (failed(reply)) return@call
+                AppLock.clear(this)
                 Session.signOut(this)
                 toSignIn()
             }

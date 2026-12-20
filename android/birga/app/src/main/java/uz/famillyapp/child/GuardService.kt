@@ -369,12 +369,32 @@ class GuardService : Service() {
         while (events.hasNextEvent()) {
             events.getNextEvent(event)
             if (event.eventType == EVENT_TO_FOREGROUND && event.timeStamp >= foregroundSince) {
+                removalWindow(event.className, event.timeStamp)
                 val app = UsageCounter.appOf(event.packageName, event.className, packageName)
                 if (app != foreground) foregroundChangedAt = uptime
                 foreground = app
                 foregroundSince = event.timeStamp
             }
         }
+    }
+
+    /** When the last removal window was told to the parents (by the phone's clock). */
+    private var removalToldAt = 0L
+
+    /**
+     * Android's window that removes an app (the package installer's UninstallerActivity and the
+     * like) came to the front: Birga may be about to go, and once it is gone it cannot say so. The
+     * parents hear it now (uninstall_attempt), at most once in five minutes. It is not blocked:
+     * an app may not stop its own removal, and the server tells the parents when the app is gone
+     * (app_removed). Which app the window removes cannot be seen from here.
+     */
+    private fun removalWindow(className: String?, at: Long) {
+        val name = className ?: return
+        if (!name.contains("Uninstall", ignoreCase = true)) return
+        if (at - removalToldAt < 5 * 60_000L) return
+        removalToldAt = at
+        Journal.add(this, "UNINSTALL", name.substringAfterLast('.'))
+        Sync.alert(this, "uninstall_attempt", name.substringAfterLast('.').take(60))
     }
 
     private fun block(app: String, why: Block, current: Rules?, wall: Long, uptime: Long) {

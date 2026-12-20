@@ -58,6 +58,7 @@ class Alert(BaseModel):
         DEVICE_BACK = "device_back", "Phone is back"
         PROTECTION_OFF = "protection_off", "A permission was removed"
         UNINSTALL_ATTEMPT = "uninstall_attempt", "Tried to remove the app"
+        APP_REMOVED = "app_removed", "The app was removed from the phone"
         ZONE_ENTER = "zone_enter", "Came to a place"
         ZONE_EXIT = "zone_exit", "Left a place"
         PICKUP = "pickup", "Asks to be picked up"

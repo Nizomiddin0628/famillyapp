@@ -188,6 +188,13 @@ ICONS = {
     "ic_down": ("The small arrow of a button that opens a list (the language).", [
         ("line", "M6.5,9.5 L12,15 L17.5,9.5"),
     ]),
+    "ic_finger": ("Barmoq izi bilan ochish (the app's lock).", [
+        ("line", "M7.2,5.6 A8,8 0 0,1 18.6,8.4"),
+        ("line", "M5.2,9.6 A7,7 0 0,1 19,11.6 V13.2"),
+        ("line", "M8.4,19.4 C7.8,17.6 7.6,15.8 7.6,13.6 A4.4,4.4 0 0,1 16.4,13.6 V14.6"),
+        ("line", "M12,13.4 V15 C12,17 12.6,18.8 13.6,20.4"),
+        ("line", "M16.2,18.2 C16.4,17.4 16.4,16.6 16.4,16"),
+    ]),
     "ic_help": ("Yordam va fikr.", [
         ("soft", circle(12, 12, 8.5)),
         ("line", circle(12, 12, 8.5)),

@@ -120,6 +120,7 @@ class BirgaApp : Application() {
         super.onCreate()
         Crash.install(this)
         Lang.load(this)
+        uz.famillyapp.parent.AppLock.watch(this)
     }
 }
 

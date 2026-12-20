@@ -56,7 +56,8 @@ class AlertsActivity : Screen() {
         "device_silent" -> tr("Telefon jim qoldi (aloqa yoʻq)") to R.color.danger
         "device_back" -> tr("Telefon yana aloqada") to R.color.teal
         "protection_off" -> tr("Himoya oʻchirildi: ") + permission(alert.optJSONObject("data")?.optString("detail").orEmpty()) to R.color.danger
-        "uninstall_attempt" -> tr("Ilovani oʻchirishga urinildi") to R.color.danger
+        "uninstall_attempt" -> tr("Ilova oʻchirish oynasi ochildi") to R.color.danger
+        "app_removed" -> tr("Birga bola telefonidan oʻchirildi: qoidalar ishlamayapti") to R.color.danger
         "pickup" -> tr("«Meni olib keting» deb soʻradi") to R.color.danger
         "zone_enter" -> tr("{0}: yetib keldi", alert.optJSONObject("data")?.optString("zone_name").orEmpty()) to R.color.teal
         "zone_exit" -> tr("{0}: chiqib ketdi", alert.optJSONObject("data")?.optString("zone_name").orEmpty()) to R.color.text

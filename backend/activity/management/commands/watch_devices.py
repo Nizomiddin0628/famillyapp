@@ -39,5 +39,13 @@ class Command(BaseCommand):
                 params={"minutes": silent_for},
             )
             count += 1
+        # A quiet ping to each connected phone now and then: Firebase answers that a token is dead
+        # once Birga was removed, and push._send_now tells the parents (app_removed).
+        pinged = 0
+        hours = settings.DEVICE_PING_HOURS
+        for device in Device.objects.filter(status=Device.Status.ACTIVE).exclude(fcm_token="").select_related("child")[:5000]:
+            if alerts.first_in(f"ping:{device.pk}", hours * 3600):
+                push.notify_device(device, "ping")
+                pinged += 1
         push.wait_for_sending()
-        self.stdout.write(f"silent phones reported: {count}")
+        self.stdout.write(f"silent phones reported: {count}; phones pinged: {pinged}")

@@ -116,3 +116,17 @@ class DeleteAccountView(APIView):
         serializer.is_valid(raise_exception=True)
         services.delete_account(request.user)
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class CodeResetView(APIView):
+    @extend_schema(request=None, responses={204: None}, tags=["auth"])
+    def post(self, request):
+        """The app's own code (its lock) was reset on a phone after a new sign-in: every adult of the
+        user's families hears it, so a reset by someone holding the phone does not go unnoticed."""
+        from families.models import Membership
+        from push import services as push
+
+        name = request.user.full_name or request.user.phone
+        for family_id in Membership.objects.filter(user=request.user).values_list("family_id", flat=True):
+            push.notify_parents(family_id, "app_code_reset", {"name": name}, roles=push.ALL_ADULTS)
+        return Response(status=status.HTTP_204_NO_CONTENT)

@@ -98,7 +98,11 @@ object Api {
                 val newer = reply.obj?.optString("refresh").orEmpty()
                 if (newer.isNotEmpty() && Session.signedIn(context)) Session.setRefresh(context, newer)
             }
-            reply.status == 401 || reply.status == 400 -> Session.signOut(context)
+            reply.status == 401 || reply.status == 400 -> {
+                // The server ended this sign-in: whoever signs in next makes their own code.
+                AppLock.clear(context)
+                Session.signOut(context)
+            }
         }
         return reply
     }

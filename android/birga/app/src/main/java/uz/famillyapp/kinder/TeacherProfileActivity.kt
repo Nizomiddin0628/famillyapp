@@ -54,6 +54,7 @@ class TeacherProfileActivity : Screen() {
         leave.addView(line(R.drawable.ic_logout, R.color.bg, tr("Chiqish"), tr("Faqat shu telefondan"), last = true, chevron = false) {
             confirm(tr("Bu telefondan chiqilsinmi?"), tr("Chiqish")) {
                 work({ Api.call(this, "POST", "auth/logout/") }) { _ ->
+                    uz.famillyapp.parent.AppLock.clear(this)
                     Session.signOut(this)
                     toSignIn()
                 }

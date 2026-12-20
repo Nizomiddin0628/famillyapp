@@ -37,9 +37,14 @@ TEXTS = {
         "en": ("Protection is off on {child}'s phone", "A permission was removed. Check the phone."),
     },
     "uninstall_attempt": {
-        "uz": ("{child} ilovani o'chirmoqchi bo'ldi", "Telefonni tekshiring."),
-        "ru": ("{child} пытался(ась) удалить приложение", "Проверьте телефон."),
-        "en": ("{child} tried to remove the app", "Check the phone."),
+        "uz": ("{child} ilova o'chirish oynasini ochdi", "Birga o'chirilayotgan bo'lishi mumkin. Telefonni tekshiring."),
+        "ru": ("{child} открыл(а) окно удаления приложения", "Возможно, удаляют Birga. Проверьте телефон."),
+        "en": ("{child} opened an app removal window", "Birga may be being removed. Check the phone."),
+    },
+    "app_removed": {
+        "uz": ("{child} telefonidan Birga o'chirildi", "Ilova o'chirilgan yoki ma'lumotlari tozalangan: qoidalar ishlamayapti. Qayta ulashdan oldin bola bilan gaplashing."),
+        "ru": ("Birga удалено с телефона {child}", "Приложение удалено или его данные очищены: правила не действуют. Поговорите с ребёнком, прежде чем подключать снова."),
+        "en": ("Birga was removed from {child}'s phone", "The app was removed or its data cleared, so the rules are off. Talk with your child before connecting it again."),
     },
     "zone_enter": {
         "uz": ("{child}: {zone}", "{child} shu yerga yetib keldi."),
@@ -55,6 +60,11 @@ TEXTS = {
         "uz": ("{child}: meni olib keting", "{child} olib ketishingizni so'rayapti. Joylashuvni oching."),
         "ru": ("{child}: заберите меня", "{child} просит забрать. Откройте местоположение."),
         "en": ("{child}: pick me up", "{child} is asking to be picked up. Open the location."),
+    },
+    "app_code_reset": {
+        "uz": ("{name}: Birga kodi qayta o'rnatildi", "Telefonda yangi kirish va yangi kod. Agar bu siz bo'lmasangiz, telefonni tekshiring."),
+        "ru": ("{name}: код Birga сброшен", "На телефоне новый вход и новый код. Если это были не вы, проверьте телефон."),
+        "en": ("{name}: the Birga code was reset", "A new sign-in and a new code on the phone. If this wasn't you, check the phone."),
     },
     "member_joined": {
         "uz": ("{name} oilaga qo'shildi", ""),

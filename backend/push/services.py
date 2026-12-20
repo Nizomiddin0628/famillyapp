@@ -41,6 +41,8 @@ CHANNELS["grade_new"] = "kinder"  # Bog'cha va maktab
 SWITCHES = {
     "protection_off": "notify_protection",
     "uninstall_attempt": "notify_protection",
+    "app_removed": "notify_protection",
+    "app_code_reset": "notify_protection",
     "device_silent": "notify_silent",
     "device_back": "notify_silent",
     "submission_new": "notify_tasks",
@@ -91,10 +93,32 @@ def _send_now(messages: list[Message]) -> None:
     try:
         dead = get_backend().send(messages)
         if dead:
+            # A connected child's phone whose token Firebase no longer knows: Birga was removed from
+            # it (or its data cleared). The parents hear it at once, before the child asks to be
+            # connected "again".
+            removed = list(Device.objects.filter(fcm_token__in=dead, status=Device.Status.ACTIVE).select_related("child"))
             AuthSession.objects.filter(fcm_token__in=dead).update(fcm_token="")
             Device.objects.filter(fcm_token__in=dead).update(fcm_token="")
+            for device in removed:
+                _app_removed(device)
     except Exception:  # a push must never break anything else
         log.exception("push sending failed")
+
+
+def _app_removed(device) -> None:
+    from datetime import timedelta
+
+    from activity import alerts
+    from activity.models import Alert
+
+    # Firebase also drops a token it replaced with a new one; a phone that checked in a moment ago
+    # is alive and will bring its new token with the next heartbeat (every 10 minutes).
+    if device.last_seen_at and timezone.now() - device.last_seen_at < timedelta(minutes=settings.APP_REMOVED_QUIET_MINUTES):
+        return
+    if not alerts.first_in(f"app-removed:{device.pk}", 12 * 3600):
+        return
+    seen = device.last_seen_at.isoformat() if device.last_seen_at else None
+    alerts.raise_alert(device.child, Alert.Kind.APP_REMOVED, device=device, data={"last_seen_at": seen})
 
 
 def _send_in_background(messages: list[Message]) -> None:
@@ -122,9 +146,18 @@ def _submit(messages: list[Message]) -> None:
 
 def wait_for_sending(timeout: float = 30) -> None:
     """Commands call this before they exit, so pushes queued in the background are not lost."""
-    with _pending_lock:
-        pending = list(_pending)
-    wait_futures(pending, timeout=timeout)
+    # A push can queue another (a dead token found by a ping queues the parents' alert): wait until
+    # nothing new is left, within the time given.
+    import time
+
+    end = time.monotonic() + timeout
+    while True:
+        with _pending_lock:
+            pending = [f for f in _pending if not f.done()]
+        left = end - time.monotonic()
+        if not pending or left <= 0:
+            return
+        wait_futures(pending, timeout=left)
 
 
 def notify_parents(family_id, kind: str, params: dict, *, roles=PARENTS, data=None, exclude_user=None) -> None:

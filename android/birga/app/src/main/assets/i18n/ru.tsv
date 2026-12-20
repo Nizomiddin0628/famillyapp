@@ -196,7 +196,6 @@ Qaysi ilova ochiqligini bilish va ekran vaqtini sanash uchun.	Чтобы зна�
 Shart	Обязательно
 Sogʻlom hayot uchun: telefon bugun necha qadam yurganingni sanaydi, ota-onang va oilang koʻradi.	Для «Здоровой жизни»: телефон считает, сколько шагов ты прошёл(а) сегодня, это видят родители и семья.
 Tavsiya etiladi	Рекомендуется
-Telefon ilovani fonda oʻchirib qoʻymasligi uchun.	Чтобы телефон не выключал приложение в фоне.
 Telefon qayta yoqilganda himoya oʻzi ishga tushishi uchun. Xiaomi, Tecno, Oppo, Vivo va Huawei telefonlarida kerak.	Чтобы защита сама запускалась после перезагрузки телефона. Нужно на телефонах Xiaomi, Tecno, Oppo, Vivo и Huawei.
 Telefonda joylashuv (GPS) oʻchiq. Uni tezkor sozlamalardan yoqing.	На телефоне выключено местоположение (GPS). Включите его в быстрых настройках.
 Yopiq ilova ustidan toʻsiq oynasini chiqarish uchun.	Чтобы показывать окно-заслонку поверх закрытого приложения.
@@ -770,7 +769,6 @@ Vazn va boʻy	Вес и рост
 Vazn, kg	Вес, кг
 Hech qanday ogohlantirish yoʻq.	Предупреждений нет.
 Himoya oʻchirildi: 	Защита выключена: 
-Ilovani oʻchirishga urinildi	Пытались удалить приложение
 SOS tugmasi bosildi	Нажата кнопка SOS
 Telefon jim qoldi (aloqa yoʻq)	Телефон замолчал (нет связи)
 Telefon yana aloqada	Телефон снова на связи
@@ -2268,3 +2266,30 @@ Ilova tili	Язык приложения
 sizning bahoyingiz	ваша оценка
 kundalikda {0} ({1} ta)	в дневнике {0} (оценок: {1})
 Baholash	Оценить
+Kodni unutdingizmi?	Забыли код?
+Oxirgi raqamni oʻchirish	Удалить последнюю цифру
+Barmoq izi bilan ochish	Открывать по отпечатку пальца
+Hozirgi kodni kiriting	Введите текущий код
+Birga kodini kiriting	Введите код Birga
+Ilova uchun kod oʻylab toping	Придумайте код для приложения
+Kodni yana bir bor kiriting	Введите код ещё раз
+Bola sizning telefoningizdan qoidalarni oʻzgartira olmasligi uchun.	Чтобы ребёнок не мог изменить правила с вашего телефона.
+4 raqam. Ilova har ochilganda soʻraladi, bolangiz bilmasin.	4 цифры. Код спрашивается при каждом открытии, ребёнок не должен его знать.
+Adashmaslik uchun.	Чтобы не ошибиться.
+Koʻp marta notoʻgʻri. {0} soniyadan keyin qayta urining.	Слишком много ошибок. Попробуйте через {0} с.
+Koʻp marta notoʻgʻri.	Слишком много ошибок.
+Kod notoʻgʻri. Qayta urining.	Неверный код. Попробуйте ещё раз.
+Bu kodni topish oson ({0}). Boshqasini tanlang.	Этот код легко угадать ({0}). Выберите другой.
+Kod saqlandi	Код сохранён
+Kodlar mos kelmadi. Boshidan kiriting.	Коды не совпали. Введите заново.
+Birga'ni ochish	Открыть Birga
+Kod bilan	По коду
+Kodni tiklash uchun telefon raqamingiz bilan SMS orqali qayta kirasiz, keyin yangi kod oʻylab topasiz.	Чтобы восстановить код, войдите снова по номеру телефона через SMS и придумайте новый код.
+Qayta kirish	Войти снова
+Xavfsizlik	Безопасность
+Kirish kodini oʻzgartirish	Изменить код входа
+Ilova har ochilganda soʻraladigan 4 raqam	4 цифры, которые спрашиваются при каждом открытии
+Telefoningiz barmoq izi yoki yuzni taniy olsa	Если телефон умеет распознавать отпечаток или лицо
+Ilova oʻchirish oynasi ochildi	Открыто окно удаления приложения
+Birga bola telefonidan oʻchirildi: qoidalar ishlamayapti	Birga удалено с телефона ребёнка: правила не действуют
+Telefon ilovani fonda oʻchirib qoʻymasligi uchun. Ochilgan roʻyxatda Birga'ni toping va «Cheklanmasin» (yoki «Optimallashtirilmasin»)ni tanlang.	Чтобы телефон не останавливал приложение в фоне. В открывшемся списке найдите Birga и выберите «Без ограничений» (или «Не оптимизировать»).

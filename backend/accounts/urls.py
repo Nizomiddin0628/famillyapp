@@ -1,6 +1,7 @@
 from django.urls import path
 
 from .views import (
+    CodeResetView,
     DeleteAccountView,
     LogoutView,
     MeView,
@@ -18,4 +19,5 @@ urlpatterns = [
     path("me/", MeView.as_view(), name="me"),
     path("me/push-token/", PushTokenView.as_view(), name="me-push-token"),
     path("me/delete/", DeleteAccountView.as_view(), name="me-delete"),
+    path("me/code-reset/", CodeResetView.as_view(), name="me-code-reset"),
 ]

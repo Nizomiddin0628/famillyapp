@@ -3805,6 +3805,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/User'
           description: ''
+  /api/v1/me/code-reset/:
+    post:
+      operationId: v1_me_code_reset_create
+      description: |-
+        The app's own code (its lock) was reset on a phone after a new sign-in: every adult of the
+        user's families hears it, so a reset by someone holding the phone does not go unnoticed.
+      tags:
+      - auth
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/me/delete/:
     post:
       operationId: v1_me_delete_create

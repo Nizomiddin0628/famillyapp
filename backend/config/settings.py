@@ -278,6 +278,10 @@ PENDING_DEVICE_TTL_SECONDS = env_int("PENDING_DEVICE_TTL_SECONDS", 900)
 HEARTBEAT_WRITE_SECONDS = env_int("HEARTBEAT_WRITE_SECONDS", 120)
 # Parents are told when a connected phone has not checked in for this long (and was not switched off).
 DEVICE_SILENT_MINUTES = env_int("DEVICE_SILENT_MINUTES", 30)
+# How often a connected phone gets a quiet ping, to find out within hours when Birga was removed from it.
+DEVICE_PING_HOURS = env_int("DEVICE_PING_HOURS", 3)
+# A dead push token of a phone seen within this time is a replaced token, not a removed app.
+APP_REMOVED_QUIET_MINUTES = env_int("APP_REMOVED_QUIET_MINUTES", 20)
 
 # Code for another adult to join a family.
 INVITE_TTL_SECONDS = env_int("INVITE_TTL_SECONDS", 7 * 24 * 3600)

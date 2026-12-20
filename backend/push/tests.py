@@ -204,6 +204,58 @@ class PushTests(PushTestCase):
         self.assertEqual([m.token for m in self.pushes("unpaired")], ["child-token"])
 
 
+class AppRemovedTests(PushTestCase):
+    def test_parents_hear_when_birga_was_removed_from_the_childs_phone(self):
+        from django.core.management import call_command
+
+        from activity.models import Alert
+
+        from datetime import timedelta
+
+        from django.utils import timezone
+
+        self.register_token()
+        self.phone_token(token="invalid-child")  # Firebase answers that this token is dead
+        Device.objects.filter(status="active").update(last_seen_at=timezone.now() - timedelta(hours=1))
+        with self.captureOnCommitCallbacks(execute=True):
+            call_command("watch_devices", stdout=open(os.devnull, "w"))
+        self.assertEqual([m.token for m in self.pushes("ping")], ["invalid-child"])
+        self.assertEqual([m.token for m in self.pushes("app_removed")], ["parent-token"])
+        self.assertEqual(Alert.objects.filter(kind="app_removed").count(), 1)
+        self.assertEqual(Device.objects.get(status="active").fcm_token, "")
+        # Once: the next run has no token to ping and says nothing again.
+        with self.captureOnCommitCallbacks(execute=True):
+            call_command("watch_devices", stdout=open(os.devnull, "w"))
+        self.assertEqual(len(self.pushes("app_removed")), 1)
+
+    def test_a_replaced_token_of_a_phone_seen_just_now_is_no_removal(self):
+        from django.core.management import call_command
+
+        self.register_token()
+        self.phone_token(token="invalid-rotated")  # dead, but the phone checked in a moment ago
+        with self.captureOnCommitCallbacks(execute=True):
+            call_command("watch_devices", stdout=open(os.devnull, "w"))
+        self.assertEqual(self.pushes("app_removed"), [])
+        self.assertEqual(Device.objects.get(status="active").fcm_token, "")
+
+    def test_a_reset_app_code_is_told_to_every_adult(self):
+        self.register_token()
+        with self.captureOnCommitCallbacks(execute=True):
+            self.assertEqual(self.client.post("/api/v1/me/code-reset/").status_code, 204)
+        self.assertEqual([m.token for m in self.pushes("app_code_reset")], ["parent-token"])
+
+    def test_a_live_phone_is_pinged_once_in_a_while_and_nothing_is_said(self):
+        from django.core.management import call_command
+
+        self.register_token()
+        self.phone_token()
+        for _ in range(2):
+            with self.captureOnCommitCallbacks(execute=True):
+                call_command("watch_devices", stdout=open(os.devnull, "w"))
+        self.assertEqual([m.token for m in self.pushes("ping")], ["child-token"])
+        self.assertEqual(self.pushes("app_removed"), [])
+
+
 class FcmBackendTests(SimpleTestCase):
     def backend(self):
         backend = FcmBackend.__new__(FcmBackend)
