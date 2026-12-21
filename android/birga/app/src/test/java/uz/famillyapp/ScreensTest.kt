@@ -200,6 +200,8 @@ class ScreensTest {
             it.javaClass.getDeclaredMethod("drawDots").apply { isAccessible = true }.invoke(it)
         }) { putExtra(uz.famillyapp.parent.PinActivity.EXTRA_MODE, uz.famillyapp.parent.PinActivity.OPEN) }
         shot("40-dev", DevActivity::class.java)
+        shot("42-ninja", uz.famillyapp.child.NinjaGameActivity::class.java, after = { playing(it, ninja = true) })
+        shot("43-wall", uz.famillyapp.child.WallGameActivity::class.java, after = { playing(it, ninja = false) })
         dialogShot("41-dialog-delete") {
             uz.famillyapp.Ask(it).setMessage("Matematika oʻchirilsinmi? Uning darslari, uy vazifalari va baholari ham oʻchadi.")
                 .setPositiveButton("Oʻchirish", null).setNegativeButton("Bekor qilish", null).create()
@@ -216,6 +218,50 @@ class ScreensTest {
                 .setPositiveButton("Qoʻshish", null).setNegativeButton("Bekor qilish", null).create()
         }
         Look.set(app, Look.SYSTEM)
+    }
+
+    /**
+     * A camera game in the middle of a round, without a camera: a made-up body, the round's clock
+     * moved on by hand, so the screen shows what the child sees while playing.
+     */
+    private fun playing(activity: Activity, ninja: Boolean) {
+        val base = uz.famillyapp.child.BodyGameActivity::class.java
+        fun field(name: String) = base.getDeclaredField(name).apply { isAccessible = true }
+        val j = HashMap<Int, uz.famillyapp.health.Joint>()
+        fun put(type: Int, x: Float, y: Float) { j[type] = uz.famillyapp.health.Joint(x, y, 0.95f) }
+        val J = uz.famillyapp.health.Joints
+        put(J.NOSE, 240f, 230f); put(J.LEFT_SHOULDER, 285f, 290f); put(J.RIGHT_SHOULDER, 195f, 290f)
+        put(J.LEFT_ELBOW, 300f, 350f); put(J.RIGHT_ELBOW, 180f, 350f); put(J.LEFT_WRIST, 305f, 410f); put(J.RIGHT_WRIST, 175f, 410f)
+        put(J.LEFT_HIP, 270f, 440f); put(J.RIGHT_HIP, 210f, 440f)
+        val frame = uz.famillyapp.health.PoseFrame(480, 640, j)
+        val picture = field("picture").get(activity) as uz.famillyapp.health.PoseView
+        picture.setGeometry(640, 480, 90, true)
+        field("stopped").setBoolean(activity, false)
+        field("state").setInt(activity, 2)
+        field("lastFrame").set(activity, frame)
+        field("level").setInt(activity, 6)
+        val advance = activity.javaClass.getDeclaredMethod("advance", Long::class.javaPrimitiveType).apply { isAccessible = true }
+        val active = field("activeMs")
+        if (ninja) {
+            // Three things on the way: time moves on in small steps, as on a phone.
+            var t = 0L
+            while (t < 4_000L) {
+                t += 50L
+                active.setLong(activity, t)
+                advance.invoke(activity, 50L)
+            }
+        } else {
+            val cls = activity.javaClass
+            fun own(name: String) = cls.getDeclaredField(name).apply { isAccessible = true }
+            own("matchingNow").setBoolean(activity, true)
+            var t = 0L
+            while (t < 3_600L) {
+                t += 50L
+                active.setLong(activity, t)
+                advance.invoke(activity, 50L)
+            }
+        }
+        picture.invalidate()
     }
 
     /** A question box as the app shows it, drawn on its own at the phone's width. */
