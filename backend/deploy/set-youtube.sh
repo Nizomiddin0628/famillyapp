@@ -6,6 +6,9 @@
 #
 # Run as root with a terminal (ssh -t), so the key is typed here and not left in the shell history:
 #   ssh -t famserver "bash /opt/famillyapp/backend/deploy/set-youtube.sh"
+# Or with the key piped in, when pasting into the hidden question does not work (Windows
+# PowerShell, the key copied in Google Cloud):
+#   Get-Clipboard | ssh famserver "bash /opt/famillyapp/backend/deploy/set-youtube.sh --stdin"
 set -euo pipefail
 
 APP="${FAMILY_APP_DIR:-/opt/famillyapp/backend}"  # another folder only for trying the script out
@@ -15,10 +18,14 @@ source "$(dirname "$0")/env-lines.sh"
 
 [[ $EUID -eq 0 ]] || fail "run this as root"
 [[ -f "$ENV_FILE" ]] || fail "$ENV_FILE not found; run server-install.sh first"
-[[ -t 0 ]] || fail "run it with a terminal: ssh -t famserver \"bash $0\""
-
-read -r -s -p "YouTube Data API key (Enter alone = turn the search off; it does not show while pasted): " KEY
-echo
+if [[ "${1:-}" == "--stdin" ]]; then
+    KEY="$(head -c 200)"
+    [[ -n "${KEY//[[:space:]]/}" ]] || fail "no key came in: copy the key in Google Cloud first"
+else
+    [[ -t 0 ]] || fail "run it with a terminal: ssh -t famserver \"bash $0\""
+    read -r -s -p "YouTube Data API key (Enter alone = turn the search off; it does not show while pasted): " KEY
+    echo
+fi
 # A paste from Windows can bring a carriage return, spaces or quotes along: keep the key alone.
 KEY="${KEY//[$'\t\r\n \"\'']/}"
 if [[ -n "$KEY" ]]; then
