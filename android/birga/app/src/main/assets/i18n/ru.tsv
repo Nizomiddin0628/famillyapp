@@ -1360,7 +1360,6 @@ Masalan, kitob.uz	Например, kitob.uz
 Bu sayt manziliga oʻxshamaydi. Masalan: kitob.uz	Это не похоже на адрес сайта. Например: kitob.uz
 YouTube	YouTube
 YouTube faqat tanlangan videolar	YouTube только выбранные видео
-YouTube ilovasi yopiladi. Siz tanlagan video, pleylist va kanallar Birga ichida, boshqa videolarsiz ochiladi.	Приложение YouTube закрывается. Выбранные вами видео, плейлисты и каналы открываются внутри Birga, без других видео.
 Video, pleylist yoki kanal qoʻshish	Добавить видео, плейлист или канал
 Oila Premium tarifida	В тарифе Семья Premium
 YouTube brauzerda ham ochilmasligi uchun brauzer filtrini ham yoqing.	Чтобы YouTube не открывался и в браузере, включите и фильтр браузера.
@@ -1389,7 +1388,6 @@ Ota-onang bu ilovaga kuniga {0} daqiqa bergan. Ertaga yana ochiladi.	Родит�
 Brauzer yopiq	Браузер закрыт
 Ota-onang ruxsat bergan saytlar Birga ichida ochiladi.	Сайты, которые разрешили родители, открываются внутри Birga.
 YouTube yopiq	YouTube закрыт
-Ota-onang tanlagan videolar Birga ichida ochiladi.	Видео, которые выбрали родители, открываются внутри Birga.
 Hozir dars vaqti	Сейчас время урока
 {0} gacha faqat dars ilovalari va darslar ochiq.	До {0} открыты только учебные приложения и уроки.
 Saytlar va videolar	Сайты и видео
@@ -2298,3 +2296,5 @@ Kerakli joy boʻsh qolgan. Toʻldirib, qayta urinib koʻring.	Обязатель
 Bu son juda katta yoki juda kichik.	Это число слишком большое или слишком маленькое.
 Server hali yangilanmagan, shuning uchun bu saqlanmadi. Server yangilangach qayta urinib koʻring.	Сервер ещё не обновлён, поэтому это не сохранилось. Попробуйте снова после обновления сервера.
 Server ilovadan eski versiyada: baho, video darslar va boshqa yangi narsalar saqlanmaydi. Serverni yangilash kerak.	Сервер старее приложения: оценки, видеоуроки и другое новое не сохраняются. Нужно обновить сервер.
+Senga fanlaring boʻyicha tanlangan video darslar Birga ichida ochiladi.	Видеоуроки, подобранные по твоим предметам, открываются внутри Birga.
+Yoqilganda YouTube ilovasi yopiq: unda bola koʻrmasligi kerak boʻlgan videolar ham chiqadi. Bola video darslarni va siz tanlagan videolarni Birga ichida koʻradi.	Когда включено, приложение YouTube закрыто: в нём попадаются видео не для детей. Ребёнок смотрит видеоуроки и выбранные вами видео внутри Birga.

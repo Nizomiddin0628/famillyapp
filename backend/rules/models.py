@@ -20,8 +20,11 @@ class ScreenRule(BaseModel):
     web_filter = models.BooleanField(
         default=False, help_text="Browsers are closed; the child opens only the allowed sites, inside Birga."
     )
+    # On from the start: the YouTube app shows whatever its account is used to (on a parent's phone
+    # in the child part, the parent's own feed, grown-up videos too). The child's videos are the
+    # video lessons and the parents' list, inside Birga. The parents can open YouTube again.
     youtube_filter = models.BooleanField(
-        default=False, help_text="The YouTube app is closed; the child watches only the allowed videos, inside Birga."
+        default=True, help_text="The YouTube app is closed; the child watches only the allowed videos, inside Birga."
     )
     study_subject = models.CharField(
         max_length=40, blank=True, help_text="Study time: only the apps, sites and videos of this subject open."

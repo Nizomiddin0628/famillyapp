@@ -430,8 +430,8 @@ class GuardService : Service() {
             }
             Block.YOUTUBE -> {
                 title = tr("YouTube yopiq")
-                body = tr("Ota-onang tanlagan videolar Birga ichida ochiladi.")
-                extra = lessons
+                body = tr("Senga fanlaring boʻyicha tanlangan video darslar Birga ichida ochiladi.")
+                extra = tr("Video darslar") to { openVideos() }
             }
             Block.STUDY -> {
                 title = tr("Hozir dars vaqti")
@@ -540,6 +540,15 @@ class GuardService : Service() {
     }
 
     private fun trueNow(): Long = TrueTime.now(System.currentTimeMillis(), SystemClock.elapsedRealtime())
+
+    /** The day's video lessons, from the window that closes YouTube. */
+    private fun openVideos() {
+        try {
+            startActivity(Intent(this, VideosActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (e: Exception) {
+            Journal.add(this, "ERROR", "could not open the video lessons: ${e.javaClass.simpleName}")
+        }
+    }
 
     /** Birga's own list of allowed sites and videos, from the block window. */
     private fun openLessons() {

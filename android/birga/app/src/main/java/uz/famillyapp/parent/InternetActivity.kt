@@ -169,7 +169,7 @@ class InternetActivity : Screen() {
         val group = group()
         val on = rule.optBoolean("youtube_filter")
         group.addView(line(R.drawable.ic_play, R.color.saffron_tint, tr("YouTube faqat tanlangan videolar"),
-            hint = tr("YouTube ilovasi yopiladi. Siz tanlagan video, pleylist va kanallar Birga ichida, boshqa videolarsiz ochiladi."),
+            hint = tr("Yoqilganda YouTube ilovasi yopiq: unda bola koʻrmasligi kerak boʻlgan videolar ham chiqadi. Bola video darslarni va siz tanlagan videolarni Birga ichida koʻradi."),
             end = switch(on, locked = !parent), last = videos().isEmpty() && !parent,
             onTap = if (parent) ({ patch(JSONObject().put("youtube_filter", !on)) }) else null))
         val videos = videos()

@@ -214,7 +214,7 @@ class SafeWebAndStudyTests(TaskTestCase):
 
     def test_filters_reach_the_phone(self):
         before = self.phone.get("/api/v1/device/rules/").data
-        self.assertEqual((before["web_filter"], before["youtube_filter"]), (False, False))
+        self.assertEqual((before["web_filter"], before["youtube_filter"]), (False, True))
         changed = self.rule({"web_filter": True, "youtube_filter": True}).data
         self.assertEqual(changed["version"], before["version"] + 1)
         rules = self.phone.get("/api/v1/device/rules/").data
