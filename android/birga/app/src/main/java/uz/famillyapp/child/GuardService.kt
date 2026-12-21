@@ -129,6 +129,8 @@ class GuardService : Service() {
     private var blockedApp: String? = null
     private var blockedWhy = Block.NONE
     private var blockShownAt = 0L
+    /** When YouTube was last swapped for the video lessons (see [block]). */
+    private var youtubeSwappedAt = 0L
     private var protectionOk = true
     private var usageAccessOk = true
     private var rulesAskedAt = 0L
@@ -403,6 +405,18 @@ class GuardService : Service() {
         if (same && (overlay.isShowing || uptime - blockShownAt < 1_000L)) return
         // The child just pressed "home": the app is leaving the screen, no need to cover it again.
         if (uptime - overlay.leftAt < 1_500L) return
+        // YouTube itself is swapped for Birga's video lessons on the child's subjects: what the child
+        // came for is a video, and these are the ones the parents' marks chose. The block window only
+        // comes when the lessons did not take YouTube's place (YouTube still in front a moment later).
+        if (why == Block.YOUTUBE && uptime - youtubeSwappedAt > 4_000L) {
+            youtubeSwappedAt = uptime
+            blockedApp = app
+            blockedWhy = why
+            blockShownAt = uptime
+            Journal.add(this, "BLOCK", "pkg=$app why=youtube, video lessons opened")
+            mainHandler.post { openVideos() }
+            return
+        }
         blockedApp = app
         blockedWhy = why
         blockShownAt = uptime
