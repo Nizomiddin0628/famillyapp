@@ -37,7 +37,7 @@ object Permissions {
     fun ready(context: Context): Boolean = hasUsageAccess(context) && hasOverlay(context)
 
     /** Everything the setup screen marks as required. */
-    fun complete(context: Context): Boolean = ready(context) && hasNotifications(context)
+    fun complete(context: Context): Boolean = ready(context) && hasNotifications(context) && Places.allowed(context)
 
     /**
      * Installed from a file instead of an app store. On Android 13 and newer such an app must first be

@@ -132,6 +132,9 @@ class GuardService : Service() {
     /** When YouTube was last swapped for the video lessons (see [block]). */
     private var youtubeSwappedAt = 0L
     private var protectionOk = true
+    /** What of the location the parents set up is gone (see [LocationGuard]); empty = all there. */
+    private var locationLost: List<String> = emptyList()
+    private var locationCheckedAt = 0L
     private var usageAccessOk = true
     private var rulesAskedAt = 0L
     private var usageSavedAt = 0L
@@ -332,6 +335,11 @@ class GuardService : Service() {
         val elapsed = (uptime - lastLookAt).coerceIn(0L, 2_000L)
         lastLookAt = uptime
 
+        if (uptime - locationCheckedAt >= Config.LOCATION_CHECK_MS) {
+            locationCheckedAt = uptime
+            checkLocation()
+        }
+
         // A developer's phone moved to the parent part (Sinov rejimi): the child's rules wait, nothing
         // is blocked or counted until the phone is moved back to the child part.
         val app = if (Dev.parentOnTop(this)) null else foreground
@@ -339,7 +347,7 @@ class GuardService : Service() {
         val unlocked = !keyguard.isKeyguardLocked
         if (app != null && unlocked) {
             val used = counter.seconds { Decider.counts(current, it, alwaysOpen) }
-            why = Decider.decide(current, app, open, now, used, browsers, counter.secondsOf(app))
+            why = Decider.decide(current, app, open, now, used, browsers, counter.secondsOf(app), locationLost.isEmpty())
             if (why == Block.NONE && Decider.adds(current, app, alwaysOpen, now)) counter.add(app, elapsed)
         }
         val used = counter.seconds { Decider.counts(current, it, alwaysOpen) }
@@ -447,6 +455,17 @@ class GuardService : Service() {
                 body = tr("Senga fanlaring boʻyicha tanlangan video darslar Birga ichida ochiladi.")
                 extra = tr("Video darslar") to { openVideos() }
             }
+            Block.LOCATION_OFF -> {
+                if ("location" in locationLost) {
+                    title = tr("Joylashuv oʻchirilgan")
+                    body = tr("Ota-onang qayerdaligingni koʻrib turishi kerak. Joylashuvni (GPS) yoqsang, ilovalar yana ochiladi.")
+                    extra = tr("Joylashuvni yoqish") to { openPage(Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS)) }
+                } else {
+                    title = tr("Joylashuv ruxsati olib tashlangan")
+                    body = tr("Birga'ga joylashuvni «Har doim» va «Aniq joylashuv» bilan qayta ruxsat bersang, ilovalar yana ochiladi.")
+                    extra = tr("Ruxsatni qaytarish") to { openPage(Permissions.appDetailsScreen(this)) }
+                }
+            }
             Block.STUDY -> {
                 title = tr("Hozir dars vaqti")
                 body = tr("{0} gacha faqat dars ilovalari va darslar ochiq.", clock(current?.studyUntil ?: 0L, current?.zone ?: ""))
@@ -546,10 +565,51 @@ class GuardService : Service() {
         Journal.add(this, "PERMISSION", if (ok) "all back" else "lost $lost")
         if (!ok && !Store.getFlag(this, Store.PROTECTION_LOST)) Sync.alert(this, "protection_off", lost)
         Store.setFlag(this, Store.PROTECTION_LOST, !ok)
+        showGuardNotification()
+    }
+
+    /**
+     * The phone's location, which the parents must always be able to see. Android does not let an
+     * app switch it on again, so while it is off (or Birga's permission for it is taken away) the
+     * apps close, the notification says so and the parents get an alert once per change.
+     */
+    private fun checkLocation() {
+        val switchedOn = Places.switchedOn(this)
+        val given = Places.allowed(this)
+        val precise = Places.precise(this)
+        val always = Places.allowedAlways(this)
+        // Remember what was given: what the parents set up is what may not be taken away later.
+        if (given && !Store.getFlag(this, Store.LOCATION_HAD)) Store.setFlag(this, Store.LOCATION_HAD, true)
+        if (precise && !Store.getFlag(this, Store.LOCATION_HAD_PRECISE)) Store.setFlag(this, Store.LOCATION_HAD_PRECISE, true)
+        if (always && !Store.getFlag(this, Store.LOCATION_HAD_ALWAYS)) Store.setFlag(this, Store.LOCATION_HAD_ALWAYS, true)
+        val lost = LocationGuard.lost(
+            switchedOn, given, precise, always,
+            Store.getFlag(this, Store.LOCATION_HAD),
+            Store.getFlag(this, Store.LOCATION_HAD_PRECISE),
+            Store.getFlag(this, Store.LOCATION_HAD_ALWAYS),
+        )
+        if (lost == locationLost) return
+        locationLost = lost
+        val code = lost.joinToString(",")
+        Journal.add(this, "LOCATION", if (lost.isEmpty()) "all back" else "lost $code")
+        if (lost.isNotEmpty() && Store.getString(this, Store.LOCATION_LOST) != code) Sync.alert(this, "protection_off", code)
+        Store.setString(this, Store.LOCATION_LOST, code)
+        showGuardNotification()
+    }
+
+    private fun showGuardNotification() {
         try {
-            getSystemService(NotificationManager::class.java).notify(NOTIFICATION_GUARD, notification(ok))
+            getSystemService(NotificationManager::class.java).notify(NOTIFICATION_GUARD, notification(protectionOk))
         } catch (e: Exception) {
             // Notifications are turned off.
+        }
+    }
+
+    private fun openPage(intent: Intent) {
+        try {
+            startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (e: Exception) {
+            Journal.add(this, "ERROR", "could not open settings: ${e.javaClass.simpleName}")
         }
     }
 
@@ -625,8 +685,20 @@ class GuardService : Service() {
         )
         return Notification.Builder(this, CHANNEL_GUARD)
             .setSmallIcon(R.drawable.ic_notify)
-            .setContentTitle(if (ok) tr("Himoya yoqilgan") else tr("Himoya toʻxtab qoldi"))
-            .setContentText(if (ok) tr("Ota-onang belgilagan qoidalar ishlayapti") else tr("Ruxsat oʻchirilgan. Ilovani ochib, qayta yoqing."))
+            .setContentTitle(
+                when {
+                    !ok -> tr("Himoya toʻxtab qoldi")
+                    locationLost.isNotEmpty() -> tr("Joylashuv oʻchirilgan")
+                    else -> tr("Himoya yoqilgan")
+                },
+            )
+            .setContentText(
+                when {
+                    !ok -> tr("Ruxsat oʻchirilgan. Ilovani ochib, qayta yoqing.")
+                    locationLost.isNotEmpty() -> tr("Joylashuvni yoqmaguningcha ilovalar yopiq turadi.")
+                    else -> tr("Ota-onang belgilagan qoidalar ishlayapti")
+                },
+            )
             .setOngoing(true)
             .setContentIntent(openApp())
             .build()

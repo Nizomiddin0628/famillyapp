@@ -1009,7 +1009,6 @@ Himoya oʻchirildi	Защита выключена
 Kundalik	Повседневные
 Oilaga katta qoʻshildi	В семью добавлен взрослый
 Qaysi xabarlar telefoningizga kelishini tanlang. Har bir katta oʻzi uchun sozlaydi.	Выберите, какие сообщения приходят на ваш телефон. Каждый взрослый настраивает для себя.
-Ruxsat olib tashlandi yoki ilovani oʻchirishga urinish	Снято разрешение или попытка удалить приложение
 Shoshilinch	Срочные
 Shuning uchun SOS ham telefonga kelmaydi. Yoqish uchun pastdagi tugmani bosing.	Поэтому и SOS не придёт на телефон. Чтобы включить, нажмите кнопку ниже.
 Sovgʻaga yetildi	Хватает на подарок
@@ -2316,3 +2315,15 @@ Qoʻllarni yonga yoz!	Руки в стороны!
 Choʻkka oʻtir!	Присядь!
 Oʻtding!	Прошёл!
 Devor urildi!	Стена ударила!
+joylashuv (GPS)	геолокация (GPS)
+joylashuv ruxsati	разрешение на геолокацию
+aniq joylashuv	точная геолокация
+joylashuv: har doim	геолокация: всегда
+Ruxsat yoki joylashuv oʻchirildi, ilovani oʻchirishga urinish	Отключено разрешение или геолокация, попытка удалить приложение
+Joylashuv oʻchirilgan	Геолокация выключена
+Ota-onang qayerdaligingni koʻrib turishi kerak. Joylashuvni (GPS) yoqsang, ilovalar yana ochiladi.	Родители должны видеть, где ты. Включи геолокацию (GPS), и приложения снова откроются.
+Joylashuvni yoqish	Включить геолокацию
+Joylashuv ruxsati olib tashlangan	Разрешение на геолокацию отозвано
+Birga'ga joylashuvni «Har doim» va «Aniq joylashuv» bilan qayta ruxsat bersang, ilovalar yana ochiladi.	Снова разреши Birga геолокацию «Всегда» и «Точное местоположение», и приложения откроются.
+Ruxsatni qaytarish	Вернуть разрешение
+Joylashuvni yoqmaguningcha ilovalar yopiq turadi.	Пока геолокация выключена, приложения закрыты.

@@ -1009,7 +1009,6 @@ Himoya oʻchirildi	Protection switched off
 Kundalik	Everyday
 Oilaga katta qoʻshildi	An adult joined the family
 Qaysi xabarlar telefoningizga kelishini tanlang. Har bir katta oʻzi uchun sozlaydi.	Choose which messages come to your phone. Each adult sets this for themselves.
-Ruxsat olib tashlandi yoki ilovani oʻchirishga urinish	A permission was removed, or someone tried to uninstall the app
 Shoshilinch	Urgent
 Shuning uchun SOS ham telefonga kelmaydi. Yoqish uchun pastdagi tugmani bosing.	So SOS will not reach the phone either. Tap the button below to switch them on.
 Sovgʻaga yetildi	Enough for a reward
@@ -2316,3 +2315,15 @@ Qoʻllarni yonga yoz!	Arms out to the sides!
 Choʻkka oʻtir!	Squat down!
 Oʻtding!	You got through!
 Devor urildi!	The wall hit you!
+joylashuv (GPS)	location (GPS)
+joylashuv ruxsati	location permission
+aniq joylashuv	precise location
+joylashuv: har doim	location: all the time
+Ruxsat yoki joylashuv oʻchirildi, ilovani oʻchirishga urinish	A permission or location turned off, or an attempt to remove the app
+Joylashuv oʻchirilgan	Location is off
+Ota-onang qayerdaligingni koʻrib turishi kerak. Joylashuvni (GPS) yoqsang, ilovalar yana ochiladi.	Your parents need to see where you are. Turn location (GPS) on and the apps open again.
+Joylashuvni yoqish	Turn location on
+Joylashuv ruxsati olib tashlangan	Location permission was removed
+Birga'ga joylashuvni «Har doim» va «Aniq joylashuv» bilan qayta ruxsat bersang, ilovalar yana ochiladi.	Give Birga location again, «All the time» with «Precise location» on, and the apps open again.
+Ruxsatni qaytarish	Give it back
+Joylashuvni yoqmaguningcha ilovalar yopiq turadi.	Apps stay closed until you turn location on.

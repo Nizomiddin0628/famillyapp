@@ -28,6 +28,10 @@ object Places {
         context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
             context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
 
+    /** The exact place, not only an approximate one (Android 12 and newer let the child choose). */
+    fun precise(context: Context): Boolean =
+        context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+
     /** Also while the app is not on screen (Android 10 and newer ask for this separately). */
     fun allowedAlways(context: Context): Boolean =
         allowed(context) && (

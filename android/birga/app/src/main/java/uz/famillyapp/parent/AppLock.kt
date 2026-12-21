@@ -78,6 +78,11 @@ object AppLock {
         open = true
     }
 
+    /** The phone moved between parts: the code is asked on the way into the adults' part. */
+    fun close() {
+        open = false
+    }
+
     fun set(context: Context, code: String) {
         val reset = prefs(context).getBoolean("reset", false)
         val salt = ByteArray(16).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }

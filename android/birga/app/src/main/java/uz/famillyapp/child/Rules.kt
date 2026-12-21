@@ -34,8 +34,10 @@ data class Rules(
 /**
  * Why an app may not be on screen. APP_TIME_UP: the app's own daily limit is used up. WEB and
  * YOUTUBE: a browser or YouTube while the parent allows only Birga's own list. STUDY: study time.
+ * LOCATION_OFF: the phone's location (GPS) was switched off, or Birga's permission for it taken
+ * away; every app but the always-open ones (Birga, the phone, settings) waits until it is back.
  */
-enum class Block { NONE, APP, LOCKED, TIME_UP, APP_TIME_UP, WEB, YOUTUBE, STUDY }
+enum class Block { NONE, APP, LOCKED, TIME_UP, APP_TIME_UP, WEB, YOUTUBE, STUDY, LOCATION_OFF }
 
 object Decider {
     private const val FALLBACK_ZONE = "Asia/Tashkent"
@@ -126,8 +128,12 @@ object Decider {
         usedSeconds: Int,
         browsers: Set<String> = emptySet(),
         usedInApp: Int = 0,
+        locationOk: Boolean = true,
     ): Block {
-        if (rules == null || app in alwaysOpen) return Block.NONE
+        if (app in alwaysOpen) return Block.NONE
+        // The parents must always be able to see where the child is: no rules are needed for this one.
+        if (!locationOk) return Block.LOCATION_OFF
+        if (rules == null) return Block.NONE
         if (app in rules.blocked) return Block.APP
         if (rules.lockedUntil != null && rules.lockedUntil > now) return Block.LOCKED
         if (studying(rules, now)) {
@@ -143,6 +149,36 @@ object Decider {
         val limit = limitSeconds(rules, now)
         if (limit != null && usedSeconds >= limit) return Block.TIME_UP
         return Block.NONE
+    }
+}
+
+/**
+ * What of the phone's location the parents set up is gone now, as the codes the parents' alert
+ * shows: "location" (the switch is off), "location_permission" (Birga may not read it at all),
+ * "location_precise" (only an approximate place, after precise was given) and "location_always"
+ * (only while Birga is on screen, after "all the time" was given). Nothing is asked of a phone
+ * that was set up without location: [given] was never true there, so [hadAny] is false.
+ */
+object LocationGuard {
+    fun lost(
+        switchedOn: Boolean,
+        given: Boolean,
+        precise: Boolean,
+        always: Boolean,
+        hadAny: Boolean,
+        hadPrecise: Boolean,
+        hadAlways: Boolean,
+    ): List<String> {
+        if (!hadAny && !given) return emptyList()
+        val lost = mutableListOf<String>()
+        if (!switchedOn) lost += "location"
+        if (!given) {
+            lost += "location_permission"
+        } else {
+            if (hadPrecise && !precise) lost += "location_precise"
+            if (hadAlways && !always) lost += "location_always"
+        }
+        return lost
     }
 }
 

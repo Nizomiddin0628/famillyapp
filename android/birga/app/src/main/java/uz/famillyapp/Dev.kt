@@ -44,7 +44,24 @@ object Dev {
      */
     fun parentOnTop(context: Context): Boolean =
         on(context) && Role.get(context) == Role.PARENT && Session.signedIn(context) &&
-            Store.status(context) != Store.NONE
+            Store.status(context) != Store.NONE && parentUnlocked(context)
+
+    /**
+     * The adult's code (or fingerprint) was given since the phone moved to the parent part. Until
+     * then the child's rules stay on: a child who taps «Ota-ona» and leaves the code screen with
+     * the Home key must not get a phone with no rules.
+     */
+    private fun parentUnlocked(context: Context): Boolean = prefs(context).getBoolean("parent_unlocked", false)
+
+    /** The lock was opened (PinActivity). */
+    fun markParentUnlocked(context: Context) {
+        prefs(context).edit().putBoolean("parent_unlocked", true).apply()
+    }
+
+    /** The phone changed part: the code is needed again before the child's rules wait. */
+    fun forgetParentUnlocked(context: Context) {
+        prefs(context).edit().putBoolean("parent_unlocked", false).apply()
+    }
 
     fun debugBuild(context: Context): Boolean = (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
 

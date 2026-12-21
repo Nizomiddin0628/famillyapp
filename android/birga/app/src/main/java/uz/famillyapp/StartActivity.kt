@@ -176,6 +176,8 @@ object Role {
 
     /** From the sign-in, the pairing or the developer's screen: the other part, alone in the app's task. */
     fun switchTo(activity: Activity, role: String) {
+        Dev.forgetParentUnlocked(activity)
+        uz.famillyapp.parent.AppLock.close()
         set(activity, role)
         val target = when (role) {
             CHILD -> uz.famillyapp.child.MainActivity::class.java

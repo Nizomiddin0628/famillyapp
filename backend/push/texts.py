@@ -36,6 +36,11 @@ TEXTS = {
         "ru": ("Защита на телефоне {child} отключена", "Одно из разрешений отозвано. Проверьте телефон."),
         "en": ("Protection is off on {child}'s phone", "A permission was removed. Check the phone."),
     },
+    "location_off": {
+        "uz": ("{child} telefonida joylashuv o'chirildi", "Joylashuv qayta yoqilmaguncha bola telefonidagi ilovalar yopiq turadi."),
+        "ru": ("На телефоне {child} выключена геолокация", "Пока геолокацию не включат снова, приложения на телефоне ребёнка закрыты."),
+        "en": ("Location was turned off on {child}'s phone", "The apps on your child's phone stay closed until location is back on."),
+    },
     "uninstall_attempt": {
         "uz": ("{child} ilova o'chirish oynasini ochdi", "Birga o'chirilayotgan bo'lishi mumkin. Telefonni tekshiring."),
         "ru": ("{child} открыл(а) окно удаления приложения", "Возможно, удаляют Birga. Проверьте телефон."),

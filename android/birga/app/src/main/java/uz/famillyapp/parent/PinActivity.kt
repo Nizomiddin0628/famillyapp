@@ -305,6 +305,7 @@ class PinActivity : BaseActivity() {
 
     private fun unlocked() {
         AppLock.opened()
+        uz.famillyapp.Dev.markParentUnlocked(this)
         finish()
         @Suppress("DEPRECATION")
         overridePendingTransition(0, android.R.anim.fade_out)

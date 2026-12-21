@@ -40,6 +40,7 @@ CHANNELS["grade_new"] = "kinder"  # Bog'cha va maktab
 # above all, has no switch and always comes.
 SWITCHES = {
     "protection_off": "notify_protection",
+    "location_off": "notify_protection",
     "uninstall_attempt": "notify_protection",
     "app_removed": "notify_protection",
     "app_code_reset": "notify_protection",

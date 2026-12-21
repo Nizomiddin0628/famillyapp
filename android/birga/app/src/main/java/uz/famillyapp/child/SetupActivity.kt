@@ -103,7 +103,7 @@ class SetupActivity : BaseActivity() {
         // only lets an app ask for once the first one is given.
         val located = Places.allowed(this)
         val locationWhy = if (located && !Places.switchedOn(this)) tr("Telefonda joylashuv (GPS) oʻchiq. Uni tezkor sozlamalardan yoqing.") else tr("Ota-onang qayerdaligingni koʻrishi va SOS bosganingda seni topishi uchun.")
-        row(tr("Joylashuv"), locationWhy, located, required = false) {
+        row(tr("Joylashuv"), locationWhy, located, required = true) {
             if (!askedForLocation) {
                 askedForLocation = true
                 requestPermissions(

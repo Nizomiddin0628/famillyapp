@@ -70,6 +70,10 @@ class AlertsActivity : Screen() {
             when (code) {
                 "usage_access" -> tr("foydalanish maʼlumotlari")
                 "overlay" -> tr("ilovalar ustida koʻrsatish")
+                "location" -> tr("joylashuv (GPS)")
+                "location_permission" -> tr("joylashuv ruxsati")
+                "location_precise" -> tr("aniq joylashuv")
+                "location_always" -> tr("joylashuv: har doim")
                 else -> code
             }
         }

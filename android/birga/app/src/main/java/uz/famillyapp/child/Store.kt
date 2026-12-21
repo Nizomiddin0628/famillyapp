@@ -198,6 +198,12 @@ object Store {
     const val WARNED_DAY = "warned_day"
     const val SETUP_SEEN = "setup_seen"
     const val PROTECTION_LOST = "protection_lost"
+    /** Location the parents set up on this phone: once seen, taking it away closes the apps. */
+    const val LOCATION_HAD = "location_had"
+    const val LOCATION_HAD_PRECISE = "location_had_precise"
+    const val LOCATION_HAD_ALWAYS = "location_had_always"
+    /** What of the location was gone when the parents were last told ("" = nothing). */
+    const val LOCATION_LOST = "location_lost"
     const val SETUP_VERSION = "setup_version"
     const val TASKS = "tasks"
     const val CARE = "care" // GET device/care/: medicines, taken doses, visits

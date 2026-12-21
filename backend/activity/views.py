@@ -171,7 +171,10 @@ class DeviceAlertView(DeviceView):
         kind, detail = serializer.validated_data["kind"], serializer.validated_data["detail"]
         device: Device = request.auth
         if alerts.first_in(f"{kind}:{device.pk}:{detail}", 600):
-            alerts.raise_alert(device.child, kind, device=device, data={"detail": detail} if detail else {})
+            # The child switched the location off (or took Birga's permission for it): said in plain words.
+            location = kind == "protection_off" and detail.startswith("location")
+            alerts.raise_alert(device.child, kind, device=device, data={"detail": detail} if detail else {},
+                               push_kind="location_off" if location else None)
         return Response(status=status.HTTP_201_CREATED)
 
 

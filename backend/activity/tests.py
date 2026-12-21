@@ -179,6 +179,16 @@ class SosTests(PushTestCase):
         self.assertEqual([m.data["kind"] for m in self.pushes()], ["protection_off", "uninstall_attempt"])
         self.assertEqual(Alert.objects.count(), 2)
 
+    def test_location_off_is_said_in_plain_words(self):
+        self.register_token()
+        with self.captureOnCommitCallbacks(execute=True):
+            self.phone.post("/api/v1/device/alerts/", {"kind": "protection_off", "detail": "location"}, format="json")
+        pushes = self.pushes()
+        self.assertEqual([m.data["kind"] for m in pushes], ["location_off"])
+        self.assertIn("joylashuv", pushes[0].title)
+        self.assertEqual(Alert.objects.get().kind, "protection_off")
+        self.assertEqual(Alert.objects.get().data, {"detail": "location"})
+
     def test_mark_alerts_seen(self):
         self.phone.post("/api/v1/device/sos/", {}, format="json")
         url = f"/api/v1/families/{self.family_id}/alerts/"
