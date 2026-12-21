@@ -58,6 +58,19 @@ class FreezeJudge(private val call: FreezeCall) {
     }
 }
 
+/**
+ * One thing in Ninja chaqqonligi: a [STAR][Moves.STAR] flies across at the height of the head,
+ * chest or waist ([height] 0, 1, 2) and is hit with a hand; a [SWING][Moves.SWING] bomb flies across
+ * at the height of the head (duck under it); a [DROP][Moves.DROP] bomb falls from above where the
+ * child stands (step aside). [crossMs]: the time it takes to cross the screen.
+ */
+data class Flyer(val kind: Int, val fromLeft: Boolean, val height: Int, val crossMs: Long) {
+    val star: Boolean get() = kind == Moves.STAR
+}
+
+/** One wall of Shakl devori: a hole in the shape of [pose] (Moves.BOTH_UP...), coming for [approachMs]. */
+data class Wall(val pose: Int, val approachMs: Long)
+
 object Moves {
     // The moves of Aytganimni qil.
     const val BOTH_UP = 1
@@ -422,6 +435,127 @@ object Moves {
             else -> "$said necha boʻladi?"
         }
     }
+
+    // --- Ninja chaqqonligi -----------------------------------------------------------------------
+
+    const val STAR = 0
+    const val SWING = 1
+    const val DROP = 2
+
+    /**
+     * Twenty things at [level]: stars to hit and, never among the first two and never three in a
+     * row, bombs to avoid; more bombs, faster flight and less time between them as the level grows.
+     * Bombs that fall from above (step aside) come from level 3.
+     */
+    fun ninjaRound(level: Int, random: Random): List<Flyer> {
+        val l = level.coerceIn(1, Brain.MAX_LEVEL)
+        val cross = 3_400L - (l - 1) * 190L
+        val bombs = when {
+            l <= 2 -> 4
+            l <= 5 -> 6
+            else -> 8
+        }
+        val bombAt = HashSet<Int>()
+        val places = (2 until Brain.ITEMS).shuffled(random)
+        for (i in places) {
+            if (bombAt.size >= bombs) break
+            if ((i - 1) in bombAt && (i - 2) in bombAt) continue
+            if ((i + 1) in bombAt && (i + 2) in bombAt) continue
+            if ((i - 1) in bombAt && (i + 1) in bombAt) continue
+            bombAt.add(i)
+        }
+        var fromLeft = random.nextBoolean()
+        return List(Brain.ITEMS) { i ->
+            // From one side, then the other, now and then the same side twice.
+            fromLeft = if (random.nextInt(4) == 0) fromLeft else !fromLeft
+            when {
+                i !in bombAt -> Flyer(STAR, fromLeft, random.nextInt(3), cross)
+                l >= 3 && random.nextInt(5) < 2 -> Flyer(DROP, fromLeft, 0, cross)
+                else -> Flyer(SWING, fromLeft, 0, cross)
+            }
+        }
+    }
+
+    /** The time between two things at [level]; with twenty a round, a round lasts over 40 seconds (Brain.shortest). */
+    fun flyerGap(level: Int): Long = 2_600L - (level.coerceIn(1, Brain.MAX_LEVEL) - 1) * 60L
+
+    /** A star's or a bomb's radius in shoulder widths: smaller as the level grows. */
+    fun flyerRadius(level: Int): Float = 0.42f - (level.coerceIn(1, Brain.MAX_LEVEL) - 1) * 0.015f
+
+    /** The middle of the shoulders and the shoulder width, in the picture's pixels; null when not seen. */
+    private fun shoulders(frame: PoseFrame): Triple<Float, Float, Float>? {
+        val ls = frame.seen(Joints.LEFT_SHOULDER) ?: return null
+        val rs = frame.seen(Joints.RIGHT_SHOULDER) ?: return null
+        val width = abs(ls.x - rs.x)
+        if (width < frame.width * 0.04f) return null
+        return Triple((ls.x + rs.x) / 2f, (ls.y + rs.y) / 2f, width)
+    }
+
+    /**
+     * Where a flyer goes up and down in the picture, for the body in [frame]: a star at [height] 0
+     * a little above the head (a hand reaches up), 1 at the chest, 2 at the waist; a swinging bomb
+     * at the head itself. Null when the shoulders are not seen.
+     */
+    fun flyerY(flyer: Flyer, frame: PoseFrame): Float? {
+        val (_, y, width) = shoulders(frame) ?: return null
+        val head = frame.seen(Joints.NOSE)?.y ?: (y - 0.9f * width)
+        if (flyer.kind == SWING) return head
+        return when (flyer.height) {
+            0 -> head - 0.45f * width
+            1 -> y + 0.35f * width
+            else -> y + 1.1f * width
+        }
+    }
+
+    /** Where a falling bomb comes down, left to right in the picture: over the middle of the body. */
+    fun dropX(frame: PoseFrame): Float? = shoulders(frame)?.first
+
+    /**
+     * The head and the chest as circles (x, y, radius) in the picture's pixels: what a bomb must not
+     * touch. Null when the shoulders are not seen.
+     */
+    fun bodyZones(frame: PoseFrame): List<Triple<Float, Float, Float>>? {
+        val (x, y, width) = shoulders(frame) ?: return null
+        val nose = frame.seen(Joints.NOSE)
+        val head = Triple(nose?.x ?: x, nose?.y ?: (y - 0.9f * width), 0.42f * width)
+        val chest = Triple(x, y + 0.35f * width, 0.5f * width)
+        return listOf(head, chest)
+    }
+
+    /** A bomb at ([x], [y]) with [radius] touches the body. */
+    fun bombHits(x: Float, y: Float, radius: Float, zones: List<Triple<Float, Float, Float>>): Boolean =
+        zones.any { (zx, zy, zr) -> kotlin.math.hypot((x - zx).toDouble(), (y - zy).toDouble()) < radius + zr }
+
+    // --- Shakl devori ----------------------------------------------------------------------------
+
+    /** The body must show the wall's shape this long while the wall is near, to go through it. */
+    const val WALL_HOLD_MS = 350L
+    /** The wall is near (the shape counts) from this part of its way on. */
+    const val WALL_NEAR = 0.7f
+
+    /**
+     * Ten walls at [level]: more shapes (arms out from level 3, squat from level 5) and faster walls
+     * as the level grows. Two walls in a row never have the same shape.
+     */
+    fun wallRound(level: Int, random: Random): List<Wall> {
+        val l = level.coerceIn(1, Brain.MAX_LEVEL)
+        val poses = when {
+            l <= 2 -> listOf(BOTH_UP, LEFT_UP, RIGHT_UP)
+            l <= 4 -> listOf(BOTH_UP, LEFT_UP, RIGHT_UP, ARMS_OUT)
+            else -> listOf(BOTH_UP, LEFT_UP, RIGHT_UP, ARMS_OUT, SQUAT)
+        }
+        val approach = 5_200L - (l - 1) * 320L
+        var last = -1
+        return List(Brain.QUESTIONS) {
+            var pose = poses[random.nextInt(poses.size)]
+            if (pose == last) pose = poses[(poses.indexOf(pose) + 1 + random.nextInt(poses.size - 1)) % poses.size]
+            last = pose
+            Wall(pose, approach)
+        }
+    }
+
+    /** Whether a wall in [walls] needs the legs in the picture. */
+    fun wallsNeedLegs(walls: List<Wall>): Boolean = walls.any { it.pose == SQUAT }
 }
 
 /**

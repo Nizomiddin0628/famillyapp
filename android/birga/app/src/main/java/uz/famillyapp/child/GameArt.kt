@@ -53,6 +53,8 @@ object GameArt {
         Brain.ORDER -> tr("Tartib bilan bos")
         Brain.CATCH -> tr("Yulduz ushla")
         Brain.BUBBLES -> tr("Pufaklarni yor")
+        Brain.NINJA -> tr("Ninja chaqqonligi")
+        Brain.WALL -> tr("Shakl devori")
         else -> tr("Qaysi biri katta")
     }
 
@@ -77,6 +79,8 @@ object GameArt {
         Brain.ORDER -> tr("Sonlarni tartib bilan tez-tez bos")
         Brain.CATCH -> tr("Yulduzni bos, bombaga tegma")
         Brain.BUBBLES -> tr("Atrofingdagi pufaklarni qoʻling bilan yor")
+        Brain.NINJA -> tr("Yulduzlarni ur, bombalardan engashib va chetga qochib qutul")
+        Brain.WALL -> tr("Devordagi shaklga kir, devor yetib kelguncha ulgur")
         else -> tr("Ikki tomonni solishtir")
     }
 
@@ -101,6 +105,8 @@ object GameArt {
         Brain.ORDER -> R.color.teal_tint
         Brain.CATCH -> R.color.saffron_tint
         Brain.BUBBLES -> R.color.violet_tint
+        Brain.NINJA -> R.color.rose_tint
+        Brain.WALL -> R.color.teal_tint
         else -> R.color.brand_tint
     }
 
@@ -332,6 +338,44 @@ class GameIcon(context: Context, private val game: String) : View(context) {
                 paint.style = Paint.Style.FILL
                 paint.color = 0xCCFFFFFF.toInt()
                 canvas.drawCircle(w * 0.31f, h * 0.34f, unit * 0.5f, paint)
+            }
+            Brain.NINJA -> {
+                // A star flying past with its trail, and a bomb below it.
+                paint.style = Paint.Style.FILL
+                for (i in 1..3) {
+                    paint.color = (GameArt.COLORS[3] and 0x00FFFFFF) or ((0x30 * i) shl 24)
+                    canvas.drawCircle(w * (0.12f + 0.08f * i), h * 0.34f, unit * (0.5f + 0.25f * i), paint)
+                }
+                paint.color = GameArt.COLORS[3]
+                canvas.drawPath(GameArt.star(w * 0.62f, h * 0.34f, unit * 2.4f), paint)
+                paint.color = 0xFF2B2B33.toInt()
+                canvas.drawCircle(w * 0.42f, h * 0.7f, unit * 1.9f, paint)
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = unit * 0.45f
+                paint.strokeCap = Paint.Cap.ROUND
+                canvas.drawLine(w * 0.5f, h * 0.55f, w * 0.58f, h * 0.47f, paint)
+                paint.style = Paint.Style.FILL
+                paint.color = GameArt.COLORS[0]
+                canvas.drawCircle(w * 0.6f, h * 0.45f, unit * 0.5f, paint)
+            }
+            Brain.WALL -> {
+                // A wall with a hole in the shape of a body with its arms up.
+                paint.style = Paint.Style.FILL
+                paint.color = GameArt.COLORS[2]
+                canvas.drawRoundRect(RectF(w * 0.14f, h * 0.12f, w * 0.86f, h * 0.88f), unit, unit, paint)
+                paint.color = (GameArt.COLORS[2] and 0x00FFFFFF) or 0x66000000
+                paint.strokeWidth = unit * 0.25f
+                for (row in 1..3) canvas.drawLine(w * 0.14f, h * (0.12f + 0.19f * row), w * 0.86f, h * (0.12f + 0.19f * row), paint)
+                paint.color = 0xFFFFFFFF.toInt()
+                paint.style = Paint.Style.STROKE
+                paint.strokeCap = Paint.Cap.ROUND
+                paint.strokeWidth = unit * 0.9f
+                canvas.drawCircle(w * 0.5f, h * 0.3f, unit * 0.9f, paint)
+                canvas.drawLine(w * 0.5f, h * 0.42f, w * 0.5f, h * 0.62f, paint)
+                canvas.drawLine(w * 0.5f, h * 0.46f, w * 0.34f, h * 0.22f, paint)
+                canvas.drawLine(w * 0.5f, h * 0.46f, w * 0.66f, h * 0.22f, paint)
+                canvas.drawLine(w * 0.5f, h * 0.62f, w * 0.4f, h * 0.8f, paint)
+                canvas.drawLine(w * 0.5f, h * 0.62f, w * 0.6f, h * 0.8f, paint)
             }
             else -> text(canvas, "<>", ink, unit * 4.6f, w, h)
         }

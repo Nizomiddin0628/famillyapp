@@ -73,9 +73,17 @@ object Brain {
     const val FREEZE = "freeze"
     /** Pufaklarni yor (Moves.kt): bubbles come up around the child; the hands pop them. */
     const val BUBBLES = "bubbles"
-    val MOVING = listOf(HANDS, SIMON, VOICE, RUNNER, FREEZE, BUBBLES)
+    /** Ninja chaqqonligi (Moves.kt): hit the stars that fly past, duck and step away from the bombs. */
+    const val NINJA = "ninja"
+    /** Shakl devori (Moves.kt): a wall comes with a hole in a body's shape; the child takes that shape. */
+    const val WALL = "wall"
+    /**
+     * Aytganimni qil (SIMON) and Toʻxta-yur (FREEZE) are no longer on the lists: too plain, they made
+     * way for Ninja chaqqonligi and Shakl devori. Their codes stay for the rounds already played.
+     */
+    val MOVING = listOf(HANDS, VOICE, RUNNER, BUBBLES, NINJA, WALL)
     /** The games played with the camera, on their own list («Kamera bilan»): the rest are played on the screen. */
-    val CAMERA = listOf(BUBBLES, HANDS, SIMON, FREEZE, RUNNER)
+    val CAMERA = listOf(NINJA, WALL, BUBBLES, HANDS, RUNNER)
 
     /** Jumboqlar (Puzzles.kt): two boards a round; 10 less one for each mistake is the score. */
     const val SUDOKU = "sudoku"
@@ -107,7 +115,7 @@ object Brain {
     fun total(game: String): Int = when (game) {
         MEMORY -> BOARDS
         RUNNER -> OBSTACLES
-        CATCH, BUBBLES -> ITEMS
+        CATCH, BUBBLES, NINJA -> ITEMS
         else -> QUESTIONS
     }
 
@@ -125,8 +133,8 @@ object Brain {
      * has mastered [MASTERED_TO_OPEN] of the games for their age (see [opens]).
      */
     private val FROM_AGE = mapOf(
-        FREEZE to 3, ODD to 4, MEMORY to 4, HANDS to 4, SIMON to 4, PAIRS to 4, CATCH to 4, BUBBLES to 4,
-        COUNT to 5, COMPARE to 5, RUNNER to 5, ORDER to 5,
+        FREEZE to 3, WALL to 3, ODD to 4, MEMORY to 4, HANDS to 4, SIMON to 4, PAIRS to 4, CATCH to 4, BUBBLES to 4,
+        COUNT to 5, COMPARE to 5, RUNNER to 5, ORDER to 5, NINJA to 5,
         NEXT to 6, ARROWS to 6, VOICE to 6, PATH to 6,
         COLORS to 7, CLOCK to 7, MONEY to 7, SUDOKU to 7,
         BINARY to 8,

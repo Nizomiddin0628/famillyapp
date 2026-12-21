@@ -228,6 +228,10 @@ class GamesActivity : BaseActivity() {
             startActivity(Intent(this, RunnerActivity::class.java))
         } else if (game == Brain.BUBBLES) {
             startActivity(Intent(this, BubbleGameActivity::class.java))
+        } else if (game == Brain.NINJA) {
+            startActivity(Intent(this, NinjaGameActivity::class.java))
+        } else if (game == Brain.WALL) {
+            startActivity(Intent(this, WallGameActivity::class.java))
         } else {
             startActivity(Intent(this, MoveGameActivity::class.java).putExtra(MoveGameActivity.GAME, game))
         }

@@ -37,12 +37,17 @@ class Game(models.TextChoices):
     ORDER = "order", "Tartib bilan bos"
     CATCH = "catch", "Yulduz ushla"
     BUBBLES = "bubbles", "Pufaklarni yor"
+    # Two richer camera games in place of Aytganimni qil and Toʻxta-yur, which stay for the rounds
+    # already played: hit the flying stars and get away from the bombs; take the shape of a wall.
+    NINJA = "ninja", "Ninja chaqqonligi"
+    WALL = "wall", "Shakl devori"
 
 
 # Games where each step takes longer than a tap: a move in front of the camera, a spoken answer, a board.
 SLOW = {
     Game.MEMORY, Game.HANDS, Game.SIMON, Game.VOICE,
     Game.SUDOKU, Game.BINARY, Game.PATH, Game.PAIRS, Game.RUNNER, Game.FREEZE, Game.BUBBLES,
+    Game.NINJA, Game.WALL,
 }
 
 

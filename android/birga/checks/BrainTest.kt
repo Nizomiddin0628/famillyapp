@@ -45,7 +45,7 @@ fun main() {
     check("one is not enough", !Brain.opens(Brain.CLOCK, 5, mapOf(Brain.MEMORY to 3, Brain.COUNT to 2), twice))
     check("unplayed games do not count", Brain.masteredCount(5, played, mapOf(Brain.MEMORY to 1)) == 1)
     val ordered = Brain.order(Brain.ALL, 5, noRounds)
-    check("age games first", ordered.takeWhile { Brain.suits(it, 5) }.size == Brain.ALL.count { Brain.suits(it, 5) } && ordered.first() == Brain.FREEZE)
+    check("age games first", ordered.takeWhile { Brain.suits(it, 5) }.size == Brain.ALL.count { Brain.suits(it, 5) } && ordered.first() == Brain.WALL)
     check("points", listOf(1 to 6, 1 to 7, 1 to 10, 5 to 8, 10 to 10).map { Brain.points(it.first, it.second, 10) } == listOf(0, 2, 3, 3, 5))
 
     var bad = ArrayList<String>()

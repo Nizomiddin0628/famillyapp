@@ -195,6 +195,40 @@ fun main() {
     val finger = HashMap(stand2.joints).apply { put(Joints.LEFT_INDEX, Joint(380f, 100f, 0.9f)) }.let { PoseFrame(480, 640, it) }
     check("bubbles: the finger counts before the wrist", Moves.touches(380f, 100f, 15f, finger) && !Moves.touches(295f, 320f, 5f, finger))
 
+    // --- Ninja chaqqonligi ---
+    for (level in 1..10) {
+        val flyers = Moves.ninjaRound(level, Random(level * 11L))
+        check("ninja $level: twenty", flyers.size == Brain.ITEMS)
+        check("ninja $level: the first two are stars", flyers[0].star && flyers[1].star)
+        check("ninja $level: never three bombs in a row", flyers.windowed(3).none { w -> w.none { it.star } })
+        check("ninja $level: falling bombs only from level 3", (level >= 3) || flyers.none { it.kind == Moves.DROP })
+        check("ninja $level: a round lasts at least the server's shortest",
+            Brain.ITEMS * Moves.flyerGap(level) >= Brain.shortest(Brain.NINJA, Brain.ITEMS) * 1000L)
+    }
+    check("ninja: more bombs as the level grows",
+        Moves.ninjaRound(10, Random(3)).count { !it.star } > Moves.ninjaRound(1, Random(3)).count { !it.star })
+    val ninja = body()
+    val zones = Moves.bodyZones(ninja)
+    check("ninja: the body has a head and a chest", zones != null && zones.size == 2)
+    val swing = Flyer(Moves.SWING, true, 0, 3_000L)
+    val headY = Moves.flyerY(swing, ninja)
+    check("ninja: a swinging bomb comes at the head", headY != null && zones != null && Moves.bombHits(zones[0].first, headY, 10f, zones))
+    check("ninja: a bomb far above misses", zones != null && !Moves.bombHits(zones[0].first, -500f, 10f, zones))
+    check("ninja: a star at the top is above the head", (Moves.flyerY(Flyer(Moves.STAR, true, 0, 3_000L), ninja) ?: 9e9f) < (headY ?: 0f))
+    check("ninja: nobody, no place", Moves.flyerY(swing, PoseFrame(480, 640, emptyMap())) == null && Moves.dropX(PoseFrame(480, 640, emptyMap())) == null)
+
+    // --- Shakl devori ---
+    for (level in 1..10) {
+        val walls = Moves.wallRound(level, Random(level * 13L))
+        check("wall $level: ten", walls.size == Brain.QUESTIONS)
+        check("wall $level: never the same shape twice in a row", walls.zipWithNext().none { (a, b) -> a.pose == b.pose })
+        check("wall $level: squat only from level 5", (level >= 5) || !Moves.wallsNeedLegs(walls))
+        check("wall $level: time to take the shape", walls.all { it.approachMs >= 2_000L })
+        check("wall $level: a round lasts at least the server's shortest",
+            walls.sumOf { it.approachMs } >= Brain.shortest(Brain.WALL, Brain.QUESTIONS) * 1000L)
+    }
+    check("wall: faster as the level grows", Moves.wallRound(10, Random(1))[0].approachMs < Moves.wallRound(1, Random(1))[0].approachMs)
+
     if (failed > 0) {
         println("$failed check(s) failed")
         kotlin.system.exitProcess(1)
