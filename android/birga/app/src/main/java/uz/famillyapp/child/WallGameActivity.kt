@@ -133,6 +133,13 @@ class WallGameActivity : BodyGameActivity() {
         matchingNow = outcome == 0 && Moves.matches(wall.pose, frame)
     }
 
+    private fun darker(color: Int): Int {
+        val r = ((color shr 16) and 0xFF) * 55 / 100
+        val g = ((color shr 8) and 0xFF) * 55 / 100
+        val b = (color and 0xFF) * 55 / 100
+        return (0xFF shl 24) or (r shl 16) or (g shl 8) or b
+    }
+
     /** Each shape its own colour, so the walls look different from one another. */
     private fun wallColor(pose: Int): Int = when (pose) {
         Moves.BOTH_UP -> GameArt.COLORS[1]
@@ -174,8 +181,15 @@ class WallGameActivity : BodyGameActivity() {
         canvas.rotate(tilt, cx, rect.bottom)
         val color = wallColor(wall.pose)
         fill.style = Paint.Style.FILL
-        fill.color = (color and 0x00FFFFFF) or ((0xD8 * alpha).toInt() shl 24)
+        // The wall's thickness: a darker block under and beside it, so it looks solid.
+        val depth = w * 0.035f
+        fill.color = (darker(color) and 0x00FFFFFF) or ((0xE0 * alpha).toInt() shl 24)
+        canvas.drawRoundRect(RectF(rect.left + depth, rect.top + depth, rect.right + depth, rect.bottom + depth), w * 0.04f, w * 0.04f, fill)
+        fill.color = (color and 0x00FFFFFF) or ((0xE8 * alpha).toInt() shl 24)
         canvas.drawRoundRect(rect, w * 0.04f, w * 0.04f, fill)
+        // Light from above on the top row of bricks.
+        fill.color = (0xFFFFFF) or ((0x30 * alpha).toInt() shl 24)
+        canvas.drawRoundRect(RectF(rect.left, rect.top, rect.right, rect.top + h / 7f), w * 0.04f, w * 0.04f, fill)
         // Bricks: a row of lines, every other row shifted.
         fill.color = (0x000000) or ((0x40 * alpha).toInt() shl 24)
         val rows = 7
@@ -206,7 +220,7 @@ class WallGameActivity : BodyGameActivity() {
         if (outcome == 0 && p >= Moves.WALL_NEAR) {
             val done = (matchedMs.toFloat() / Moves.WALL_HOLD_MS).coerceIn(0f, 1f)
             val barW = w * 0.5f
-            val barY = rect.bottom - h * 0.04f
+            val barY = rect.bottom + depth + Ui.dp(this, 14)
             fill.color = 0x66000000
             canvas.drawRoundRect(cx - barW / 2f, barY - 6f, cx + barW / 2f, barY + 6f, 6f, 6f, fill)
             fill.color = getColor(R.color.teal)
