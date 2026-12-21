@@ -246,19 +246,24 @@ class WallGameActivity : BodyGameActivity() {
         if (solidHead) paint.style = Paint.Style.FILL_AND_STROKE
         canvas.drawCircle(px(0.5f), py(headY), rect.width() * 0.055f + headGrow, paint)
         paint.style = oldStyle
+        // The body: shoulders and hips as short bars, so the arms and legs start apart.
+        val shoulderY = neckY + 0.035f
+        val ls = 0.4f
+        val rs = 0.6f
         bone(0.5f, neckY, 0.5f, hipY)
+        bone(ls, shoulderY, rs, shoulderY)
+        bone(0.45f, hipY, 0.55f, hipY)
         // Legs.
         if (squat) {
-            bone(0.5f, hipY, 0.36f, 0.82f)
-            bone(0.36f, 0.82f, 0.4f, 0.95f)
-            bone(0.5f, hipY, 0.64f, 0.82f)
-            bone(0.64f, 0.82f, 0.6f, 0.95f)
+            bone(0.45f, hipY, 0.33f, 0.8f)
+            bone(0.33f, 0.8f, 0.38f, 0.95f)
+            bone(0.55f, hipY, 0.67f, 0.8f)
+            bone(0.67f, 0.8f, 0.62f, 0.95f)
         } else {
-            bone(0.5f, hipY, 0.42f, 0.95f)
-            bone(0.5f, hipY, 0.58f, 0.95f)
+            bone(0.45f, hipY, 0.41f, 0.95f)
+            bone(0.55f, hipY, 0.59f, 0.95f)
         }
-        // Arms from the shoulders: up, out or down. "Left" is the screen's left for the front camera.
-        val shoulderY = neckY + 0.03f
+        // Arms: up, out or down. "Left" is the screen's left for the front camera (a mirror).
         val leftArmUp = when (pose) {
             Moves.BOTH_UP -> true
             Moves.LEFT_UP -> mirror
@@ -273,16 +278,17 @@ class WallGameActivity : BodyGameActivity() {
         }
         when {
             pose == Moves.ARMS_OUT -> {
-                bone(0.5f, shoulderY, 0.1f, shoulderY)
-                bone(0.5f, shoulderY, 0.9f, shoulderY)
+                bone(ls, shoulderY, 0.08f, shoulderY)
+                bone(rs, shoulderY, 0.92f, shoulderY)
             }
             squat -> {
-                bone(0.5f, shoulderY, 0.28f, shoulderY + 0.08f)
-                bone(0.5f, shoulderY, 0.72f, shoulderY + 0.08f)
+                // Arms forward for balance: out and a little down.
+                bone(ls, shoulderY, 0.22f, shoulderY + 0.1f)
+                bone(rs, shoulderY, 0.78f, shoulderY + 0.1f)
             }
             else -> {
-                if (leftArmUp) bone(0.5f, shoulderY, 0.32f, 0.04f) else bone(0.5f, shoulderY, 0.36f, hipY + 0.02f)
-                if (rightArmUp) bone(0.5f, shoulderY, 0.68f, 0.04f) else bone(0.5f, shoulderY, 0.64f, hipY + 0.02f)
+                if (leftArmUp) bone(ls, shoulderY, 0.3f, 0.04f) else bone(ls, shoulderY, 0.33f, hipY + 0.03f)
+                if (rightArmUp) bone(rs, shoulderY, 0.7f, 0.04f) else bone(rs, shoulderY, 0.67f, hipY + 0.03f)
             }
         }
     }
